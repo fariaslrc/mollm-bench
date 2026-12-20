@@ -1,0 +1,155 @@
+"""The release format: a suite someone else can load, unchanged, a year from now.
+
+A release is a directory with ``manifest.json`` and ``records.jsonl``. The manifest freezes what
+was true at collection time, prices included, because prices move and an analysis that reads
+today's price table would silently rewrite yesterday's experiment. The records file is append-only,
+so a collection that stops halfway resumes instead of paying twice.
+
+The reasoning is in ``docs/adr/0004-formato-de-release-e-coleta-retomavel.md``.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any, Iterable, Mapping, Sequence
+
+from mollm_bench.problem import Measurement, Scenario, TabularProblem
+from mollm_bench.space import InactiveValue, SearchSpace
+
+#: Bumped whenever the files on disk change shape. A reader refuses what it does not know.
+SCHEMA_VERSION = 1
+
+MANIFEST_NAME = "manifest.json"
+RECORDS_NAME = "records.jsonl"
+
+_INACTIVE_TOKEN = "__inactive__"
+
+
+class IncompatibleRelease(ValueError):
+    """Raised for a release this version of the code must not interpret."""
+
+
+@dataclass(frozen=True)
+class Manifest:
+    """What was true when the numbers were produced."""
+
+    suite_version: str
+    task: str
+    space_version: str
+    repetitions: int
+    seeds: Sequence[int]
+    models: Sequence[str]
+    prices_usd: Mapping[str, float]
+    collected_at: str
+    notes: str = ""
+    schema_version: int = field(default=SCHEMA_VERSION)
+
+
+def write_manifest(path: Path, manifest: Manifest) -> None:
+    """Write the manifest, refusing one that would leave the analysis guessing."""
+    if not manifest.prices_usd:
+        raise ValueError("a release without its prices cannot be analysed later")
+    if not manifest.models:
+        raise ValueError("a release must name the models it measured")
+    if manifest.repetitions < 1:
+        raise ValueError("a release needs at least one repetition per configuration")
+
+    path = Path(path)
+    path.mkdir(parents=True, exist_ok=True)
+    payload = asdict(manifest)
+    payload["seeds"] = list(manifest.seeds)
+    payload["models"] = list(manifest.models)
+    payload["schema_version"] = SCHEMA_VERSION
+    (path / MANIFEST_NAME).write_text(
+        json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8"
+    )
+
+
+def read_manifest(path: Path) -> Mapping[str, Any]:
+    stored = json.loads((Path(path) / MANIFEST_NAME).read_text(encoding="utf-8"))
+    if stored.get("schema_version") != SCHEMA_VERSION:
+        raise IncompatibleRelease(
+            f"release uses schema {stored.get('schema_version')!r}, this reader knows "
+            f"{SCHEMA_VERSION}"
+        )
+    return stored
+
+
+def append_record(
+    path: Path,
+    config: Mapping[str, Any],
+    measurements: Sequence[Measurement],
+    space: SearchSpace | None = None,
+) -> None:
+    """Append one configuration and its repetitions.
+
+    Pass ``space`` to refuse a configuration already in the file. Without it, the caller is saying
+    it tracked that itself; :func:`already_collected` is the cheaper way to do so.
+    """
+    if not measurements:
+        raise ValueError("a record needs at least one repetition")
+    path = Path(path)
+    if space is not None and space.canonical_key(config) in already_collected(path, space):
+        raise ValueError("configuration already collected in this release")
+
+    line = json.dumps(
+        {
+            "config": {name: _encode(value) for name, value in dict(config).items()},
+            "measurements": [asdict(measurement) for measurement in measurements],
+        },
+        sort_keys=True,
+    )
+    with (path / RECORDS_NAME).open("a", encoding="utf-8") as handle:
+        handle.write(line + "\n")
+
+
+def already_collected(path: Path, space: SearchSpace) -> set[tuple[Any, ...]]:
+    """The canonical keys a release already holds, so a stopped collection resumes."""
+    return {space.canonical_key(config) for config, _ in _iter_records(path, space)}
+
+
+def load_release(path: Path, space: SearchSpace, scenario: Scenario) -> TabularProblem:
+    """Load a release as a problem, refusing one measured against another search space."""
+    path = Path(path)
+    manifest = read_manifest(path)
+    expected = space.version
+    if manifest.get("space_version") != expected:
+        raise IncompatibleRelease(
+            f"release was measured against space {manifest.get('space_version')!r}, "
+            f"this code defines {expected!r}"
+        )
+    records = {
+        space.canonical_key(config): measurements
+        for config, measurements in _iter_records(path, space)
+    }
+    return TabularProblem(records=records, space=space, scenario=scenario)
+
+
+def _iter_records(path: Path, space: SearchSpace) -> Iterable[tuple[dict, list[Measurement]]]:
+    records_path = Path(path) / RECORDS_NAME
+    if not records_path.exists():
+        return
+    with records_path.open(encoding="utf-8") as handle:
+        for number, line in enumerate(handle, start=1):
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                stored = json.loads(line)
+                config = {name: _decode(value) for name, value in stored["config"].items()}
+                measurements = [Measurement(**values) for values in stored["measurements"]]
+            except (KeyError, TypeError, ValueError) as error:
+                raise IncompatibleRelease(
+                    f"{records_path.name} line {number} is not a readable record: {error}"
+                ) from error
+            yield config, measurements
+
+
+def _encode(value: Any) -> Any:
+    return _INACTIVE_TOKEN if value is InactiveValue else value
+
+
+def _decode(value: Any) -> Any:
+    return InactiveValue if value == _INACTIVE_TOKEN else value

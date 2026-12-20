@@ -112,8 +112,9 @@ def _sampling_is_on(config: Mapping[str, Any]) -> bool:
 class SearchSpace:
     """An ordered set of parameters, with validation and a canonical form."""
 
-    def __init__(self, parameters: Sequence[Parameter]) -> None:
+    def __init__(self, parameters: Sequence[Parameter], version: str = "v1") -> None:
         self._parameters = tuple(parameters)
+        self.version = version
         self._by_name = {parameter.name: parameter for parameter in self._parameters}
 
     @property
@@ -190,5 +191,6 @@ SEARCH_SPACE_V1 = SearchSpace(
         Parameter("chunk_size", "ordinal", (256, 512, 1024), active_when=_retrieval_is_on),
         Parameter("reranker", "binary", (0, 1), active_when=_retrieval_is_on),
         Parameter("max_steps", "ordinal", (1, 2, 4, 8)),
-    ]
+    ],
+    version="v1",
 )

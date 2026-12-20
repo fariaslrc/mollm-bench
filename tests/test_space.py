@@ -108,3 +108,7 @@ def test_canonical_is_idempotent():
     twice = SEARCH_SPACE_V1.canonical(once)
 
     assert once == twice
+
+
+def test_the_space_names_its_version_so_a_release_can_be_refused():
+    assert SEARCH_SPACE_V1.version == "v1"
