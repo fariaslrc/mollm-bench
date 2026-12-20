@@ -1,0 +1,224 @@
+"""Prompt assembly, answer extraction, voting and the agent loop.
+
+This is where ``prompt_variant``, ``samples`` and ``max_steps`` stop being labels and become
+behaviour. The only thing this module does not own is the provider call: it asks a
+:class:`Generator` for text and knows nothing about who produces it, which is what keeps the whole
+pipeline testable offline through :class:`ScriptedGenerator`.
+
+Cost and latency accumulate across every generation of one attempt, including the ones that led
+nowhere. An attempt that ran out of steps still spent money and still took time.
+
+A generator that *raises* is different from one that *reports* a failure. A reply that came back
+marked as failed carries the usage the provider charged, and that cost is kept. An exception
+carries no usage at all, so nothing is attributed to it: inventing a number there would put a
+guess inside the cost objective.
+"""
+
+from __future__ import annotations
+
+import re
+from collections import Counter
+from dataclasses import dataclass
+from typing import Any, Mapping, Protocol, Sequence
+
+from mollm_bench.hotpotqa import normalize_answer
+from mollm_bench.retrieval import Chunk, retrieve
+from mollm_bench.task import Attempt, Item
+
+PROMPT_VARIANTS = ("zero_shot", "few_shot_3", "cot", "cot_self_consistency")
+
+_ANSWER_MARKER = re.compile(r"answer\s*:\s*(.+)", flags=re.IGNORECASE)
+_SEARCH_MARKER = re.compile(r"search\s*:\s*(.+)", flags=re.IGNORECASE)
+
+_INSTRUCTION = (
+    "Answer the question using the passages above. "
+    "Reply with a line of the form 'Answer: <your answer>'. "
+    "If a passage you still need is missing, reply instead with 'SEARCH: <what to look up>'."
+)
+_THINK = "Think step by step before answering."
+
+#: Fixed, versioned examples. They are part of what a release measured, so they never vary by run.
+FEW_SHOT_EXAMPLES: tuple[tuple[str, str], ...] = (
+    ("Who wrote the novel Persuasion?", "Jane Austen"),
+    ("In which year did the Berlin Wall fall?", "1989"),
+    ("What is the capital of Australia?", "Canberra"),
+)
+
+
+@dataclass(frozen=True)
+class Call:
+    """One request handed to a generator. Recorded so a test can check what was asked."""
+
+    prompt: str
+    temperature: float
+    seed: int
+
+
+class Generator(Protocol):
+    """The only thing in the suite that talks to a provider."""
+
+    def generate(self, prompt: str, temperature: float, seed: int) -> Attempt: ...
+
+
+class ScriptedGenerator:
+    """Replays prepared replies in order; an exception in the script is raised when reached.
+
+    Running out of script is an error rather than a silent empty reply, so a test that forgets a
+    step fails loudly.
+    """
+
+    def __init__(
+        self, replies: Sequence[Any], cost_usd: float = 0.0, latency_s: float = 0.0
+    ) -> None:
+        self._replies = list(replies)
+        self._cost = cost_usd
+        self._latency = latency_s
+        self.calls: list[Call] = []
+
+    def generate(self, prompt: str, temperature: float, seed: int) -> Attempt:
+        self.calls.append(Call(prompt=prompt, temperature=temperature, seed=seed))
+        if not self._replies:
+            raise AssertionError("the scripted generator ran out of replies")
+        reply = self._replies.pop(0)
+        if isinstance(reply, BaseException):
+            raise reply
+        if isinstance(reply, Attempt):
+            return reply
+        return Attempt(output=reply, cost_usd=self._cost, latency_s=self._latency)
+
+
+def build_prompt(question: str, passages: Sequence[Chunk], variant: str) -> str:
+    """Assemble the prompt for one variant.
+
+    ``cot`` and ``cot_self_consistency`` share the prompt on purpose: what separates them is the
+    aggregation over samples, not the wording. Keeping them identical is what lets the study
+    attribute any difference between the two to voting alone.
+    """
+    if variant not in PROMPT_VARIANTS:
+        raise ValueError(f"unknown prompt variant {variant!r}; choose one of {list(PROMPT_VARIANTS)}")
+
+    blocks: list[str] = []
+    if variant == "few_shot_3":
+        for example_question, example_answer in FEW_SHOT_EXAMPLES:
+            blocks.append(f"Question: {example_question}\nAnswer: {example_answer}")
+
+    if passages:
+        rendered = "\n".join(f"[{chunk.title}] {chunk.text}" for chunk in passages)
+        blocks.append(f"Passages:\n{rendered}")
+    else:
+        blocks.append("Passages: no passages were retrieved for this question.")
+
+    blocks.append(_INSTRUCTION)
+    if variant in ("cot", "cot_self_consistency"):
+        blocks.append(_THINK)
+    blocks.append(f"Question: {question}")
+    return "\n\n".join(blocks)
+
+
+def extract_answer(text: str) -> str | None:
+    """The text after the last ``Answer:`` marker, or the last non-empty line as a fallback."""
+    if not text or not text.strip():
+        return None
+    matches = _ANSWER_MARKER.findall(text)
+    if matches:
+        return matches[-1].strip()
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    return lines[-1] if lines else None
+
+
+def search_request(text: str) -> str | None:
+    """The query a reply asked for, when it asked for one instead of answering."""
+    if _ANSWER_MARKER.search(text or ""):
+        return None
+    match = _SEARCH_MARKER.search(text or "")
+    return match.group(1).strip() if match else None
+
+
+def majority_vote(answers: Sequence[str]) -> str:
+    """The most frequent answer, compared after normalization, ties going to the first seen.
+
+    Voting on raw strings would split ``The Arthur's Magazine`` from ``arthur's magazine`` and
+    hand the election to a minority.
+    """
+    if not answers:
+        raise ValueError("a vote needs at least one answer")
+    counts = Counter(normalize_answer(answer) for answer in answers)
+    best = max(counts.values())
+    for answer in answers:
+        if counts[normalize_answer(answer)] == best:
+            return answer
+    raise AssertionError("unreachable")
+
+
+class PipelineRunner:
+    """Runs one configuration on one item, from retrieval to a single answer."""
+
+    def __init__(self, generator: Generator, embedder: Any = None) -> None:
+        self._generator = generator
+        self._embedder = embedder
+
+    def run(self, config: Mapping[str, Any], item: Item, seed: int) -> Attempt:
+        temperature = float(config["temperature"])
+        samples = int(config["samples"]) if temperature > 0 else 1
+
+        answers: list[str] = []
+        cost = 0.0
+        latency = 0.0
+        for sample in range(samples):
+            outcome = self._one_pass(config, item, seed=seed + sample * 1000)
+            cost += outcome.cost_usd
+            latency += outcome.latency_s
+            if outcome.output is not None:
+                answers.append(outcome.output)
+
+        if not answers:
+            return Attempt(output=None, cost_usd=cost, latency_s=latency, failed=True)
+        return Attempt(output=majority_vote(answers), cost_usd=cost, latency_s=latency)
+
+    def _one_pass(self, config: Mapping[str, Any], item: Item, seed: int) -> Attempt:
+        """One agent loop: retrieve, generate, follow a search request, up to ``max_steps``."""
+        question = item.payload["question"]
+        paragraphs = item.payload["paragraphs"]
+        query = question
+        passages: list[Chunk] = []
+        cost = 0.0
+        latency = 0.0
+
+        for _ in range(int(config["max_steps"])):
+            found = retrieve(
+                paragraphs,
+                query,
+                retriever=config["retriever"],
+                top_k=int(config["top_k"]) if config["retriever"] != "none" else 1,
+                chunk_size=int(config["chunk_size"]) if config["retriever"] != "none" else 512,
+                reranker=bool(config["reranker"]) if config["retriever"] != "none" else False,
+                embedder=self._embedder,
+            )
+            for chunk in found:
+                if chunk not in passages:
+                    passages.append(chunk)
+
+            prompt = build_prompt(question, tuple(passages), variant=config["prompt_variant"])
+            try:
+                reply = self._generator.generate(
+                    prompt, temperature=float(config["temperature"]), seed=seed
+                )
+            except AssertionError:
+                # A broken harness is not a provider failure. Swallowing it would let a test pass
+                # for the wrong reason, which is exactly how this guard came to exist.
+                raise
+            except Exception:
+                return Attempt(output=None, cost_usd=cost, latency_s=latency, failed=True)
+
+            cost += reply.cost_usd
+            latency += reply.latency_s
+            if reply.failed or reply.output is None:
+                return Attempt(output=None, cost_usd=cost, latency_s=latency, failed=True)
+
+            follow_up = search_request(reply.output)
+            if follow_up is None:
+                answer = extract_answer(reply.output)
+                return Attempt(output=answer, cost_usd=cost, latency_s=latency, failed=answer is None)
+            query = follow_up
+
+        return Attempt(output=None, cost_usd=cost, latency_s=latency, failed=True)
