@@ -198,3 +198,32 @@ def test_an_exhausted_budget_is_never_retried():
         Retrying(Broke(), attempts=3, sleeper=lambda _: None).generate("p", 0.0, 1)
 
     assert Broke.calls == 1
+
+
+def test_one_ledger_holds_the_budget_across_several_models(monkeypatch):
+    """A collection spans models; a per-model cap would multiply the ceiling by the model count."""
+    from mollm_bench.providers import Ledger
+
+    ledger = Ledger()
+    first = BudgetCap(build(FakeTransport([reply()]), monkeypatch), limit_usd=0.02, ledger=ledger)
+    second = BudgetCap(build(FakeTransport([reply()]), monkeypatch), limit_usd=0.02, ledger=ledger)
+
+    first.generate("one", temperature=0.0, seed=1)
+    second.generate("two", temperature=0.0, seed=1)
+
+    assert ledger.spent == pytest.approx(0.012)
+    assert first.spent == second.spent == pytest.approx(0.012)
+
+
+def test_spending_on_one_model_closes_the_budget_for_the_others(monkeypatch):
+    """Without the shared ledger the second cap would start from zero and spend the limit again."""
+    from mollm_bench.providers import Ledger
+
+    ledger = Ledger()
+    first = BudgetCap(build(FakeTransport([reply()]), monkeypatch), limit_usd=0.01, ledger=ledger)
+    second = BudgetCap(build(FakeTransport([reply()]), monkeypatch), limit_usd=0.01, ledger=ledger)
+
+    first.generate("one", temperature=0.0, seed=1)
+
+    with pytest.raises(BudgetExhausted):
+        second.generate("two", temperature=0.0, seed=1)
