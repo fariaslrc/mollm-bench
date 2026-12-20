@@ -199,3 +199,46 @@ def test_a_free_tier_daily_quota_is_compared_against_the_plan(tmp_path, capsys):
 
     output = capsys.readouterr().out
     assert "day" in output.lower()
+
+
+def test_a_finished_collection_reports_what_each_scenario_does_to_it(tmp_path, capsys):
+    """The check is automatic: a release that constrains nothing says so when it is collected."""
+    plan = build_plan(tmp_path, models=("model-a-small",))
+
+    run_collection(plan, generator_for=lambda model: AlwaysAnswers(), confirmed=True)
+
+    output = capsys.readouterr().out
+    for name in ("realtime", "batch", "low_budget"):
+        assert f"scenario {name}" in output
+    assert "feasible" in output
+
+
+def test_a_dry_run_reports_no_scenario_because_nothing_was_measured(tmp_path, capsys):
+    plan = build_plan(tmp_path, models=("model-a-small",))
+
+    run_collection(plan, generator_for=lambda model: AlwaysAnswers(), confirmed=False)
+
+    assert "scenario" not in capsys.readouterr().out
+
+
+def test_a_degenerate_scenario_is_warned_about_and_does_not_stop_the_collection(tmp_path, capsys):
+    """A pilot of four points may well constrain nothing. That is a warning, not a failure."""
+    plan = build_plan(tmp_path, models=("model-a-small",))
+
+    summary = run_collection(plan, generator_for=lambda model: AlwaysAnswers(), confirmed=True)
+
+    assert summary.configurations_collected > 0
+    assert "warning" in capsys.readouterr().out
+
+
+def test_a_collection_that_wrote_nothing_is_not_reported_on(tmp_path, capsys):
+    """A scenario report over an empty release would be a sentence about nothing."""
+    plan = build_plan(tmp_path, models=("model-a-small",), budget_usd=0.001)
+
+    class Expensive:
+        def generate(self, prompt, temperature, seed):
+            raise BudgetExhausted("limit reached")
+
+    run_collection(plan, generator_for=lambda model: Expensive(), confirmed=True)
+
+    assert "scenario" not in capsys.readouterr().out

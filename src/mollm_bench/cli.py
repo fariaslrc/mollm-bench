@@ -29,7 +29,14 @@ from mollm_bench.providers import (
     RateLimiter,
     Retrying,
 )
-from mollm_bench.release import Manifest, already_collected, append_record, write_manifest
+from mollm_bench.release import (
+    Manifest,
+    already_collected,
+    append_record,
+    load_repetitions,
+    write_manifest,
+)
+from mollm_bench.scenarios import ScenarioCheck, check_scenarios
 from mollm_bench.space import SEARCH_SPACE_V1
 
 #: The pilot grid: four points per model, chosen to cross the retrieval switch and the prompt
@@ -212,7 +219,30 @@ def run_collection(
         stopped_by_budget=stopped,
     )
     printer(str(summary))
+    if collected:
+        report_scenarios(release, printer)
     return summary
+
+
+def report_scenarios(
+    release: Path, printer: Callable[[str], None] = print
+) -> dict[str, ScenarioCheck]:
+    """Say what each published scenario does to the release that was just written.
+
+    This is the automatic part of the check. A release whose limits exclude nothing, or exclude
+    everything, is still a valid release; it simply cannot carry a constrained study, and the one
+    moment that fact is cheap to learn is right after the collection.
+    """
+    groups = load_repetitions(release, SEARCH_SPACE_V1)
+    checks = check_scenarios(groups)
+    for name, check in checks.items():
+        printer(
+            f"scenario {name}: {check.feasible}/{check.configurations} feasible, "
+            f"{check.borderline} borderline"
+        )
+        for reason in check.problems:
+            printer(f"  warning: {reason}")
+    return checks
 
 
 def _parse_price(value: str) -> tuple[str, tuple[float, float]]:
