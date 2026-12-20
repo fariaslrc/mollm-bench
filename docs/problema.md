@@ -16,7 +16,7 @@ O conjunto de configurações admissíveis é o espaço de busca `C`, definido e
 | --- | --- | --- |
 | `model` | categórico | conjunto fechado de modelos servidos, fixado no release da suíte |
 | `prompt_variant` | categórico | `zero_shot`, `few_shot_3`, `cot`, `cot_self_consistency` |
-| `temperature` | contínuo | [0.0, 1.0] |
+| `temperature` | contínuo | grade de onze pontos em [0.0, 1.0], passo 0.1 |
 | `samples` | ordinal | {1, 3, 5} |
 | `retriever` | categórico | `none`, `bm25`, `dense`, `hybrid` |
 | `top_k` | ordinal | {1, 3, 5, 10, 20} |
@@ -43,7 +43,21 @@ todos de minimização:
 | `f1` | erro na tarefa, igual a `1 - qualidade` | adimensional, [0, 1] |
 | `f2` | custo por mil execuções | USD |
 | `f3` | latência p95 por execução | segundos |
-| `f4` | instabilidade, desvio padrão da qualidade entre repetições | adimensional |
+| `f4` | instabilidade, desvio padrão da qualidade entre as sementes de uma medição | adimensional |
+
+### 2.1 Medição e repetição, que não são a mesma coisa
+
+A distinção importa e foi fonte de ambiguidade na primeira versão deste documento.
+
+- Uma **medição** é uma execução completa da configuração sobre o conjunto de avaliação da tarefa,
+  com `k` sementes internas. Dela saem os quatro objetivos, inclusive `f4`, que é o desvio padrão
+  da qualidade entre essas `k` sementes.
+- Uma **repetição** é uma medição independente da mesma configuração, repetida `R` vezes na coleta.
+
+Logo `f4` é uma propriedade de cada medição, e cada repetição já carrega os quatro objetivos. O que
+varia entre repetições é o ruído que a suíte serve; o que `f4` mede é a instabilidade interna da
+configuração. São duas dispersões diferentes, e o estudo usa as duas: `f4` como objetivo, a
+dispersão entre repetições como o ruído contra o qual os algoritmos são testados.
 
 A escolha de `f4` merece atenção. Em sistemas em produção, duas configurações com a mesma qualidade
 média não são equivalentes quando uma delas oscila entre acertos e falhas. Instabilidade é um
@@ -71,8 +85,8 @@ provar.
 Esta é a decisão que define a suíte, registrada em
 [`docs/adr/0001-benchmark-tabular-com-repeticoes.md`](adr/0001-benchmark-tabular-com-repeticoes.md).
 
-Para cada configuração canônica `c`, a coleta executa `R` repetições independentes e armazena
-**todas elas**, não a média. Uma avaliação `evaluate(c, rng)` devolve uma repetição sorteada, não o
+Para cada configuração canônica `c`, a coleta executa `R` medições independentes, as repetições
+definidas em 2.1, e armazena **todas elas**, não a média. Uma avaliação `evaluate(c, rng)` devolve uma repetição sorteada, não o
 valor esperado.
 
 Três consequências:
@@ -81,7 +95,7 @@ Três consequências:
    um valor diferente, e precisa decidir se gasta orçamento nisso.
 2. O benchmark é **reproduzível**. Dada a mesma semente, a sequência de valores devolvidos é
    idêntica, em qualquer máquina, sem chamada de API.
-3. A **verdade de referência** existe: a média sobre as `R` repetições, usada apenas na análise,
+3. A **verdade de referência** existe: a média, objetivo a objetivo, sobre as `R` repetições, usada apenas na análise,
    nunca disponível ao algoritmo durante a busca. É contra ela que se mede o quanto o ruído enganou
    cada método.
 
@@ -103,3 +117,16 @@ O item 3 é o que um benchmark ao vivo não oferece e um benchmark sintético n�
 - Não generaliza entre tarefas sem medição: cada tarefa `T` é uma instância própria do problema.
 - Não substitui avaliação humana de qualidade; usa métricas automáticas das tarefas escolhidas, com
   todas as limitações que elas carregam.
+
+## 7. Erros que a suíte distingue
+
+Duas falhas diferentes, de propósito, porque dizem coisas diferentes a quem estuda um algoritmo.
+
+| Falha | Exceção | O que significa |
+| --- | --- | --- |
+| Configuração malformada: parâmetro desconhecido, valor fora do domínio, temperatura fora da grade | `ValueError`, e `OffGrid` para a grade | erro de quem chama |
+| Configuração bem formada que nunca foi medida | `UnknownConfiguration` | fato sobre a suíte |
+
+A segunda não é interpolada. Projetar a proposta sobre o ponto medido mais próximo, registrando a
+distância, é um serviço próprio, planejado em T06, e precisa aparecer no estudo como contagem: com
+que frequência cada algoritmo propôs um ponto que ninguém mediu.

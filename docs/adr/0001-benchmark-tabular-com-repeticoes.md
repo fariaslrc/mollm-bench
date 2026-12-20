@@ -17,8 +17,10 @@ que seja ao mesmo tempo barato de repetir e genuinamente ruidoso.
 
 ## Decisão
 
-A coleta executa `R` repetições independentes por configuração canônica e armazena **todas**. A
+A coleta executa `R` medições independentes por configuração canônica e armazena **todas**. A
 função de avaliação devolve uma repetição sorteada por um gerador determinístico, nunca a média.
+Cada repetição já carrega os quatro objetivos, pela definição de medição em `docs/problema.md`,
+seção 2.1.
 
 A média sobre as `R` repetições existe como verdade de referência, usada só na análise.
 

@@ -12,7 +12,7 @@ limites de latência e orçamento entram como objetivo ou como restrição.
 ## Decisão
 
 Quatro objetivos de minimização: erro, custo por mil execuções, latência p95 e instabilidade entre
-repetições. Limites de serviço entram como **restrições duras**, agrupadas em cenários nomeados e
+as sementes de uma medição, como definido em `docs/problema.md`, seção 2.1. Limites de serviço entram como **restrições duras**, agrupadas em cenários nomeados e
 versionados (`realtime`, `batch`, `low_budget`).
 
 ## Consequências
@@ -22,8 +22,9 @@ versionados (`realtime`, `batch`, `low_budget`).
 - Cenários nomeados tornam resultados comparáveis entre artigos sem negociar limiares caso a caso.
 - Tratar latência como restrição e como objetivo ao mesmo tempo é redundante em parte. Aceito de
   forma consciente: o objetivo ordena dentro da região viável, a restrição recorta a região.
-- Instabilidade como objetivo só é mensurável porque a ADR 0001 preserva as repetições. As duas
-  decisões se sustentam mutuamente.
+- Instabilidade e ruído são dispersões distintas: `f4` mede a variação interna de uma medição, e a
+  variação entre repetições é o ruído que a ADR 0001 preserva. Confundi-las na primeira versão deste
+  documento teria levado a coleta a guardar a coisa errada.
 
 ## Alternativas consideradas
 
