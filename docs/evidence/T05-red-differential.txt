@@ -1,0 +1,36 @@
+T05 - evidencia diferencial dos cenarios
+Cada bloco muda uma regra de scenarios.py de cada vez e lista os testes que caem.
+Comando: python -m pytest -q   (210 testes passam com a arvore intacta)
+
+=== viabilidade lida numa repeticao, nao na media
+FAILED tests/test_scenarios.py::test_feasibility_is_judged_against_the_mean_not_against_one_draw
+
+=== limitrofe deixa de ser contado
+FAILED tests/test_scenarios.py::test_a_configuration_that_changes_side_between_repetitions_is_borderline
+
+=== cenario que nao exclui ninguem passa como saudavel
+FAILED tests/test_cli.py::test_a_degenerate_scenario_is_warned_about_and_does_not_stop_the_collection
+FAILED tests/test_scenarios.py::test_a_limit_that_excludes_nothing_is_reported_as_not_binding
+
+=== cenario que exclui todo mundo passa como saudavel
+FAILED tests/test_scenarios.py::test_a_scenario_that_excludes_everything_is_degenerate
+FAILED tests/test_scenarios.py::test_a_degenerate_scenario_says_why_in_words
+FAILED tests/test_scenarios.py::test_raising_is_a_choice_of_the_caller_not_of_the_check
+
+=== limite que nao exclui ninguem conta como ativo
+FAILED tests/test_cli.py::test_a_degenerate_scenario_is_warned_about_and_does_not_stop_the_collection
+FAILED tests/test_scenarios.py::test_a_limit_that_excludes_nothing_is_reported_as_not_binding
+
+=== nome desconhecido vira cenario irrestrito
+FAILED tests/test_scenarios.py::test_an_unknown_scenario_name_is_an_error_not_a_silent_default
+
+=== realtime deixa de limitar a taxa de falha
+FAILED tests/test_scenarios.py::test_every_scenario_limits_the_failure_rate
+
+=== registro de cenarios vira editavel
+FAILED tests/test_scenarios.py::test_the_registry_cannot_be_edited_in_place
+FAILED tests/test_scenarios.py::test_all_three_scenarios_are_checked_at_once_and_keep_their_names
+
+=== realtime deixa de ser mais estrito que batch
+FAILED tests/test_scenarios.py::test_realtime_is_stricter_than_batch_on_latency
+

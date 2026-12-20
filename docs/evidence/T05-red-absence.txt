@@ -1,0 +1,9 @@
+T05 - vermelho inicial: o modulo de cenarios nao existe
+Comando: python -m pytest -q tests/test_scenarios.py
+
+tests\test_scenarios.py:10: in <module>
+    from mollm_bench.problem import Measurement, Scenario, mean_measurement
+E   ImportError: cannot import name 'mean_measurement' from 'mollm_bench.problem' (C:\Users\fariaslrc\Desktop\mollm-bench\src\mollm_bench\problem.py)
+=========================== short test summary info ===========================
+ERROR tests/test_scenarios.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
