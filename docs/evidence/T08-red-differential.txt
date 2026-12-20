@@ -1,0 +1,43 @@
+T08 - evidencia diferencial das metricas
+Cada bloco muda uma regra de metrics.py de cada vez e lista os testes que caem.
+Comando: python -m pytest -q   (181 testes passam com a arvore intacta)
+
+=== dominancia aceita pontos iguais
+FAILED tests/test_metrics.py::test_domination_is_better_or_equal_everywhere_and_better_somewhere
+FAILED tests/test_metrics.py::test_the_nondominated_filter_keeps_the_trade_offs_and_drops_the_rest
+FAILED tests/test_metrics.py::test_duplicates_collapse_into_one_point - asser...
+FAILED tests/test_metrics.py::test_the_hypervolume_of_the_classic_front_is_six
+FAILED tests/test_metrics.py::test_a_single_point_covers_its_own_box - assert...
+FAILED tests/test_metrics.py::test_a_dominated_point_adds_nothing_to_the_hypervolume
+FAILED tests/test_metrics.py::test_the_hypervolume_works_in_three_dimensions
+FAILED tests/test_metrics.py::test_a_better_front_has_the_larger_hypervolume
+FAILED tests/test_metrics.py::test_the_budget_to_target_is_the_first_evaluation_that_reaches_it
+FAILED tests/test_metrics.py::test_the_budget_to_target_counts_from_one - ass...
+FAILED tests/test_metrics.py::test_the_belief_error_is_positive_when_the_algorithm_was_optimistic
+FAILED tests/test_metrics.py::test_the_belief_error_can_be_negative_when_the_draw_was_unlucky
+FAILED tests/test_metrics.py::test_the_shipped_hypervolume_agrees_with_an_independent_implementation[2]
+FAILED tests/test_metrics.py::test_the_shipped_hypervolume_agrees_with_an_independent_implementation[3]
+FAILED tests/test_metrics.py::test_the_shipped_hypervolume_agrees_with_an_independent_implementation[4]
+FAILED tests/test_metrics.py::test_a_point_outside_the_reference_box_contributes_nothing
+
+=== IGD+ vira IGD, contando o excedente
+FAILED tests/test_metrics.py::test_igd_plus_ignores_being_better_than_the_reference
+
+=== fatiamento esquece o ponto corrente
+FAILED tests/test_metrics.py::test_the_hypervolume_of_the_classic_front_is_six
+FAILED tests/test_metrics.py::test_a_dominated_point_adds_nothing_to_the_hypervolume
+FAILED tests/test_metrics.py::test_the_hypervolume_works_in_three_dimensions
+FAILED tests/test_metrics.py::test_the_budget_to_target_is_the_first_evaluation_that_reaches_it
+FAILED tests/test_metrics.py::test_the_shipped_hypervolume_agrees_with_an_independent_implementation[2]
+FAILED tests/test_metrics.py::test_the_shipped_hypervolume_agrees_with_an_independent_implementation[3]
+FAILED tests/test_metrics.py::test_the_shipped_hypervolume_agrees_with_an_independent_implementation[4]
+
+=== ponto pior que a referencia contribui
+FAILED tests/test_metrics.py::test_a_point_outside_the_reference_box_contributes_nothing
+
+=== alvo nunca atingido reportado como atingido
+FAILED tests/test_metrics.py::test_a_target_never_reached_is_reported_as_missing
+
+=== erro de crenca perde o sinal
+FAILED tests/test_metrics.py::test_the_belief_error_can_be_negative_when_the_draw_was_unlucky
+
