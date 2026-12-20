@@ -148,9 +148,24 @@ class TabularProblem:
         return self._scenario
 
     @property
+    def space(self) -> SearchSpace:
+        """The space the records were measured against; the only spelling of a point that matches."""
+        return self._space
+
+    @property
     def evaluations(self) -> int:
         """Budget spent so far, counted in evaluations, which is the unit the study reports."""
         return self._evaluations
+
+    def catalogue(self) -> tuple[dict[str, Any], ...]:
+        """Every configuration the suite measured, in a fixed order.
+
+        The search happens over this set. The suite does not interpolate (ADR 0003), so an
+        algorithm that sampled the declared space freely would spend its budget on points that
+        were never measured. Order is the order of collection, so a run is reproducible.
+        """
+        names = [parameter.name for parameter in self._space.parameters]
+        return tuple(dict(zip(names, key)) for key in self._records)
 
     def repetitions(self, config: Mapping[str, Any]) -> tuple[Measurement, ...]:
         key = self._space.canonical_key(config)

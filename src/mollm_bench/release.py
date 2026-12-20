@@ -26,7 +26,7 @@ SCHEMA_VERSION = 2
 MANIFEST_NAME = "manifest.json"
 RECORDS_NAME = "records.jsonl"
 
-_INACTIVE_TOKEN = "__inactive__"
+INACTIVE_TOKEN = "__inactive__"
 
 
 class IncompatibleRelease(ValueError):
@@ -105,7 +105,7 @@ def append_record(
 
     line = json.dumps(
         {
-            "config": {name: _encode(value) for name, value in dict(config).items()},
+            "config": {name: encode_value(value) for name, value in dict(config).items()},
             "measurements": [asdict(measurement) for measurement in measurements],
         },
         sort_keys=True,
@@ -166,7 +166,7 @@ def _iter_records(path: Path, space: SearchSpace) -> Iterable[tuple[dict, list[M
                 continue
             try:
                 stored = json.loads(line)
-                config = {name: _decode(value) for name, value in stored["config"].items()}
+                config = {name: decode_value(value) for name, value in stored["config"].items()}
                 measurements = [Measurement(**values) for values in stored["measurements"]]
             except (KeyError, TypeError, ValueError) as error:
                 raise IncompatibleRelease(
@@ -175,9 +175,11 @@ def _iter_records(path: Path, space: SearchSpace) -> Iterable[tuple[dict, list[M
             yield config, measurements
 
 
-def _encode(value: Any) -> Any:
-    return _INACTIVE_TOKEN if value is InactiveValue else value
+def encode_value(value: Any) -> Any:
+    """JSON spelling of one stored value; the inactive marker has no JSON of its own."""
+    return INACTIVE_TOKEN if value is InactiveValue else value
 
 
-def _decode(value: Any) -> Any:
-    return InactiveValue if value == _INACTIVE_TOKEN else value
+def decode_value(value: Any) -> Any:
+    """The inverse of :func:`encode_value`."""
+    return InactiveValue if value == INACTIVE_TOKEN else value
