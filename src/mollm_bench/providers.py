@@ -31,6 +31,14 @@ class ProviderError(RuntimeError):
     """A call that failed in a way a retry might fix, or a reply that cannot be read."""
 
 
+class RateLimited(ProviderError):
+    """The provider refused for quota, not for content.
+
+    Worth waiting out, and worth waiting longer than an ordinary hiccup: a free tier answers a
+    429 on a clock, not on a retry.
+    """
+
+
 class MissingCredential(RuntimeError):
     """The environment variable holding the key is not set."""
 
@@ -70,6 +78,8 @@ def _urllib_transport(
         with urllib.request.urlopen(request, timeout=timeout) as response:
             return json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as error:
+        if error.code == 429:
+            raise RateLimited("provider answered 429: quota or pace exceeded") from error
         raise ProviderError(f"provider answered {error.code}") from error
     except urllib.error.URLError as error:
         raise ProviderError(f"provider unreachable: {error.reason}") from error
@@ -86,6 +96,7 @@ class HTTPGenerator:
         pricing: Pricing,
         transport: Callable[..., dict] | None = None,
         timeout: float = 60.0,
+        send_seed: bool = True,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.model = model
@@ -93,6 +104,7 @@ class HTTPGenerator:
         self.pricing = pricing
         self._transport = transport or _urllib_transport
         self._timeout = timeout
+        self._send_seed = send_seed
 
     def __repr__(self) -> str:
         """Names the variable that holds the credential, never its value."""
@@ -108,12 +120,16 @@ class HTTPGenerator:
                 f"environment variable {self.api_key_env} is not set; export it before collecting"
             )
 
-        payload = {
+        payload: dict[str, Any] = {
             "model": self.model,
             "messages": [{"role": "user", "content": prompt}],
             "temperature": temperature,
-            "seed": seed,
         }
+        if self._send_seed:
+            # Not every endpoint accepts it, and one that rejects an unknown field would fail
+            # every call. Leaving it out costs reproducibility of the provider's own sampling,
+            # which the suite then records as noise rather than as a controlled variable.
+            payload["seed"] = seed
         started = time.perf_counter()
         response = self._transport(
             f"{self.base_url}/chat/completions",
@@ -194,14 +210,49 @@ class BudgetCap:
         return attempt
 
 
+class RateLimiter:
+    """Keeps calls under a pace, by waiting instead of being refused.
+
+    A free tier answers a 429 on a clock. Waiting before the call is cheaper than discovering the
+    limit after it, and it keeps a long collection from turning every attempt into a failure.
+    """
+
+    def __init__(
+        self,
+        generator: Any,
+        per_minute: float,
+        clock: Callable[[], float] = time.monotonic,
+        sleeper: Callable[[float], None] = time.sleep,
+    ) -> None:
+        if per_minute <= 0:
+            raise ValueError(f"per_minute must be positive, got {per_minute!r}")
+        self._generator = generator
+        self._interval = 60.0 / float(per_minute)
+        self._clock = clock
+        self._sleeper = sleeper
+        self._next_allowed: float | None = None
+
+    def generate(self, prompt: str, temperature: float, seed: int) -> Attempt:
+        now = self._clock()
+        if self._next_allowed is not None and now < self._next_allowed:
+            self._sleeper(self._next_allowed - now)
+        self._next_allowed = self._clock() + self._interval
+        return self._generator.generate(prompt, temperature, seed)
+
+
 class Retrying:
-    """Retries transient provider errors with a doubling wait, then reports a failed attempt."""
+    """Retries transient provider errors with a doubling wait, then reports a failed attempt.
+
+    A rate limit waits a fixed, longer time instead, because doubling from one second does not
+    outlast a quota window.
+    """
 
     def __init__(
         self,
         generator: Any,
         attempts: int = 3,
         base_wait_s: float = 1.0,
+        rate_limit_wait_s: float = 30.0,
         sleeper: Callable[[float], None] = time.sleep,
     ) -> None:
         if attempts < 1:
@@ -209,6 +260,7 @@ class Retrying:
         self._generator = generator
         self._attempts = attempts
         self._base_wait = base_wait_s
+        self._rate_limit_wait = rate_limit_wait_s
         self._sleeper = sleeper
 
     def generate(self, prompt: str, temperature: float, seed: int) -> Attempt:
@@ -220,10 +272,13 @@ class Retrying:
             # BudgetExhausted is deliberately not a ProviderError, so it passes through here
             # untouched. The hierarchy is what keeps a stop signal out of the retry path; the test
             # `test_an_exhausted_budget_is_never_retried` is what keeps the hierarchy honest.
-            except ProviderError:
+            except ProviderError as error:
                 if attempt_number == self._attempts:
                     return Attempt(
                         output=None, cost_usd=cost, latency_s=latency, failed=True
                     )
-                self._sleeper(self._base_wait * 2 ** (attempt_number - 1))
+                if isinstance(error, RateLimited):
+                    self._sleeper(self._rate_limit_wait)
+                else:
+                    self._sleeper(self._base_wait * 2 ** (attempt_number - 1))
         raise AssertionError("unreachable")
