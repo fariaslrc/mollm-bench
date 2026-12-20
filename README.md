@@ -17,8 +17,15 @@ a primeira comunidade, e uma frente de Pareto defensável para a segunda.
 
 ## Estado
 
-Fase 0, fundação. O espaço de busca e o problema tabular estão definidos e testados contra uma
-fixture; nenhuma medição real foi coletada ainda. O que cada alegação sustenta está rotulado em
+Fase 0, fundação. O espaço de busca, o problema tabular e o arcabouço de coleta estão definidos e
+testados contra executores offline. **Nenhuma medição real foi coletada ainda**: rodar a coleta
+contra um provedor gasta dinheiro e é decisão de quem roda.
+
+Para ver o pipeline inteiro funcionando, sem rede e sem custo:
+
+```
+python examples/offline_collection.py
+``` O que cada alegação sustenta está rotulado em
 [`docs/protocolo.md`](docs/protocolo.md).
 
 ## Documentos
@@ -27,6 +34,7 @@ fixture; nenhuma medição real foi coletada ainda. O que cada alegação susten
 | --- | --- |
 | [docs/problema.md](docs/problema.md) | Formalização: espaço de busca, objetivos, restrições, modelo de ruído |
 | [docs/protocolo.md](docs/protocolo.md) | Protocolo experimental: baselines, métricas, testes estatísticos |
+| [docs/coleta.md](docs/coleta.md) | Contrato da coleta: medição, formato de release, o que fica com quem roda |
 | [WORKPLAN.md](WORKPLAN.md) | Tarefas, caminho até a submissão e periódicos alvo |
 | [docs/adr/](docs/adr/) | As decisões estruturais e o que as sustenta |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Como contribuir e o que o portão verifica |

@@ -1,0 +1,23 @@
+=== falha descartada em vez de pontuar zero
+FAILED tests/test_collect.py::test_a_failed_attempt_scores_zero_and_enters_the_failure_rate
+
+=== p95 por truncamento em vez de posto mais proximo
+FAILED tests/test_collect.py::test_measure_recovers_the_numbers_derived_by_hand
+FAILED tests/test_collect.py::test_the_percentile_is_the_nearest_rank_and_is_documented_as_such
+
+=== desvio com uma semente deixa de ser zero
+
+=== leitor aceita qualquer versao de esquema
+FAILED tests/test_release.py::test_a_release_from_an_unknown_schema_is_refused
+
+=== leitor aceita release de outro espaco
+FAILED tests/test_release.py::test_a_release_measured_against_another_space_is_refused
+
+=== manifesto sem precos aceito
+FAILED tests/test_release.py::test_a_manifest_without_its_prices_is_refused
+
+NOTA sobre "desvio com uma semente deixa de ser zero": a mutacao nao produziu falha porque ela
+preserva o comportamento. O desvio populacional de um unico valor e zero por definicao, entao a
+guarda `len(values) < 2` e um atalho de leitura, nao uma decisao. O teste correspondente documenta
+um fato matematico, e nao uma escolha de projeto; registrado aqui para nao ser contado como
+evidencia diferencial.

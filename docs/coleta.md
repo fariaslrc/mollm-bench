@@ -1,0 +1,73 @@
+# Coleta
+
+Este documento é o contrato da coleta: o que o código garante, e o que continua sendo decisão de
+quem roda.
+
+Rótulo de evidência: o arcabouço está **PROVADO** contra um executor offline com números derivados
+à mão (`tests/test_collect.py`). Custo real, tempo real e dificuldade real da suíte estão **NÃO
+MEDIDOS**, porque nenhuma coleta contra provedor foi executada.
+
+## As três peças
+
+| Peça | Responsabilidade |
+| --- | --- |
+| `Task` | os itens e a regra de pontuação em [0, 1] |
+| `Runner` | executar uma configuração em um item, sob uma semente; o único lugar que fala com um provedor |
+| `measure` | reduzir uma passada completa aos quatro objetivos |
+
+A separação existe para que todo o arcabouço seja testável offline, com `ScriptedRunner`, sem uma
+chamada de rede nem um centavo gasto.
+
+## Como os objetivos saem de uma medição
+
+Para `k` sementes e `n` itens, a medição faz `k × n` tentativas.
+
+- **erro:** um menos a qualidade média entre as sementes.
+- **instabilidade:** desvio padrão populacional da qualidade por semente. Com uma só semente é
+  zero, porque nada sobre variação foi observado.
+- **custo por mil:** custo médio por tentativa, escalado para mil execuções.
+- **latência p95:** percentil por posto mais próximo sobre todas as tentativas. A convenção está
+  fixada no código e documentada, para que nenhuma análise precise adivinhá-la.
+- **taxa de falha:** fração de tentativas que falharam. Uma falha pontua zero, e continua contando
+  no custo e na latência, porque custou dinheiro e levou tempo.
+
+## Antes de gastar
+
+```python
+from mollm_bench.collect import estimate_cost
+
+estimate_cost(configurations=200, items=100, seeds=3, repetitions=5, cost_per_attempt=0.002)
+```
+
+A estimativa é grosseira de propósito. Ela serve para abortar uma coleta por ordem de grandeza, não
+para prever a fatura ao centavo.
+
+## O release
+
+Um diretório com `manifest.json` e `records.jsonl`. O manifesto congela versão do esquema, versão
+do espaço, tarefa, sementes, modelos, **preços do dia** e data. Os registros são acrescentados ao
+fim, uma linha por configuração, o que torna a coleta retomável e o arquivo auditável.
+
+```python
+from mollm_bench.release import already_collected, append_record, load_release, write_manifest
+```
+
+`already_collected` devolve as chaves canônicas já presentes, e é assim que uma coleta interrompida
+retoma sem pagar de novo. `load_release` recusa, com `IncompatibleRelease`, um release de esquema
+desconhecido ou medido contra outra versão do espaço de busca.
+
+## O que continua sendo decisão de quem roda
+
+1. **Quais modelos.** O arcabouço não escolhe; o manifesto registra.
+2. **Quantas sementes e quantas repetições.** O protocolo sugere, o orçamento decide.
+3. **Chaves de API e gasto.** Ficam com quem roda a coleta. O repositório não guarda credencial e
+   não executa coleta por conta própria.
+
+## Exemplo completo, offline
+
+`examples/offline_collection.py` coleta uma tarefa de brinquedo de ponta a ponta, escreve um
+release e o carrega de volta como problema. Roda em menos de um segundo e não chama ninguém:
+
+```
+python examples/offline_collection.py
+```
