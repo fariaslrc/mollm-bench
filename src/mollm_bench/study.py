@@ -1,0 +1,335 @@
+"""Running a study: an enforced budget, a hidden truth, and a seed that reproduces everything.
+
+This is where RQ2 becomes measurable. An algorithm sees an :class:`Oracle`: a counted, noisy view
+of the measured set, with no way to reach the reference mean. It reports the configurations it
+believes in, and the runner reads those same configurations twice, once as the algorithm saw them
+and once against the reference truth. The gap between the two fronts is the belief error.
+
+Nothing here imports a solver. Third-party baselines enter as adapters that satisfy
+:class:`Algorithm`, behind an optional extra, so the package itself keeps no runtime dependency
+and an offline gate stays offline.
+
+The reasoning is in ``docs/adr/0012-execucao-do-estudo.md``.
+"""
+
+from __future__ import annotations
+
+import json
+import random
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Iterable, Mapping, Protocol, Sequence
+
+from mollm_bench.metrics import hypervolume, nondominated
+from mollm_bench.problem import Evaluation, TabularProblem
+from mollm_bench.release import decode_value, encode_value
+
+ALGORITHM_STREAM_OFFSET = 10_000_019
+"""Distance between the seed of the noise and the seed an algorithm samples from.
+
+Two streams, one seed. The draws an algorithm receives depend only on the order of its
+evaluations, so two algorithms on the same seed meet the same noise: common random numbers, which
+is what makes a paired comparison between them legitimate.
+"""
+
+
+class BudgetSpent(RuntimeError):
+    """Raised when an algorithm asks for one evaluation more than it was given.
+
+    The budget is enforced rather than trusted. An algorithm that overspends would be compared
+    against others on a different budget, and no table would show it.
+    """
+
+
+@dataclass(frozen=True)
+class Observation:
+    """One draw: what the algorithm asked for and what it got back."""
+
+    key: tuple[Any, ...]
+    objectives: tuple[float, float, float, float]
+    constraints: tuple[float, float, float]
+
+    @property
+    def feasible(self) -> bool:
+        return sum(self.constraints) == 0
+
+
+class Algorithm(Protocol):
+    """What a baseline or a proposed method has to be.
+
+    ``search`` spends the oracle and returns the configurations it believes in. Every one of them
+    must have been evaluated: believing is not free, or an algorithm would believe in the whole
+    catalogue at no cost.
+    """
+
+    name: str
+    version: str
+
+    def search(self, oracle: "Oracle") -> Sequence[Mapping[str, Any]]:
+        ...
+
+
+class Oracle:
+    """The only thing an algorithm may touch.
+
+    It counts, it refuses past the budget, it draws noisy repetitions, and it has no path to the
+    reference mean. The absence is the design: an algorithm that could read the truth would answer
+    RQ2 by assuming its conclusion.
+    """
+
+    def __init__(
+        self,
+        problem: TabularProblem,
+        budget: int,
+        rng: random.Random,
+        algorithm_rng: random.Random | None = None,
+    ) -> None:
+        if budget < 1:
+            raise ValueError(f"a run needs at least one evaluation, got {budget!r}")
+        self._problem = problem
+        self._budget = int(budget)
+        self._rng = rng
+        self._history: list[Observation] = []
+        self._candidates = problem.catalogue()
+        self.rng = algorithm_rng if algorithm_rng is not None else random.Random(rng.random())
+
+    @property
+    def candidates(self) -> tuple[dict[str, Any], ...]:
+        """The measured set. Searching outside it would spend budget on points that do not exist."""
+        return self._candidates
+
+    @property
+    def budget(self) -> int:
+        return self._budget
+
+    @property
+    def spent(self) -> int:
+        return len(self._history)
+
+    @property
+    def remaining(self) -> int:
+        return self._budget - self.spent
+
+    @property
+    def history(self) -> tuple[Observation, ...]:
+        return tuple(self._history)
+
+    def evaluate(self, config: Mapping[str, Any]) -> Evaluation:
+        """One noisy draw of one measured configuration, charged to the budget."""
+        if self.remaining <= 0:
+            raise BudgetSpent(f"the budget of {self._budget} evaluations is spent")
+        evaluation = self._problem.evaluate(config, self._rng)
+        self._history.append(
+            Observation(
+                key=self._problem.space.canonical_key(config),
+                objectives=evaluation.objectives,
+                constraints=evaluation.constraints,
+            )
+        )
+        return evaluation
+
+
+@dataclass(frozen=True)
+class RunResult:
+    """One algorithm, one scenario, one seed: everything needed to redo and to analyse it."""
+
+    algorithm: str
+    version: str
+    scenario: str
+    seed: int
+    budget: int
+    evaluations: int
+    believed: tuple[tuple[float, ...], ...]
+    truth: tuple[tuple[float, ...], ...]
+    feasible_believed: int
+    infeasible_believed: int
+    history: tuple[Observation, ...]
+
+    def belief_error(self, reference: Sequence[float]) -> float:
+        """Believed hypervolume minus true hypervolume. Positive is optimism."""
+        return hypervolume(self.believed, reference) - hypervolume(self.truth, reference)
+
+
+def run(
+    algorithm: Algorithm, problem: TabularProblem, budget: int, seed: int
+) -> RunResult:
+    """Run one algorithm once and read its answer twice, as it saw it and as it is."""
+    oracle = Oracle(
+        problem,
+        budget=budget,
+        rng=random.Random(seed),
+        algorithm_rng=random.Random(seed + ALGORITHM_STREAM_OFFSET),
+    )
+    believed_configs = list(algorithm.search(oracle))
+
+    seen: dict[tuple[Any, ...], list[Observation]] = {}
+    for observed in oracle.history:
+        seen.setdefault(observed.key, []).append(observed)
+
+    believed_points: list[tuple[float, ...]] = []
+    truth_points: list[tuple[float, ...]] = []
+    infeasible = 0
+    for config in believed_configs:
+        key = problem.space.canonical_key(config)
+        draws = seen.get(key)
+        if not draws:
+            raise ValueError(
+                "the algorithm believes in a configuration it never evaluated; "
+                "believing costs budget"
+            )
+        belief = _believed(draws)
+        if sum(belief.constraints) > 0:
+            infeasible += 1
+            continue
+        reference = problem.reference(config)
+        believed_points.append(belief.objectives)
+        if sum(reference.constraints) == 0:
+            truth_points.append(reference.objectives)
+
+    return RunResult(
+        algorithm=algorithm.name,
+        version=algorithm.version,
+        scenario=problem.scenario.name,
+        seed=int(seed),
+        budget=int(budget),
+        evaluations=oracle.spent,
+        believed=tuple(nondominated(believed_points)),
+        truth=tuple(nondominated(truth_points)),
+        feasible_believed=len(believed_points),
+        infeasible_believed=infeasible,
+        history=oracle.history,
+    )
+
+
+def _believed(draws: Sequence[Observation]) -> Observation:
+    """What the algorithm knows about one configuration: the mean of its own draws.
+
+    Not the last draw, and not the best: an algorithm that spends budget re-evaluating a point
+    knows it better, and the belief has to reward that or noise-aware search would be invisible.
+    """
+    width = len(draws[0].objectives)
+    objectives = tuple(
+        sum(draw.objectives[index] for draw in draws) / len(draws) for index in range(width)
+    )
+    constraints = tuple(
+        sum(draw.constraints[index] for draw in draws) / len(draws) for index in range(3)
+    )
+    return Observation(key=draws[0].key, objectives=objectives, constraints=constraints)
+
+
+def run_study(
+    algorithms: Sequence[Algorithm],
+    problems: Mapping[str, TabularProblem],
+    budget: int,
+    seeds: Sequence[int],
+) -> tuple[RunResult, ...]:
+    """Every algorithm, on every scenario, on every seed, in a fixed order."""
+    results = []
+    for scenario in sorted(problems):
+        for algorithm in algorithms:
+            for seed in seeds:
+                results.append(run(algorithm, problems[scenario], budget=budget, seed=seed))
+    return tuple(results)
+
+
+class RandomSearch:
+    """Uniform sampling of the measured set until the budget is gone.
+
+    The reference every method has to beat. A proposal that does not is not a contribution.
+    """
+
+    name = "random_search"
+    version = "1"
+
+    def search(self, oracle: Oracle) -> Sequence[Mapping[str, Any]]:
+        chosen: list[Mapping[str, Any]] = []
+        while oracle.remaining > 0:
+            config = oracle.rng.choice(oracle.candidates)
+            oracle.evaluate(config)
+            chosen.append(config)
+        return chosen
+
+
+class ReducedGrid:
+    """A deterministic sweep of the measured set, in collection order, with no repetition.
+
+    It answers a question random search cannot: how much of the result is the budget alone.
+    """
+
+    name = "reduced_grid"
+    version = "1"
+
+    def search(self, oracle: Oracle) -> Sequence[Mapping[str, Any]]:
+        chosen: list[Mapping[str, Any]] = []
+        for config in oracle.candidates:
+            if oracle.remaining <= 0:
+                break
+            oracle.evaluate(config)
+            chosen.append(config)
+        return chosen
+
+
+def write_results(path: Path, results: Iterable[RunResult]) -> None:
+    """One JSON object a line, so a run can be appended and a reviewer can read it."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as handle:
+        for result in results:
+            handle.write(json.dumps(_as_record(result), sort_keys=True) + "\n")
+
+
+def read_results(path: Path) -> tuple[RunResult, ...]:
+    """Read back exactly what :func:`write_results` wrote."""
+    results = []
+    with Path(path).open(encoding="utf-8") as handle:
+        for line in handle:
+            line = line.strip()
+            if line:
+                results.append(_from_record(json.loads(line)))
+    return tuple(results)
+
+
+def _as_record(result: RunResult) -> dict[str, Any]:
+    return {
+        "algorithm": result.algorithm,
+        "version": result.version,
+        "scenario": result.scenario,
+        "seed": result.seed,
+        "budget": result.budget,
+        "evaluations": result.evaluations,
+        "believed": [list(point) for point in result.believed],
+        "truth": [list(point) for point in result.truth],
+        "feasible_believed": result.feasible_believed,
+        "infeasible_believed": result.infeasible_believed,
+        "history": [
+            {
+                "key": [encode_value(value) for value in observed.key],
+                "objectives": list(observed.objectives),
+                "constraints": list(observed.constraints),
+            }
+            for observed in result.history
+        ],
+    }
+
+
+def _from_record(record: Mapping[str, Any]) -> RunResult:
+    return RunResult(
+        algorithm=record["algorithm"],
+        version=record["version"],
+        scenario=record["scenario"],
+        seed=record["seed"],
+        budget=record["budget"],
+        evaluations=record["evaluations"],
+        believed=tuple(tuple(point) for point in record["believed"]),
+        truth=tuple(tuple(point) for point in record["truth"]),
+        feasible_believed=record["feasible_believed"],
+        infeasible_believed=record["infeasible_believed"],
+        history=tuple(
+            Observation(
+                key=tuple(decode_value(value) for value in observed["key"]),
+                objectives=tuple(observed["objectives"]),
+                constraints=tuple(observed["constraints"]),
+            )
+            for observed in record["history"]
+        ),
+    )
