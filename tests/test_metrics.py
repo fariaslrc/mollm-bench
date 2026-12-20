@@ -1,0 +1,194 @@
+"""Tests for the metrics, each against a value derived by hand.
+
+"Looks reasonable" is not a test for a metric. Every number below was computed on paper first, and
+the comment says how.
+"""
+
+import pytest
+
+from mollm_bench.metrics import (
+    belief_error,
+    budget_to_target,
+    dominates,
+    hypervolume,
+    igd_plus,
+    nadir,
+    nondominated,
+)
+
+# The classic two-objective front, with reference point (4, 4).
+FRONT = ((1.0, 3.0), (2.0, 2.0), (3.0, 1.0))
+REFERENCE = (4.0, 4.0)
+
+
+def test_domination_is_better_or_equal_everywhere_and_better_somewhere():
+    assert dominates((1.0, 1.0), (2.0, 2.0))
+    assert dominates((1.0, 2.0), (1.0, 3.0))
+    assert not dominates((1.0, 3.0), (3.0, 1.0)), "a trade-off dominates nothing"
+    assert not dominates((1.0, 1.0), (1.0, 1.0)), "an equal point does not dominate"
+
+
+def test_the_nondominated_filter_keeps_the_trade_offs_and_drops_the_rest():
+    points = FRONT + ((2.5, 2.5), (3.0, 3.0))
+
+    assert set(nondominated(points)) == set(FRONT)
+
+
+def test_duplicates_collapse_into_one_point():
+    assert nondominated(((1.0, 1.0), (1.0, 1.0))) == ((1.0, 1.0),)
+
+
+def test_the_hypervolume_of_the_classic_front_is_six():
+    """By inclusion and exclusion: 3 + 4 + 3 - 2 - 1 - 2 + 1 = 6."""
+    assert hypervolume(FRONT, REFERENCE) == pytest.approx(6.0)
+
+
+def test_a_single_point_covers_its_own_box():
+    assert hypervolume(((2.0, 2.0),), REFERENCE) == pytest.approx(4.0)
+
+
+def test_an_empty_front_covers_nothing():
+    assert hypervolume((), REFERENCE) == 0.0
+
+
+def test_a_point_outside_the_reference_contributes_nothing():
+    assert hypervolume(((5.0, 5.0),), REFERENCE) == 0.0
+
+
+def test_a_dominated_point_adds_nothing_to_the_hypervolume():
+    assert hypervolume(FRONT + ((3.0, 3.0),), REFERENCE) == pytest.approx(6.0)
+
+
+def test_the_hypervolume_works_in_three_dimensions():
+    """One box of 1 x 1 x 1 plus a disjoint box of 1 x 1 x 1 inside the unit cube reference."""
+    points = ((0.0, 1.0, 1.0), (1.0, 0.0, 1.0))
+
+    assert hypervolume(points, (2.0, 2.0, 2.0)) == pytest.approx(3.0)
+
+
+def test_a_better_front_has_the_larger_hypervolume():
+    better = tuple((a - 0.5, b - 0.5) for a, b in FRONT)
+
+    assert hypervolume(better, REFERENCE) > hypervolume(FRONT, REFERENCE)
+
+
+def test_igd_plus_is_zero_when_the_front_reaches_every_reference_point():
+    assert igd_plus(FRONT, FRONT) == pytest.approx(0.0)
+
+
+def test_igd_plus_ignores_being_better_than_the_reference():
+    """The plus in IGD+ means only the shortfall counts, never the surplus."""
+    better = ((0.0, 0.0),)
+
+    assert igd_plus(better, ((1.0, 1.0),)) == pytest.approx(0.0)
+
+
+def test_igd_plus_measures_the_shortfall_by_hand():
+    """One reference point at (1, 1), one front point at (2, 2): the gap is sqrt(2)."""
+    assert igd_plus(((2.0, 2.0),), ((1.0, 1.0),)) == pytest.approx(2**0.5)
+
+
+def test_igd_plus_averages_over_the_reference_set():
+    """Gaps of 1 and 0 over two reference points average to 0.5."""
+    front = ((1.0, 2.0),)
+    reference_set = ((1.0, 1.0), (1.0, 2.0))
+
+    assert igd_plus(front, reference_set) == pytest.approx(0.5)
+
+
+def test_igd_plus_needs_a_reference_set():
+    with pytest.raises(ValueError, match="reference"):
+        igd_plus(FRONT, ())
+
+
+def test_the_nadir_is_the_worst_value_seen_on_each_objective():
+    assert nadir(FRONT) == (3.0, 3.0)
+
+
+def test_the_budget_to_target_is_the_first_evaluation_that_reaches_it():
+    """The third evaluation completes the front and takes the hypervolume to 6."""
+    history = [(3.0, 1.0), (1.0, 3.0), (2.0, 2.0)]
+
+    assert budget_to_target(history, target=6.0, reference=REFERENCE) == 3
+
+
+def test_the_budget_to_target_counts_from_one():
+    assert budget_to_target([(1.0, 1.0)], target=9.0, reference=REFERENCE) == 1
+
+
+def test_a_target_never_reached_is_reported_as_missing():
+    history = [(3.0, 3.0)]
+
+    assert budget_to_target(history, target=6.0, reference=REFERENCE) is None
+
+
+def test_the_belief_error_is_positive_when_the_algorithm_was_optimistic():
+    """Believed (1, 1) but truly (2, 2): believed hypervolume 9, true 4, optimism 5."""
+    believed = ((1.0, 1.0),)
+    truth = ((2.0, 2.0),)
+
+    assert belief_error(believed, truth, REFERENCE) == pytest.approx(5.0)
+
+
+def test_the_belief_error_is_zero_when_the_noise_did_not_mislead():
+    assert belief_error(FRONT, FRONT, REFERENCE) == pytest.approx(0.0)
+
+
+def test_the_belief_error_can_be_negative_when_the_draw_was_unlucky():
+    believed = ((3.0, 3.0),)
+    truth = ((2.0, 2.0),)
+
+    assert belief_error(believed, truth, REFERENCE) < 0
+
+
+def test_the_belief_error_needs_the_two_sides_to_match():
+    with pytest.raises(ValueError, match="same"):
+        belief_error(FRONT, ((1.0, 1.0),), REFERENCE)
+
+
+def test_points_of_different_width_are_refused():
+    with pytest.raises(ValueError, match="objectives"):
+        hypervolume(((1.0, 2.0), (1.0, 2.0, 3.0)), REFERENCE)
+
+
+def _inclusion_exclusion(points, reference):
+    """An independent, obviously-correct hypervolume: slow, exponential, and not the one shipped."""
+    from itertools import combinations
+
+    inside = [p for p in points if all(a < b for a, b in zip(p, reference))]
+    total = 0.0
+    for size in range(1, len(inside) + 1):
+        for combination in combinations(inside, size):
+            corner = [max(p[i] for p in combination) for i in range(len(reference))]
+            volume = 1.0
+            for index, value in enumerate(corner):
+                volume *= max(0.0, reference[index] - value)
+            total += volume * (-1) ** (size + 1)
+    return total
+
+
+@pytest.mark.parametrize("objectives", [2, 3, 4])
+def test_the_shipped_hypervolume_agrees_with_an_independent_implementation(objectives):
+    """Slicing is fast but subtle; inclusion and exclusion is slow but obvious. They must agree."""
+    import random
+
+    rng = random.Random(20261220 + objectives)
+    reference = tuple(1.0 for _ in range(objectives))
+
+    for _ in range(25):
+        points = tuple(
+            tuple(round(rng.random(), 3) for _ in range(objectives))
+            for _ in range(rng.randint(1, 7))
+        )
+        assert hypervolume(points, reference) == pytest.approx(
+            _inclusion_exclusion(points, reference), abs=1e-9
+        )
+
+
+def test_a_point_outside_the_reference_box_contributes_nothing():
+    """A point worse than the reference on one objective is as good as absent."""
+    reference = (4.0, 4.0)
+    inside = ((1.0, 1.0),)
+    with_outsider = ((1.0, 1.0), (5.0, 0.5))
+    assert hypervolume(inside, reference) == 9.0
+    assert hypervolume(with_outsider, reference) == hypervolume(inside, reference)
