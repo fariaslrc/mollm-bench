@@ -1,0 +1,173 @@
+"""Tests for the collection command: the estimate, the confirmation, the resume, the ceiling."""
+
+import json
+
+import pytest
+
+from mollm_bench.cli import Plan, main, pilot_configurations, run_collection
+from mollm_bench.providers import BudgetExhausted
+from mollm_bench.space import SEARCH_SPACE_V1
+from mollm_bench.task import Attempt
+from tests.test_hotpotqa import RECORD
+
+
+class AlwaysAnswers:
+    """Stands in for a provider: always answers, always costs the same."""
+
+    def __init__(self, cost_usd=0.001):
+        self.calls = 0
+        self._cost = cost_usd
+
+    def generate(self, prompt, temperature, seed):
+        self.calls += 1
+        return Attempt(output="Answer: Arthur's Magazine", cost_usd=self._cost, latency_s=0.1)
+
+
+def build_plan(tmp_path, **overrides):
+    dataset = tmp_path / "hotpot.json"
+    dataset.write_text(json.dumps([dict(RECORD, _id=f"q{n}") for n in range(4)]), encoding="utf-8")
+    fields = dict(
+        dataset=dataset,
+        release=tmp_path / "release",
+        models=("model-a-small", "model-a-medium"),
+        prices={"model-a-small": (0.0005, 0.0015), "model-a-medium": (0.003, 0.015)},
+        items=2,
+        seeds=(1, 2),
+        repetitions=2,
+        budget_usd=10.0,
+        base_url="https://provider.example/v1",
+        api_key_env="MOLLM_TEST_KEY",
+        metric="em",
+        item_seed=7,
+    )
+    fields.update(overrides)
+    return Plan(**fields)
+
+
+def test_the_pilot_grid_is_small_and_has_no_repeated_point():
+    configs = pilot_configurations(("model-a-small", "model-a-medium", "model-a-large"))
+
+    keys = {SEARCH_SPACE_V1.canonical_key(config) for config in configs}
+    assert len(configs) == 12
+    assert len(keys) == 12, "two configurations must not collapse to the same measured point"
+
+
+def test_the_grid_covers_both_sides_of_the_retrieval_switch():
+    configs = pilot_configurations(("model-a-small",))
+
+    assert {config["retriever"] for config in configs} == {"none", "bm25"}
+
+
+def test_a_dry_run_spends_nothing_and_writes_nothing(tmp_path):
+    plan = build_plan(tmp_path)
+    provider = AlwaysAnswers()
+
+    summary = run_collection(plan, generator_for=lambda model: provider, confirmed=False)
+
+    assert provider.calls == 0
+    assert not (plan.release / "records.jsonl").exists()
+    assert summary.attempts_planned > 0
+    assert summary.configurations_collected == 0
+
+
+def test_a_confirmed_run_collects_every_configuration_once(tmp_path):
+    plan = build_plan(tmp_path, models=("model-a-small",))
+    provider = AlwaysAnswers()
+
+    summary = run_collection(plan, generator_for=lambda model: provider, confirmed=True)
+
+    assert summary.configurations_collected == 4, "one model, four points of the grid"
+    assert provider.calls == 4 * 2 * 2 * 2, "points x repetitions x seeds x items"
+    assert (plan.release / "manifest.json").exists()
+
+
+def test_a_second_run_resumes_and_pays_for_nothing_already_measured(tmp_path):
+    plan = build_plan(tmp_path, models=("model-a-small",))
+    first = AlwaysAnswers()
+    run_collection(plan, generator_for=lambda model: first, confirmed=True)
+
+    second = AlwaysAnswers()
+    summary = run_collection(plan, generator_for=lambda model: second, confirmed=True)
+
+    assert second.calls == 0
+    assert summary.configurations_collected == 0
+    assert summary.configurations_skipped == 4
+
+
+def test_the_manifest_freezes_the_prices_of_the_plan(tmp_path):
+    plan = build_plan(tmp_path, models=("model-a-small",))
+
+    run_collection(plan, generator_for=lambda model: AlwaysAnswers(), confirmed=True)
+
+    manifest = json.loads((plan.release / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["prices_usd"]["model-a-small"] == pytest.approx(0.0005)
+    assert manifest["task"].startswith("hotpotqa")
+
+
+def test_an_exhausted_budget_stops_the_collection_and_keeps_what_was_paid_for(tmp_path):
+    """The ceiling ends the run cleanly; configurations already written stay written."""
+    # One configuration costs 8 attempts: 2 repetitions x 2 seeds x 2 items.
+    plan = build_plan(tmp_path, models=("model-a-small",), budget_usd=0.15)
+    provider = AlwaysAnswers(cost_usd=0.01)
+
+    summary = run_collection(plan, generator_for=lambda model: provider, confirmed=True)
+
+    assert summary.stopped_by_budget
+    assert summary.configurations_collected == 1, "the first finished, the second was cut short"
+    assert (plan.release / "records.jsonl").exists()
+
+
+def test_a_configuration_cut_in_half_by_the_budget_is_discarded(tmp_path):
+    """A record must hold all of its repetitions, so a partial one is dropped.
+
+    The money spent on it is lost, which is why the ceiling should be set above the cost of one
+    configuration, never between.
+    """
+    plan = build_plan(tmp_path, models=("model-a-small",), budget_usd=0.05)
+    provider = AlwaysAnswers(cost_usd=0.01)
+
+    summary = run_collection(plan, generator_for=lambda model: provider, confirmed=True)
+
+    assert summary.stopped_by_budget
+    assert summary.configurations_collected == 0
+    assert summary.spent_usd > 0, "the attempts that ran were still paid for"
+
+
+def test_the_command_refuses_to_spend_without_an_explicit_yes(tmp_path, capsys):
+    plan = build_plan(tmp_path)
+    code = main(
+        [
+            "--dataset", str(plan.dataset),
+            "--release", str(plan.release),
+            "--models", "model-a-small",
+            "--price", "model-a-small=0.0005,0.0015",
+            "--budget", "5",
+        ],
+        generator_for=lambda model: AlwaysAnswers(),
+    )
+
+    output = capsys.readouterr().out
+    assert code == 0
+    assert "--yes" in output, "the dry run says how to really start"
+    assert "USD" in output, "the estimate is printed before anything is spent"
+    assert not (plan.release / "records.jsonl").exists()
+
+
+def test_an_unpriced_model_is_refused_before_any_call(tmp_path):
+    plan = build_plan(tmp_path, prices={"model-a-small": (0.0005, 0.0015)})
+
+    with pytest.raises(ValueError, match="model-a-medium"):
+        run_collection(plan, generator_for=lambda model: AlwaysAnswers(), confirmed=True)
+
+
+def test_a_budget_exhausted_before_the_first_record_is_still_reported(tmp_path):
+    plan = build_plan(tmp_path, models=("model-a-small",), budget_usd=0.001)
+
+    class Expensive:
+        def generate(self, prompt, temperature, seed):
+            raise BudgetExhausted("limit reached")
+
+    summary = run_collection(plan, generator_for=lambda model: Expensive(), confirmed=True)
+
+    assert summary.stopped_by_budget
+    assert summary.configurations_collected == 0
