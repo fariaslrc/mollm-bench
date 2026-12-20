@@ -10,7 +10,9 @@ The domains below are the version 1 domains documented in ``docs/problema.md``.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
+from numbers import Real
 from typing import Any, Callable, Mapping, Sequence
 
 
@@ -43,6 +45,16 @@ MODELS_V1: tuple[str, ...] = (
 )
 
 
+class OffGrid(ValueError):
+    """Raised for a continuous value that is not one of the declared grid points.
+
+    The suite is tabular and does not interpolate. Projecting a proposal onto the nearest
+    collected point is a service of its own, with the distance recorded, planned as T06; doing it
+    silently here would hide from the study how often an algorithm proposed a point that was never
+    measured.
+    """
+
+
 @dataclass(frozen=True)
 class Parameter:
     """One decision of the pipeline.
@@ -57,12 +69,36 @@ class Parameter:
     kind: str
     domain: tuple[Any, ...]
     active_when: Callable[[Mapping[str, Any]], bool] | None = None
+    grid: tuple[float, ...] | None = None
 
     def contains(self, value: Any) -> bool:
         if self.kind == "continuous":
             low, high = self.domain
-            return isinstance(value, (int, float)) and low <= float(value) <= high
+            return _is_number(value) and low <= float(value) <= high
+        if self.kind == "binary" and isinstance(value, bool):
+            return False
         return value in self.domain
+
+    def quantize(self, value: Any) -> Any:
+        """Snap a continuous value to its grid point, or raise :class:`OffGrid`.
+
+        Floating point makes raw equality useless as an identity: ``0.1 * 3`` and ``0.3`` are the
+        same measured point and must produce the same key.
+        """
+        if self.kind != "continuous" or self.grid is None:
+            return value
+        number = float(value)
+        for point in self.grid:
+            if math.isclose(number, point, rel_tol=1e-9, abs_tol=1e-12):
+                return point
+        raise OffGrid(
+            f"{self.name}={value!r} is not on the declared grid of {self.name}: {self.grid}"
+        )
+
+
+def _is_number(value: Any) -> bool:
+    """A bool is not a number here: ``True`` must not pass as ``1.0``."""
+    return isinstance(value, Real) and not isinstance(value, bool)
 
 
 def _retrieval_is_on(config: Mapping[str, Any]) -> bool:
@@ -102,6 +138,10 @@ class SearchSpace:
                 raise ValueError(f"missing parameter: {parameter.name}")
             value = config[parameter.name]
             if value is InactiveValue:
+                if self.is_active(parameter.name, config):
+                    raise ValueError(
+                        f"{parameter.name} is active under this configuration and cannot be inactive"
+                    )
                 continue
             if not parameter.contains(value):
                 raise ValueError(
@@ -117,7 +157,7 @@ class SearchSpace:
         self.validate(config)
         return {
             parameter.name: (
-                config[parameter.name]
+                parameter.quantize(config[parameter.name])
                 if self.is_active(parameter.name, config)
                 else InactiveValue
             )
@@ -138,7 +178,12 @@ SEARCH_SPACE_V1 = SearchSpace(
             "categorical",
             ("zero_shot", "few_shot_3", "cot", "cot_self_consistency"),
         ),
-        Parameter("temperature", "continuous", (0.0, 1.0)),
+        Parameter(
+            "temperature",
+            "continuous",
+            (0.0, 1.0),
+            grid=tuple(round(0.1 * step, 1) for step in range(11)),
+        ),
         Parameter("samples", "ordinal", (1, 3, 5), active_when=_sampling_is_on),
         Parameter("retriever", "categorical", ("none", "bm25", "dense", "hybrid")),
         Parameter("top_k", "ordinal", (1, 3, 5, 10, 20), active_when=_retrieval_is_on),

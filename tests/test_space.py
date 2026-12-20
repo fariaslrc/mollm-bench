@@ -2,7 +2,7 @@
 
 import pytest
 
-from mollm_bench.space import SEARCH_SPACE_V1, InactiveValue
+from mollm_bench.space import SEARCH_SPACE_V1, InactiveValue, OffGrid
 
 
 def base_config(**overrides):
@@ -68,3 +68,43 @@ def test_canonical_key_is_hashable_and_independent_of_insertion_order():
 
     assert SEARCH_SPACE_V1.canonical_key(a) == SEARCH_SPACE_V1.canonical_key(b)
     assert len({SEARCH_SPACE_V1.canonical_key(a), SEARCH_SPACE_V1.canonical_key(b)}) == 1
+
+
+def test_floating_point_noise_does_not_create_a_new_point():
+    """0.1 * 3 and 0.3 are the same measured temperature."""
+    a = base_config(temperature=0.1 * 3)
+    b = base_config(temperature=0.3)
+
+    assert SEARCH_SPACE_V1.canonical_key(a) == SEARCH_SPACE_V1.canonical_key(b)
+
+
+def test_a_temperature_off_the_declared_grid_is_rejected():
+    """Projecting onto the nearest measured point is a service of its own, not a silent default."""
+    with pytest.raises(OffGrid, match="temperature"):
+        SEARCH_SPACE_V1.canonical(base_config(temperature=0.47))
+
+
+def test_a_bool_does_not_pass_as_a_temperature():
+    with pytest.raises(ValueError, match="temperature"):
+        SEARCH_SPACE_V1.validate(base_config(temperature=True))
+
+
+def test_the_inactive_marker_is_refused_in_a_slot_that_is_active():
+    config = base_config(retriever="dense", top_k=InactiveValue)
+
+    with pytest.raises(ValueError, match="top_k"):
+        SEARCH_SPACE_V1.validate(config)
+
+
+def test_the_inactive_marker_is_accepted_where_the_parameter_cannot_act():
+    config = base_config(retriever="none", top_k=InactiveValue, chunk_size=InactiveValue,
+                         reranker=InactiveValue)
+
+    SEARCH_SPACE_V1.validate(config)
+
+
+def test_canonical_is_idempotent():
+    once = SEARCH_SPACE_V1.canonical(base_config(retriever="none", temperature=0.1 * 3))
+    twice = SEARCH_SPACE_V1.canonical(once)
+
+    assert once == twice
