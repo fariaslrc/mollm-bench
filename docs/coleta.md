@@ -139,6 +139,31 @@ Três comportamentos valem conhecer antes de confiar a sua conta a isto, todos n
 A latência medida inclui a sua rede. `f3` é latência observada no seu ponto de coleta, não latência
 do provedor em abstrato, e isso pertence ao manifesto.
 
+## O comando
+
+O padrão é ensaio: sem `--yes`, ele imprime a estimativa e para, sem chamar nada e sem escrever
+nada.
+
+```
+python -m mollm_bench.cli \
+  --dataset hotpot_dev_distractor_v1.json \
+  --release releases/pilot \
+  --models <modelo-barato> <modelo-caro> \
+  --price <modelo-barato>=0.0005,0.0015 \
+  --price <modelo-caro>=0.003,0.015 \
+  --items 50 --seeds 1 2 3 --repetitions 2 \
+  --budget 15 \
+  --base-url https://<seu-provedor>/v1 \
+  --api-key-env MOLLM_API_KEY
+```
+
+Conferida a estimativa, repita o comando com `--yes` para coletar de verdade. Interromper é seguro:
+o que já foi escrito permanece e a próxima execução retoma de onde parou.
+
+Um cuidado que está preso em teste e vale repetir: **uma configuração cortada ao meio pelo teto é
+descartada**, porque um registro precisa conter todas as suas repetições, e o dinheiro gasto nela é
+perdido. Coloque o teto acima do custo de uma configuração inteira, nunca entre dois valores.
+
 ## O que continua sendo decisão de quem roda
 
 1. **Quais modelos.** O arcabouço não escolhe; o manifesto registra.

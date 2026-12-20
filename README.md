@@ -34,7 +34,7 @@ python examples/offline_collection.py
 | --- | --- |
 | [docs/problema.md](docs/problema.md) | Formalização: espaço de busca, objetivos, restrições, modelo de ruído |
 | [docs/protocolo.md](docs/protocolo.md) | Protocolo experimental: baselines, métricas, testes estatísticos |
-| [docs/coleta.md](docs/coleta.md) | Contrato da coleta: medição, formato de release, o que fica com quem roda |
+| [docs/coleta.md](docs/coleta.md) | Contrato da coleta: medição, formato de release, o comando, o que fica com quem roda |
 | [WORKPLAN.md](WORKPLAN.md) | Tarefas, caminho até a submissão e periódicos alvo |
 | [docs/adr/](docs/adr/) | As decisões estruturais e o que as sustenta |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Como contribuir e o que o portão verifica |

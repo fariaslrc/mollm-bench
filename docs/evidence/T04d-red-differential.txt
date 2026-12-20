@@ -1,0 +1,20 @@
+=== coleta roda sem confirmacao explicita
+FAILED tests/test_cli.py::test_a_dry_run_spends_nothing_and_writes_nothing - ...
+FAILED tests/test_cli.py::test_the_command_refuses_to_spend_without_an_explicit_yes
+
+=== retomada desligada, paga de novo o ja medido
+FAILED tests/test_cli.py::test_a_second_run_resumes_and_pays_for_nothing_already_measured
+
+=== modelo sem preco aceito
+FAILED tests/test_cli.py::test_an_unpriced_model_is_refused_before_any_call
+
+=== parada por teto nao e reportada
+FAILED tests/test_cli.py::test_an_exhausted_budget_stops_the_collection_and_keeps_what_was_paid_for
+FAILED tests/test_cli.py::test_a_configuration_cut_in_half_by_the_budget_is_discarded
+FAILED tests/test_cli.py::test_a_budget_exhausted_before_the_first_record_is_still_reported
+
+=== cada modelo com seu proprio teto
+FAILED tests/test_cli.py::test_a_configuration_cut_in_half_by_the_budget_is_discarded
+FAILED tests/test_providers.py::test_one_ledger_holds_the_budget_across_several_models
+FAILED tests/test_providers.py::test_spending_on_one_model_closes_the_budget_for_the_others
+
