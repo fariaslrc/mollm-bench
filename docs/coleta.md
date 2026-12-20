@@ -106,8 +106,38 @@ Custo e latência somam todas as gerações de uma tentativa, inclusive as que n
 nenhum. Uma falha reportada pelo provedor mantém o custo cobrado; uma exceção não tem consumo
 conhecido, e nada lhe é atribuído.
 
-**Falta apenas o gerador real.** Implementar `Generator.generate(prompt, temperature, seed)` contra
-um provedor é a última peça antes do piloto.
+## O gerador, o teto e a repetição
+
+```python
+from mollm_bench.providers import BudgetCap, HTTPGenerator, Pricing, Retrying
+
+generator = Retrying(
+    BudgetCap(
+        HTTPGenerator(
+            base_url="https://<seu-provedor>/v1",
+            model="<modelo>",
+            api_key_env="MOLLM_API_KEY",
+            pricing=Pricing(input_per_1k=..., output_per_1k=...),
+        ),
+        limit_usd=20.0,
+    ),
+    attempts=3,
+)
+```
+
+A credencial é lida de `MOLLM_API_KEY` a cada chamada, nunca guardada no objeto e nunca impressa.
+O repositório não contém chave alguma, e o arreio não pede nenhuma: exporte a sua antes de coletar.
+
+Três comportamentos valem conhecer antes de confiar a sua conta a isto, todos na
+[ADR 0007](adr/0007-gerador-teto-de-gasto-e-repeticao.md):
+
+- Resposta sem `usage` é erro, e não custo zero.
+- O teto contabiliza a chamada que o cruzou, porque esse dinheiro já saiu, e barra a próxima.
+- `BudgetExhausted` sobe intacto pelo executor e pela medição. Ele para a coleta; não vira uma
+  tentativa falha.
+
+A latência medida inclui a sua rede. `f3` é latência observada no seu ponto de coleta, não latência
+do provedor em abstrato, e isso pertence ao manifesto.
 
 ## O que continua sendo decisão de quem roda
 

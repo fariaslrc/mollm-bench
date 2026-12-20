@@ -1,0 +1,27 @@
+=== resposta sem usage precificada como zero
+FAILED tests/test_providers.py::test_a_response_without_usage_is_refused_rather_than_priced_at_zero
+
+=== representacao expoe o valor da credencial
+FAILED tests/test_providers.py::test_the_credential_never_shows_up_in_the_representation
+
+=== repeticao tenta de novo apos o teto estourar
+
+=== espera nao dobra entre tentativas
+FAILED tests/test_providers.py::test_a_transient_failure_is_retried_and_then_succeeds
+
+=== teto nao soma o que foi gasto
+FAILED tests/test_providers.py::test_the_budget_cap_lets_spending_through_until_the_limit
+FAILED tests/test_providers.py::test_the_budget_cap_stops_the_collection_when_the_limit_is_reached
+FAILED tests/test_providers.py::test_the_budget_cap_counts_what_was_already_spent_before_refusing
+
+=== pipeline engole o sinal de parada
+FAILED tests/test_pipeline.py::test_an_exhausted_budget_stops_the_run_instead_of_becoming_a_failed_attempt
+
+NOTA sobre "repeticao tenta de novo apos o teto estourar": a mutacao nao produziu falha porque a
+clausula removida era redundante. BudgetExhausted nao e um ProviderError, entao ja passava intacta
+pelo `except ProviderError`. A clausula morta foi removida do codigo e a hierarquia ficou
+documentada no lugar dela; o teste test_an_exhausted_budget_is_never_retried continua pinando o
+comportamento, e falharia se alguem tornasse BudgetExhausted um ProviderError.
+
+=== confirmacao: BudgetExhausted passa a herdar de ProviderError
+FAILED tests/test_providers.py::test_an_exhausted_budget_is_never_retried
