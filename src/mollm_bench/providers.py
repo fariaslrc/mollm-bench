@@ -141,39 +141,56 @@ class HTTPGenerator:
         )
 
 
-class BudgetCap:
-    """Wraps a generator and refuses to go past a ceiling.
+class Ledger:
+    """What a collection has spent so far, shared by every cap that consults it."""
 
-    The ceiling is checked *after* paying for the call that crossed it, because that money is
-    already spent; what the cap prevents is the next one.
-    """
-
-    def __init__(self, generator: Any, limit_usd: float) -> None:
-        if limit_usd <= 0:
-            raise ValueError(f"the limit must be positive, got {limit_usd!r}")
-        self._generator = generator
-        self._limit = float(limit_usd)
+    def __init__(self) -> None:
         self._spent = 0.0
 
     @property
     def spent(self) -> float:
         return self._spent
 
+    def record(self, amount: float) -> None:
+        self._spent += float(amount)
+
+
+class BudgetCap:
+    """Wraps a generator and refuses to go past a ceiling.
+
+    The ceiling is checked *after* paying for the call that crossed it, because that money is
+    already spent; what the cap prevents is the next one.
+
+    Pass a shared :class:`Ledger` when a collection spans several models: one cap per model, each
+    with its own ledger, would multiply the ceiling by the number of models.
+    """
+
+    def __init__(self, generator: Any, limit_usd: float, ledger: Ledger | None = None) -> None:
+        if limit_usd <= 0:
+            raise ValueError(f"the limit must be positive, got {limit_usd!r}")
+        self._generator = generator
+        self._limit = float(limit_usd)
+        self._ledger = ledger if ledger is not None else Ledger()
+
+    @property
+    def spent(self) -> float:
+        return self._ledger.spent
+
     @property
     def remaining(self) -> float:
-        return max(0.0, self._limit - self._spent)
+        return max(0.0, self._limit - self._ledger.spent)
+
+    def _stop_if_exhausted(self) -> None:
+        if self._ledger.spent >= self._limit:
+            raise BudgetExhausted(
+                f"budget of USD {self._limit:.2f} reached; spent USD {self._ledger.spent:.4f}"
+            )
 
     def generate(self, prompt: str, temperature: float, seed: int) -> Attempt:
-        if self._spent >= self._limit:
-            raise BudgetExhausted(
-                f"budget of USD {self._limit:.2f} reached; spent USD {self._spent:.4f}"
-            )
+        self._stop_if_exhausted()
         attempt = self._generator.generate(prompt, temperature, seed)
-        self._spent += attempt.cost_usd
-        if self._spent >= self._limit:
-            raise BudgetExhausted(
-                f"budget of USD {self._limit:.2f} reached; spent USD {self._spent:.4f}"
-            )
+        self._ledger.record(attempt.cost_usd)
+        self._stop_if_exhausted()
         return attempt
 
 
