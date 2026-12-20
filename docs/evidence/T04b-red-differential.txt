@@ -1,0 +1,19 @@
+=== normalizacao remove o apostrofo
+FAILED tests/test_hotpotqa.py::test_normalization_follows_the_published_convention
+
+=== normalizacao mantem os artigos
+FAILED tests/test_hotpotqa.py::test_normalization_follows_the_published_convention
+FAILED tests/test_hotpotqa.py::test_exact_match_ignores_articles_case_and_punctuation
+
+=== carregador descarta os distratores
+FAILED tests/test_hotpotqa.py::test_loading_keeps_the_paragraphs_the_item_carries
+
+=== BM25 sem o termo IDF
+FAILED tests/test_retrieval.py::test_bm25_weighs_a_rare_term_above_a_common_one
+
+=== chunking ignora o tamanho pedido
+FAILED tests/test_retrieval.py::test_a_larger_chunk_size_packs_more_sentences_together
+
+=== dense aceito sem embedder
+FAILED tests/test_retrieval.py::test_a_dense_retriever_without_an_embedder_is_refused_not_faked
+

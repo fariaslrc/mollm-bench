@@ -56,6 +56,33 @@ from mollm_bench.release import already_collected, append_record, load_release, 
 retoma sem pagar de novo. `load_release` recusa, com `IncompatibleRelease`, um release de esquema
 desconhecido ou medido contra outra versão do espaço de busca.
 
+## A primeira tarefa
+
+HotpotQA no modo distractor, pelas razões da [ADR 0005](adr/0005-primeira-tarefa-e-recuperacao-lexica.md).
+
+```python
+from mollm_bench.hotpotqa import HotpotQA, load_hotpot
+
+items = load_hotpot("hotpot_dev_distractor_v1.json", limit=50, seed=1)
+task = HotpotQA(items, metric="em")
+```
+
+O arquivo do dataset não é versionado aqui: baixe o JSON oficial e aponte o carregador para ele. A
+amostragem é determinística sob semente, e o subconjunto medido pertence ao manifesto, porque um
+número medido em 50 perguntas não é um número medido no conjunto inteiro.
+
+A recuperação roda localmente sobre os parágrafos que o próprio item carrega:
+
+```python
+from mollm_bench.retrieval import retrieve
+
+passages = retrieve(item.payload["paragraphs"], item.payload["question"],
+                    retriever="bm25", top_k=5, chunk_size=512, reranker=True)
+```
+
+`dense` e `hybrid` exigem um embedder e são recusados sem ele, em vez de simulados. Enquanto não
+houver um, **o primeiro release cobre um subespaço**, e isso precisa constar do manifesto.
+
 ## O que continua sendo decisão de quem roda
 
 1. **Quais modelos.** O arcabouço não escolhe; o manifesto registra.

@@ -35,7 +35,9 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T02 | Espaço de busca com canonicalização e dependências condicionais | concluída |
 | T03 | Problema tabular com repetições e ruído reproduzível | concluída |
 | T04 | Arcabouço de coleta: tarefa, medição, release retomável, estimativa de custo | concluída |
-| T04b | Coleta real da primeira tarefa contra provedor | pendente, depende de chaves e orçamento |
+| T04b | Adaptador do HotpotQA distractor e recuperação léxica local | concluída |
+| T04c | Montagem de prompt e executor de provedor | pendente |
+| T04d | Coleta real do piloto e release 0.1 | pendente, depende de chaves e orçamento |
 | T05 | Cenários nomeados e verificação automática de restrições | pendente |
 | T06 | Adaptadores de baseline e execução reprodutível do estudo | pendente |
 | T07 | Piso de cobertura e estilo no portão | pendente |
@@ -49,7 +51,7 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 
 | Mês | Entrega |
 | --- | --- |
-| 1 | T04b e T05: primeira tarefa coletada de ponta a ponta, com custo real medido |
+| 1 | T04c, T04d e T05: primeira tarefa coletada de ponta a ponta, com custo real medido |
 | 2 e 3 | T04 completo nas três tarefas, release 1.0 da suíte, repositório público |
 | 4 | T06, T08 e T09: baselines rodando e método proposto implementado |
 | 5 | T10: resultados, ablações, análise estatística |
