@@ -164,6 +164,38 @@ Um cuidado que está preso em teste e vale repetir: **uma configuração cortada
 descartada**, porque um registro precisa conter todas as suas repetições, e o dinheiro gasto nela é
 perdido. Coloque o teto acima do custo de uma configuração inteira, nunca entre dois valores.
 
+## Camada gratuita
+
+Uma chave gratuita serve para **provar a cadeia de ponta a ponta contra um provedor real**, que é o
+maior risco aberto do projeto, e para coletas pequenas. Não serve para o release 1.0: a cota diária
+inviabiliza o volume.
+
+Três ajustes, pelas razões da [ADR 0009](adr/0009-camada-gratuita.md):
+
+| Opção | Para que serve |
+| --- | --- |
+| `--price-basis list` | nada foi cobrado; os preços vêm da tabela publicada e o manifesto diz isso |
+| `--per-minute N` | espera antes de chamar, em vez de ser recusado com 429 |
+| `--daily-quota N` | o ensaio avisa quantos dias o plano levaria |
+| `--no-seed` | para um endpoint que recusa o campo |
+
+Exemplo de teste de fumaça, oito chamadas, com um endpoint compatível com chat completions:
+
+```
+export MOLLM_API_KEY=...
+python -m mollm_bench.cli \
+  --dataset hotpot_dev_distractor_v1.json \
+  --release releases/smoke \
+  --models <modelo-gratuito> \
+  --price <modelo-gratuito>=0.0,0.0 \
+  --items 2 --seeds 1 --repetitions 1 \
+  --budget 1 --per-minute 5 --daily-quota 20 \
+  --price-basis list \
+  --base-url <base-url-do-provedor>
+```
+
+Confira a estimativa e o aviso de prazo, depois repita com `--yes`.
+
 ## O que continua sendo decisão de quem roda
 
 1. **Quais modelos.** O arcabouço não escolhe; o manifesto registra.

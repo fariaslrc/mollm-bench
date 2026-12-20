@@ -1,0 +1,18 @@
+=== 429 esperado como erro comum
+FAILED tests/test_providers.py::test_a_rate_limit_waits_longer_than_an_ordinary_failure
+
+=== limitador nao espera
+FAILED tests/test_providers.py::test_the_rate_limiter_spaces_calls_to_the_allowed_pace
+
+=== semente enviada mesmo quando desligada
+FAILED tests/test_providers.py::test_the_seed_can_be_left_out_for_an_endpoint_that_rejects_it
+
+=== base de preco invalida aceita
+FAILED tests/test_release.py::test_an_unknown_price_basis_is_refused - Failed...
+
+=== aviso de cota diaria sem mencionar prazo
+FAILED tests/test_cli.py::test_a_free_tier_daily_quota_is_compared_against_the_plan
+
+=== manifesto ignora a base de preco do plano
+FAILED tests/test_cli.py::test_the_price_basis_of_the_plan_reaches_the_manifest
+
