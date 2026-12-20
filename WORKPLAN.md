@@ -44,7 +44,7 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T05 | Cenários nomeados e verificação automática de restrições | pendente |
 | T06 | Adaptadores de baseline e execução reprodutível do estudo | pendente |
 | T07 | Piso de cobertura e estilo no portão | pendente |
-| T08 | Métricas: hipervolume, IGD+, orçamento até o alvo, erro de crença | pendente |
+| T08 | Métricas: hipervolume, IGD+, orçamento até o alvo, erro de crença | concluída |
 | T09 | Algoritmo proposto | pendente |
 | T10 | Análise estatística e figuras geradas por script | pendente |
 | T11 | Explorador interativo da frente de Pareto | pendente |

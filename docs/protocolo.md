@@ -56,7 +56,14 @@ resultado. Reimplementar baseline é fonte conhecida de viés a favor do método
 | Erro de crença | efeito do ruído, RQ2 | hipervolume da frente reportada pelo algoritmo menos o hipervolume dessa mesma frente reavaliada contra a média de referência |
 
 A última linha é a métrica própria deste trabalho e precisa ser defendida no artigo: ela mede
-otimismo, isto é, o quanto o algoritmo se deixou enganar por repetições favoráveis.
+otimismo, isto é, o quanto o algoritmo se deixou enganar por repetições favoráveis. O sinal importa:
+positivo é otimismo, negativo é azar na amostragem.
+
+As cinco estão implementadas em `src/mollm_bench/metrics.py`, com as convenções fixadas na
+[ADR 0010](adr/0010-metricas-do-estudo.md): todos os objetivos são de minimização, o hipervolume é
+exato por fatiamento recursivo, um ponto que não supera a referência em todos os objetivos
+contribui zero, o orçamento é contado em avaliações a partir de um e um alvo nunca atingido é
+ausência, não o orçamento total.
 
 ## 5. Análise estatística
 
