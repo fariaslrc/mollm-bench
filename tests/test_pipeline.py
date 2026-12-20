@@ -216,3 +216,19 @@ def test_the_seed_reaches_the_generator():
 
     assert generator.calls[0].seed == 17
     assert generator.calls[0].temperature == pytest.approx(0.7)
+
+
+def test_an_exhausted_budget_stops_the_run_instead_of_becoming_a_failed_attempt():
+    """Composition check: a stop signal must travel through the pipeline untouched.
+
+    Recorded as a failure instead, the collection would keep calling the provider while every
+    attempt silently failed, and the budget would mean nothing.
+    """
+    from mollm_bench.providers import BudgetExhausted
+
+    class Broke:
+        def generate(self, prompt, temperature, seed):
+            raise BudgetExhausted("limit reached")
+
+    with pytest.raises(BudgetExhausted):
+        PipelineRunner(Broke()).run(config(), ITEM, seed=1)

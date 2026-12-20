@@ -61,3 +61,15 @@ def test_the_cost_estimate_is_known_before_a_cent_is_spent():
 
     assert estimate.attempts == 10 * 50 * 3 * 4
     assert estimate.usd == pytest.approx(10 * 50 * 3 * 4 * 0.002)
+
+
+def test_an_exhausted_budget_stops_the_measurement_too():
+    """The same stop signal, one layer up: measure must not turn it into a zero score."""
+    from mollm_bench.providers import BudgetExhausted
+
+    class Broke:
+        def run(self, config, item, seed):
+            raise BudgetExhausted("limit reached")
+
+    with pytest.raises(BudgetExhausted):
+        measure(config={}, task=Arithmetic(), runner=Broke(), seeds=(1,))

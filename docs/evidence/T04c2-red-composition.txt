@@ -1,0 +1,16 @@
+VERMELHO DE COMPOSICAO: o teto de gasto virava tentativa falha dentro do pipeline
+
+        """
+        from mollm_bench.providers import BudgetExhausted
+    
+        class Broke:
+            def generate(self, prompt, temperature, seed):
+                raise BudgetExhausted("limit reached")
+    
+>       with pytest.raises(BudgetExhausted):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BudgetExhausted
+
+tests\test_pipeline.py:233: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_pipeline.py::test_an_exhausted_budget_stops_the_run_instead_of_becoming_a_failed_attempt
