@@ -72,9 +72,28 @@ genuinamente de **muitos objetivos** quando combinada às restrições abaixo.
 | `g2` | taxa de falha ou recusa ≤ `r_max` | requisito de confiabilidade |
 | `g3` | custo por mil execuções ≤ `B` | orçamento, opcional por cenário |
 
-As restrições são **duras** e definem cenários nomeados (por exemplo `realtime`, `batch`,
-`low_budget`), para que resultados sejam comparáveis entre trabalhos. Um cenário é um conjunto fixo
-de limiares, versionado junto da suíte.
+As restrições são **duras** e definem cenários nomeados, para que resultados sejam comparáveis
+entre trabalhos. Um cenário é um conjunto fixo de limiares, versionado junto da suíte, publicado
+antes da coleta e implementado em `src/mollm_bench/scenarios.py`:
+
+| Cenário | `g1` latência p95 | `g2` taxa de falha | `g3` custo por mil |
+| --- | --- | --- | --- |
+| `realtime` | ≤ 2,0 s | ≤ 2% | sem limite |
+| `batch` | ≤ 30,0 s | ≤ 5% | sem limite |
+| `low_budget` | ≤ 30,0 s | ≤ 5% | ≤ US$ 1,00 |
+
+Os limiares são contratos, **NÃO MEDIDOS**: vêm de uso corrente e de confiabilidade de serviço, não
+da coleta. A justificativa de cada um está na
+[ADR 0011](adr/0011-cenarios-nomeados.md).
+
+A viabilidade é lida na média de referência, não numa repetição sorteada: o cenário é propriedade
+da configuração e o sorteio é ruído. Uma configuração cujas repetições discordam é contada como
+**limítrofe**, e essa contagem é um resultado por si só, porque mede quanto da fronteira de
+viabilidade é decidida pelo ruído.
+
+Ao fim de uma coleta, a suíte relata o que cada cenário fez ao conjunto e avisa quando um deles não
+exclui ninguém ou exclui todo mundo. Uma restrição que não exclui ninguém aparece como restrição no
+texto e não faz nada nos dados.
 
 Essa estrutura coloca o problema na classe de otimização **restrita, de muitos objetivos e cara**,
 exatamente onde algoritmos baseados em decomposição e assistidos por modelos substitutos têm algo a

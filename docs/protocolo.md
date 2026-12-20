@@ -41,7 +41,10 @@ resultado. Reimplementar baseline é fonte conhecida de viés a favor do método
 - **Orçamento:** 200 avaliações por execução, mais um regime curto de 50 para a análise de
   convergência inicial.
 - **Execuções independentes:** 31 por par algoritmo e cenário, com sementes 1 a 31 fixadas.
-- **Cenários:** `realtime`, `batch` e `low_budget`, definidos em [`problema.md`](problema.md).
+- **Cenários:** `realtime`, `batch` e `low_budget`, com os limiares e a justificativa em
+  [`problema.md`](problema.md) e na [ADR 0011](adr/0011-cenarios-nomeados.md). Um cenário que
+  não exclui ninguém, ou exclui todo mundo, invalida qualquer conclusão sobre restrições, e a
+  suíte avisa ao fim da coleta quando isso acontece.
 - **Tarefas:** no mínimo três, de famílias distintas (raciocínio, recuperação e geração de código),
   para que a conclusão não dependa de um domínio só.
 

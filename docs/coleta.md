@@ -196,6 +196,25 @@ python -m mollm_bench.cli \
 
 Confira a estimativa e o aviso de prazo, depois repita com `--yes`.
 
+## O relatório de cenários
+
+Terminada a coleta, o comando diz o que cada cenário publicado faz ao que foi coletado:
+
+```
+scenario realtime: 3/4 feasible, 1 borderline
+scenario batch: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its
+  results are those of an unconstrained study
+```
+
+Três números por cenário. **Viáveis** é quanto passa, lido na média de referência. **Limítrofes**
+é quanto muda de lado entre repetições, isto é, quanto da fronteira é decidido pelo ruído. O aviso
+aparece quando o cenário não exclui ninguém ou exclui todo mundo: nos dois casos ele não restringe
+coisa alguma e qualquer conclusão sobre restrições tirada dali seria falsa.
+
+O aviso não interrompe nada. Um piloto de quatro configurações será degenerado em algum cenário
+com toda a legitimidade; um release publicado é que não pode ser.
+
 ## O que continua sendo decisão de quem roda
 
 1. **Quais modelos.** O arcabouço não escolhe; o manifesto registra.

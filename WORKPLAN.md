@@ -41,7 +41,7 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T04d | Comando de coleta com estimativa, confirmação e retomada | concluída |
 | T04f | Suporte a camada gratuita: ritmo, semente opcional, preço de tabela | concluída |
 | T04e | Execução do piloto e release 0.1 | pendente, depende de chaves e orçamento |
-| T05 | Cenários nomeados e verificação automática de restrições | pendente |
+| T05 | Cenários nomeados e verificação automática de restrições | concluída |
 | T06 | Adaptadores de baseline e execução reprodutível do estudo | pendente |
 | T07 | Piso de cobertura e estilo no portão | pendente |
 | T08 | Métricas: hipervolume, IGD+, orçamento até o alvo, erro de crença | concluída |
