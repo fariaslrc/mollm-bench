@@ -12,6 +12,7 @@ from mollm_bench.release import (
     already_collected,
     append_record,
     load_release,
+    load_repetitions,
     write_manifest,
 )
 from mollm_bench.space import SEARCH_SPACE_V1
@@ -121,3 +122,20 @@ def test_the_price_basis_defaults_to_billed(tmp_path):
 def test_an_unknown_price_basis_is_refused(tmp_path):
     with pytest.raises(ValueError, match="price_basis"):
         write_manifest(tmp_path, manifest(price_basis="guessed"))
+
+
+def test_the_repetitions_of_a_release_are_loadable_as_a_set(tmp_path):
+    """A report about the scenarios is about the whole set, not about one configuration."""
+    seeded_release(tmp_path)
+
+    groups = load_repetitions(tmp_path, SEARCH_SPACE_V1)
+
+    assert groups == ((LOW, HIGH),)
+
+
+def test_loading_the_repetitions_refuses_another_search_space(tmp_path):
+    write_manifest(tmp_path, manifest(space_version="v0"))
+    append_record(tmp_path, base_config(), [LOW])
+
+    with pytest.raises(IncompatibleRelease):
+        load_repetitions(tmp_path, SEARCH_SPACE_V1)
