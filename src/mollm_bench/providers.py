@@ -1,0 +1,212 @@
+"""Talking to a provider, under a budget, with retries.
+
+Three small pieces that compose, each testable on its own:
+
+- :class:`HTTPGenerator` speaks the chat-completions shape most providers accept, over the standard
+  library, so the suite keeps no runtime dependency.
+- :class:`BudgetCap` stops the collection when spending reaches a ceiling.
+- :class:`Retrying` absorbs the hiccups a long collection will certainly meet.
+
+The credential is read from an environment variable at call time and never stored on the instance,
+never logged and never put in a representation. The repository holds no key, and the harness never
+asks for one: whoever runs the collection exports it themselves.
+
+The reasoning is in ``docs/adr/0007-gerador-teto-de-gasto-e-repeticao.md``.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import time
+import urllib.error
+import urllib.request
+from dataclasses import dataclass
+from typing import Any, Callable, Mapping
+
+from mollm_bench.task import Attempt
+
+
+class ProviderError(RuntimeError):
+    """A call that failed in a way a retry might fix, or a reply that cannot be read."""
+
+
+class MissingCredential(RuntimeError):
+    """The environment variable holding the key is not set."""
+
+
+class BudgetExhausted(RuntimeError):
+    """The spending ceiling was reached.
+
+    This is a stop signal for the whole collection, not a failed attempt: it must travel up
+    untouched, which is why neither the retry wrapper nor the pipeline catches it.
+    """
+
+
+@dataclass(frozen=True)
+class Pricing:
+    """Prices in USD per thousand tokens, as published on the day of the collection."""
+
+    input_per_1k: float
+    output_per_1k: float
+
+    def cost(self, prompt_tokens: int, completion_tokens: int) -> float:
+        return (
+            prompt_tokens / 1000 * self.input_per_1k
+            + completion_tokens / 1000 * self.output_per_1k
+        )
+
+
+def _urllib_transport(
+    url: str, payload: Mapping[str, Any], headers: Mapping[str, str], timeout: float
+) -> dict:
+    request = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={**headers, "Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        raise ProviderError(f"provider answered {error.code}") from error
+    except urllib.error.URLError as error:
+        raise ProviderError(f"provider unreachable: {error.reason}") from error
+
+
+class HTTPGenerator:
+    """A generator against a chat-completions endpoint."""
+
+    def __init__(
+        self,
+        base_url: str,
+        model: str,
+        api_key_env: str,
+        pricing: Pricing,
+        transport: Callable[..., dict] | None = None,
+        timeout: float = 60.0,
+    ) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.model = model
+        self.api_key_env = api_key_env
+        self.pricing = pricing
+        self._transport = transport or _urllib_transport
+        self._timeout = timeout
+
+    def __repr__(self) -> str:
+        """Names the variable that holds the credential, never its value."""
+        return (
+            f"HTTPGenerator(model={self.model!r}, base_url={self.base_url!r}, "
+            f"api_key_env={self.api_key_env!r})"
+        )
+
+    def generate(self, prompt: str, temperature: float, seed: int) -> Attempt:
+        key = os.environ.get(self.api_key_env)
+        if not key:
+            raise MissingCredential(
+                f"environment variable {self.api_key_env} is not set; export it before collecting"
+            )
+
+        payload = {
+            "model": self.model,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": temperature,
+            "seed": seed,
+        }
+        started = time.perf_counter()
+        response = self._transport(
+            f"{self.base_url}/chat/completions",
+            payload,
+            {"Authorization": f"Bearer {key}"},
+            self._timeout,
+        )
+        latency = time.perf_counter() - started
+
+        try:
+            content = response["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError) as error:
+            raise ProviderError(f"reply has no readable content: {error}") from error
+
+        usage = response.get("usage")
+        if not usage or "prompt_tokens" not in usage or "completion_tokens" not in usage:
+            raise ProviderError(
+                "reply carries no usage; pricing it at zero would understate the cost objective"
+            )
+
+        return Attempt(
+            output=content,
+            cost_usd=self.pricing.cost(usage["prompt_tokens"], usage["completion_tokens"]),
+            latency_s=latency,
+        )
+
+
+class BudgetCap:
+    """Wraps a generator and refuses to go past a ceiling.
+
+    The ceiling is checked *after* paying for the call that crossed it, because that money is
+    already spent; what the cap prevents is the next one.
+    """
+
+    def __init__(self, generator: Any, limit_usd: float) -> None:
+        if limit_usd <= 0:
+            raise ValueError(f"the limit must be positive, got {limit_usd!r}")
+        self._generator = generator
+        self._limit = float(limit_usd)
+        self._spent = 0.0
+
+    @property
+    def spent(self) -> float:
+        return self._spent
+
+    @property
+    def remaining(self) -> float:
+        return max(0.0, self._limit - self._spent)
+
+    def generate(self, prompt: str, temperature: float, seed: int) -> Attempt:
+        if self._spent >= self._limit:
+            raise BudgetExhausted(
+                f"budget of USD {self._limit:.2f} reached; spent USD {self._spent:.4f}"
+            )
+        attempt = self._generator.generate(prompt, temperature, seed)
+        self._spent += attempt.cost_usd
+        if self._spent >= self._limit:
+            raise BudgetExhausted(
+                f"budget of USD {self._limit:.2f} reached; spent USD {self._spent:.4f}"
+            )
+        return attempt
+
+
+class Retrying:
+    """Retries transient provider errors with a doubling wait, then reports a failed attempt."""
+
+    def __init__(
+        self,
+        generator: Any,
+        attempts: int = 3,
+        base_wait_s: float = 1.0,
+        sleeper: Callable[[float], None] = time.sleep,
+    ) -> None:
+        if attempts < 1:
+            raise ValueError(f"attempts must be at least 1, got {attempts}")
+        self._generator = generator
+        self._attempts = attempts
+        self._base_wait = base_wait_s
+        self._sleeper = sleeper
+
+    def generate(self, prompt: str, temperature: float, seed: int) -> Attempt:
+        cost = 0.0
+        latency = 0.0
+        for attempt_number in range(1, self._attempts + 1):
+            try:
+                return self._generator.generate(prompt, temperature, seed)
+            # BudgetExhausted is deliberately not a ProviderError, so it passes through here
+            # untouched. The hierarchy is what keeps a stop signal out of the retry path; the test
+            # `test_an_exhausted_budget_is_never_retried` is what keeps the hierarchy honest.
+            except ProviderError:
+                if attempt_number == self._attempts:
+                    return Attempt(
+                        output=None, cost_usd=cost, latency_s=latency, failed=True
+                    )
+                self._sleeper(self._base_wait * 2 ** (attempt_number - 1))
+        raise AssertionError("unreachable")
