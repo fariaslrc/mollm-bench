@@ -1,0 +1,14 @@
+DIFFERENCIAL 1: evaluate devolve a media em vez de uma repeticao sorteada
+
+            return [problem.evaluate(config, rng).objectives[0] for _ in range(25)]
+    
+        assert sequence(42) == sequence(42)
+>       assert sequence(42) != sequence(43)
+E       assert [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, ...] != [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, ...]
+E        +  where [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, ...] = <function test_two_runs_with_the_same_seed_produce_the_same_sequence.<locals>.sequence at 0x000001836DF0D9B0>(42)
+E        +  and   [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, ...] = <function test_two_runs_with_the_same_seed_produce_the_same_sequence.<locals>.sequence at 0x000001836DF0D9B0>(43)
+
+tests\test_problem.py:59: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_problem.py::test_evaluate_returns_a_stored_repetition_and_never_their_mean
+FAILED tests/test_problem.py::test_two_runs_with_the_same_seed_produce_the_same_sequence
