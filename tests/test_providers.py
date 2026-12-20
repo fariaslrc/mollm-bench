@@ -227,3 +227,89 @@ def test_spending_on_one_model_closes_the_budget_for_the_others(monkeypatch):
 
     with pytest.raises(BudgetExhausted):
         second.generate("two", temperature=0.0, seed=1)
+
+
+def test_a_429_becomes_a_rate_limit_error_not_a_plain_failure(monkeypatch):
+    """A quota refusal is worth waiting out; an ordinary error is not worth waiting as long."""
+    from mollm_bench.providers import RateLimited
+
+    transport = FakeTransport([RateLimited("429 from the provider")])
+
+    with pytest.raises(RateLimited):
+        build(transport, monkeypatch).generate("p", temperature=0.0, seed=1)
+
+
+def test_a_rate_limit_waits_longer_than_an_ordinary_failure():
+    from mollm_bench.providers import RateLimited
+
+    class Limited:
+        def __init__(self):
+            self.calls = 0
+
+        def generate(self, prompt, temperature, seed):
+            self.calls += 1
+            if self.calls == 1:
+                raise RateLimited("slow down")
+            return Attempt(output="Answer: ok", cost_usd=0.0, latency_s=0.1)
+
+    sleeps = []
+    Retrying(Limited(), attempts=2, base_wait_s=1.0, rate_limit_wait_s=30.0,
+             sleeper=sleeps.append).generate("p", 0.0, 1)
+
+    assert sleeps == [30.0]
+
+
+def test_the_seed_can_be_left_out_for_an_endpoint_that_rejects_it(monkeypatch):
+    transport = FakeTransport([reply()])
+
+    build(transport, monkeypatch, send_seed=False).generate("p", temperature=0.0, seed=9)
+
+    assert "seed" not in transport.requests[0]["payload"]
+
+
+def test_the_rate_limiter_spaces_calls_to_the_allowed_pace():
+    from mollm_bench.providers import RateLimiter
+
+    class Clock:
+        now = 0.0
+
+        def __call__(self):
+            return Clock.now
+
+    def sleeper(seconds):
+        Clock.now += seconds
+
+    inner = AlwaysCheap()
+    limited = RateLimiter(inner, per_minute=5, clock=Clock(), sleeper=sleeper)
+
+    for _ in range(3):
+        limited.generate("p", 0.0, 1)
+
+    assert inner.calls == 3
+    assert Clock.now == pytest.approx(24.0), "two waits of twelve seconds at five per minute"
+
+
+def test_the_rate_limiter_does_not_wait_before_the_first_call():
+    from mollm_bench.providers import RateLimiter
+
+    sleeps = []
+    inner = AlwaysCheap()
+    RateLimiter(inner, per_minute=5, clock=lambda: 0.0, sleeper=sleeps.append).generate("p", 0.0, 1)
+
+    assert sleeps == []
+
+
+def test_a_pace_of_zero_or_less_is_refused():
+    from mollm_bench.providers import RateLimiter
+
+    with pytest.raises(ValueError, match="per_minute"):
+        RateLimiter(AlwaysCheap(), per_minute=0)
+
+
+class AlwaysCheap:
+    def __init__(self):
+        self.calls = 0
+
+    def generate(self, prompt, temperature, seed):
+        self.calls += 1
+        return Attempt(output="Answer: ok", cost_usd=0.0, latency_s=0.1)
