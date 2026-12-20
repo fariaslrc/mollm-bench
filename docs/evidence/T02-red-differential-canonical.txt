@@ -1,0 +1,14 @@
+DIFFERENCIAL 2: canonical nao colapsa parametros inativos
+
+        b = base_config(temperature=0.0, samples=5)
+    
+>       assert SEARCH_SPACE_V1.canonical_key(a) == SEARCH_SPACE_V1.canonical_key(b)
+E       AssertionError: assert ('model-a-sma...ense', 5, ...) == ('model-a-sma...ense', 5, ...)
+E         
+E         At index 3 diff: 1 != 5
+E         Use -v to get more diff
+
+tests\test_space.py:37: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_space.py::test_canonical_collapses_parameters_that_cannot_act
+FAILED tests/test_space.py::test_samples_is_inactive_at_temperature_zero - As...

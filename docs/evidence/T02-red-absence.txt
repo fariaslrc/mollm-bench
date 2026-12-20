@@ -1,0 +1,20 @@
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_problem.py:7: in <module>
+    from mollm_bench.problem import Measurement, Scenario, TabularProblem, UnknownConfiguration
+E   ModuleNotFoundError: No module named 'mollm_bench.problem'
+____________________ ERROR collecting tests/test_space.py _____________________
+ImportError while importing test module 'C:\Users\fariaslrc\Desktop\mollm-bench\tests\test_space.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Python314\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_space.py:5: in <module>
+    from mollm_bench.space import SEARCH_SPACE_V1, InactiveValue
+E   ModuleNotFoundError: No module named 'mollm_bench.space'
+=========================== short test summary info ===========================
+ERROR tests/test_problem.py
+ERROR tests/test_space.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!
+2 errors in 0.62s
