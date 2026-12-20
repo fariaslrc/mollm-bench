@@ -136,6 +136,25 @@ def load_release(path: Path, space: SearchSpace, scenario: Scenario) -> TabularP
     return TabularProblem(records=records, space=space, scenario=scenario)
 
 
+def load_repetitions(
+    path: Path, space: SearchSpace
+) -> tuple[tuple[Measurement, ...], ...]:
+    """Every configuration's repetitions, without a scenario and without a problem.
+
+    A scenario report asks what the limits do to the whole set, which is a question about the
+    release and not about any single configuration, so it must not go through a problem that was
+    already built against one scenario.
+    """
+    path = Path(path)
+    manifest = read_manifest(path)
+    if manifest.get("space_version") != space.version:
+        raise IncompatibleRelease(
+            f"release was measured against space {manifest.get('space_version')!r}, "
+            f"this code defines {space.version!r}"
+        )
+    return tuple(tuple(measurements) for _, measurements in _iter_records(path, space))
+
+
 def _iter_records(path: Path, space: SearchSpace) -> Iterable[tuple[dict, list[Measurement]]]:
     records_path = Path(path) / RECORDS_NAME
     if not records_path.exists():

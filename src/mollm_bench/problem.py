@@ -176,18 +176,29 @@ class TabularProblem:
 
         Using it inside an algorithm would answer RQ2 by assuming its conclusion.
         """
-        measurements = self.repetitions(config)
-        mean = Measurement(
-            error=_mean(m.error for m in measurements),
-            cost_per_1k=_mean(m.cost_per_1k for m in measurements),
-            latency_p95=_mean(m.latency_p95 for m in measurements),
-            instability=_mean(m.instability for m in measurements),
-            failure_rate=_mean(m.failure_rate for m in measurements),
-        )
+        mean = mean_measurement(self.repetitions(config))
         return Evaluation(
             objectives=mean.objectives,
             constraints=self._scenario.violations(mean),
         )
+
+
+def mean_measurement(measurements: Sequence[Measurement]) -> Measurement:
+    """The reference truth of one configuration: the mean, objective by objective.
+
+    It is public because feasibility is a property of the configuration, not of a draw, so the
+    scenario check in ``mollm_bench.scenarios`` reads it off the same value ``reference`` returns.
+    """
+    values = tuple(measurements)
+    if not values:
+        raise ValueError("a mean needs at least one repetition")
+    return Measurement(
+        error=_mean(m.error for m in values),
+        cost_per_1k=_mean(m.cost_per_1k for m in values),
+        latency_p95=_mean(m.latency_p95 for m in values),
+        instability=_mean(m.instability for m in values),
+        failure_rate=_mean(m.failure_rate for m in values),
+    )
 
 
 def _validate_key(key: Any, space: SearchSpace) -> None:
