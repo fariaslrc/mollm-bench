@@ -1,0 +1,262 @@
+"""The collection command: estimate, confirm, collect, resume.
+
+Running this is the only moment the project spends money, so the default is a dry run. Without an
+explicit ``--yes`` it prints the bill and stops. With it, the collection starts and can be
+interrupted at any point: whatever was already measured stays in the release, and a second run
+resumes instead of paying twice.
+
+The reasoning is in ``docs/adr/0008-comando-de-coleta.md``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as _datetime
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Callable, Mapping, Sequence
+
+from mollm_bench.collect import estimate_cost, measure
+from mollm_bench.hotpotqa import HotpotQA, load_hotpot
+from mollm_bench.pipeline import PipelineRunner
+from mollm_bench.providers import (
+    BudgetCap,
+    BudgetExhausted,
+    HTTPGenerator,
+    Ledger,
+    Pricing,
+    Retrying,
+)
+from mollm_bench.release import Manifest, already_collected, append_record, write_manifest
+from mollm_bench.space import SEARCH_SPACE_V1
+
+#: The pilot grid: four points per model, chosen to cross the retrieval switch and the prompt
+#: variant. Small on purpose, because its job is to measure the real price per call before anybody
+#: commits to a full release.
+_PILOT_POINTS = (
+    ("zero_shot", "none"),
+    ("zero_shot", "bm25"),
+    ("cot", "none"),
+    ("cot", "bm25"),
+)
+
+
+@dataclass(frozen=True)
+class Plan:
+    """Everything the collection needs, decided before it starts."""
+
+    dataset: Path
+    release: Path
+    models: Sequence[str]
+    prices: Mapping[str, tuple[float, float]]
+    items: int
+    seeds: Sequence[int]
+    repetitions: int
+    budget_usd: float
+    base_url: str = "https://api.openai.com/v1"
+    api_key_env: str = "MOLLM_API_KEY"
+    metric: str = "em"
+    item_seed: int = 1
+    suite_version: str = "0.1.0"
+    notes: str = ""
+
+
+@dataclass(frozen=True)
+class Summary:
+    """What a run did, whether it spent anything or not."""
+
+    attempts_planned: int
+    estimated_usd: float
+    configurations_collected: int
+    configurations_skipped: int
+    spent_usd: float
+    stopped_by_budget: bool
+
+    def __str__(self) -> str:
+        return (
+            f"planned {self.attempts_planned} attempts (about USD {self.estimated_usd:.2f}); "
+            f"collected {self.configurations_collected}, skipped {self.configurations_skipped}, "
+            f"spent USD {self.spent_usd:.4f}"
+            + (", stopped by the budget" if self.stopped_by_budget else "")
+        )
+
+
+def pilot_configurations(models: Sequence[str]) -> tuple[dict[str, Any], ...]:
+    """Four points per model, every one a distinct canonical configuration."""
+    configurations = []
+    for model in models:
+        for variant, retriever in _PILOT_POINTS:
+            configurations.append(
+                {
+                    "model": model,
+                    "prompt_variant": variant,
+                    "temperature": 0.0,
+                    "samples": 1,
+                    "retriever": retriever,
+                    "top_k": 5,
+                    "chunk_size": 512,
+                    "reranker": 0,
+                    "max_steps": 2,
+                }
+            )
+    return tuple(configurations)
+
+
+def _mean_price(prices: Mapping[str, tuple[float, float]]) -> float:
+    """A crude per-call figure for the estimate: the mean of the token prices, over a 1k call."""
+    if not prices:
+        return 0.0
+    return sum((inputs + outputs) / 2 for inputs, outputs in prices.values()) / len(prices)
+
+
+def run_collection(
+    plan: Plan,
+    generator_for: Callable[[str], Any],
+    confirmed: bool,
+    printer: Callable[[str], None] = print,
+) -> Summary:
+    """Estimate, then collect if confirmed. Returns what happened either way."""
+    missing = [model for model in plan.models if model not in plan.prices]
+    if missing:
+        raise ValueError(f"no price given for {', '.join(missing)}; the manifest would be unusable")
+
+    configurations = pilot_configurations(plan.models)
+    estimate = estimate_cost(
+        configurations=len(configurations),
+        items=plan.items,
+        seeds=len(plan.seeds),
+        repetitions=plan.repetitions,
+        cost_per_attempt=_mean_price(plan.prices),
+    )
+    printer(f"{len(configurations)} configurations, {estimate}")
+
+    if not confirmed:
+        printer("dry run: nothing was called and nothing was written. Pass --yes to collect.")
+        return Summary(
+            attempts_planned=estimate.attempts,
+            estimated_usd=estimate.usd,
+            configurations_collected=0,
+            configurations_skipped=0,
+            spent_usd=0.0,
+            stopped_by_budget=False,
+        )
+
+    items = load_hotpot(plan.dataset, limit=plan.items, seed=plan.item_seed)
+    task = HotpotQA(items, metric=plan.metric)
+    release = Path(plan.release)
+
+    if not (release / "manifest.json").exists():
+        write_manifest(
+            release,
+            Manifest(
+                suite_version=plan.suite_version,
+                task=task.name,
+                space_version=SEARCH_SPACE_V1.version,
+                repetitions=plan.repetitions,
+                seeds=tuple(plan.seeds),
+                models=tuple(plan.models),
+                prices_usd={model: plan.prices[model][0] for model in plan.models},
+                collected_at=_datetime.date.today().isoformat(),
+                notes=plan.notes,
+            ),
+        )
+
+    done = already_collected(release, SEARCH_SPACE_V1)
+    ledger = Ledger()
+    runners = {
+        model: PipelineRunner(
+            Retrying(BudgetCap(generator_for(model), plan.budget_usd, ledger=ledger))
+        )
+        for model in plan.models
+    }
+
+    collected = skipped = 0
+    stopped = False
+    for config in configurations:
+        if SEARCH_SPACE_V1.canonical_key(config) in done:
+            skipped += 1
+            continue
+        try:
+            measurements = [
+                measure(config, task, runners[config["model"]], plan.seeds)
+                for _ in range(plan.repetitions)
+            ]
+        except BudgetExhausted as error:
+            printer(f"stopping: {error}")
+            stopped = True
+            break
+        append_record(release, config, measurements, space=SEARCH_SPACE_V1)
+        collected += 1
+        printer(f"collected {config['model']} / {config['prompt_variant']} / {config['retriever']}")
+
+    summary = Summary(
+        attempts_planned=estimate.attempts,
+        estimated_usd=estimate.usd,
+        configurations_collected=collected,
+        configurations_skipped=skipped,
+        spent_usd=ledger.spent,
+        stopped_by_budget=stopped,
+    )
+    printer(str(summary))
+    return summary
+
+
+def _parse_price(value: str) -> tuple[str, tuple[float, float]]:
+    model, _, numbers = value.partition("=")
+    inputs, _, outputs = numbers.partition(",")
+    try:
+        return model, (float(inputs), float(outputs))
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"expected MODEL=input_per_1k,output_per_1k, got {value!r}"
+        ) from None
+
+
+def main(argv: Sequence[str] | None = None, generator_for: Callable[[str], Any] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Collect a MOLLM-Bench release.")
+    parser.add_argument("--dataset", required=True, type=Path, help="HotpotQA distractor JSON")
+    parser.add_argument("--release", required=True, type=Path, help="output directory")
+    parser.add_argument("--models", required=True, nargs="+")
+    parser.add_argument("--price", required=True, action="append", type=_parse_price,
+                        help="MODEL=input_per_1k,output_per_1k, once per model")
+    parser.add_argument("--items", type=int, default=50)
+    parser.add_argument("--seeds", type=int, nargs="+", default=(1, 2, 3))
+    parser.add_argument("--repetitions", type=int, default=2)
+    parser.add_argument("--budget", required=True, type=float, help="ceiling in USD")
+    parser.add_argument("--base-url", default="https://api.openai.com/v1")
+    parser.add_argument("--api-key-env", default="MOLLM_API_KEY")
+    parser.add_argument("--metric", default="em", choices=("em", "f1"))
+    parser.add_argument("--notes", default="")
+    parser.add_argument("--yes", action="store_true", help="really call the provider and spend")
+    arguments = parser.parse_args(argv)
+
+    prices = dict(arguments.price)
+    plan = Plan(
+        dataset=arguments.dataset,
+        release=arguments.release,
+        models=tuple(arguments.models),
+        prices=prices,
+        items=arguments.items,
+        seeds=tuple(arguments.seeds),
+        repetitions=arguments.repetitions,
+        budget_usd=arguments.budget,
+        base_url=arguments.base_url,
+        api_key_env=arguments.api_key_env,
+        metric=arguments.metric,
+        notes=arguments.notes,
+    )
+
+    def build(model: str) -> Any:
+        return HTTPGenerator(
+            base_url=plan.base_url,
+            model=model,
+            api_key_env=plan.api_key_env,
+            pricing=Pricing(*prices[model]),
+        )
+
+    run_collection(plan, generator_for=generator_for or build, confirmed=arguments.yes)
+    return 0
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())
