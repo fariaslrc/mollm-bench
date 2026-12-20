@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as _datetime
+import math
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
@@ -25,6 +26,7 @@ from mollm_bench.providers import (
     HTTPGenerator,
     Ledger,
     Pricing,
+    RateLimiter,
     Retrying,
 )
 from mollm_bench.release import Manifest, already_collected, append_record, write_manifest
@@ -59,6 +61,10 @@ class Plan:
     item_seed: int = 1
     suite_version: str = "0.1.0"
     notes: str = ""
+    per_minute: float | None = None
+    send_seed: bool = True
+    price_basis: str = "billed"
+    daily_quota: int | None = None
 
 
 @dataclass(frozen=True)
@@ -129,6 +135,12 @@ def run_collection(
         cost_per_attempt=_mean_price(plan.prices),
     )
     printer(f"{len(configurations)} configurations, {estimate}")
+    if plan.daily_quota:
+        days = math.ceil(estimate.attempts / plan.daily_quota)
+        printer(
+            f"at {plan.daily_quota} calls a day, this plan needs {days} day(s); "
+            f"shrink --items, --seeds or --repetitions to fit one day"
+        )
 
     if not confirmed:
         printer("dry run: nothing was called and nothing was written. Pass --yes to collect.")
@@ -157,18 +169,20 @@ def run_collection(
                 models=tuple(plan.models),
                 prices_usd={model: plan.prices[model][0] for model in plan.models},
                 collected_at=_datetime.date.today().isoformat(),
+                price_basis=plan.price_basis,
                 notes=plan.notes,
             ),
         )
 
     done = already_collected(release, SEARCH_SPACE_V1)
     ledger = Ledger()
-    runners = {
-        model: PipelineRunner(
-            Retrying(BudgetCap(generator_for(model), plan.budget_usd, ledger=ledger))
-        )
-        for model in plan.models
-    }
+    def wrap(model: str) -> Any:
+        generator: Any = BudgetCap(generator_for(model), plan.budget_usd, ledger=ledger)
+        if plan.per_minute:
+            generator = RateLimiter(generator, per_minute=plan.per_minute)
+        return PipelineRunner(Retrying(generator))
+
+    runners = {model: wrap(model) for model in plan.models}
 
     collected = skipped = 0
     stopped = False
@@ -227,6 +241,14 @@ def main(argv: Sequence[str] | None = None, generator_for: Callable[[str], Any] 
     parser.add_argument("--api-key-env", default="MOLLM_API_KEY")
     parser.add_argument("--metric", default="em", choices=("em", "f1"))
     parser.add_argument("--notes", default="")
+    parser.add_argument("--per-minute", type=float, default=None,
+                        help="pace the calls, for a tier that refuses bursts")
+    parser.add_argument("--daily-quota", type=int, default=None,
+                        help="calls a day the tier allows, to warn how long the plan takes")
+    parser.add_argument("--no-seed", action="store_true",
+                        help="omit the seed, for an endpoint that rejects it")
+    parser.add_argument("--price-basis", default="billed", choices=("billed", "list"),
+                        help="'list' when nothing is charged, as on a free tier")
     parser.add_argument("--yes", action="store_true", help="really call the provider and spend")
     arguments = parser.parse_args(argv)
 
@@ -244,6 +266,10 @@ def main(argv: Sequence[str] | None = None, generator_for: Callable[[str], Any] 
         api_key_env=arguments.api_key_env,
         metric=arguments.metric,
         notes=arguments.notes,
+        per_minute=arguments.per_minute,
+        send_seed=not arguments.no_seed,
+        price_basis=arguments.price_basis,
+        daily_quota=arguments.daily_quota,
     )
 
     def build(model: str) -> Any:
@@ -252,6 +278,7 @@ def main(argv: Sequence[str] | None = None, generator_for: Callable[[str], Any] 
             model=model,
             api_key_env=plan.api_key_env,
             pricing=Pricing(*prices[model]),
+            send_seed=plan.send_seed,
         )
 
     run_collection(plan, generator_for=generator_for or build, confirmed=arguments.yes)

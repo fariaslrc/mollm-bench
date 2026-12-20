@@ -19,7 +19,9 @@ from mollm_bench.problem import Measurement, Scenario, TabularProblem
 from mollm_bench.space import InactiveValue, SearchSpace
 
 #: Bumped whenever the files on disk change shape. A reader refuses what it does not know.
-SCHEMA_VERSION = 1
+#: Version 2 added ``price_basis``, because a free tier bills nothing and a price there is a list
+#: price, not an amount charged.
+SCHEMA_VERSION = 2
 
 MANIFEST_NAME = "manifest.json"
 RECORDS_NAME = "records.jsonl"
@@ -43,6 +45,9 @@ class Manifest:
     models: Sequence[str]
     prices_usd: Mapping[str, float]
     collected_at: str
+    #: ``billed`` when the prices are what the provider charged, ``list`` when nothing was charged
+    #: (a free tier) and the prices come from the published table.
+    price_basis: str = "billed"
     notes: str = ""
     schema_version: int = field(default=SCHEMA_VERSION)
 
@@ -55,6 +60,10 @@ def write_manifest(path: Path, manifest: Manifest) -> None:
         raise ValueError("a release must name the models it measured")
     if manifest.repetitions < 1:
         raise ValueError("a release needs at least one repetition per configuration")
+    if manifest.price_basis not in ("billed", "list"):
+        raise ValueError(
+            f"price_basis must be 'billed' or 'list', got {manifest.price_basis!r}"
+        )
 
     path = Path(path)
     path.mkdir(parents=True, exist_ok=True)
