@@ -1,0 +1,44 @@
+# MOLLM-Bench
+
+Suíte de benchmark tabular que trata a **configuração de pipelines de LLM** como um problema de
+otimização multiobjetivo cara, restrita e ruidosa, e um estudo comparativo de algoritmos
+evolucionários sobre ela.
+
+A medição acontece uma vez, contra APIs reais e datasets abertos. O resultado fica em disco, com as
+repetições individuais preservadas. A partir daí, qualquer pessoa avalia um algoritmo nesse problema
+real com custo zero de API e com ruído reproduzível.
+
+## Por que isso existe
+
+A computação evolucionária valida algoritmos caros quase sempre em funções sintéticas (DTLZ, WFG,
+ZDT), baratas e sem ruído. Quem constrói sistemas de LLM, por sua vez, escolhe configuração por
+tentativa e erro. O mesmo artefato resolve os dois lados: um problema real e barato de repetir para
+a primeira comunidade, e uma frente de Pareto defensável para a segunda.
+
+## Estado
+
+Fase 0, fundação. O espaço de busca e o problema tabular estão definidos e testados contra uma
+fixture; nenhuma medição real foi coletada ainda. O que cada alegação sustenta está rotulado em
+[`docs/protocolo.md`](docs/protocolo.md).
+
+## Documentos
+
+| Documento | O que responde |
+| --- | --- |
+| [docs/problema.md](docs/problema.md) | Formalização: espaço de busca, objetivos, restrições, modelo de ruído |
+| [docs/protocolo.md](docs/protocolo.md) | Protocolo experimental: baselines, métricas, testes estatísticos |
+| [WORKPLAN.md](WORKPLAN.md) | Tarefas, caminho até a submissão e periódicos alvo |
+| [docs/adr/](docs/adr/) | As decisões estruturais e o que as sustenta |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Como contribuir e o que o portão verifica |
+
+## O portão
+
+Um comando, da raiz do repositório:
+
+```
+bash scripts/gate.sh
+```
+
+## Idiomas
+
+Documentos em português. Commits, código, nomes de arquivo e mensagens de ferramenta em inglês.

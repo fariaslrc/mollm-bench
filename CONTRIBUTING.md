@@ -1,0 +1,49 @@
+# Como contribuir
+
+## O portão
+
+Um comando, rodado da raiz, em árvore limpa, depois da última edição:
+
+```
+bash scripts/gate.sh
+```
+
+Ele roda a suíte de testes e três verificações estruturais: todo módulo tem o seu arquivo de teste,
+todo caminho citado por uma ADR existe, e nenhum teste é pulado. Teste pulado conta como falha.
+
+O que o portão **não** verifica hoje: piso de cobertura e estilo de código. Está em T07 do
+[WORKPLAN.md](WORKPLAN.md). Enquanto não existir a verificação, não existe a regra.
+
+## O teste vem primeiro e falha
+
+Escreva o teste que mostra o problema, rode e guarde a saída falhando em `docs/evidence/`. Confirme
+que o vermelho é o vermelho certo: um teste que falha por import quebrado não é evidência de nada.
+Depois faça a mudança mínima que passa e guarde a saída verde.
+
+Para modelo e estatística, teste contra verdade conhecida: um mundo sintético com parâmetro
+conhecido, um caso derivado à mão ou uma forma fechada.
+
+## Commits
+
+- Um concern por commit. Cerca de cinco arquivos e 150 linhas alteradas, no máximo.
+- Conventional Commits em inglês: `type(scope): imperative sentence (T<nn>)`.
+- Nunca reescrever histórico de branch com PR aberto. Correção é commit novo, dizendo o que estava errado.
+- Sem atribuição de IA em commits ou PRs.
+
+## Decisões
+
+Toda decisão real vira uma ADR em `docs/adr/`, com contexto, decisão, consequências, alternativas e
+a seção "Sustentado por", que cita caminhos que existem. Quando a decisão ainda não é verificada por
+teste, a ADR diz isso de forma explícita.
+
+## Evidência
+
+Toda alegação carrega o seu rótulo: PROVADO, OBSERVADO, SUSPEITO, INDETERMINADO, ou NÃO MEDIDO
+quando nada rodou. O status de um achado vem da sua alegação mais fraca.
+
+Em um artigo, isso tem consequência direta: nenhum número entra no texto sem o script que o gera e o
+arquivo de saída correspondente em `docs/evidence/` ou `results/`.
+
+## Idiomas
+
+Documentos em português. Commits, código, nomes de arquivo e mensagens de ferramenta em inglês.

@@ -1,0 +1,93 @@
+# Protocolo experimental
+
+O protocolo é fixado **antes** da coleta. Mudá-lo depois de ver resultados é a forma mais comum de
+produzir um artigo que não se sustenta, e a mais difícil de detectar na revisão.
+
+Rótulo de evidência desta versão: **NÃO MEDIDO**. Nada abaixo foi executado ainda; o que existe é a
+definição contra a qual os resultados serão produzidos.
+
+## 1. Pergunta de pesquisa
+
+**RQ1.** Algoritmos evolucionários multiobjetivo assistidos por modelo substituto encontram frentes
+melhores do que busca aleatória e do que otimização bayesiana multiobjetivo, sob orçamento fixo de
+avaliações, em um problema real, caro, restrito e ruidoso?
+
+**RQ2.** Quanto o ruído degrada cada método, medido como a distância entre a frente que o algoritmo
+*acredita* ter encontrado e a frente avaliada contra a verdade de referência?
+
+**RQ3.** A modelagem inversa com preservação topológica transfere conhecimento entre tarefas da
+suíte, reduzindo o orçamento necessário em uma tarefa nunca vista?
+
+RQ2 e RQ3 são o que distingue este trabalho de uma comparação de algoritmos a mais. RQ2 só é
+respondível porque a suíte guarda as repetições; RQ3 é a ponte direta com a tese e com o pós-doc.
+
+## 2. Algoritmos comparados
+
+| Grupo | Métodos |
+| --- | --- |
+| Referência trivial | busca aleatória, busca em grade reduzida |
+| Evolucionário clássico | NSGA-II, NSGA-III, MOEA/D, SMS-EMOA |
+| Bayesiano | ParEGO, qEHVI |
+| Assistido por substituto | SO-SA-NSDE |
+| Baseado em modelo inverso | IM-MOEA/D, IM-C-MOEA/D |
+| Adaptação de pesos | MOEA/D-UR |
+| Proposto | IM-C-MOEA/D adaptado a espaço misto, com reavaliação consciente de ruído |
+
+Implementações de terceiros entram pela versão publicada da biblioteca, com a versão registrada no
+resultado. Reimplementar baseline é fonte conhecida de viés a favor do método proposto.
+
+## 3. Orçamento e execuções
+
+- **Orçamento:** 200 avaliações por execução, mais um regime curto de 50 para a análise de
+  convergência inicial.
+- **Execuções independentes:** 31 por par algoritmo e cenário, com sementes 1 a 31 fixadas.
+- **Cenários:** `realtime`, `batch` e `low_budget`, definidos em [`problema.md`](problema.md).
+- **Tarefas:** no mínimo três, de famílias distintas (raciocínio, recuperação e geração de código),
+  para que a conclusão não dependa de um domínio só.
+
+## 4. Métricas
+
+| Métrica | Para que serve | Observação |
+| --- | --- | --- |
+| Hipervolume | qualidade global da frente | ponto de referência fixado pelo nadir da união de todas as frentes, documentado no release |
+| IGD+ | proximidade e cobertura | referência é a melhor frente conhecida, união dos não dominados de todos os métodos |
+| Taxa de viabilidade | respeito às restrições | fração das execuções que termina com ao menos uma solução viável |
+| Orçamento até o alvo | custo para ser útil | avaliações até atingir 95% do hipervolume final da melhor frente conhecida |
+| Erro de crença | efeito do ruído, RQ2 | hipervolume da frente reportada pelo algoritmo menos o hipervolume dessa mesma frente reavaliada contra a média de referência |
+
+A última linha é a métrica própria deste trabalho e precisa ser defendida no artigo: ela mede
+otimismo, isto é, o quanto o algoritmo se deixou enganar por repetições favoráveis.
+
+## 5. Análise estatística
+
+- Friedman sobre os postos médios por execução, com α = 0,05.
+- Pós-teste de Nemenyi, com diagrama de diferença crítica.
+- Tamanho de efeito Â12 de Vargha-Delaney para todo par destacado no texto.
+- Nenhuma conclusão apoiada apenas em média; a dispersão entre as 31 execuções entra em toda tabela.
+
+## 6. Ablações
+
+1. Sem o modelo substituto, mantendo o restante.
+2. Sem a modelagem inversa, mantendo o substituto.
+3. Com reavaliação desligada, para isolar o ganho do tratamento de ruído.
+4. Com `f4` removido dos objetivos, para medir o que a instabilidade como objetivo acrescenta.
+
+Toda ablação remove exatamente um elemento. Evidência diferencial: se a versão sem o elemento vence,
+o elemento não se justifica, e isso entra no artigo.
+
+## 7. Ameaças à validade
+
+- **Validade interna:** hiperparâmetros dos baselines. Mitigação: usar os valores recomendados pelos
+  autores originais, declarados em tabela, sem ajuste a favor do método proposto.
+- **Validade externa:** a suíte mede modelos de um momento específico. Mitigação: versionar o
+  release da suíte e repetir a coleta em uma segunda geração de modelos antes da submissão.
+- **Validade de construto:** métricas automáticas de qualidade não são qualidade percebida.
+  Mitigação: declarar isso como limitação e não extrapolar para afirmações sobre utilidade final.
+- **Reprodutibilidade:** toda figura e toda tabela do artigo saem de um script versionado; nenhum
+  número é digitado à mão.
+
+## 8. Critério de parada do estudo
+
+O estudo termina quando as três perguntas têm resposta sustentada por evidência rotulada, mesmo que
+a resposta seja negativa. Um resultado negativo bem medido em RQ3 continua sendo contribuição, e a
+suíte continua sendo contribuição independentemente de qual algoritmo vence.

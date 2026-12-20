@@ -1,0 +1,64 @@
+# Plano de trabalho
+
+## Objetivo
+
+Publicar, em periódico Qualis A1, a suíte MOLLM-Bench e o estudo comparativo que ela torna possível,
+com o repositório público como artefato citável.
+
+## Contribuições pretendidas
+
+1. **A suíte.** Formalização do problema e benchmark tabular com repetições preservadas, que leva
+   otimização cara, restrita e ruidosa a um problema real com custo zero de reprodução.
+2. **O algoritmo.** IM-C-MOEA/D adaptado a espaço misto, com reavaliação consciente de ruído.
+3. **O estudo.** Comparação de dez métodos em três tarefas e três cenários, com ablações e análise
+   estatística, respondendo às três perguntas de [`docs/protocolo.md`](docs/protocolo.md).
+
+A contribuição 1 é a que gera citação de longo prazo e não depende do resultado das demais.
+
+## Periódicos alvo
+
+| Prioridade | Periódico | Observação |
+| --- | --- | --- |
+| 1 | Swarm and Evolutionary Computation | já publicou dois trabalhos do autor; escopo exato |
+| 2 | IEEE Transactions on Evolutionary Computation | exige contribuição metodológica mais forte; depende do desempenho do método proposto |
+| 3 | Information Sciences | aceita bem artigos de benchmark e estudo empírico |
+| Alternativas | Applied Soft Computing, Engineering Applications of AI | |
+
+Prévia em conferência antes da submissão ao periódico, com o recorte da suíte apenas: GECCO, CEC ou
+IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as ablações.
+
+## Tarefas
+
+| ID | Tarefa | Estado |
+| --- | --- | --- |
+| T01 | Fundação: formalização, protocolo, ADRs, portão | concluída |
+| T02 | Espaço de busca com canonicalização e dependências condicionais | concluída |
+| T03 | Problema tabular com repetições e ruído reproduzível | concluída |
+| T04 | Coleta: adaptadores de tarefa, medição e release da suíte | pendente |
+| T05 | Cenários nomeados e verificação automática de restrições | pendente |
+| T06 | Adaptadores de baseline e execução reprodutível do estudo | pendente |
+| T07 | Piso de cobertura e estilo no portão | pendente |
+| T08 | Métricas: hipervolume, IGD+, orçamento até o alvo, erro de crença | pendente |
+| T09 | Algoritmo proposto | pendente |
+| T10 | Análise estatística e figuras geradas por script | pendente |
+| T11 | Explorador interativo da frente de Pareto | pendente |
+| T12 | Preprint, DOI no Zenodo e submissão | pendente |
+
+## Caminho de seis meses
+
+| Mês | Entrega |
+| --- | --- |
+| 1 | T04 e T05: primeira tarefa coletada de ponta a ponta, com custo real medido |
+| 2 e 3 | T04 completo nas três tarefas, release 1.0 da suíte, repositório público |
+| 4 | T06, T08 e T09: baselines rodando e método proposto implementado |
+| 5 | T10: resultados, ablações, análise estatística |
+| 6 | T12: preprint, submissão e divulgação ancorada no preprint |
+
+## Riscos
+
+| Risco | Mitigação |
+| --- | --- |
+| Custo da coleta maior que o previsto | T04 começa por uma tarefa e mede o custo real antes de escalar |
+| Suíte envelhecer antes da publicação | release versionado e segunda coleta em geração mais nova antes da submissão |
+| Método proposto não vencer os baselines | a suíte é contribuição independente; resultado negativo bem medido entra no artigo |
+| Tema de benchmark ser visto como pouco metodológico | RQ2 e RQ3 carregam a novidade metodológica; a suíte é o meio, não o fim |
