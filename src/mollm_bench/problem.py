@@ -10,18 +10,24 @@ The reasoning is in ``docs/adr/0001-benchmark-tabular-com-repeticoes.md``.
 
 from __future__ import annotations
 
+import math
 import random
 from dataclasses import dataclass
 from typing import Any, Mapping, Sequence
 
-from mollm_bench.space import SearchSpace
+from mollm_bench.space import InactiveValue, SearchSpace
 
 
-class UnknownConfiguration(KeyError):
+class UnknownConfiguration(LookupError):
     """Raised for a configuration the suite has not measured.
 
     The suite does not interpolate. A point outside the collected set is an error, so that a study
     cannot silently compare algorithms on invented values.
+
+    Two failures are distinct on purpose. A configuration that breaks the space itself (an unknown
+    parameter, a value outside its domain, a continuous value off the grid) raises ``ValueError``;
+    a well-formed configuration that was simply never measured raises this one. The first is a bug
+    in the caller, the second is a fact about the suite.
     """
 
 
@@ -38,6 +44,17 @@ class Measurement:
     latency_p95: float
     instability: float
     failure_rate: float
+
+    def __post_init__(self) -> None:
+        for name in ("error", "cost_per_1k", "latency_p95", "instability", "failure_rate"):
+            value = float(getattr(self, name))
+            if math.isnan(value) or math.isinf(value):
+                raise ValueError(f"{name} must be finite, got {value!r}")
+            if value < 0:
+                raise ValueError(f"{name} must not be negative, got {value!r}")
+        for name in ("error", "failure_rate"):
+            if float(getattr(self, name)) > 1:
+                raise ValueError(f"{name} is a rate in [0, 1], got {getattr(self, name)!r}")
 
     @property
     def objectives(self) -> tuple[float, float, float, float]:
@@ -94,13 +111,37 @@ class TabularProblem:
         space: SearchSpace,
         scenario: Scenario,
     ) -> None:
+        if not records:
+            raise ValueError("a problem needs at least one measured configuration")
         empty = [key for key, values in records.items() if len(values) == 0]
         if empty:
             raise ValueError(f"{len(empty)} configuration(s) carry no repetition")
+        for key in records:
+            _validate_key(key, space)
         self._records = {key: tuple(values) for key, values in records.items()}
         self._space = space
         self._scenario = scenario
         self._evaluations = 0
+
+    @classmethod
+    def from_measurements(
+        cls,
+        measurements: Mapping[str, Any],
+        space: SearchSpace,
+        scenario: Scenario,
+    ) -> "TabularProblem":
+        """Build from configurations rather than from keys.
+
+        Keys are easy to get wrong by hand; this canonicalises them through ``space``, which is the
+        only spelling ``evaluate`` will ever look up.
+        """
+        records: dict[tuple[Any, ...], Sequence[Measurement]] = {}
+        for config, values in measurements.items():
+            key = space.canonical_key(dict(config))
+            if key in records:
+                raise ValueError(f"two configurations collapse to the same canonical point: {key}")
+            records[key] = values
+        return cls(records=records, space=space, scenario=scenario)
 
     @property
     def scenario(self) -> Scenario:
@@ -147,6 +188,26 @@ class TabularProblem:
             objectives=mean.objectives,
             constraints=self._scenario.violations(mean),
         )
+
+
+def _validate_key(key: Any, space: SearchSpace) -> None:
+    """Reject a key that ``canonical_key`` could never have produced.
+
+    A key built by hand, for instance from ``tuple(config.values())``, is accepted silently by a
+    plain dictionary and then never matches, so every evaluation would report "not measured".
+    """
+    if not isinstance(key, tuple) or len(key) != len(space.parameters):
+        raise ValueError(
+            f"record key must be a tuple of {len(space.parameters)} values as produced by "
+            f"SearchSpace.canonical_key, got {key!r}"
+        )
+    for parameter, value in zip(space.parameters, key):
+        if value is InactiveValue:
+            if parameter.active_when is None:
+                raise ValueError(f"{parameter.name} is always active and cannot be inactive in a key")
+            continue
+        if not parameter.contains(value):
+            raise ValueError(f"record key holds {value!r}, outside the domain of {parameter.name}")
 
 
 def _mean(values) -> float:

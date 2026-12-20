@@ -1,0 +1,14 @@
+=== sem quantizacao do parametro continuo
+FAILED tests/test_space.py::test_floating_point_noise_does_not_create_a_new_point
+FAILED tests/test_space.py::test_a_temperature_off_the_declared_grid_is_rejected
+
+=== validate aceita o marcador inativo em qualquer slot
+FAILED tests/test_space.py::test_the_inactive_marker_is_refused_in_a_slot_that_is_active
+
+=== construtor nao valida as chaves
+FAILED tests/test_problem.py::test_a_hand_built_key_is_rejected_instead_of_being_unreachable
+
+=== Measurement sem verificacao de valores
+FAILED tests/test_problem.py::test_a_measurement_that_is_not_finite_is_rejected
+FAILED tests/test_problem.py::test_a_negative_measurement_is_rejected - Faile...
+
