@@ -171,3 +171,31 @@ def test_a_budget_exhausted_before_the_first_record_is_still_reported(tmp_path):
 
     assert summary.stopped_by_budget
     assert summary.configurations_collected == 0
+
+
+def test_the_plan_can_pace_itself_and_drop_the_seed(tmp_path):
+    plan = build_plan(tmp_path, models=("model-a-small",), per_minute=5.0, send_seed=False,
+                      price_basis="list")
+
+    assert plan.per_minute == 5.0
+    assert plan.send_seed is False
+    assert plan.price_basis == "list"
+
+
+def test_the_price_basis_of_the_plan_reaches_the_manifest(tmp_path):
+    plan = build_plan(tmp_path, models=("model-a-small",), price_basis="list")
+
+    run_collection(plan, generator_for=lambda model: AlwaysAnswers(), confirmed=True)
+
+    manifest = json.loads((plan.release / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["price_basis"] == "list"
+
+
+def test_a_free_tier_daily_quota_is_compared_against_the_plan(tmp_path, capsys):
+    """The dry run must say when a daily cap makes the plan take days."""
+    plan = build_plan(tmp_path, models=("model-a-small",), daily_quota=20)
+
+    run_collection(plan, generator_for=lambda model: AlwaysAnswers(), confirmed=False)
+
+    output = capsys.readouterr().out
+    assert "day" in output.lower()

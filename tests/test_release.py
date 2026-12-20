@@ -101,3 +101,23 @@ def test_appending_the_same_configuration_twice_is_refused(tmp_path):
 def test_a_manifest_without_its_prices_is_refused(tmp_path):
     with pytest.raises(ValueError, match="prices"):
         write_manifest(tmp_path, manifest(prices_usd={}))
+
+
+def test_the_manifest_says_whether_the_prices_were_billed_or_listed(tmp_path):
+    """On a free tier nothing is billed, so a price is a list price and must say so."""
+    write_manifest(tmp_path, manifest(price_basis="list"))
+
+    stored = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
+
+    assert stored["price_basis"] == "list"
+
+
+def test_the_price_basis_defaults_to_billed(tmp_path):
+    write_manifest(tmp_path, manifest())
+
+    assert json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))["price_basis"] == "billed"
+
+
+def test_an_unknown_price_basis_is_refused(tmp_path):
+    with pytest.raises(ValueError, match="price_basis"):
+        write_manifest(tmp_path, manifest(price_basis="guessed"))
