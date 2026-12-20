@@ -42,7 +42,8 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T04f | Suporte a camada gratuita: ritmo, semente opcional, preço de tabela | concluída |
 | T04e | Execução do piloto e release 0.1 | pendente, depende de chaves e orçamento |
 | T05 | Cenários nomeados e verificação automática de restrições | concluída |
-| T06 | Adaptadores de baseline e execução reprodutível do estudo | pendente |
+| T06a | Execução reprodutível do estudo, oráculo e baselines sem dependência | concluída |
+| T06b | Adaptadores das bibliotecas de terceiros (pymoo, botorch) | pendente |
 | T07 | Piso de cobertura e estilo no portão | pendente |
 | T08 | Métricas: hipervolume, IGD+, orçamento até o alvo, erro de crença | concluída |
 | T09 | Algoritmo proposto | pendente |
@@ -56,7 +57,7 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | --- | --- |
 | 1 | T04e e T05: primeira tarefa coletada de ponta a ponta, com custo real medido |
 | 2 e 3 | T04 completo nas três tarefas, release 1.0 da suíte, repositório público |
-| 4 | T06, T08 e T09: baselines rodando e método proposto implementado |
+| 4 | T06b, T08 e T09: baselines de terceiros rodando e método proposto implementado |
 | 5 | T10: resultados, ablações, análise estatística |
 | 6 | T12: preprint, submissão e divulgação ancorada no preprint |
 

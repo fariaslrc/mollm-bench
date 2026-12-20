@@ -36,11 +36,20 @@ respondível porque a suíte guarda as repetições; RQ3 é a ponte direta com a
 Implementações de terceiros entram pela versão publicada da biblioteca, com a versão registrada no
 resultado. Reimplementar baseline é fonte conhecida de viés a favor do método proposto.
 
+Todos satisfazem o mesmo protocolo `Algorithm` de `src/mollm_bench/study.py`: recebem um oráculo
+que conta, recusa além do orçamento e não dá caminho até a verdade de referência, e devolvem as
+configurações em que acreditam. As de terceiros entram por adaptadores atrás de um extra opcional,
+para que o pacote continue sem dependência de execução. Busca aleatória e grade reduzida já estão
+implementadas. As convenções da execução estão na
+[ADR 0012](adr/0012-execucao-do-estudo.md).
+
 ## 3. Orçamento e execuções
 
 - **Orçamento:** 200 avaliações por execução, mais um regime curto de 50 para a análise de
   convergência inicial.
-- **Execuções independentes:** 31 por par algoritmo e cenário, com sementes 1 a 31 fixadas.
+- **Execuções independentes:** 31 por par algoritmo e cenário, com sementes 1 a 31 fixadas. Numa
+  semente, todos os métodos encontram o mesmo ruído, o que torna legítima a comparação pareada
+  entre eles.
 - **Cenários:** `realtime`, `batch` e `low_budget`, com os limiares e a justificativa em
   [`problema.md`](problema.md) e na [ADR 0011](adr/0011-cenarios-nomeados.md). Um cenário que
   não exclui ninguém, ou exclui todo mundo, invalida qualquer conclusão sobre restrições, e a
