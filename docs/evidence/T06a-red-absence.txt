@@ -1,0 +1,8 @@
+T06a - vermelho inicial: o modulo do estudo nao existe
+Comando: python -m pytest -q tests/test_study.py
+
+    from mollm_bench.study import (
+E   ModuleNotFoundError: No module named 'mollm_bench.study'
+=========================== short test summary info ===========================
+ERROR tests/test_study.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!

@@ -1,0 +1,46 @@
+T06a - evidencia diferencial da execucao do estudo
+Cada bloco muda uma regra de study.py de cada vez e lista os testes que caem.
+Comando: python -m pytest -q   (242 testes passam com a arvore intacta)
+
+=== orcamento deixa de ser imposto
+FAILED tests/test_study.py::test_an_oracle_refuses_an_evaluation_past_the_budget
+
+=== pergunta recusada passa a custar orcamento
+FAILED tests/test_study.py::test_an_oracle_refuses_an_evaluation_past_the_budget
+FAILED tests/test_study.py::test_the_oracle_counts_what_was_spent_and_what_is_left
+FAILED tests/test_study.py::test_a_refused_evaluation_costs_no_budget - asser...
+FAILED tests/test_study.py::test_the_history_keeps_every_draw_in_order - moll...
+FAILED tests/test_study.py::test_the_believed_front_is_what_the_algorithm_saw_and_the_truth_front_is_the_mean
+FAILED tests/test_study.py::test_the_believed_front_keeps_only_what_the_scenario_allows
+FAILED tests/test_study.py::test_random_search_spends_its_whole_budget - Asse...
+FAILED tests/test_study.py::test_the_reduced_grid_never_repeats_a_configuration
+FAILED tests/test_study.py::test_an_algorithm_that_stops_early_keeps_the_budget_it_did_not_spend
+FAILED tests/test_study.py::test_two_algorithms_on_the_same_seed_meet_the_same_noise
+FAILED tests/test_study.py::test_the_belief_about_a_point_is_the_mean_of_the_draws_the_algorithm_saw
+FAILED tests/test_study.py::test_a_dominated_point_does_not_enter_the_believed_front
+
+=== oraculo passa a expor a verdade
+FAILED tests/test_study.py::test_the_oracle_does_not_expose_the_reference_truth
+
+=== acreditar deixa de custar orcamento
+FAILED tests/test_study.py::test_a_believed_configuration_that_was_never_evaluated_is_refused
+
+=== crenca vira o ultimo sorteio, nao a media dos sorteios
+FAILED tests/test_study.py::test_the_belief_about_a_point_is_the_mean_of_the_draws_the_algorithm_saw
+
+=== ponto inviavel entra na frente acreditada
+FAILED tests/test_study.py::test_the_believed_front_keeps_only_what_the_scenario_allows
+FAILED tests/test_study.py::test_a_run_where_nothing_is_feasible_still_returns_a_result
+
+=== frente verdadeira vira copia da acreditada
+FAILED tests/test_study.py::test_the_believed_front_is_what_the_algorithm_saw_and_the_truth_front_is_the_mean
+
+=== algoritmo e ruido passam a dividir o mesmo fluxo
+FAILED tests/test_study.py::test_the_algorithm_stream_is_not_the_noise_stream
+
+=== frente acreditada deixa de ser filtrada por dominancia
+FAILED tests/test_study.py::test_a_dominated_point_does_not_enter_the_believed_front
+
+=== estudo roda uma semente so
+FAILED tests/test_study.py::test_a_study_runs_every_algorithm_on_every_seed
+
