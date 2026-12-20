@@ -1,0 +1,19 @@
+=== votacao sem normalizacao
+FAILED tests/test_pipeline.py::test_the_vote_compares_answers_after_normalization
+
+=== samples ignora a desativacao em temperatura zero
+FAILED tests/test_pipeline.py::test_samples_are_ignored_where_the_space_says_they_cannot_act
+
+=== laco de agente excede max_steps
+FAILED tests/test_pipeline.py::test_an_agent_that_runs_out_of_steps_fails_and_still_pays
+
+=== as duas variantes de cadeia de pensamento divergem
+FAILED tests/test_pipeline.py::test_the_chain_of_thought_variants_ask_for_reasoning
+FAILED tests/test_pipeline.py::test_the_two_chain_of_thought_variants_share_the_same_prompt
+
+=== custo nao acumula entre amostras
+FAILED tests/test_pipeline.py::test_self_consistency_votes_and_pays_for_every_sample
+
+=== falha reportada perde o custo cobrado
+FAILED tests/test_pipeline.py::test_a_reported_failure_keeps_the_cost_the_provider_charged
+

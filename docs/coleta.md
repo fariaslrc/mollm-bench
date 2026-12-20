@@ -83,6 +83,32 @@ passages = retrieve(item.payload["paragraphs"], item.payload["question"],
 `dense` e `hybrid` exigem um embedder e são recusados sem ele, em vez de simulados. Enquanto não
 houver um, **o primeiro release cobre um subespaço**, e isso precisa constar do manifesto.
 
+## Do item à resposta
+
+`PipelineRunner` fecha a cadeia: recupera, monta o prompt, conversa com o gerador e devolve uma
+tentativa. Ele é um `Runner`, então entra direto em `measure`.
+
+```python
+from mollm_bench.pipeline import PipelineRunner
+
+runner = PipelineRunner(generator)        # o gerador e o unico que fala com um provedor
+attempt = runner.run(config, item, seed=1)
+```
+
+O comportamento de cada parâmetro está fixado na
+[ADR 0006](adr/0006-montagem-de-prompt-e-laco-de-agente.md). Em resumo: `cot` e
+`cot_self_consistency` usam o mesmo prompt e diferem só no voto; os exemplos de few-shot são fixos
+e versionados; o modelo responde `Answer:` ou pede `SEARCH:`; o laço acumula passagens até
+`max_steps` gerações; o voto compara respostas normalizadas; e `samples` é ignorado em temperatura
+zero, porque o espaço o desativa ali.
+
+Custo e latência somam todas as gerações de uma tentativa, inclusive as que não levaram a lugar
+nenhum. Uma falha reportada pelo provedor mantém o custo cobrado; uma exceção não tem consumo
+conhecido, e nada lhe é atribuído.
+
+**Falta apenas o gerador real.** Implementar `Generator.generate(prompt, temperature, seed)` contra
+um provedor é a última peça antes do piloto.
+
 ## O que continua sendo decisão de quem roda
 
 1. **Quais modelos.** O arcabouço não escolhe; o manifesto registra.

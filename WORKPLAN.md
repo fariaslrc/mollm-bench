@@ -36,7 +36,8 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T03 | Problema tabular com repetições e ruído reproduzível | concluída |
 | T04 | Arcabouço de coleta: tarefa, medição, release retomável, estimativa de custo | concluída |
 | T04b | Adaptador do HotpotQA distractor e recuperação léxica local | concluída |
-| T04c | Montagem de prompt e executor de provedor | pendente |
+| T04c | Montagem de prompt, voto e laço de agente | concluída |
+| T04c2 | Gerador contra provedor real | pendente, depende de chaves |
 | T04d | Coleta real do piloto e release 0.1 | pendente, depende de chaves e orçamento |
 | T05 | Cenários nomeados e verificação automática de restrições | pendente |
 | T06 | Adaptadores de baseline e execução reprodutível do estudo | pendente |
