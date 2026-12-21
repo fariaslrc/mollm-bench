@@ -1,0 +1,34 @@
+T06b - evidencia diferencial dos adaptadores
+Cada bloco muda uma regra de external.py de cada vez e lista os testes que caem.
+Comando: python -m pytest -q   (266 testes passam com a arvore intacta)
+
+=== codificacao ignora a forma canonica
+FAILED tests/test_external.py::test_two_configurations_that_differ_only_where_nothing_acts_encode_alike
+FAILED tests/test_external.py::test_an_inactive_slot_encodes_to_its_own_value
+
+=== empate passa a ir para o ultimo do catalogo
+FAILED tests/test_external.py::test_a_tie_is_broken_by_the_order_of_the_catalogue
+
+=== coordenada fora do cubo deixa de voltar para a borda
+FAILED tests/test_external.py::test_a_coordinate_outside_the_unit_interval_is_brought_back_to_the_edge
+
+=== vetor de largura errada deixa de ser recusado
+FAILED tests/test_external.py::test_a_vector_of_the_wrong_width_is_refused - ...
+
+=== adaptador deixa de respeitar o orcamento dentro de um lote
+FAILED tests/test_external.py::test_a_batch_larger_than_the_budget_spends_only_what_is_left
+
+=== solver deixa de ser informado do que foi observado
+FAILED tests/test_external.py::test_the_adapter_tells_the_solver_what_it_observed
+
+=== biblioteca ausente deixa de ser recusada
+FAILED tests/test_external.py::test_an_absent_library_is_refused_with_the_extra_that_installs_it
+FAILED tests/test_external.py::test_the_pymoo_adapter_refuses_when_the_library_is_absent
+
+=== versao da biblioteca deixa de ser registrada
+FAILED tests/test_external.py::test_the_pymoo_adapter_records_the_version_of_the_library_it_found
+
+=== solver sem proposta deixa de encerrar a execucao
+FAILED tests/test_external.py::test_the_adapter_stops_when_the_solver_has_nothing_more_to_ask
+FAILED tests/test_external.py::test_the_adapter_believes_only_in_what_it_evaluated
+

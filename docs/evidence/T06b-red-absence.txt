@@ -1,0 +1,8 @@
+T06b - vermelho inicial: o modulo dos adaptadores nao existe
+Comando: python -m pytest -q tests/test_external.py
+
+    from mollm_bench.external import (
+E   ModuleNotFoundError: No module named 'mollm_bench.external'
+=========================== short test summary info ===========================
+ERROR tests/test_external.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
