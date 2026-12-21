@@ -1,0 +1,8 @@
+T09 - vermelho inicial: o metodo proposto nao existe
+Comando: python -m pytest -q tests/test_proposed.py
+
+    from mollm_bench.proposed import (
+E   ModuleNotFoundError: No module named 'mollm_bench.proposed'
+=========================== short test summary info ===========================
+ERROR tests/test_proposed.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!

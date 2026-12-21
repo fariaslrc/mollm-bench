@@ -1,0 +1,54 @@
+T09 - evidencia diferencial do metodo proposto
+Cada bloco muda uma regra de proposed.py de cada vez e lista os testes que caem.
+Comando: python -m pytest -q   (307 testes passam com a arvore intacta)
+
+=== reavaliacao do lider desligada
+FAILED tests/test_proposed.py::test_the_two_variants_do_not_walk_the_same_path_on_the_same_seed
+
+=== certeza comprada para qualquer ponto, nao so o lider
+FAILED tests/test_proposed.py::test_certainty_is_bought_only_for_a_leader_and_only_up_to_the_cap
+
+=== viabilidade deixa de vir primeiro
+FAILED tests/test_proposed.py::test_a_feasible_point_beats_an_infeasible_one_however_good_its_objectives
+
+=== entre inviaveis ganha quem viola mais
+FAILED tests/test_proposed.py::test_between_two_infeasible_points_the_less_violating_one_wins
+
+=== empate passa a trocar o titular
+FAILED tests/test_proposed.py::test_a_tie_does_not_replace_the_incumbent - as...
+FAILED tests/test_proposed.py::test_the_two_variants_do_not_walk_the_same_path_on_the_same_seed
+
+=== peso zero silencia um objetivo
+FAILED tests/test_proposed.py::test_a_zero_weight_does_not_silence_an_objective_completely
+
+=== tchebycheff vira a menor distancia
+FAILED tests/test_proposed.py::test_the_tchebycheff_value_is_the_largest_weighted_distance_to_the_ideal
+FAILED tests/test_proposed.py::test_a_zero_weight_does_not_silence_an_objective_completely
+FAILED tests/test_proposed.py::test_the_ideal_point_shifts_the_value - assert...
+
+=== ponto ideal vira o pior visto
+FAILED tests/test_proposed.py::test_the_ideal_point_is_the_running_best_of_each_objective
+FAILED tests/test_proposed.py::test_the_two_variants_do_not_walk_the_same_path_on_the_same_seed
+
+=== ridge removido do modelo inverso
+FAILED tests/test_proposed.py::test_the_ridge_is_what_makes_repeated_points_fittable
+FAILED tests/test_proposed.py::test_the_method_spends_its_whole_budget - moll...
+FAILED tests/test_proposed.py::test_the_same_seed_reproduces_the_method - mol...
+FAILED tests/test_proposed.py::test_the_method_only_ever_evaluates_measured_configurations
+FAILED tests/test_proposed.py::test_the_method_finds_the_point_that_dominates_everything
+FAILED tests/test_proposed.py::test_a_noisy_incumbent_is_re_evaluated_instead_of_trusted
+FAILED tests/test_proposed.py::test_the_method_reports_the_configurations_it_evaluated
+FAILED tests/test_proposed.py::test_the_two_variants_do_not_walk_the_same_path_on_the_same_seed
+FAILED tests/test_proposed.py::test_the_seeding_does_not_pay_twice_for_a_point_it_already_measured
+
+=== semeadura paga de novo por ponto ja medido
+FAILED tests/test_proposed.py::test_the_two_variants_do_not_walk_the_same_path_on_the_same_seed
+
+=== latice perde um canto
+FAILED tests/test_proposed.py::test_the_lattice_has_as_many_weights_as_the_binomial_says
+FAILED tests/test_proposed.py::test_the_corners_of_the_simplex_are_in_the_lattice
+FAILED tests/test_proposed.py::test_a_lattice_of_one_objective_is_a_single_weight
+
+=== sistema singular devolve um numero em vez de recusar
+FAILED tests/test_proposed.py::test_the_ridge_is_what_makes_repeated_points_fittable
+
