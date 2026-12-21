@@ -1,0 +1,26 @@
+T07 - vermelho inicial: o portao nao verifica cobertura nem estilo
+Comando: python -m pytest -q tests/test_structure.py
+
+
+tests\test_structure.py:85: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_structure.py::test_the_gate_measures_coverage_and_refuses_a_run_below_the_floor
+FAILED tests/test_structure.py::test_the_floor_is_declared_with_branch_coverage_and_two_decimals
+FAILED tests/test_structure.py::test_every_module_has_its_own_floor_not_only_the_total
+FAILED tests/test_structure.py::test_the_gate_checks_the_style_of_the_code - ...
+FAILED tests/test_structure.py::test_the_tools_the_gate_needs_are_declared_as_development_dependencies
+FAILED tests/test_structure.py::test_the_contributing_guide_no_longer_says_the_gate_skips_coverage_and_style
+
+=== o portao recusa um total abaixo do piso (fail_under = 99.00)
+Coverage failure: total of 93.98 is less than fail-under=99.00
+GATE: FAIL (total coverage below the floor)
+
+=== o portao recusa um modulo abaixo do piso (MODULE_FLOOR = 99.00)
+src\mollm_bench\space.py: 92.71% is below the module floor of 99.00%
+src\mollm_bench\study.py: 97.79% is below the module floor of 99.00%
+src\mollm_bench\task.py: 93.75% is below the module floor of 99.00%
+GATE: FAIL (a module is below its floor)
+
+=== o portao recusa estilo fora do padrao
+1 file would be reformatted, 36 files already formatted
+GATE: FAIL (formatting)
