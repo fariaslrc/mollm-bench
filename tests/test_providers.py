@@ -253,8 +253,9 @@ def test_a_rate_limit_waits_longer_than_an_ordinary_failure():
             return Attempt(output="Answer: ok", cost_usd=0.0, latency_s=0.1)
 
     sleeps = []
-    Retrying(Limited(), attempts=2, base_wait_s=1.0, rate_limit_wait_s=30.0,
-             sleeper=sleeps.append).generate("p", 0.0, 1)
+    Retrying(
+        Limited(), attempts=2, base_wait_s=1.0, rate_limit_wait_s=30.0, sleeper=sleeps.append
+    ).generate("p", 0.0, 1)
 
     assert sleeps == [30.0]
 

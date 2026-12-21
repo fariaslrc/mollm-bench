@@ -19,8 +19,9 @@ import random
 import re
 import string
 from collections import Counter
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 from mollm_bench.task import Item
 

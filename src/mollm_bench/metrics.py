@@ -10,7 +10,7 @@ The reasoning behind the choices is in ``docs/adr/0010-metricas-do-estudo.md``.
 from __future__ import annotations
 
 import math
-from typing import Sequence
+from collections.abc import Sequence
 
 Point = Sequence[float]
 
@@ -18,18 +18,20 @@ Point = Sequence[float]
 def _check_width(points: Sequence[Point], width: int | None = None) -> int:
     widths = {len(point) for point in points}
     if len(widths) > 1:
-        raise ValueError(f"points must all have the same number of objectives, got {sorted(widths)}")
+        raise ValueError(
+            f"points must all have the same number of objectives, got {sorted(widths)}"
+        )
     found = widths.pop() if widths else (width or 0)
     if width is not None and found != width:
-        raise ValueError(
-            f"points have {found} objectives but the reference point has {width}"
-        )
+        raise ValueError(f"points have {found} objectives but the reference point has {width}")
     return found
 
 
 def dominates(a: Point, b: Point) -> bool:
     """True when ``a`` is no worse than ``b`` everywhere and better somewhere."""
-    return all(x <= y for x, y in zip(a, b)) and any(x < y for x, y in zip(a, b))
+    return all(x <= y for x, y in zip(a, b, strict=False)) and any(
+        x < y for x, y in zip(a, b, strict=False)
+    )
 
 
 def nondominated(points: Sequence[Point]) -> tuple[tuple[float, ...], ...]:
@@ -42,9 +44,7 @@ def nondominated(points: Sequence[Point]) -> tuple[tuple[float, ...], ...]:
         candidate = tuple(float(value) for value in point)
         if candidate not in unique:
             unique.append(candidate)
-    return tuple(
-        point for point in unique if not any(dominates(other, point) for other in unique)
-    )
+    return tuple(point for point in unique if not any(dominates(other, point) for other in unique))
 
 
 def nadir(points: Sequence[Point]) -> tuple[float, ...]:
@@ -72,7 +72,7 @@ def hypervolume(points: Sequence[Point], reference: Point) -> float:
     inside = [
         tuple(float(value) for value in point)
         for point in points
-        if all(value < limit for value, limit in zip(point, reference))
+        if all(value < limit for value, limit in zip(point, reference, strict=False))
     ]
     return _hypervolume(nondominated(inside), tuple(float(value) for value in reference))
 
@@ -112,15 +112,13 @@ def igd_plus(front: Sequence[Point], reference_set: Sequence[Point]) -> float:
     total = 0.0
     for target in reference_set:
         total += min(
-            math.sqrt(sum(max(a - z, 0.0) ** 2 for a, z in zip(point, target)))
+            math.sqrt(sum(max(a - z, 0.0) ** 2 for a, z in zip(point, target, strict=False)))
             for point in front
         )
     return total / len(reference_set)
 
 
-def budget_to_target(
-    history: Sequence[Point], target: float, reference: Point
-) -> int | None:
+def budget_to_target(history: Sequence[Point], target: float, reference: Point) -> int | None:
     """How many evaluations it took to reach ``target`` hypervolume, counted from one.
 
     ``None`` when the target was never reached, which is itself a result and must not be reported
@@ -134,9 +132,7 @@ def budget_to_target(
     return None
 
 
-def belief_error(
-    believed: Sequence[Point], truth: Sequence[Point], reference: Point
-) -> float:
+def belief_error(believed: Sequence[Point], truth: Sequence[Point], reference: Point) -> float:
     """How much the noise flattered the front the algorithm reported.
 
     ``believed`` holds the objective values the search actually saw; ``truth`` holds the same

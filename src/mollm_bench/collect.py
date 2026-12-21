@@ -8,8 +8,9 @@ the whole measurement ``R`` times is what produces the repetitions the suite sto
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 from mollm_bench.problem import Measurement
 from mollm_bench.task import Runner, Task

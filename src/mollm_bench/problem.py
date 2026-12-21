@@ -12,8 +12,9 @@ from __future__ import annotations
 
 import math
 import random
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 from mollm_bench.space import InactiveValue, SearchSpace
 
@@ -129,7 +130,7 @@ class TabularProblem:
         measurements: Mapping[str, Any],
         space: SearchSpace,
         scenario: Scenario,
-    ) -> "TabularProblem":
+    ) -> TabularProblem:
         """Build from configurations rather than from keys.
 
         Keys are easy to get wrong by hand; this canonicalises them through ``space``, which is the
@@ -149,7 +150,10 @@ class TabularProblem:
 
     @property
     def space(self) -> SearchSpace:
-        """The space the records were measured against; the only spelling of a point that matches."""
+        """The space the records were measured against.
+
+        It is the only spelling of a point that matches a stored key.
+        """
         return self._space
 
     @property
@@ -165,7 +169,7 @@ class TabularProblem:
         were never measured. Order is the order of collection, so a run is reproducible.
         """
         names = [parameter.name for parameter in self._space.parameters]
-        return tuple(dict(zip(names, key)) for key in self._records)
+        return tuple(dict(zip(names, key, strict=False)) for key in self._records)
 
     def repetitions(self, config: Mapping[str, Any]) -> tuple[Measurement, ...]:
         key = self._space.canonical_key(config)
@@ -227,10 +231,12 @@ def _validate_key(key: Any, space: SearchSpace) -> None:
             f"record key must be a tuple of {len(space.parameters)} values as produced by "
             f"SearchSpace.canonical_key, got {key!r}"
         )
-    for parameter, value in zip(space.parameters, key):
+    for parameter, value in zip(space.parameters, key, strict=False):
         if value is InactiveValue:
             if parameter.active_when is None:
-                raise ValueError(f"{parameter.name} is always active and cannot be inactive in a key")
+                raise ValueError(
+                    f"{parameter.name} is always active and cannot be inactive in a key"
+                )
             continue
         if not parameter.contains(value):
             raise ValueError(f"record key holds {value!r}, outside the domain of {parameter.name}")

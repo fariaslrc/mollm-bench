@@ -9,10 +9,16 @@ from mollm_bench.space import SEARCH_SPACE_V1
 from tests.test_space import base_config
 
 # A synthetic world with a known truth: two repetitions, mean error 0.30.
-LOW = Measurement(error=0.10, cost_per_1k=12.0, latency_p95=1.0, instability=0.02, failure_rate=0.01)
-HIGH = Measurement(error=0.50, cost_per_1k=12.0, latency_p95=1.0, instability=0.02, failure_rate=0.01)
+LOW = Measurement(
+    error=0.10, cost_per_1k=12.0, latency_p95=1.0, instability=0.02, failure_rate=0.01
+)
+HIGH = Measurement(
+    error=0.50, cost_per_1k=12.0, latency_p95=1.0, instability=0.02, failure_rate=0.01
+)
 
-SLOW = Measurement(error=0.10, cost_per_1k=12.0, latency_p95=9.0, instability=0.02, failure_rate=0.01)
+SLOW = Measurement(
+    error=0.10, cost_per_1k=12.0, latency_p95=9.0, instability=0.02, failure_rate=0.01
+)
 
 
 def build_problem(measurements=(LOW, HIGH), scenario=None):
@@ -104,10 +110,12 @@ def test_evaluate_ignores_differences_in_parameters_that_cannot_act():
 
 
 def test_reference_averages_every_objective_and_the_constraints_on_the_mean():
-    cheap_fast = Measurement(error=0.2, cost_per_1k=10.0, latency_p95=1.0, instability=0.00,
-                             failure_rate=0.00)
-    dear_slow = Measurement(error=0.4, cost_per_1k=20.0, latency_p95=3.0, instability=0.10,
-                            failure_rate=0.02)
+    cheap_fast = Measurement(
+        error=0.2, cost_per_1k=10.0, latency_p95=1.0, instability=0.00, failure_rate=0.00
+    )
+    dear_slow = Measurement(
+        error=0.4, cost_per_1k=20.0, latency_p95=3.0, instability=0.10, failure_rate=0.02
+    )
     problem, config = build_problem(measurements=(cheap_fast, dear_slow))
 
     reference = problem.reference(config)
@@ -148,11 +156,11 @@ def test_from_measurements_builds_the_keys_itself():
 
 def test_a_measurement_that_is_not_finite_is_rejected():
     with pytest.raises(ValueError, match="finite"):
-        Measurement(error=float("nan"), cost_per_1k=1.0, latency_p95=1.0, instability=0.0,
-                    failure_rate=0.0)
+        Measurement(
+            error=float("nan"), cost_per_1k=1.0, latency_p95=1.0, instability=0.0, failure_rate=0.0
+        )
 
 
 def test_a_negative_measurement_is_rejected():
     with pytest.raises(ValueError, match="negative"):
-        Measurement(error=0.1, cost_per_1k=-1.0, latency_p95=1.0, instability=0.0,
-                    failure_rate=0.0)
+        Measurement(error=0.1, cost_per_1k=-1.0, latency_p95=1.0, instability=0.0, failure_rate=0.0)

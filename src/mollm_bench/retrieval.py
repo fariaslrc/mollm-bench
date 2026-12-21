@@ -15,8 +15,9 @@ from __future__ import annotations
 import math
 import re
 from collections import Counter
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, Protocol, Sequence
+from typing import Any, Protocol
 
 _WORD = re.compile(r"[a-z0-9']+")
 
@@ -111,9 +112,7 @@ class BM25:
         """The ``top_k`` best-scoring chunks. A chunk that matches nothing is not returned."""
         if top_k < 1:
             raise ValueError(f"top_k must be at least 1, got {top_k}")
-        scored = [
-            (self.score(query, index), index) for index in range(len(self._chunks))
-        ]
+        scored = [(self.score(query, index), index) for index in range(len(self._chunks))]
         hits = sorted(
             (pair for pair in scored if pair[0] > 0),
             key=lambda pair: (-pair[0], pair[1]),
@@ -131,6 +130,7 @@ def coverage_rerank(query: str, chunks: Sequence[Chunk]) -> tuple[Chunk, ...]:
     terms = set(tokenize(query))
     if not terms:
         return tuple(chunks)
+
     def coverage(indexed: tuple[int, Chunk]) -> tuple[float, int]:
         index, chunk = indexed
         present = terms & set(tokenize(chunk.text))

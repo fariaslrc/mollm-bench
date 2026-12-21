@@ -21,8 +21,9 @@ import os
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from typing import Any, Callable, Mapping
+from typing import Any
 
 from mollm_bench.task import Attempt
 
@@ -60,8 +61,7 @@ class Pricing:
 
     def cost(self, prompt_tokens: int, completion_tokens: int) -> float:
         return (
-            prompt_tokens / 1000 * self.input_per_1k
-            + completion_tokens / 1000 * self.output_per_1k
+            prompt_tokens / 1000 * self.input_per_1k + completion_tokens / 1000 * self.output_per_1k
         )
 
 
@@ -274,9 +274,7 @@ class Retrying:
             # `test_an_exhausted_budget_is_never_retried` is what keeps the hierarchy honest.
             except ProviderError as error:
                 if attempt_number == self._attempts:
-                    return Attempt(
-                        output=None, cost_usd=cost, latency_s=latency, failed=True
-                    )
+                    return Attempt(output=None, cost_usd=cost, latency_s=latency, failed=True)
                 if isinstance(error, RateLimited):
                     self._sleeper(self._rate_limit_wait)
                 else:

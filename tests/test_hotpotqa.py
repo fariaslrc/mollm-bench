@@ -15,7 +15,10 @@ RECORD = {
     "level": "medium",
     "supporting_facts": [["Arthur's Magazine", 0], ["First for Women", 0]],
     "context": [
-        ["Arthur's Magazine", ["Arthur's Magazine was an American periodical.", "It began in 1844."]],
+        [
+            "Arthur's Magazine",
+            ["Arthur's Magazine was an American periodical.", "It began in 1844."],
+        ],
         ["First for Women", ["First for Women is a woman's magazine.", "It was started in 1989."]],
         ["Noise", ["Something unrelated entirely."]],
     ],

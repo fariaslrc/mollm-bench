@@ -13,9 +13,10 @@ from __future__ import annotations
 import argparse
 import datetime as _datetime
 import math
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Mapping, Sequence
+from typing import Any
 
 from mollm_bench.collect import estimate_cost, measure
 from mollm_bench.hotpotqa import HotpotQA, load_hotpot
@@ -183,6 +184,7 @@ def run_collection(
 
     done = already_collected(release, SEARCH_SPACE_V1)
     ledger = Ledger()
+
     def wrap(model: str) -> Any:
         generator: Any = BudgetCap(generator_for(model), plan.budget_usd, ledger=ledger)
         if plan.per_minute:
@@ -256,13 +258,20 @@ def _parse_price(value: str) -> tuple[str, tuple[float, float]]:
         ) from None
 
 
-def main(argv: Sequence[str] | None = None, generator_for: Callable[[str], Any] | None = None) -> int:
+def main(
+    argv: Sequence[str] | None = None, generator_for: Callable[[str], Any] | None = None
+) -> int:
     parser = argparse.ArgumentParser(description="Collect a MOLLM-Bench release.")
     parser.add_argument("--dataset", required=True, type=Path, help="HotpotQA distractor JSON")
     parser.add_argument("--release", required=True, type=Path, help="output directory")
     parser.add_argument("--models", required=True, nargs="+")
-    parser.add_argument("--price", required=True, action="append", type=_parse_price,
-                        help="MODEL=input_per_1k,output_per_1k, once per model")
+    parser.add_argument(
+        "--price",
+        required=True,
+        action="append",
+        type=_parse_price,
+        help="MODEL=input_per_1k,output_per_1k, once per model",
+    )
     parser.add_argument("--items", type=int, default=50)
     parser.add_argument("--seeds", type=int, nargs="+", default=(1, 2, 3))
     parser.add_argument("--repetitions", type=int, default=2)
@@ -271,14 +280,27 @@ def main(argv: Sequence[str] | None = None, generator_for: Callable[[str], Any] 
     parser.add_argument("--api-key-env", default="MOLLM_API_KEY")
     parser.add_argument("--metric", default="em", choices=("em", "f1"))
     parser.add_argument("--notes", default="")
-    parser.add_argument("--per-minute", type=float, default=None,
-                        help="pace the calls, for a tier that refuses bursts")
-    parser.add_argument("--daily-quota", type=int, default=None,
-                        help="calls a day the tier allows, to warn how long the plan takes")
-    parser.add_argument("--no-seed", action="store_true",
-                        help="omit the seed, for an endpoint that rejects it")
-    parser.add_argument("--price-basis", default="billed", choices=("billed", "list"),
-                        help="'list' when nothing is charged, as on a free tier")
+    parser.add_argument(
+        "--per-minute",
+        type=float,
+        default=None,
+        help="pace the calls, for a tier that refuses bursts",
+    )
+    parser.add_argument(
+        "--daily-quota",
+        type=int,
+        default=None,
+        help="calls a day the tier allows, to warn how long the plan takes",
+    )
+    parser.add_argument(
+        "--no-seed", action="store_true", help="omit the seed, for an endpoint that rejects it"
+    )
+    parser.add_argument(
+        "--price-basis",
+        default="billed",
+        choices=("billed", "list"),
+        help="'list' when nothing is charged, as on a free tier",
+    )
     parser.add_argument("--yes", action="store_true", help="really call the provider and spend")
     arguments = parser.parse_args(argv)
 

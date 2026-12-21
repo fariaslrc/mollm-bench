@@ -16,9 +16,10 @@ from __future__ import annotations
 
 import json
 import random
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterable, Mapping, Protocol, Sequence
+from typing import Any, Protocol
 
 from mollm_bench.metrics import hypervolume, nondominated
 from mollm_bench.problem import Evaluation, TabularProblem
@@ -65,8 +66,7 @@ class Algorithm(Protocol):
     name: str
     version: str
 
-    def search(self, oracle: "Oracle") -> Sequence[Mapping[str, Any]]:
-        ...
+    def search(self, oracle: Oracle) -> Sequence[Mapping[str, Any]]: ...
 
 
 class Oracle:
@@ -158,9 +158,7 @@ class RunResult:
         return hypervolume(self.believed, reference) - hypervolume(self.truth, reference)
 
 
-def run(
-    algorithm: Algorithm, problem: TabularProblem, budget: int, seed: int
-) -> RunResult:
+def run(algorithm: Algorithm, problem: TabularProblem, budget: int, seed: int) -> RunResult:
     """Run one algorithm once and read its answer twice, as it saw it and as it is."""
     oracle = Oracle(
         problem,

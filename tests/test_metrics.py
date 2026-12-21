@@ -155,7 +155,7 @@ def _inclusion_exclusion(points, reference):
     """An independent, obviously-correct hypervolume: slow, exponential, and not the one shipped."""
     from itertools import combinations
 
-    inside = [p for p in points if all(a < b for a, b in zip(p, reference))]
+    inside = [p for p in points if all(a < b for a, b in zip(p, reference, strict=False))]
     total = 0.0
     for size in range(1, len(inside) + 1):
         for combination in combinations(inside, size):

@@ -18,8 +18,9 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, Mapping, Protocol, Sequence
+from typing import Any, Protocol
 
 from mollm_bench.hotpotqa import normalize_answer
 from mollm_bench.providers import BudgetExhausted
@@ -96,7 +97,9 @@ def build_prompt(question: str, passages: Sequence[Chunk], variant: str) -> str:
     attribute any difference between the two to voting alone.
     """
     if variant not in PROMPT_VARIANTS:
-        raise ValueError(f"unknown prompt variant {variant!r}; choose one of {list(PROMPT_VARIANTS)}")
+        raise ValueError(
+            f"unknown prompt variant {variant!r}; choose one of {list(PROMPT_VARIANTS)}"
+        )
 
     blocks: list[str] = []
     if variant == "few_shot_3":
@@ -220,7 +223,9 @@ class PipelineRunner:
             follow_up = search_request(reply.output)
             if follow_up is None:
                 answer = extract_answer(reply.output)
-                return Attempt(output=answer, cost_usd=cost, latency_s=latency, failed=answer is None)
+                return Attempt(
+                    output=answer, cost_usd=cost, latency_s=latency, failed=answer is None
+                )
             query = follow_up
 
         return Attempt(output=None, cost_usd=cost, latency_s=latency, failed=True)

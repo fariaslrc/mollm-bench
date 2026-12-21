@@ -3,7 +3,7 @@
 import pytest
 
 from mollm_bench.collect import estimate_cost, measure, percentile_nearest_rank
-from mollm_bench.task import Attempt, Item, ScriptedRunner
+from mollm_bench.task import Attempt, ScriptedRunner
 from tests.test_task import Arithmetic
 
 # Seed 1 gets one of two items right, seed 2 gets both. Quality per seed: 0.5 and 1.0.

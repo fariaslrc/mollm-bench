@@ -19,7 +19,9 @@ from mollm_bench.space import SEARCH_SPACE_V1
 from tests.test_space import base_config
 
 LOW = Measurement(error=0.10, cost_per_1k=12.0, latency_p95=1.0, instability=0.02, failure_rate=0.0)
-HIGH = Measurement(error=0.50, cost_per_1k=12.0, latency_p95=1.0, instability=0.02, failure_rate=0.0)
+HIGH = Measurement(
+    error=0.50, cost_per_1k=12.0, latency_p95=1.0, instability=0.02, failure_rate=0.0
+)
 
 
 def manifest(**overrides):
@@ -116,7 +118,10 @@ def test_the_manifest_says_whether_the_prices_were_billed_or_listed(tmp_path):
 def test_the_price_basis_defaults_to_billed(tmp_path):
     write_manifest(tmp_path, manifest())
 
-    assert json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))["price_basis"] == "billed"
+    assert (
+        json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))["price_basis"]
+        == "billed"
+    )
 
 
 def test_an_unknown_price_basis_is_refused(tmp_path):

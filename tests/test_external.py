@@ -5,7 +5,6 @@ dependency and the gate runs offline. What is tested is the contract the adapter
 stand-in solver, plus the refusal when the library really is absent.
 """
 
-import random
 import sys
 import types
 
@@ -16,11 +15,11 @@ from mollm_bench.external import (
     MissingSolver,
     encode,
     nearest,
-    require,
     pymoo_adapter,
+    require,
 )
 from mollm_bench.space import SEARCH_SPACE_V1, InactiveValue
-from mollm_bench.study import Oracle, run
+from mollm_bench.study import run
 from tests.test_space import base_config
 from tests.test_study import build_problem, measurement
 
@@ -54,7 +53,7 @@ def test_every_coordinate_of_an_encoded_point_lies_in_the_unit_interval():
 
 
 def test_two_configurations_that_differ_only_where_nothing_acts_encode_alike():
-    """The encoding has to agree with the canonical form, or the same point would have two places."""
+    """The encoding agrees with the canonical form, or a point would have two places."""
     one = base_config(retriever="none", top_k=5, chunk_size=512, reranker=1)
     other = base_config(retriever="none", top_k=20, chunk_size=256, reranker=0)
 
@@ -99,7 +98,7 @@ def test_a_vector_between_two_points_snaps_to_the_nearer_one():
     catalogue = two_point_catalogue()
     one = encode(catalogue[0], SEARCH_SPACE_V1)
     other = encode(catalogue[1], SEARCH_SPACE_V1)
-    between = tuple(a + (b - a) * 0.4 for a, b in zip(one, other))
+    between = tuple(a + (b - a) * 0.4 for a, b in zip(one, other, strict=False))
 
     assert nearest(between, catalogue, SEARCH_SPACE_V1) == catalogue[0]
 
@@ -109,7 +108,7 @@ def test_a_tie_is_broken_by_the_order_of_the_catalogue():
     catalogue = two_point_catalogue()
     one = encode(catalogue[0], SEARCH_SPACE_V1)
     other = encode(catalogue[1], SEARCH_SPACE_V1)
-    middle = tuple((a + b) / 2 for a, b in zip(one, other))
+    middle = tuple((a + b) / 2 for a, b in zip(one, other, strict=False))
 
     assert nearest(middle, catalogue, SEARCH_SPACE_V1) == catalogue[0]
 

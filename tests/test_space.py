@@ -97,8 +97,9 @@ def test_the_inactive_marker_is_refused_in_a_slot_that_is_active():
 
 
 def test_the_inactive_marker_is_accepted_where_the_parameter_cannot_act():
-    config = base_config(retriever="none", top_k=InactiveValue, chunk_size=InactiveValue,
-                         reranker=InactiveValue)
+    config = base_config(
+        retriever="none", top_k=InactiveValue, chunk_size=InactiveValue, reranker=InactiveValue
+    )
 
     SEARCH_SPACE_V1.validate(config)
 

@@ -6,7 +6,10 @@ from mollm_bench.task import Attempt, Item, ScriptedRunner, Task
 
 
 def items():
-    return (Item(id="a", payload="2 + 2", reference="4"), Item(id="b", payload="3 + 3", reference="6"))
+    return (
+        Item(id="a", payload="2 + 2", reference="4"),
+        Item(id="b", payload="3 + 3", reference="6"),
+    )
 
 
 class Arithmetic(Task):

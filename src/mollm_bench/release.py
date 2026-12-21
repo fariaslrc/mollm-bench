@@ -11,9 +11,10 @@ The reasoning is in ``docs/adr/0004-formato-de-release-e-coleta-retomavel.md``.
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any
 
 from mollm_bench.problem import Measurement, Scenario, TabularProblem
 from mollm_bench.space import InactiveValue, SearchSpace
@@ -61,9 +62,7 @@ def write_manifest(path: Path, manifest: Manifest) -> None:
     if manifest.repetitions < 1:
         raise ValueError("a release needs at least one repetition per configuration")
     if manifest.price_basis not in ("billed", "list"):
-        raise ValueError(
-            f"price_basis must be 'billed' or 'list', got {manifest.price_basis!r}"
-        )
+        raise ValueError(f"price_basis must be 'billed' or 'list', got {manifest.price_basis!r}")
 
     path = Path(path)
     path.mkdir(parents=True, exist_ok=True)
@@ -136,9 +135,7 @@ def load_release(path: Path, space: SearchSpace, scenario: Scenario) -> TabularP
     return TabularProblem(records=records, space=space, scenario=scenario)
 
 
-def load_repetitions(
-    path: Path, space: SearchSpace
-) -> tuple[tuple[Measurement, ...], ...]:
+def load_repetitions(path: Path, space: SearchSpace) -> tuple[tuple[Measurement, ...], ...]:
     """Every configuration's repetitions, without a scenario and without a problem.
 
     A scenario report asks what the limits do to the whole set, which is a question about the

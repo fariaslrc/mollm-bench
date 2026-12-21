@@ -16,7 +16,8 @@ The reasoning is in ``docs/adr/0013-adaptadores-de-solvers.md``.
 from __future__ import annotations
 
 import importlib
-from typing import Any, Mapping, Protocol, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any, Protocol
 
 from mollm_bench.space import InactiveValue, SearchSpace
 from mollm_bench.study import Oracle
@@ -39,16 +40,14 @@ class MissingSolver(ImportError):
 class AskTell(Protocol):
     """The shape pymoo already speaks, and the only one an adapter needs."""
 
-    def ask(self) -> Sequence[Sequence[float]]:
-        ...
+    def ask(self) -> Sequence[Sequence[float]]: ...
 
     def tell(
         self,
         vectors: Sequence[Sequence[float]],
         objectives: Sequence[Sequence[float]],
         constraints: Sequence[Sequence[float]],
-    ) -> None:
-        ...
+    ) -> None: ...
 
 
 def require(name: str) -> Any:
@@ -104,7 +103,7 @@ def nearest(
     best_distance = float("inf")
     for config in catalogue:
         encoded = encode(config, space)
-        distance = sum((a - b) ** 2 for a, b in zip(clamped, encoded))
+        distance = sum((a - b) ** 2 for a, b in zip(clamped, encoded, strict=False))
         if distance < best_distance:
             best, best_distance = config, distance
     assert best is not None

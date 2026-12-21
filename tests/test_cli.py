@@ -137,11 +137,16 @@ def test_the_command_refuses_to_spend_without_an_explicit_yes(tmp_path, capsys):
     plan = build_plan(tmp_path)
     code = main(
         [
-            "--dataset", str(plan.dataset),
-            "--release", str(plan.release),
-            "--models", "model-a-small",
-            "--price", "model-a-small=0.0005,0.0015",
-            "--budget", "5",
+            "--dataset",
+            str(plan.dataset),
+            "--release",
+            str(plan.release),
+            "--models",
+            "model-a-small",
+            "--price",
+            "model-a-small=0.0005,0.0015",
+            "--budget",
+            "5",
         ],
         generator_for=lambda model: AlwaysAnswers(),
     )
@@ -174,8 +179,9 @@ def test_a_budget_exhausted_before_the_first_record_is_still_reported(tmp_path):
 
 
 def test_the_plan_can_pace_itself_and_drop_the_seed(tmp_path):
-    plan = build_plan(tmp_path, models=("model-a-small",), per_minute=5.0, send_seed=False,
-                      price_basis="list")
+    plan = build_plan(
+        tmp_path, models=("model-a-small",), per_minute=5.0, send_seed=False, price_basis="list"
+    )
 
     assert plan.per_minute == 5.0
     assert plan.send_seed is False

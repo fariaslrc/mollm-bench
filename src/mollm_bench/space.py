@@ -11,17 +11,18 @@ The domains below are the version 1 domains documented in ``docs/problema.md``.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from numbers import Real
-from typing import Any, Callable, Mapping, Sequence
+from typing import Any
 
 
 class _Inactive:
     """Marker for a parameter that cannot act under the rest of the configuration."""
 
-    _instance: "_Inactive | None" = None
+    _instance: _Inactive | None = None
 
-    def __new__(cls) -> "_Inactive":
+    def __new__(cls) -> _Inactive:
         if cls._instance is None:
             cls._instance = super().__new__(cls)
         return cls._instance
@@ -141,7 +142,8 @@ class SearchSpace:
             if value is InactiveValue:
                 if self.is_active(parameter.name, config):
                     raise ValueError(
-                        f"{parameter.name} is active under this configuration and cannot be inactive"
+                        f"{parameter.name} is active under this configuration "
+                        "and cannot be inactive"
                     )
                 continue
             if not parameter.contains(value):

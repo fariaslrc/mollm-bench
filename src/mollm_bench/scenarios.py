@@ -15,9 +15,9 @@ The reasoning behind the thresholds and the check is in ``docs/adr/0011-cenarios
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Iterable, Mapping, Sequence
 
 from mollm_bench.problem import Measurement, Scenario, mean_measurement
 
@@ -111,12 +111,12 @@ def scenario(name: str) -> Scenario:
         return SCENARIOS_V1[name]
     except KeyError:
         known = ", ".join(sorted(SCENARIOS_V1))
-        raise UnknownScenario(f"unknown scenario {name!r}; the published ones are {known}") from None
+        raise UnknownScenario(
+            f"unknown scenario {name!r}; the published ones are {known}"
+        ) from None
 
 
-def check_scenario(
-    limits: Scenario, repetitions: Iterable[Sequence[Measurement]]
-) -> ScenarioCheck:
+def check_scenario(limits: Scenario, repetitions: Iterable[Sequence[Measurement]]) -> ScenarioCheck:
     """Measure what ``limits`` does to a set of configurations, one group of repetitions each.
 
     Feasibility is read off the reference mean, because a scenario is a property of the
