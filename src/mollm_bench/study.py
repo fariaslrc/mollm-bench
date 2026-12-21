@@ -99,6 +99,14 @@ class Oracle:
         return self._candidates
 
     @property
+    def space(self):
+        """The space the candidates are spelled in. An adapter needs it to encode a point.
+
+        It carries no measurement and no reference value, so exposing it widens nothing.
+        """
+        return self._problem.space
+
+    @property
     def budget(self) -> int:
         return self._budget
 
