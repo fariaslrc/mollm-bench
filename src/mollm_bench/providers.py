@@ -32,11 +32,30 @@ class ProviderError(RuntimeError):
     """A call that failed in a way a retry might fix, or a reply that cannot be read."""
 
 
-class RateLimited(ProviderError):
+class ProviderUnavailable(ProviderError):
+    """The provider refused to serve, for its own state, and not for anything the model did.
+
+    A quota window and a load spike are both the provider's clock, not the model's quality. The
+    distinction is load-bearing: recorded as a failed attempt, a refusal would enter the release
+    as failure rate (f4) and could push a configuration outside the availability constraint (g2),
+    measuring an outage instead of a pipeline.
+    """
+
+
+class RateLimited(ProviderUnavailable):
     """The provider refused for quota, not for content.
 
     Worth waiting out, and worth waiting longer than an ordinary hiccup: a free tier answers a
     429 on a clock, not on a retry.
+    """
+
+
+class Overloaded(ProviderUnavailable):
+    """The provider refused because the model is under demand (HTTP 503).
+
+    Seen on the first real contact of the suite, against a free tier: "This model is currently
+    experiencing high demand." Nothing about the configuration caused it, and nothing about the
+    configuration fixes it.
     """
 
 
@@ -80,6 +99,8 @@ def _urllib_transport(
     except urllib.error.HTTPError as error:
         if error.code == 429:
             raise RateLimited("provider answered 429: quota or pace exceeded") from error
+        if error.code == 503:
+            raise Overloaded("provider answered 503: the model is under demand") from error
         raise ProviderError(f"provider answered {error.code}") from error
     except urllib.error.URLError as error:
         raise ProviderError(f"provider unreachable: {error.reason}") from error
@@ -222,14 +243,15 @@ class RateLimiter:
         generator: Any,
         per_minute: float,
         clock: Callable[[], float] = time.monotonic,
-        sleeper: Callable[[float], None] = time.sleep,
+        sleeper: Callable[[float], None] | None = None,
     ) -> None:
         if per_minute <= 0:
             raise ValueError(f"per_minute must be positive, got {per_minute!r}")
         self._generator = generator
         self._interval = 60.0 / float(per_minute)
         self._clock = clock
-        self._sleeper = sleeper
+        # Resolved here, not at definition time, so a test can stand in for the clock.
+        self._sleeper = time.sleep if sleeper is None else sleeper
         self._next_allowed: float | None = None
 
     def generate(self, prompt: str, temperature: float, seed: int) -> Attempt:
@@ -243,8 +265,10 @@ class RateLimiter:
 class Retrying:
     """Retries transient provider errors with a doubling wait, then reports a failed attempt.
 
-    A rate limit waits a fixed, longer time instead, because doubling from one second does not
-    outlast a quota window.
+    A refusal to serve (:class:`ProviderUnavailable`: a quota window or a load spike) waits a
+    fixed, longer time instead, because doubling from one second does not outlast either. And a
+    refusal that survives every attempt is raised, not reported: it is the provider's state, and
+    recording it as a failed attempt would charge the model for an outage.
     """
 
     def __init__(
@@ -253,7 +277,7 @@ class Retrying:
         attempts: int = 3,
         base_wait_s: float = 1.0,
         rate_limit_wait_s: float = 30.0,
-        sleeper: Callable[[float], None] = time.sleep,
+        sleeper: Callable[[float], None] | None = None,
     ) -> None:
         if attempts < 1:
             raise ValueError(f"attempts must be at least 1, got {attempts}")
@@ -261,7 +285,8 @@ class Retrying:
         self._attempts = attempts
         self._base_wait = base_wait_s
         self._rate_limit_wait = rate_limit_wait_s
-        self._sleeper = sleeper
+        # Resolved here, not at definition time, so a test can stand in for the clock.
+        self._sleeper = time.sleep if sleeper is None else sleeper
 
     def generate(self, prompt: str, temperature: float, seed: int) -> Attempt:
         cost = 0.0
@@ -274,8 +299,10 @@ class Retrying:
             # `test_an_exhausted_budget_is_never_retried` is what keeps the hierarchy honest.
             except ProviderError as error:
                 if attempt_number == self._attempts:
+                    if isinstance(error, ProviderUnavailable):
+                        raise
                     return Attempt(output=None, cost_usd=cost, latency_s=latency, failed=True)
-                if isinstance(error, RateLimited):
+                if isinstance(error, ProviderUnavailable):
                     self._sleeper(self._rate_limit_wait)
                 else:
                     self._sleeper(self._base_wait * 2 ** (attempt_number - 1))

@@ -27,6 +27,7 @@ from mollm_bench.providers import (
     HTTPGenerator,
     Ledger,
     Pricing,
+    ProviderUnavailable,
     RateLimiter,
     Retrying,
 )
@@ -85,6 +86,7 @@ class Summary:
     configurations_skipped: int
     spent_usd: float
     stopped_by_budget: bool
+    stopped_by_provider: bool = False
 
     def __str__(self) -> str:
         return (
@@ -92,6 +94,7 @@ class Summary:
             f"collected {self.configurations_collected}, skipped {self.configurations_skipped}, "
             f"spent USD {self.spent_usd:.4f}"
             + (", stopped by the budget" if self.stopped_by_budget else "")
+            + (", stopped by the provider" if self.stopped_by_provider else "")
         )
 
 
@@ -196,7 +199,7 @@ def run_collection(
     runners = {model: wrap(model) for model in plan.models}
 
     collected = skipped = 0
-    stopped = False
+    stopped = refused = False
     for config in configurations:
         if space.canonical_key(config) in done:
             skipped += 1
@@ -210,6 +213,12 @@ def run_collection(
             printer(f"stopping: {error}")
             stopped = True
             break
+        except ProviderUnavailable as error:
+            # Not a measurement. Carrying on would write the outage into the release as a model
+            # that answers nothing; the collection resumes from what is already recorded.
+            printer(f"stopping: {error}")
+            refused = True
+            break
         append_record(release, config, measurements, space=space)
         collected += 1
         printer(f"collected {config['model']} / {config['prompt_variant']} / {config['retriever']}")
@@ -221,6 +230,7 @@ def run_collection(
         configurations_skipped=skipped,
         spent_usd=ledger.spent,
         stopped_by_budget=stopped,
+        stopped_by_provider=refused,
     )
     printer(str(summary))
     if collected:

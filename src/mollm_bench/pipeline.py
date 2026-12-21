@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from typing import Any, Protocol
 
 from mollm_bench.hotpotqa import normalize_answer
-from mollm_bench.providers import BudgetExhausted
+from mollm_bench.providers import BudgetExhausted, ProviderUnavailable
 from mollm_bench.retrieval import Chunk, retrieve
 from mollm_bench.task import Attempt, Item
 
@@ -207,10 +207,12 @@ class PipelineRunner:
                 reply = self._generator.generate(
                     prompt, temperature=float(config["temperature"]), seed=seed
                 )
-            except (AssertionError, BudgetExhausted):
-                # Neither is a provider failure. A broken harness swallowed here would let a test
-                # pass for the wrong reason; a spending ceiling swallowed here would let the
-                # collection keep calling the provider while every attempt silently failed.
+            except (AssertionError, BudgetExhausted, ProviderUnavailable):
+                # None of the three is a provider failure. A broken harness swallowed here would
+                # let a test pass for the wrong reason; a spending ceiling swallowed here would
+                # let the collection keep calling the provider while every attempt silently
+                # failed; a provider that refuses to serve would be written into the release as
+                # a model that answers nothing.
                 raise
             except Exception:
                 return Attempt(output=None, cost_usd=cost, latency_s=latency, failed=True)
