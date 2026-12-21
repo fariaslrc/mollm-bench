@@ -79,6 +79,15 @@ justamente o que a suíte sabe guardar (ADR 0009).
   que algum cenário saia degenerado, com aviso. Isso é esperado e não é falha: um piloto não
   sustenta um estudo restrito.
 
+## 5.1 Se o provedor recusar
+
+Dois códigos param a coleta de propósito, em vez de virarem medida: 429 (cota) e 503 (modelo sob
+demanda). Em ambos a suíte espera o tempo longo entre as tentativas e, se a recusa sobreviver a
+todas elas, encerra dizendo `stopping: provider answered ...`. O que já foi escrito continua
+escrito, e basta rodar o mesmo comando outra vez para retomar de onde parou. Se o 503 insistir,
+tente mais tarde ou troque de modelo; não há nada a corrigir no comando. O porquê está na
+[ADR 0017](adr/0017-recusa-do-provedor-nao-e-falha-do-modelo.md).
+
 ## 6. O que me contar
 
 O que importa não é o número de acertos, e sim o que quebrou. Em particular: mensagem de erro
