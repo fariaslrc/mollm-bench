@@ -12,6 +12,9 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+# Third-party solvers for the baselines. Never imported by the package itself, never
+# installed in the gate: see docs/adr/0013-adaptadores-de-solvers.md.
+solvers = ["pymoo>=0.6"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
