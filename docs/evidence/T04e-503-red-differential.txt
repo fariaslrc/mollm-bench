@@ -1,0 +1,14 @@
+T04e-503 — vermelho diferencial (as classes ja existem; falta o comportamento)
+data: 2026-12-21T18:54:10Z
+
+espera longa: assert [1.0] == [30.0]
+recusa que sobrevive as tentativas: Failed: DID NOT RAISE Overloaded
+repasse pelo pipeline: Failed: DID NOT RAISE ProviderUnavailable
+parada da coleta: AttributeError: 'Summary' object has no attribute 'stopped_by_provider'
+
+tests\test_cli.py:317: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/test_providers.py::test_an_overloaded_provider_waits_as_long_as_a_rate_limited_one
+FAILED tests/test_providers.py::test_a_refusal_that_outlives_the_retries_is_not_recorded_as_a_failed_model
+FAILED tests/test_pipeline.py::test_a_provider_that_refuses_to_serve_travels_up_untouched
+FAILED tests/test_cli.py::test_an_unavailable_provider_stops_the_collection_and_keeps_what_was_paid_for

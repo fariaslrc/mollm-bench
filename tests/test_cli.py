@@ -278,3 +278,43 @@ def test_a_release_is_reloaded_with_the_space_of_the_models_it_declares(tmp_path
     space = space_of(read_manifest(plan.release))
 
     assert len(load_repetitions(plan.release, space)) > 0
+
+
+def test_an_unavailable_provider_stops_the_collection_and_keeps_what_was_paid_for(
+    tmp_path, monkeypatch
+):
+    """503 ended the first real contact. The collection stops; it does not record an outage.
+
+    Carrying on would write every remaining configuration as a model that answers nothing, and
+    the records already written stay valid because the collection resumes.
+    """
+    import time as _time
+
+    from mollm_bench.providers import Overloaded
+
+    monkeypatch.setattr(_time, "sleep", lambda seconds: None)
+
+    class RefusesAfterAWhile:
+        def __init__(self):
+            self.calls = 0
+
+        def generate(self, prompt, temperature, seed):
+            self.calls += 1
+            if self.calls > 8:
+                raise Overloaded("provider answered 503: the model is under high demand")
+            return Attempt(output="Answer: Arthur's Magazine", cost_usd=0.001, latency_s=0.1)
+
+    plan = build_plan(tmp_path, models=("model-a-small",))
+    lines = []
+
+    summary = run_collection(
+        plan,
+        generator_for=lambda model: RefusesAfterAWhile(),
+        confirmed=True,
+        printer=lines.append,
+    )
+
+    assert summary.stopped_by_provider
+    assert not summary.stopped_by_budget, "the money was never the reason"
+    assert summary.configurations_collected == 1, "the first finished before the refusal"
+    assert any("503" in line for line in lines)

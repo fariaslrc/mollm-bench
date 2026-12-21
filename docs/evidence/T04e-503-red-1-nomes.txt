@@ -1,0 +1,15 @@
+T04e-503 — primeiro vermelho (os nomes ainda nao existem)
+data: 2026-12-21T18:52:27Z
+
+        import time as _time
+    
+>       from mollm_bench.providers import Overloaded
+E       ImportError: cannot import name 'Overloaded' from 'mollm_bench.providers' (C:\Users\fariaslrc\Desktop\mollm-bench\src\mollm_bench\providers.py)
+
+tests\test_cli.py:293: ImportError
+=========================== short test summary info ===========================
+FAILED tests/test_providers.py::test_a_503_becomes_an_overload_error_not_a_plain_failure
+FAILED tests/test_providers.py::test_an_overloaded_provider_waits_as_long_as_a_rate_limited_one
+FAILED tests/test_providers.py::test_a_refusal_that_outlives_the_retries_is_not_recorded_as_a_failed_model
+FAILED tests/test_pipeline.py::test_a_provider_that_refuses_to_serve_travels_up_untouched
+FAILED tests/test_cli.py::test_an_unavailable_provider_stops_the_collection_and_keeps_what_was_paid_for

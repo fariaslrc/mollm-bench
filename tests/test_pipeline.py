@@ -232,3 +232,17 @@ def test_an_exhausted_budget_stops_the_run_instead_of_becoming_a_failed_attempt(
 
     with pytest.raises(BudgetExhausted):
         PipelineRunner(Broke()).run(config(), ITEM, seed=1)
+
+
+def test_a_provider_that_refuses_to_serve_travels_up_untouched():
+    """Like the spending ceiling, an unavailable provider is a stop signal, not a failed attempt.
+
+    Swallowed here, every remaining configuration would be written as a model that answers
+    nothing, and the release would carry the outage as if it were quality.
+    """
+    from mollm_bench.providers import ProviderUnavailable
+
+    generator = ScriptedGenerator([ProviderUnavailable("provider answered 503")])
+
+    with pytest.raises(ProviderUnavailable):
+        PipelineRunner(generator).run(config(), ITEM, seed=1)

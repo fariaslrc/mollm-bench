@@ -314,3 +314,77 @@ class AlwaysCheap:
     def generate(self, prompt, temperature, seed):
         self.calls += 1
         return Attempt(output="Answer: ok", cost_usd=0.0, latency_s=0.1)
+
+
+def test_a_503_becomes_an_overload_error_not_a_plain_failure(monkeypatch):
+    """The first real contact answered 503: the model was busy, not wrong.
+
+    Left in the generic path, the refusal would be recorded as a failed attempt and would land
+    in f4 and in g2 as if the model had failed to answer.
+    """
+    import urllib.error
+    import urllib.request
+
+    from mollm_bench.providers import Overloaded, _urllib_transport
+
+    def refuse(request, timeout):
+        raise urllib.error.HTTPError(request.full_url, 503, "Service Unavailable", {}, None)
+
+    monkeypatch.setattr(urllib.request, "urlopen", refuse)
+
+    with pytest.raises(Overloaded):
+        _urllib_transport("https://provider.example/v1/chat/completions", {}, {}, 10.0)
+
+
+def test_an_overloaded_provider_waits_as_long_as_a_rate_limited_one():
+    """Two seconds is nothing against a load spike; both refusals are about the provider's clock."""
+    from mollm_bench.providers import Overloaded
+
+    class Busy:
+        def __init__(self):
+            self.calls = 0
+
+        def generate(self, prompt, temperature, seed):
+            self.calls += 1
+            if self.calls == 1:
+                raise Overloaded("provider answered 503")
+            return Attempt(output="Answer: ok", cost_usd=0.0, latency_s=0.1)
+
+    sleeps = []
+    Retrying(
+        Busy(), attempts=2, base_wait_s=1.0, rate_limit_wait_s=30.0, sleeper=sleeps.append
+    ).generate("p", 0.0, 1)
+
+    assert sleeps == [30.0]
+
+
+def test_a_refusal_that_outlives_the_retries_is_not_recorded_as_a_failed_model():
+    """The provider's own state never becomes the model's failure rate.
+
+    Returning a failed attempt here would inflate f4 and could push a configuration outside g2
+    for something the model never did.
+    """
+    from mollm_bench.providers import Overloaded, RateLimited
+
+    class Refuses:
+        def __init__(self, error):
+            self._error = error
+
+        def generate(self, prompt, temperature, seed):
+            raise self._error
+
+    for error in (Overloaded("503"), RateLimited("429")):
+        with pytest.raises(type(error)):
+            Retrying(Refuses(error), attempts=2, sleeper=lambda _: None).generate("p", 0.0, 1)
+
+
+def test_an_ordinary_provider_error_is_still_reported_as_a_failed_attempt():
+    """A reply the suite cannot read is this attempt's failure, and the study records it."""
+
+    class Broken:
+        def generate(self, prompt, temperature, seed):
+            raise ProviderError("reply has no readable content")
+
+    attempt = Retrying(Broken(), attempts=2, sleeper=lambda _: None).generate("p", 0.0, 1)
+
+    assert attempt.failed
