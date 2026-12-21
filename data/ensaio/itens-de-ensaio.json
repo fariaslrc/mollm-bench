@@ -1,0 +1,42 @@
+[
+  {
+    "_id": "ensaio-001",
+    "question": "Which magazine was started first, Arthur's Magazine or First for Women?",
+    "answer": "Arthur's Magazine",
+    "context": [
+      ["Arthur's Magazine", ["Arthur's Magazine was an American literary periodical published in Philadelphia in the 19th century.", "It was founded in 1844 and later merged into Godey's Lady's Book."]],
+      ["First for Women", ["First for Women is a woman's magazine published by Bauer Media Group in the USA.", "The magazine was started in 1989."]],
+      ["Godey's Lady's Book", ["Godey's Lady's Book was an American magazine published in Philadelphia from 1830 to 1878."]]
+    ]
+  },
+  {
+    "_id": "ensaio-002",
+    "question": "In which city is the university that employs the author of the book The Silent Tide located?",
+    "answer": "Lisbon",
+    "context": [
+      ["The Silent Tide", ["The Silent Tide is a 2011 book on coastal erosion.", "It was written by Mariana Esteves."]],
+      ["Mariana Esteves", ["Mariana Esteves is a geographer.", "She teaches at the University of the Tagus."]],
+      ["University of the Tagus", ["The University of the Tagus is a public university located in Lisbon, Portugal."]]
+    ]
+  },
+  {
+    "_id": "ensaio-003",
+    "question": "What year was the company founded by the inventor of the Kessler valve established?",
+    "answer": "1962",
+    "context": [
+      ["Kessler valve", ["The Kessler valve is a pressure relief device used in industrial boilers.", "It was invented by Hugo Kessler in 1958."]],
+      ["Hugo Kessler", ["Hugo Kessler was a German engineer.", "He founded Kessler Industries in 1962."]],
+      ["Kessler Industries", ["Kessler Industries manufactures valves and fittings."]]
+    ]
+  },
+  {
+    "_id": "ensaio-004",
+    "question": "Which river flows through the capital of the country where the Vedra Bridge is located?",
+    "answer": "Danube",
+    "context": [
+      ["Vedra Bridge", ["The Vedra Bridge is a stone arch bridge.", "It stands in the north of Hungary."]],
+      ["Hungary", ["Hungary is a country in Central Europe.", "Its capital is Budapest."]],
+      ["Budapest", ["Budapest is the capital of Hungary.", "The Danube flows through the city, separating Buda from Pest."]]
+    ]
+  }
+]

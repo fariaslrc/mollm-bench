@@ -101,3 +101,19 @@ def test_an_unknown_metric_is_refused(tmp_path):
 
     with pytest.raises(ValueError, match="metric"):
         HotpotQA(items, metric="bleu")
+
+
+def test_the_smoke_dataset_shipped_with_the_repository_loads():
+    """The run that proves the chain cannot fail on its own fixture."""
+    from pathlib import Path
+
+    from mollm_bench.hotpotqa import load_hotpot
+
+    path = Path(__file__).resolve().parent.parent / "data" / "ensaio" / "itens-de-ensaio.json"
+    items = load_hotpot(path)
+
+    assert len(items) == 4
+    for item in items:
+        assert item.reference
+        assert item.payload["question"]
+        assert all(sentences for _, sentences in item.payload["paragraphs"])
