@@ -1,0 +1,30 @@
+T04e — ensaio real contra o provedor (camada gratuita)
+data: 2026-12-21, modelo gemini-3.8-flash, --no-seed, --per-minute 5, --price-basis list
+
+Saida do comando:
+
+4 configurations, 4 attempts, about USD 0.00
+at 50 calls a day, this plan needs 1 day(s); shrink --items, --seeds or --repetitions to fit one day
+collected gemini-3.8-flash / zero_shot / none
+collected gemini-3.8-flash / zero_shot / bm25
+collected gemini-3.8-flash / cot / none
+collected gemini-3.8-flash / cot / bm25
+planned 4 attempts (about USD 0.00); collected 4, skipped 0, spent USD 0.0000
+scenario realtime: 0/4 feasible, 0 borderline
+  warning: no configuration out of 4 is feasible, so the scenario leaves nothing to search
+scenario batch: 0/4 feasible, 0 borderline
+  warning: no configuration out of 4 is feasible, so the scenario leaves nothing to search
+scenario low_budget: 0/4 feasible, 0 borderline
+  warning: no configuration out of 4 is feasible, so the scenario leaves nothing to search
+
+
+Linhas de releases/ensaio/records.jsonl (f1 erro, f2 custo/1k, f3 latencia p95, f4 taxa de falha):
+
+  zero_shot/none  erro 1.0  custo 0.0  p95  0.00s  falha 1.0
+  zero_shot/bm25  erro 0.0  custo 0.0  p95 50.76s  falha 0.0
+  cot/none        erro 1.0  custo 0.0  p95 94.61s  falha 1.0
+  cot/bm25        erro 1.0  custo 0.0  p95  0.00s  falha 1.0
+
+Depois da coleta, toda chamada avulsa a gemini-3.8-flash, gemini-3.7-flash e gemini-3.6-flash
+voltou 503 (Overloaded, agora tratado). gemini-2.5-flash voltou 404 para esta chave: a lista de
+modelos do endpoint nao e a lista de modelos chamaveis.

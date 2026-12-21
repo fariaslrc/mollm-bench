@@ -8,3 +8,4 @@ data/raw/
 coverage.json
 htmlcov/
 .ruff_cache/
+.secrets/
