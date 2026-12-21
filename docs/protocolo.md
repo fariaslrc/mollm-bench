@@ -32,6 +32,7 @@ respondível porque a suíte guarda as repetições; RQ3 é a ponte direta com a
 | Baseado em modelo inverso | IM-MOEA/D, IM-C-MOEA/D |
 | Adaptação de pesos | MOEA/D-UR |
 | Proposto | IM-C-MOEA/D adaptado a espaço misto, com reavaliação consciente de ruído |
+| Ablação | o proposto com a reavaliação desligada |
 
 Implementações de terceiros entram pela versão publicada da biblioteca, com a versão registrada no
 resultado. Reimplementar baseline é fonte conhecida de viés a favor do método proposto.
@@ -42,7 +43,8 @@ configurações em que acreditam. As de terceiros entram por adaptadores atrás 
 `solvers`, para que o pacote continue sem dependência de execução e o portão continue offline. Um
 vetor proposto por um solver contínuo é ancorado no ponto medido mais próximo, e a versão da
 biblioteca vai para o campo `version` de cada execução. Busca aleatória e grade reduzida já estão
-implementadas. As convenções estão nas ADRs
+implementadas. O método proposto e a sua ablação estão em `src/mollm_bench/proposed.py`, com as escolhas na
+[ADR 0015](adr/0015-metodo-proposto.md). As convenções estão nas ADRs
 [0012](adr/0012-execucao-do-estudo.md) e [0013](adr/0013-adaptadores-de-solvers.md).
 
 ## 3. Orçamento e execuções
