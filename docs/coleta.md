@@ -215,6 +215,12 @@ coisa alguma e qualquer conclusão sobre restrições tirada dali seria falsa.
 O aviso não interrompe nada. Um piloto de quatro configurações será degenerado em algum cenário
 com toda a legitimidade; um release publicado é que não pode ser.
 
+## A primeira execução real
+
+Nenhuma chamada de verdade aconteceu até aqui. O roteiro curto para a primeira, com a camada
+gratuita, está em [`ensaio.md`](ensaio.md): quatro configurações, entre quatro e oito chamadas, e
+uma lista do que olhar depois.
+
 ## O que continua sendo decisão de quem roda
 
 1. **Quais modelos.** O arcabouço não escolhe; o manifesto registra.
