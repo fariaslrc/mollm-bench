@@ -113,3 +113,38 @@ def test_canonical_is_idempotent():
 
 def test_the_space_names_its_version_so_a_release_can_be_refused():
     assert SEARCH_SPACE_V1.version == "v1"
+
+
+def test_a_space_can_be_built_for_the_models_a_release_really_measured():
+    """The model names of a release are the provider's own; the suite cannot know them upfront."""
+    from mollm_bench.space import search_space
+
+    space = search_space(("gemini-x-flash", "gemini-x-pro"))
+
+    assert space.parameter("model").domain == ("gemini-x-flash", "gemini-x-pro")
+    assert [p.name for p in space.parameters] == [p.name for p in SEARCH_SPACE_V1.parameters]
+
+
+def test_a_model_outside_the_declared_set_is_refused():
+    from mollm_bench.space import search_space
+
+    space = search_space(("gemini-x-flash",))
+
+    with pytest.raises(ValueError):
+        space.validate(base_config(model="model-a-small"))
+
+
+def test_a_space_needs_at_least_one_model():
+    from mollm_bench.space import search_space
+
+    with pytest.raises(ValueError):
+        search_space(())
+
+
+def test_the_default_space_is_the_one_built_from_the_placeholder_models():
+    from mollm_bench.space import MODELS_V1, search_space
+
+    assert (
+        search_space(MODELS_V1).parameter("model").domain
+        == SEARCH_SPACE_V1.parameter("model").domain
+    )

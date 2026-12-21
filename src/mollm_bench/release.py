@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from mollm_bench.problem import Measurement, Scenario, TabularProblem
-from mollm_bench.space import InactiveValue, SearchSpace
+from mollm_bench.space import InactiveValue, SearchSpace, search_space
 
 #: Bumped whenever the files on disk change shape. A reader refuses what it does not know.
 #: Version 2 added ``price_basis``, because a free tier bills nothing and a price there is a list
@@ -133,6 +133,15 @@ def load_release(path: Path, space: SearchSpace, scenario: Scenario) -> TabularP
         for config, measurements in _iter_records(path, space)
     }
     return TabularProblem(records=records, space=space, scenario=scenario)
+
+
+def space_of(manifest: Mapping[str, Any]) -> SearchSpace:
+    """The search space a release was measured against, model names included.
+
+    Only the model domain varies between releases, and the manifest is where it was written. A
+    release loaded against the wrong model domain would refuse every one of its own records.
+    """
+    return search_space(tuple(manifest["models"]), version=str(manifest["space_version"]))
 
 
 def load_repetitions(path: Path, space: SearchSpace) -> tuple[tuple[Measurement, ...], ...]:

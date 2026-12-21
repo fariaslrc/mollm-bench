@@ -44,6 +44,12 @@ MODELS_V1: tuple[str, ...] = (
     "model-b-small",
     "model-b-large",
 )
+"""Stand-in names, for the tests and the offline example.
+
+A real release measures the provider's own model identifiers, which this package cannot know
+before someone points it at an account. They are declared per collection and written into the
+manifest; :func:`search_space` is how they enter the space.
+"""
 
 
 class OffGrid(ValueError):
@@ -173,26 +179,39 @@ class SearchSpace:
         return tuple(canonical[parameter.name] for parameter in self._parameters)
 
 
-SEARCH_SPACE_V1 = SearchSpace(
-    [
-        Parameter("model", "categorical", MODELS_V1),
-        Parameter(
-            "prompt_variant",
-            "categorical",
-            ("zero_shot", "few_shot_3", "cot", "cot_self_consistency"),
-        ),
-        Parameter(
-            "temperature",
-            "continuous",
-            (0.0, 1.0),
-            grid=tuple(round(0.1 * step, 1) for step in range(11)),
-        ),
-        Parameter("samples", "ordinal", (1, 3, 5), active_when=_sampling_is_on),
-        Parameter("retriever", "categorical", ("none", "bm25", "dense", "hybrid")),
-        Parameter("top_k", "ordinal", (1, 3, 5, 10, 20), active_when=_retrieval_is_on),
-        Parameter("chunk_size", "ordinal", (256, 512, 1024), active_when=_retrieval_is_on),
-        Parameter("reranker", "binary", (0, 1), active_when=_retrieval_is_on),
-        Parameter("max_steps", "ordinal", (1, 2, 4, 8)),
-    ],
-    version="v1",
-)
+def search_space(models: Sequence[str], version: str = "v1") -> SearchSpace:
+    """The space of version ``version``, over the model names a release really measured.
+
+    Only the model domain changes between releases. Everything else is the structure the version
+    names, which is why the version does not move when the models do: the manifest records which
+    models were measured, and :func:`mollm_bench.release.space_of` reads them back.
+    """
+    names = tuple(models)
+    if not names:
+        raise ValueError("a release measures at least one model")
+    return SearchSpace(
+        [
+            Parameter("model", "categorical", names),
+            Parameter(
+                "prompt_variant",
+                "categorical",
+                ("zero_shot", "few_shot_3", "cot", "cot_self_consistency"),
+            ),
+            Parameter(
+                "temperature",
+                "continuous",
+                (0.0, 1.0),
+                grid=tuple(round(0.1 * step, 1) for step in range(11)),
+            ),
+            Parameter("samples", "ordinal", (1, 3, 5), active_when=_sampling_is_on),
+            Parameter("retriever", "categorical", ("none", "bm25", "dense", "hybrid")),
+            Parameter("top_k", "ordinal", (1, 3, 5, 10, 20), active_when=_retrieval_is_on),
+            Parameter("chunk_size", "ordinal", (256, 512, 1024), active_when=_retrieval_is_on),
+            Parameter("reranker", "binary", (0, 1), active_when=_retrieval_is_on),
+            Parameter("max_steps", "ordinal", (1, 2, 4, 8)),
+        ],
+        version=version,
+    )
+
+
+SEARCH_SPACE_V1 = search_space(MODELS_V1)

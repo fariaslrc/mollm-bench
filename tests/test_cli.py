@@ -248,3 +248,33 @@ def test_a_collection_that_wrote_nothing_is_not_reported_on(tmp_path, capsys):
     run_collection(plan, generator_for=lambda model: Expensive(), confirmed=True)
 
     assert "scenario" not in capsys.readouterr().out
+
+
+def test_a_collection_measures_the_models_it_was_given_not_a_placeholder_set(tmp_path):
+    """The provider's model names are the search space's model domain, declared per release."""
+    plan = build_plan(
+        tmp_path,
+        models=("gemini-x-flash",),
+        prices={"gemini-x-flash": (0.0001, 0.0004)},
+    )
+
+    summary = run_collection(plan, generator_for=lambda model: AlwaysAnswers(), confirmed=True)
+
+    manifest = json.loads((plan.release / "manifest.json").read_text(encoding="utf-8"))
+    assert summary.configurations_collected > 0
+    assert manifest["models"] == ["gemini-x-flash"]
+
+
+def test_a_release_is_reloaded_with_the_space_of_the_models_it_declares(tmp_path):
+    from mollm_bench.release import load_repetitions, read_manifest, space_of
+
+    plan = build_plan(
+        tmp_path,
+        models=("gemini-x-flash",),
+        prices={"gemini-x-flash": (0.0001, 0.0004)},
+    )
+    run_collection(plan, generator_for=lambda model: AlwaysAnswers(), confirmed=True)
+
+    space = space_of(read_manifest(plan.release))
+
+    assert len(load_repetitions(plan.release, space)) > 0

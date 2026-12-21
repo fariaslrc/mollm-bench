@@ -38,7 +38,7 @@ from mollm_bench.release import (
     write_manifest,
 )
 from mollm_bench.scenarios import ScenarioCheck, check_scenarios
-from mollm_bench.space import SEARCH_SPACE_V1
+from mollm_bench.space import SearchSpace, search_space
 
 #: The pilot grid: four points per model, chosen to cross the retrieval switch and the prompt
 #: variant. Small on purpose, because its job is to measure the real price per call before anybody
@@ -161,6 +161,8 @@ def run_collection(
             stopped_by_budget=False,
         )
 
+    # The space carries the models of this collection, which are the provider's own names.
+    space = search_space(plan.models)
     items = load_hotpot(plan.dataset, limit=plan.items, seed=plan.item_seed)
     task = HotpotQA(items, metric=plan.metric)
     release = Path(plan.release)
@@ -171,7 +173,7 @@ def run_collection(
             Manifest(
                 suite_version=plan.suite_version,
                 task=task.name,
-                space_version=SEARCH_SPACE_V1.version,
+                space_version=space.version,
                 repetitions=plan.repetitions,
                 seeds=tuple(plan.seeds),
                 models=tuple(plan.models),
@@ -182,7 +184,7 @@ def run_collection(
             ),
         )
 
-    done = already_collected(release, SEARCH_SPACE_V1)
+    done = already_collected(release, space)
     ledger = Ledger()
 
     def wrap(model: str) -> Any:
@@ -196,7 +198,7 @@ def run_collection(
     collected = skipped = 0
     stopped = False
     for config in configurations:
-        if SEARCH_SPACE_V1.canonical_key(config) in done:
+        if space.canonical_key(config) in done:
             skipped += 1
             continue
         try:
@@ -208,7 +210,7 @@ def run_collection(
             printer(f"stopping: {error}")
             stopped = True
             break
-        append_record(release, config, measurements, space=SEARCH_SPACE_V1)
+        append_record(release, config, measurements, space=space)
         collected += 1
         printer(f"collected {config['model']} / {config['prompt_variant']} / {config['retriever']}")
 
@@ -222,12 +224,12 @@ def run_collection(
     )
     printer(str(summary))
     if collected:
-        report_scenarios(release, printer)
+        report_scenarios(release, space, printer)
     return summary
 
 
 def report_scenarios(
-    release: Path, printer: Callable[[str], None] = print
+    release: Path, space: SearchSpace, printer: Callable[[str], None] = print
 ) -> dict[str, ScenarioCheck]:
     """Say what each published scenario does to the release that was just written.
 
@@ -235,7 +237,7 @@ def report_scenarios(
     everything, is still a valid release; it simply cannot carry a constrained study, and the one
     moment that fact is cheap to learn is right after the collection.
     """
-    groups = load_repetitions(release, SEARCH_SPACE_V1)
+    groups = load_repetitions(release, space)
     checks = check_scenarios(groups)
     for name, check in checks.items():
         printer(
