@@ -1,0 +1,32 @@
+T04e - vermelho inicial: o espaco de busca so aceita nomes de modelo de mentira
+Comando: python -m pytest -q tests/test_space.py tests/test_cli.py
+
+tests\test_cli.py:269: ImportError
+=========================== short test summary info ===========================
+FAILED tests/test_space.py::test_a_space_can_be_built_for_the_models_a_release_really_measured
+FAILED tests/test_space.py::test_a_model_outside_the_declared_set_is_refused
+FAILED tests/test_space.py::test_a_space_needs_at_least_one_model - ImportErr...
+FAILED tests/test_space.py::test_the_default_space_is_the_one_built_from_the_placeholder_models
+FAILED tests/test_cli.py::test_a_collection_measures_the_models_it_was_given_not_a_placeholder_set
+FAILED tests/test_cli.py::test_a_release_is_reloaded_with_the_space_of_the_models_it_declares
+
+=== verificacao de composicao: o comando do ensaio com um provedor de mentira
+Comando: python examples/ensaio_offline.py
+
+4 configurations, 4 attempts, about USD 0.00
+at 50 calls a day, this plan needs 1 day(s); shrink --items, --seeds or --repetitions to fit one day
+collected gemini-x-flash / zero_shot / none
+collected gemini-x-flash / zero_shot / bm25
+collected gemini-x-flash / cot / none
+collected gemini-x-flash / cot / bm25
+planned 4 attempts (about USD 0.00); collected 4, skipped 0, spent USD 0.0000
+scenario realtime: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario batch: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario low_budget: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+
+modelos no manifesto: ['gemini-x-flash']
+base do preco: list
+linhas no release: 4

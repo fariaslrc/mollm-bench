@@ -1,0 +1,29 @@
+All checks passed!
+40 files already formatted
+........................................................................ [ 22%]
+........................................................................ [ 45%]
+........................................................................ [ 68%]
+........................................................................ [ 90%]
+.............................                                            [100%]
+317 passed in 3.98s
+Name                           Stmts   Miss Branch BrPart   Cover   Missing
+---------------------------------------------------------------------------
+src\mollm_bench\__init__.py        1      0      0      0 100.00%
+src\mollm_bench\cli.py           138      5     22      2  95.62%   122, 193, 257-258, 330
+src\mollm_bench\collect.py        54      4     20      4  89.19%   27, 29, 54, 121
+src\mollm_bench\external.py       64      1     20      2  96.43%   99, 147->130
+src\mollm_bench\hotpotqa.py       40      1      6      1  95.65%   105
+src\mollm_bench\metrics.py        42      3     20      3  90.32%   26, 108, 128
+src\mollm_bench\pipeline.py      122      2     44      2  97.59%   83, 154
+src\mollm_bench\problem.py        94      5     28      5  91.80%   58, 143, 213, 237, 242
+src\mollm_bench\proposed.py       88      0     26      1  99.12%   268->254
+src\mollm_bench\providers.py     119     14     24      3  86.71%   71-85, 186, 197, 259, 282
+src\mollm_bench\release.py        86      6     22      4  90.74%   61, 63, 100, 172, 177-178
+src\mollm_bench\retrieval.py      41      0      6      0 100.00%
+src\mollm_bench\scenarios.py      55      0     16      0 100.00%
+src\mollm_bench\space.py          78      4     26      3  93.27%   26->28, 31, 34, 86, 142
+src\mollm_bench\study.py         116      2     20      1  97.79%   55, 111, 192->178
+src\mollm_bench\task.py           28      1      4      1  93.75%   43
+---------------------------------------------------------------------------
+TOTAL                           1166     48    304     32  94.42%
+GATE: PASS
