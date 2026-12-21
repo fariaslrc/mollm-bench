@@ -8,11 +8,21 @@ Um comando, rodado da raiz, em árvore limpa, depois da última edição:
 bash scripts/gate.sh
 ```
 
-Ele roda a suíte de testes e três verificações estruturais: todo módulo tem o seu arquivo de teste,
-todo caminho citado por uma ADR existe, e nenhum teste é pulado. Teste pulado conta como falha.
+Ele roda, nesta ordem:
 
-O que o portão **não** verifica hoje: piso de cobertura e estilo de código. Está em T07 do
-[WORKPLAN.md](WORKPLAN.md). Enquanto não existir a verificação, não existe a regra.
+1. **Estilo e formatação**, com `ruff check` e `ruff format --check` sobre código e testes.
+2. **A suíte de testes**, sob medição de cobertura. Teste pulado conta como falha.
+3. **As verificações estruturais**, que fazem parte da suíte: todo módulo tem o seu arquivo de
+   teste, todo caminho citado por uma ADR existe, a numeração das ADRs não tem buraco, e as regras
+   do próprio portão estão declaradas onde deveriam.
+4. **O piso de cobertura**, total e por módulo, com ramos contados.
+
+Os pisos estão em `pyproject.toml` e em `scripts/check_coverage.py`, com a justificativa na
+[ADR 0014](docs/adr/0014-piso-de-cobertura-e-estilo.md). Baixar um piso dentro de um PR de
+funcionalidade não é permitido: se um piso precisa mudar, isso é tarefa própria, com o seu motivo.
+
+O que o portão **não** verifica: tipos estáticos e desempenho. Enquanto não existir a verificação,
+não existe a regra.
 
 ## O teste vem primeiro e falha
 

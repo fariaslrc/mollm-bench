@@ -47,6 +47,10 @@ Um comando, da raiz do repositório:
 bash scripts/gate.sh
 ```
 
+Ele roda estilo e formatação, a suíte inteira sob medição de cobertura, as verificações
+estruturais, e os pisos de cobertura, total e por módulo, com ramos contados. Teste pulado conta
+como falha. O que ele verifica está em [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Idiomas
 
 Documentos em português. Commits, código, nomes de arquivo e mensagens de ferramenta em inglês.
