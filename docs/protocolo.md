@@ -38,10 +38,12 @@ resultado. Reimplementar baseline é fonte conhecida de viés a favor do método
 
 Todos satisfazem o mesmo protocolo `Algorithm` de `src/mollm_bench/study.py`: recebem um oráculo
 que conta, recusa além do orçamento e não dá caminho até a verdade de referência, e devolvem as
-configurações em que acreditam. As de terceiros entram por adaptadores atrás de um extra opcional,
-para que o pacote continue sem dependência de execução. Busca aleatória e grade reduzida já estão
-implementadas. As convenções da execução estão na
-[ADR 0012](adr/0012-execucao-do-estudo.md).
+configurações em que acreditam. As de terceiros entram por adaptadores atrás do extra opcional
+`solvers`, para que o pacote continue sem dependência de execução e o portão continue offline. Um
+vetor proposto por um solver contínuo é ancorado no ponto medido mais próximo, e a versão da
+biblioteca vai para o campo `version` de cada execução. Busca aleatória e grade reduzida já estão
+implementadas. As convenções estão nas ADRs
+[0012](adr/0012-execucao-do-estudo.md) e [0013](adr/0013-adaptadores-de-solvers.md).
 
 ## 3. Orçamento e execuções
 
@@ -100,6 +102,9 @@ o elemento não se justifica, e isso entra no artigo.
   autores originais, declarados em tabela, sem ajuste a favor do método proposto.
 - **Validade externa:** a suíte mede modelos de um momento específico. Mitigação: versionar o
   release da suíte e repetir a coleta em uma segunda geração de modelos antes da submissão.
+- **Validade interna:** um solver contínuo compete sobre o conjunto medido, não sobre o espaço
+  declarado, porque sua proposta é ancorada no ponto medido mais próximo. A limitação vale para
+  todos os métodos igualmente, e precisa estar no artigo.
 - **Validade de construto:** métricas automáticas de qualidade não são qualidade percebida.
   Mitigação: declarar isso como limitação e não extrapolar para afirmações sobre utilidade final.
 - **Reprodutibilidade:** toda figura e toda tabela do artigo saem de um script versionado; nenhum

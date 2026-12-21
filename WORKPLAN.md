@@ -43,7 +43,7 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T04e | Execução do piloto e release 0.1 | pendente, depende de chaves e orçamento |
 | T05 | Cenários nomeados e verificação automática de restrições | concluída |
 | T06a | Execução reprodutível do estudo, oráculo e baselines sem dependência | concluída |
-| T06b | Adaptadores das bibliotecas de terceiros (pymoo, botorch) | pendente |
+| T06b | Adaptadores das bibliotecas de terceiros (pymoo, botorch) | concluída |
 | T07 | Piso de cobertura e estilo no portão | pendente |
 | T08 | Métricas: hipervolume, IGD+, orçamento até o alvo, erro de crença | concluída |
 | T09 | Algoritmo proposto | pendente |
