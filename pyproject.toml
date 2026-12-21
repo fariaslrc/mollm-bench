@@ -11,7 +11,7 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "coverage[toml]>=7", "ruff>=0.6"]
 # Third-party solvers for the baselines. Never imported by the package itself, never
 # installed in the gate: see docs/adr/0013-adaptadores-de-solvers.md.
 solvers = ["pymoo>=0.6"]
@@ -23,3 +23,30 @@ where = ["src"]
 pythonpath = ["src", "."]
 testpaths = ["tests"]
 addopts = "-q --strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+# Documents are written by hand, in Portuguese, wrapped for reading. The formatter
+# would rewrite the code blocks inside them, which is not what it is here for.
+extend-exclude = ["docs"]
+
+[tool.ruff.lint]
+# F catches what is broken, E what is unreadable, I keeps imports in one order,
+# UP keeps the code in the Python the project declares, B catches the traps.
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.coverage.run]
+source = ["src/mollm_bench"]
+branch = true
+
+[tool.coverage.report]
+precision = 2
+fail_under = 93.00
+show_missing = true
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "class .*\\(Protocol\\):",
+    "\\.\\.\\.",
+]
