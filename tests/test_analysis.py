@@ -303,3 +303,21 @@ def test_a_metric_where_more_is_better_reverses_the_ranks():
     assert minimising.mean_ranks == (1.0, 2.0, 3.0)
     assert maximising.mean_ranks == (3.0, 2.0, 1.0)
     assert maximising.statistic == pytest.approx(minimising.statistic, rel=1e-12)
+
+
+def test_the_summary_keeps_the_five_numbers_a_box_plot_draws():
+    """Nine values put the quartiles on observations: 3 and 7, between 1 and 9."""
+    spread = dispersion([1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0])
+
+    assert spread.minimum == 1.0
+    assert spread.lower_quartile == pytest.approx(3.0)
+    assert spread.median == pytest.approx(5.0)
+    assert spread.upper_quartile == pytest.approx(7.0)
+    assert spread.maximum == 9.0
+
+
+def test_a_single_run_puts_every_one_of_the_five_numbers_on_the_same_value():
+    spread = dispersion([3.0])
+
+    assert (spread.minimum, spread.lower_quartile, spread.median) == (3.0, 3.0, 3.0)
+    assert (spread.upper_quartile, spread.maximum) == (3.0, 3.0)

@@ -51,13 +51,25 @@ class FriedmanResult:
 
 @dataclass(frozen=True)
 class Dispersion:
-    """A centre and the spread around it, because a mean alone hides the runs behind it."""
+    """A centre and the spread around it, because a mean alone hides the runs behind it.
+
+    The quartiles are kept, not only the distance between them: a box plot draws the edges, and a
+    summary that stored only the width could not be drawn without going back to the sample.
+    """
 
     count: int
     mean: float
     median: float
     stdev: float
-    iqr: float
+    lower_quartile: float
+    upper_quartile: float
+    minimum: float
+    maximum: float
+
+    @property
+    def iqr(self) -> float:
+        """The distance between the quartiles."""
+        return self.upper_quartile - self.lower_quartile
 
 
 @dataclass(frozen=True)
@@ -233,14 +245,18 @@ def dispersion(values: Sequence[float]) -> Dispersion:
         raise ValueError("a sample needs at least one value")
     sample = [float(value) for value in values]
     if len(sample) == 1:
-        return Dispersion(1, sample[0], sample[0], 0.0, 0.0)
+        only = sample[0]
+        return Dispersion(1, only, only, 0.0, only, only, only, only)
     lower, _, upper = statistics.quantiles(sample, n=4, method="inclusive")
     return Dispersion(
         count=len(sample),
         mean=statistics.fmean(sample),
         median=statistics.median(sample),
         stdev=statistics.stdev(sample),
-        iqr=upper - lower,
+        lower_quartile=lower,
+        upper_quartile=upper,
+        minimum=min(sample),
+        maximum=max(sample),
     )
 
 
