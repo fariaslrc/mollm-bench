@@ -40,10 +40,12 @@ class ProviderError(RuntimeError):
     """A call that failed in a way a retry might fix, or a reply that cannot be read.
 
     ``waits_on_the_clock`` says which wait a retry uses: the provider's clock (a fixed, long
-    wait) or ours (a doubling wait from one second).
+    wait) or ours (a doubling wait from one second). ``retry_is_pointless`` says there is no wait
+    worth making at all, because nothing on the provider's side will change.
     """
 
     waits_on_the_clock = False
+    retry_is_pointless = False
 
 
 class ProviderUnavailable(ProviderError):
@@ -86,6 +88,22 @@ class Timedout(ProviderUnavailable):
     every attempt says the ceiling is too low for this model, and the operator raises it with
     ``--timeout``.
     """
+
+
+class CredentialRejected(ProviderUnavailable):
+    """The provider refused the credential itself: HTTP 401 or 403.
+
+    A key that is wrong, revoked, restricted to another project or whose API is not enabled says
+    nothing about the pipeline being measured. Left in the generic path it was retried three
+    times and then written into the release as a model that answers nothing, which is the same
+    defect ADR 0017 fixed for 503 and 429, in the same family of errors.
+
+    Unlike the others, waiting does not help: a wrong key is wrong a minute later, and the only
+    thing a retry buys is three calls of somebody's quota. See
+    ``docs/adr/0022-credencial-recusada-nao-e-falha-do-modelo.md``.
+    """
+
+    retry_is_pointless = True
 
 
 class MissingCredential(RuntimeError):
@@ -157,6 +175,10 @@ def _urllib_transport(
             raise RateLimited("provider answered 429: quota or pace exceeded") from error
         if error.code == 503:
             raise Overloaded("provider answered 503: the model is under demand") from error
+        if error.code in (401, 403):
+            raise CredentialRejected(
+                f"provider answered {error.code}: the credential was refused"
+            ) from error
         raise ProviderError(f"provider answered {error.code}") from error
     except urllib.error.URLError as error:
         # A connect timeout arrives wrapped here; a read timeout does not, and used to escape the
@@ -214,12 +236,17 @@ class HTTPGenerator:
             # which the suite then records as noise rather than as a controlled variable.
             payload["seed"] = seed
         started = time.perf_counter()
-        response = self._transport(
-            f"{self.base_url}/chat/completions",
-            payload,
-            {"Authorization": f"Bearer {key}"},
-            self.timeout,
-        )
+        try:
+            response = self._transport(
+                f"{self.base_url}/chat/completions",
+                payload,
+                {"Authorization": f"Bearer {key}"},
+                self.timeout,
+            )
+        except CredentialRejected as error:
+            # The transport knows the status code; only the generator knows which variable holds
+            # the key. An operator reading "401" at five in the morning needs the second half.
+            raise CredentialRejected(f"{error}; check {self.api_key_env}") from error
         latency = time.perf_counter() - started
 
         try:
@@ -361,6 +388,8 @@ class Retrying:
             # untouched. The hierarchy is what keeps a stop signal out of the retry path; the test
             # `test_an_exhausted_budget_is_never_retried` is what keeps the hierarchy honest.
             except ProviderError as error:
+                if error.retry_is_pointless:
+                    raise
                 if attempt_number == self._attempts:
                     if isinstance(error, ProviderUnavailable):
                         raise
