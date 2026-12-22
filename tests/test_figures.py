@@ -10,6 +10,7 @@ import pytest
 from mollm_bench.figures import (
     AXIS_LEFT,
     AXIS_RIGHT,
+    PLOT_BOTTOM,
     Dot,
     Figure,
     Line,
@@ -284,3 +285,20 @@ def test_the_spread_plot_puts_numbers_on_its_axis():
     labels = {mark.content for mark in figure.marks if isinstance(mark, Text)}
 
     assert {"0", "1"} <= labels
+
+
+def test_both_axes_of_the_projection_carry_their_own_numbers():
+    """The vertical ticks alone would satisfy a looser test while the horizontal axis is blank."""
+    figure = front_projection({"alpha": [(0.0, 0.0), (1.0, 1.0)]}, labels=("f1", "f2"))
+
+    under_the_axis = {
+        mark.content
+        for mark in figure.marks
+        if isinstance(mark, Text) and mark.y == pytest.approx(PLOT_BOTTOM + 20.0)
+    }
+    left_of_the_axis = {
+        mark.content for mark in figure.marks if isinstance(mark, Text) and mark.anchor == "end"
+    }
+
+    assert {"0", "0.5", "1"} <= under_the_axis
+    assert {"0", "0.5", "1"} <= left_of_the_axis

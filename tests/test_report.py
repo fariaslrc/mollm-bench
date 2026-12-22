@@ -197,3 +197,26 @@ def test_a_study_with_one_algorithm_is_summarised_but_not_compared():
 def test_a_report_of_no_runs_at_all_is_refused():
     with pytest.raises(ValueError, match="at least one run"):
         build_report([], reference=REFERENCE)
+
+
+def test_the_belief_error_is_never_ranked_because_its_sign_has_no_order():
+    """Positive is optimism and negative is an unlucky draw; neither is better than the other."""
+    report = build_report(_two_algorithms(), reference=REFERENCE)
+
+    assert "belief_error" not in report.tests
+    assert "critical-difference-belief-error.svg" not in report.figures
+    assert "belief_error" in report.spreads
+
+
+def test_the_refusal_of_a_missing_reference_says_where_it_belongs():
+    """An empty reference is not a shape mismatch; it is a value that comes from the release."""
+    with pytest.raises(ValueError, match="belongs to the release"):
+        build_report(_two_algorithms(), reference=())
+
+
+def test_the_effect_size_is_oriented_so_that_above_a_half_always_favours_the_first():
+    """IGD+ is minimised: the winner has the smaller value and must still score above a half."""
+    report = build_report(_two_algorithms(), reference=REFERENCE)
+
+    assert report.spreads["igd_plus"]["winner"].mean < report.spreads["igd_plus"]["loser"].mean
+    assert report.effect_size("winner", "loser", "igd_plus") == 1.0
