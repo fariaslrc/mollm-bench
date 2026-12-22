@@ -1,0 +1,11 @@
+MORTA  a escala deixa de respeitar o inicio do extent | FAILED tests/test_figures.py::test_the_smallest_value_of_each_objectiv
+MORTA  o rotulo deixa de ser escapado | FAILED tests/test_figures.py::test_a_label_that_carries_markup_is_esca
+MORTA  o grupo contido deixa de ser descartado | FAILED tests/test_figures.py::test_a_group_contained_in_another_is_not
+MORTA  os postos fora de ordem deixam de ser recusados | FAILED tests/test_figures.py::test_the_cliques_read_the_ranks_in_the_o
+MORTA  a legenda volta a contar como medicao | FAILED tests/test_figures.py::test_a_projection_of_a_single_point_stil
+MORTA  o eixo perde os numeros | FAILED tests/test_figures.py::test_both_axes_of_the_projection_carry_t
+MORTA  a metrica indefinida volta a ser ranqueada | FAILED tests/test_report.py::test_a_metric_undefined_in_some_run_is_re
+MORTA  o erro de crenca passa a ser ranqueado | FAILED tests/test_report.py::test_the_belief_error_is_never_ranked_bec
+MORTA  o ponto de referencia deixa de ser obrigatorio | FAILED tests/test_report.py::test_the_refusal_of_a_missing_reference_s
+MORTA  o efeito deixa de ser orientado pela direcao da metrica | FAILED tests/test_report.py::test_the_effect_size_is_oriented_so_that_
+MORTA  uma execucao sem solucao viavel some da contagem | FAILED tests/test_report.py::test_a_run_with_no_feasible_solution_coun
