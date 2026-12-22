@@ -132,6 +132,9 @@ Três comportamentos valem conhecer antes de confiar a sua conta a isto, todos n
 [ADR 0007](adr/0007-gerador-teto-de-gasto-e-repeticao.md):
 
 - Resposta sem `usage` é erro, e não custo zero.
+- O custo inclui os tokens de raciocínio, que o provedor cobra e não mostra em
+  `completion_tokens`. A regra está na
+  [ADR 0019](adr/0019-tokens-de-raciocinio-entram-no-custo.md).
 - O teto contabiliza a chamada que o cruzou, porque esse dinheiro já saiu, e barra a próxima.
 - `BudgetExhausted` sobe intacto pelo executor e pela medição. Ele para a coleta; não vira uma
   tentativa falha.
