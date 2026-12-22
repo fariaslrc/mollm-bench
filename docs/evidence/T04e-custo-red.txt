@@ -1,0 +1,16 @@
+T04e-custo â€” vermelho (a contagem billavel ainda nao existe)
+data: 2026-12-22T15:48:38Z
+
+O ultimo falha com o custo de hoje, lido so do par reportado:
+E         comparison failed
+E         Obtained: 0.006
+E         Expected: 0.010499999999999999 ± 1.0e-08
+
+tests\test_providers.py:533: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_providers.py::test_the_tokens_a_reasoning_model_hides_are_still_paid_for
+FAILED tests/test_providers.py::test_a_reply_with_nothing_hidden_is_priced_exactly_as_reported
+FAILED tests/test_providers.py::test_an_explicit_count_of_reasoning_tokens_is_believed_over_the_total
+FAILED tests/test_providers.py::test_a_total_that_cannot_be_trusted_never_lowers_the_bill
+FAILED tests/test_providers.py::test_a_reply_without_a_total_is_priced_on_what_it_did_report
+FAILED tests/test_providers.py::test_the_generator_charges_for_the_hidden_tokens

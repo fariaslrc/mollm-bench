@@ -463,3 +463,72 @@ def test_the_generator_waits_as_long_as_it_was_told(monkeypatch):
     build(transport, monkeypatch, timeout=300.0).generate("p", temperature=0.0, seed=1)
 
     assert seen["timeout"] == 300.0
+
+
+def test_the_tokens_a_reasoning_model_hides_are_still_paid_for():
+    """Measured in the ensaio: 76 + 8 reported, 202 in the total. The 118 missing are reasoning.
+
+    They are billed at the output price and are invisible in ``completion_tokens``. Priced from
+    the reported pair alone, f2 understates the cost of every reasoning model, which is half of
+    the trade-off the whole study is about.
+    """
+    from mollm_bench.providers import billable_tokens
+
+    assert billable_tokens({"prompt_tokens": 76, "completion_tokens": 8, "total_tokens": 202}) == (
+        76,
+        126,
+    )
+
+
+def test_a_reply_with_nothing_hidden_is_priced_exactly_as_reported():
+    from mollm_bench.providers import billable_tokens
+
+    assert billable_tokens(
+        {"prompt_tokens": 1000, "completion_tokens": 200, "total_tokens": 1200}
+    ) == (1000, 200)
+
+
+def test_an_explicit_count_of_reasoning_tokens_is_believed_over_the_total():
+    """Some endpoints report the reasoning tokens; a number given beats a number derived."""
+    from mollm_bench.providers import billable_tokens
+
+    assert billable_tokens(
+        {
+            "prompt_tokens": 76,
+            "completion_tokens": 8,
+            "total_tokens": 84,
+            "completion_tokens_details": {"reasoning_tokens": 118},
+        }
+    ) == (76, 126)
+
+
+def test_a_total_that_cannot_be_trusted_never_lowers_the_bill():
+    """A total below the parts is nonsense; the reported pair is the floor, never the ceiling."""
+    from mollm_bench.providers import billable_tokens
+
+    assert billable_tokens(
+        {"prompt_tokens": 1000, "completion_tokens": 200, "total_tokens": 10}
+    ) == (1000, 200)
+
+
+def test_a_reply_without_a_total_is_priced_on_what_it_did_report():
+    from mollm_bench.providers import billable_tokens
+
+    assert billable_tokens({"prompt_tokens": 1000, "completion_tokens": 200}) == (1000, 200)
+
+
+def test_the_generator_charges_for_the_hidden_tokens(monkeypatch):
+    """The end of the chain: what the attempt costs is what the provider will bill."""
+    transport = FakeTransport(
+        [
+            {
+                "choices": [{"message": {"content": "Answer: ok"}}],
+                "usage": {"prompt_tokens": 1000, "completion_tokens": 200, "total_tokens": 1500},
+            }
+        ]
+    )
+
+    attempt = build(transport, monkeypatch).generate("p", temperature=0.0, seed=1)
+
+    # 1000 prompt tokens and 500 output tokens, of which 300 were never reported as completion.
+    assert attempt.cost_usd == pytest.approx(0.003 + 0.0075)
