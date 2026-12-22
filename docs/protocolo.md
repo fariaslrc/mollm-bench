@@ -117,7 +117,21 @@ o elemento não se justifica, e isso entra no artigo.
 - **Validade de construto:** métricas automáticas de qualidade não são qualidade percebida.
   Mitigação: declarar isso como limitação e não extrapolar para afirmações sobre utilidade final.
 - **Reprodutibilidade:** toda figura e toda tabela do artigo saem de um script versionado; nenhum
-  número é digitado à mão.
+  número é digitado à mão. O script é um comando:
+
+  ```
+  python -m mollm_bench.report <execucoes.jsonl> --out resultados/ --reference 1.0 60.0 10.0 1.0
+  ```
+
+  Ele escreve `tables.md` e as figuras em SVG, e recusa rodar sem o ponto de referência do
+  hipervolume, que pertence ao release. As convenções estão na
+  [ADR 0021](adr/0021-figuras-em-svg-escritas-aqui.md): figura montada como objeto antes de virar
+  arquivo, SVG escrito aqui para que duas versões difiram por um diff legível, formas em vez de
+  cores, números em todo eixo, e métrica indefinida em alguma execução reportada com a sua
+  dispersão mas nunca ranqueada. Um exemplo completo da saída está em
+  [`docs/evidence/T10b-exemplo/`](evidence/T10b-exemplo/).
+- **Projeção:** toda figura de frente mostra dois dos quatro objetivos. A legenda do artigo precisa
+  dizer quais, e que os outros dois estão escondidos ali.
 
 ## 8. Critério de parada do estudo
 
