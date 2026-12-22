@@ -88,6 +88,21 @@ escrito, e basta rodar o mesmo comando outra vez para retomar de onde parou. Se 
 tente mais tarde ou troque de modelo; não há nada a corrigir no comando. O porquê está na
 [ADR 0017](adr/0017-recusa-do-provedor-nao-e-falha-do-modelo.md).
 
+## 5.3 Se a chave for recusada
+
+401 e 403 param a coleta na primeira chamada, sem nova tentativa e sem escrever nada: uma chave
+errada continua errada um minuto depois, e tentar de novo só gastaria cota. A linha nomeia a
+variável a corrigir, nunca a chave:
+
+```
+stopping: provider answered 401: the credential was refused; check GEMINI_API_KEY
+```
+
+Vale para chave trocada, revogada, restrita a outro projeto ou com a API não habilitada. Se a
+chave mudou enquanto a coleta rodava, lembre que ela é lida do ambiente do processo: reinicie o
+comando. O porquê está na
+[ADR 0022](adr/0022-credencial-recusada-nao-e-falha-do-modelo.md).
+
 ## 5.2 Se a chamada demorar
 
 O teto de espera de uma resposta é de 180 s, acima de tudo que o ensaio mediu, e `--timeout` o
