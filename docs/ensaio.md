@@ -88,6 +88,13 @@ escrito, e basta rodar o mesmo comando outra vez para retomar de onde parou. Se 
 tente mais tarde ou troque de modelo; não há nada a corrigir no comando. O porquê está na
 [ADR 0017](adr/0017-recusa-do-provedor-nao-e-falha-do-modelo.md).
 
+## 5.2 Se a chamada demorar
+
+O teto de espera de uma resposta é de 180 s, acima de tudo que o ensaio mediu, e `--timeout` o
+ajusta. Um modelo que raciocina gasta quase todo o tempo antes do primeiro token: 95 s numa única
+chamada foi o maior valor visto. Estourado o teto, a coleta para em vez de registrar falha do
+modelo, pelo motivo da [ADR 0018](adr/0018-paciencia-do-cliente-nao-e-falha-do-modelo.md).
+
 ## 6. O que me contar
 
 O que importa não é o número de acertos, e sim o que quebrou. Em particular: mensagem de erro
