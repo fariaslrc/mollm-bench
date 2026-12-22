@@ -1,0 +1,6 @@
+MORTA  empate passa a tomar a primeira posicao | FAILED tests/test_analysis.py::test_a_table_where_nothing_differs_has_no_evidence_against_the_null
+MORTA  friedman perde o k+1 do termo constante | FAILED tests/test_analysis.py::test_a_table_where_nothing_differs_has_no_evidence_against_the_null
+MORTA  a diferenca critica deixa de olhar os blocos | FAILED tests/test_analysis.py::test_more_blocks_narrow_the_critical_difference
+MORTA  empate vira vitoria no tamanho de efeito | FAILED tests/test_analysis.py::test_the_effect_size_counts_a_tie_as_half_a_win
+MORTA  a cauda devolve a massa acumulada em vez da sobrevivencia | FAILED tests/test_analysis.py::test_the_tail_with_one_degree_of_freedom_is_the_error_function
+MORTA  o desenho desbalanceado deixa de ser recusado | FAILED tests/test_analysis.py::test_an_unbalanced_design_is_refused_rather_than_averaged_away
