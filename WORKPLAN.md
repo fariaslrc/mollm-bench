@@ -49,7 +49,7 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T09 | Algoritmo proposto e sua ablação | concluída (sem resultado medido) |
 | T10a | Análise estatística: Friedman, Nemenyi, Â12 e dispersão | concluída |
 | T10b | Figuras e tabelas geradas por comando, sem número digitado à mão | concluída |
-| T11 | Explorador interativo da frente de Pareto | pendente |
+| T11 | Explorador interativo da frente de Pareto | concluída |
 | T12 | Preprint, DOI no Zenodo e submissão | pendente |
 
 ## Caminho de seis meses

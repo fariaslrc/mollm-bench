@@ -130,6 +130,20 @@ o elemento não se justifica, e isso entra no artigo.
   cores, números em todo eixo, e métrica indefinida em alguma execução reportada com a sua
   dispersão mas nunca ranqueada. Um exemplo completo da saída está em
   [`docs/evidence/T10b-exemplo/`](evidence/T10b-exemplo/).
+- **Leitura por quem tem outro teto:** os três cenários publicados fixam limites; quem lê o artigo
+  costuma ter os seus. O explorador responde a isso em uma página só, sem rede e sem dependência:
+
+  ```
+  python -m mollm_bench.explorer <release/> --out explorador.html --scenario batch
+  ```
+
+  Mover um teto muda quem é viável e quem forma a frente. Todo estado é calculado em Python e
+  embutido na página; o navegador não refaz conta nenhuma, de modo que viabilidade e dominância
+  continuam tendo uma implementação só, a que o portão verifica. A escada de tetos é finita e cada
+  degrau é um valor que foi medido, pelo mesmo motivo que `check_scenario` recusa um limite que não
+  exclui ninguém. As decisões estão na
+  [ADR 0023](adr/0023-explorador-com-estado-pre-computado.md), e um exemplo está em
+  [`docs/evidence/T11-exemplo/`](evidence/T11-exemplo/).
 - **Projeção:** toda figura de frente mostra dois dos quatro objetivos. A legenda do artigo precisa
   dizer quais, e que os outros dois estão escondidos ali.
 

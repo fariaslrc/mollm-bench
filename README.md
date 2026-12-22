@@ -31,7 +31,15 @@ E para ver a outra ponta, do estudo às tabelas e figuras do artigo, também sem
 
 ```
 python examples/study_report.py
-``` O que cada alegação sustenta está rotulado em
+```
+
+E para abrir a frente de Pareto e mexer nos tetos, numa página só, sem rede:
+
+```
+python examples/explorer_demo.py
+```
+
+O que cada alegação sustenta está rotulado em
 [`docs/protocolo.md`](docs/protocolo.md).
 
 ## Documentos
