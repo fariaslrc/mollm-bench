@@ -88,6 +88,13 @@ ausência, não o orçamento total.
 - Tamanho de efeito Â12 de Vargha-Delaney para todo par destacado no texto.
 - Nenhuma conclusão apoiada apenas em média; a dispersão entre as 31 execuções entra em toda tabela.
 
+As quatro estão implementadas em `src/mollm_bench/analysis.py`, só com a biblioteca padrão, com as
+convenções fixadas na [ADR 0020](adr/0020-analise-estatistica.md): o bloco é o par cenário e
+semente, o posto é tomado dentro do bloco, empate reparte os postos que ocupa, a cauda qui-quadrado
+é a gama incompleta regularizada presa às formas fechadas de um, dois e quatro graus de liberdade,
+as constantes de Nemenyi são a tabela publicada de dois a dez tratamentos, e um desenho
+desbalanceado é recusado em vez de remendado por média.
+
 ## 6. Ablações
 
 1. Sem o modelo substituto, mantendo o restante.
