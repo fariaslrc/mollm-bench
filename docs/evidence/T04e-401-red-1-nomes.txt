@@ -1,0 +1,63 @@
+....................................FFF.F                                [100%]
+================================== FAILURES ===================================
+____________ test_a_refused_credential_is_not_a_failed_model[401] _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000012EACB2B6B0>
+code = 401
+
+    @pytest.mark.parametrize("code", [401, 403])
+    def test_a_refused_credential_is_not_a_failed_model(monkeypatch, code):
+        """A key that is wrong, revoked or restricted says nothing about the pipeline being measured.
+    
+        Left in the generic path, it would be retried three times and then written into the release
+        as a model that answers nothing, inflating f4 and pushing configurations outside g2.
+        """
+        import urllib.error
+        import urllib.request
+    
+>       from mollm_bench.providers import CredentialRejected, _urllib_transport
+E       ImportError: cannot import name 'CredentialRejected' from 'mollm_bench.providers' (C:\Users\fariaslrc\Desktop\mollm-bench\src\mollm_bench\providers.py)
+
+tests\test_providers.py:547: ImportError
+____________ test_a_refused_credential_is_not_a_failed_model[403] _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000012EACE83A40>
+code = 403
+
+    @pytest.mark.parametrize("code", [401, 403])
+    def test_a_refused_credential_is_not_a_failed_model(monkeypatch, code):
+        """A key that is wrong, revoked or restricted says nothing about the pipeline being measured.
+    
+        Left in the generic path, it would be retried three times and then written into the release
+        as a model that answers nothing, inflating f4 and pushing configurations outside g2.
+        """
+        import urllib.error
+        import urllib.request
+    
+>       from mollm_bench.providers import CredentialRejected, _urllib_transport
+E       ImportError: cannot import name 'CredentialRejected' from 'mollm_bench.providers' (C:\Users\fariaslrc\Desktop\mollm-bench\src\mollm_bench\providers.py)
+
+tests\test_providers.py:547: ImportError
+_________________ test_a_refused_credential_is_never_retried __________________
+
+    def test_a_refused_credential_is_never_retried():
+        """Waiting thirty seconds does not fix a wrong key; it only spends the quota of the next one."""
+>       from mollm_bench.providers import CredentialRejected
+E       ImportError: cannot import name 'CredentialRejected' from 'mollm_bench.providers' (C:\Users\fariaslrc\Desktop\mollm-bench\src\mollm_bench\providers.py)
+
+tests\test_providers.py:560: ImportError
+_________ test_the_refusal_names_the_variable_the_operator_has_to_fix _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000012EAE002B50>
+
+    def test_the_refusal_names_the_variable_the_operator_has_to_fix(monkeypatch):
+        """At five in the morning, "401" alone does not say which key to replace."""
+>       from mollm_bench.providers import CredentialRejected, HTTPGenerator, Pricing
+E       ImportError: cannot import name 'CredentialRejected' from 'mollm_bench.providers' (C:\Users\fariaslrc\Desktop\mollm-bench\src\mollm_bench\providers.py)
+
+tests\test_providers.py:602: ImportError
+=========================== short test summary info ===========================
+FAILED tests/test_providers.py::test_a_refused_credential_is_not_a_failed_model[401]
+FAILED tests/test_providers.py::test_a_refused_credential_is_not_a_failed_model[403]
+FAILED tests/test_providers.py::test_a_refused_credential_is_never_retried - ...
+FAILED tests/test_providers.py::test_the_refusal_names_the_variable_the_operator_has_to_fix

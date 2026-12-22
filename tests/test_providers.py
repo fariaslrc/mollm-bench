@@ -532,3 +532,87 @@ def test_the_generator_charges_for_the_hidden_tokens(monkeypatch):
 
     # 1000 prompt tokens and 500 output tokens, of which 300 were never reported as completion.
     assert attempt.cost_usd == pytest.approx(0.003 + 0.0075)
+
+
+@pytest.mark.parametrize("code", [401, 403])
+def test_a_refused_credential_is_not_a_failed_model(monkeypatch, code):
+    """A key that is wrong, revoked or restricted says nothing about the pipeline being measured.
+
+    Left in the generic path, it would be retried three times and then written into the release
+    as a model that answers nothing, inflating f4 and pushing configurations outside g2.
+    """
+    import urllib.error
+    import urllib.request
+
+    from mollm_bench.providers import CredentialRejected, _urllib_transport
+
+    def refuse(request, timeout):
+        raise urllib.error.HTTPError(request.full_url, code, "Forbidden", {}, None)
+
+    monkeypatch.setattr(urllib.request, "urlopen", refuse)
+
+    with pytest.raises(CredentialRejected):
+        _urllib_transport("https://provider.example/v1/chat/completions", {}, {}, 10.0)
+
+
+def test_a_refused_credential_is_never_retried():
+    """Waiting thirty seconds does not fix a wrong key; it only spends the quota of the next one."""
+    from mollm_bench.providers import CredentialRejected
+
+    class Refuses:
+        def __init__(self):
+            self.calls = 0
+
+        def generate(self, prompt, temperature, seed):
+            self.calls += 1
+            raise CredentialRejected("provider answered 401")
+
+    generator = Refuses()
+    sleeps = []
+
+    with pytest.raises(CredentialRejected):
+        Retrying(generator, attempts=3, sleeper=sleeps.append).generate("p", 0.0, 1)
+
+    assert generator.calls == 1
+    assert sleeps == []
+
+
+def test_a_load_spike_is_still_retried_while_a_refused_credential_is_not():
+    """The guard: only a pointless retry is skipped, not every refusal to serve."""
+    from mollm_bench.providers import Overloaded
+
+    class Busy:
+        def __init__(self):
+            self.calls = 0
+
+        def generate(self, prompt, temperature, seed):
+            self.calls += 1
+            if self.calls == 1:
+                raise Overloaded("provider answered 503")
+            return Attempt(output="Answer: ok", cost_usd=0.0, latency_s=0.1)
+
+    generator = Busy()
+    Retrying(generator, attempts=3, sleeper=lambda _: None).generate("p", 0.0, 1)
+
+    assert generator.calls == 2
+
+
+def test_the_refusal_names_the_variable_the_operator_has_to_fix(monkeypatch):
+    """At five in the morning, "401" alone does not say which key to replace."""
+    from mollm_bench.providers import CredentialRejected, HTTPGenerator, Pricing
+
+    monkeypatch.setenv("SOME_PROVIDER_KEY", "not-a-real-key")
+
+    def refuse(url, payload, headers, timeout):
+        raise CredentialRejected("provider answered 401: the credential was refused")
+
+    generator = HTTPGenerator(
+        base_url="https://provider.example/v1",
+        model="m",
+        api_key_env="SOME_PROVIDER_KEY",
+        pricing=Pricing(0.0, 0.0),
+        transport=refuse,
+    )
+
+    with pytest.raises(CredentialRejected, match="SOME_PROVIDER_KEY"):
+        generator.generate("p", 0.0, 1)

@@ -320,6 +320,36 @@ def test_an_unavailable_provider_stops_the_collection_and_keeps_what_was_paid_fo
     assert any("503" in line for line in lines)
 
 
+def test_a_refused_credential_stops_the_collection_before_the_first_record(tmp_path, monkeypatch):
+    """A key swapped mid-run, or revoked, must not fill the release with failed models.
+
+    Nothing is collected and the line names the variable to fix, which is the whole of what the
+    operator can do about it.
+    """
+    import time as _time
+
+    from mollm_bench.providers import CredentialRejected
+
+    monkeypatch.setattr(_time, "sleep", lambda seconds: None)
+
+    class Refuses:
+        def generate(self, prompt, temperature, seed):
+            raise CredentialRejected(
+                "provider answered 401: the credential was refused; check GEMINI_API_KEY"
+            )
+
+    plan = build_plan(tmp_path, models=("model-a-small",))
+    lines = []
+
+    summary = run_collection(
+        plan, generator_for=lambda model: Refuses(), confirmed=True, printer=lines.append
+    )
+
+    assert summary.stopped_by_provider
+    assert summary.configurations_collected == 0
+    assert any("401" in line and "GEMINI_API_KEY" in line for line in lines)
+
+
 def test_the_patience_of_the_collection_comes_from_the_command_line():
     """A model that thinks for a minute needs a ceiling above a minute, and the operator sets it."""
     from mollm_bench.cli import _parser, plan_from
