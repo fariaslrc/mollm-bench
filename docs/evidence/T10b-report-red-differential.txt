@@ -1,0 +1,180 @@
+FFFFFFFFFFFFF.                                                           [100%]
+================================== FAILURES ===================================
+__________ test_the_report_names_every_metric_the_protocol_asks_for ___________
+
+    def test_the_report_names_every_metric_the_protocol_asks_for():
+>       assert set(METRICS) == {"hypervolume", "igd_plus", "belief_error", "feasibility"}
+E       AssertionError: assert set() == {'belief_erro...', 'igd_plus'}
+E         
+E         Extra items in the right set:
+E         'belief_error'
+E         'feasibility'
+E         'hypervolume'
+E         'igd_plus'
+E         Use -v to get more diff
+
+tests\test_report.py:45: AssertionError
+_____________ test_a_consistent_winner_takes_the_first_mean_rank ______________
+
+    def test_a_consistent_winner_takes_the_first_mean_rank():
+        report = build_report(_two_algorithms(), reference=REFERENCE)
+    
+>       friedman = report.tests["hypervolume"]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'hypervolume'
+
+tests\test_report.py:51: KeyError
+_________ test_the_p_value_of_the_consistent_case_is_the_closed_form __________
+
+    def test_the_p_value_of_the_consistent_case_is_the_closed_form():
+        """Two algorithms over four blocks, always in the same order: the statistic is N, df is 1."""
+        report = build_report(_two_algorithms(blocks=4), reference=REFERENCE)
+    
+>       friedman = report.tests["hypervolume"]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'hypervolume'
+
+tests\test_report.py:61: KeyError
+________ test_the_effect_size_of_the_winner_against_the_loser_is_total ________
+
+    def test_the_effect_size_of_the_winner_against_the_loser_is_total():
+        report = build_report(_two_algorithms(), reference=REFERENCE)
+    
+>       assert report.effect_sizes[("winner", "loser")]["hypervolume"] == 1.0
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: ('winner', 'loser')
+
+tests\test_report.py:70: KeyError
+_______________ test_the_belief_error_is_reported_with_its_sign _______________
+
+    def test_the_belief_error_is_reported_with_its_sign():
+        """The believed front is better than the truth, so the error is positive: optimism."""
+        results = []
+        for seed in (1, 2, 3):
+            results.append(
+                _run("optimist", "batch", seed, [(0.1, 0.1, 0.1, 0.1)], truth=[(0.4, 0.4, 0.4, 0.4)])
+            )
+            results.append(_run("honest", "batch", seed, [(0.3, 0.3, 0.3, 0.3)]))
+    
+        report = build_report(results, reference=REFERENCE)
+>       spread = report.spreads["belief_error"]["optimist"]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'belief_error'
+
+tests\test_report.py:83: KeyError
+__ test_a_run_with_no_feasible_solution_counts_as_zero_not_as_a_missing_run ___
+
+    def test_a_run_with_no_feasible_solution_counts_as_zero_not_as_a_missing_run():
+        results = []
+        for seed in (1, 2, 3):
+            results.append(_run("sometimes", "batch", seed, [(0.1, 0.1, 0.1, 0.1)], feasible=seed % 2))
+            results.append(_run("always", "batch", seed, [(0.2, 0.2, 0.2, 0.2)]))
+    
+        report = build_report(results, reference=REFERENCE)
+    
+>       assert report.spreads["feasibility"]["sometimes"].mean == pytest.approx(2.0 / 3.0)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'feasibility'
+
+tests\test_report.py:97: KeyError
+____________ test_the_reference_point_has_to_match_the_objectives _____________
+
+    def test_the_reference_point_has_to_match_the_objectives():
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_report.py:102: Failed
+__________ test_the_report_refuses_a_reference_point_nobody_declared __________
+
+    def test_the_report_refuses_a_reference_point_nobody_declared():
+        """ADR 0010: the reference is chosen once and written into the release, never derived here."""
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_report.py:108: Failed
+_________ test_the_tables_carry_the_numbers_and_not_a_promise_of_them _________
+
+    def test_the_tables_carry_the_numbers_and_not_a_promise_of_them():
+        report = build_report(_two_algorithms(), reference=REFERENCE)
+    
+        tables = report.tables
+    
+>       assert "winner" in tables and "loser" in tables
+E       AssertionError: assert ('winner' in '')
+
+tests\test_report.py:117: AssertionError
+_______ test_the_report_draws_one_diagram_per_metric_that_can_be_ranked _______
+
+    def test_the_report_draws_one_diagram_per_metric_that_can_be_ranked():
+        report = build_report(_two_algorithms(), reference=REFERENCE)
+    
+>       assert "critical-difference-hypervolume.svg" in report.figures
+E       AssertionError: assert 'critical-difference-hypervolume.svg' in {}
+E        +  where {} = Report(algorithms=(), spreads={}, tests={}, critical_differences={}, effect_sizes={}, tables='', figures={}).figures
+
+tests\test_report.py:126: AssertionError
+__________ test_writing_the_report_leaves_files_a_reviewer_can_open ___________
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-302/test_writing_the_report_leaves0')
+
+    def test_writing_the_report_leaves_files_a_reviewer_can_open(tmp_path):
+        report = build_report(_two_algorithms(), reference=REFERENCE)
+    
+        written = write_report(report, tmp_path)
+    
+>       assert (tmp_path / "tables.md").exists()
+E       AssertionError: assert False
+E        +  where False = exists()
+E        +    where exists = (WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-302/test_writing_the_report_leaves0') / 'tables.md').exists
+
+tests\test_report.py:136: AssertionError
+_________ test_the_command_reads_a_results_file_and_writes_the_report _________
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-302/test_the_command_reads_a_resul0')
+
+    def test_the_command_reads_a_results_file_and_writes_the_report(tmp_path):
+        from mollm_bench.study import write_results
+    
+        source = tmp_path / "results.jsonl"
+        write_results(source, _two_algorithms())
+        destination = tmp_path / "out"
+    
+        code = main(
+            [str(source), "--out", str(destination), "--reference", "1.0", "1.0", "1.0", "1.0"]
+        )
+    
+>       assert code == 0
+E       assert 1 == 0
+
+tests\test_report.py:154: AssertionError
+____________ test_the_command_refuses_to_invent_a_reference_point _____________
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-302/test_the_command_refuses_to_in0')
+
+    def test_the_command_refuses_to_invent_a_reference_point(tmp_path):
+        from mollm_bench.study import write_results
+    
+        source = tmp_path / "results.jsonl"
+        write_results(source, _two_algorithms())
+    
+>       with pytest.raises(SystemExit):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SystemExit
+
+tests\test_report.py:164: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_report.py::test_the_report_names_every_metric_the_protocol_asks_for
+FAILED tests/test_report.py::test_a_consistent_winner_takes_the_first_mean_rank
+FAILED tests/test_report.py::test_the_p_value_of_the_consistent_case_is_the_closed_form
+FAILED tests/test_report.py::test_the_effect_size_of_the_winner_against_the_loser_is_total
+FAILED tests/test_report.py::test_the_belief_error_is_reported_with_its_sign
+FAILED tests/test_report.py::test_a_run_with_no_feasible_solution_counts_as_zero_not_as_a_missing_run
+FAILED tests/test_report.py::test_the_reference_point_has_to_match_the_objectives
+FAILED tests/test_report.py::test_the_report_refuses_a_reference_point_nobody_declared
+FAILED tests/test_report.py::test_the_tables_carry_the_numbers_and_not_a_promise_of_them
+FAILED tests/test_report.py::test_the_report_draws_one_diagram_per_metric_that_can_be_ranked
+FAILED tests/test_report.py::test_writing_the_report_leaves_files_a_reviewer_can_open
+FAILED tests/test_report.py::test_the_command_reads_a_results_file_and_writes_the_report
+FAILED tests/test_report.py::test_the_command_refuses_to_invent_a_reference_point
