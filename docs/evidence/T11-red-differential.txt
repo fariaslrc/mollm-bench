@@ -1,0 +1,408 @@
+FFFFFFFFFFFFFF.FFFFFFFFFFFF                                              [100%]
+================================== FAILURES ===================================
+____________ test_a_ladder_keeps_the_extremes_and_sorts_its_steps _____________
+
+    def test_a_ladder_keeps_the_extremes_and_sorts_its_steps():
+        rung = ladder("latency_p95", "Latencia", [3.0, 1.0, 5.0, 2.0], steps=4)
+    
+>       assert rung.steps == (1.0, 2.0, 3.0, 5.0)
+E       assert () == (1.0, 2.0, 3.0, 5.0)
+E         
+E         Right contains 4 more items, first extra item: 1.0
+E         Use -v to get more diff
+
+tests\test_explorer.py:81: AssertionError
+___________ test_a_ladder_shorter_than_the_sample_spaces_its_steps ____________
+
+    def test_a_ladder_shorter_than_the_sample_spaces_its_steps():
+        rung = ladder("latency_p95", "Latencia", [1.0, 2.0, 3.0, 5.0], steps=3)
+    
+>       assert rung.steps == (1.0, 3.0, 5.0)
+E       assert () == (1.0, 3.0, 5.0)
+E         
+E         Right contains 3 more items, first extra item: 1.0
+E         Use -v to get more diff
+
+tests\test_explorer.py:87: AssertionError
+__ test_a_ladder_drops_a_step_that_admits_exactly_who_the_last_one_admitted ___
+
+    def test_a_ladder_drops_a_step_that_admits_exactly_who_the_last_one_admitted():
+        """A rung that excludes nobody new is the decorative limit scenarios.py already refuses."""
+        rung = ladder("latency_p95", "Latencia", [1.0, 1.0, 1.0, 2.0], steps=4)
+    
+>       assert rung.steps == (1.0, 2.0)
+E       assert () == (1.0, 2.0)
+E         
+E         Right contains 2 more items, first extra item: 1.0
+E         Use -v to get more diff
+
+tests\test_explorer.py:94: AssertionError
+________________________ test_a_ladder_needs_a_sample _________________________
+
+    def test_a_ladder_needs_a_sample():
+>       with pytest.raises(ValueError, match="at least one"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_explorer.py:98: Failed
+___________ test_a_ladder_needs_at_least_two_steps_to_be_a_control ____________
+
+    def test_a_ladder_needs_at_least_two_steps_to_be_a_control():
+>       with pytest.raises(ValueError, match="two"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_explorer.py:103: Failed
+______ test_a_ladder_remembers_the_ceiling_the_published_scenario_fixed _______
+
+    def test_a_ladder_remembers_the_ceiling_the_published_scenario_fixed():
+        scenario = Scenario(name="batch", max_latency_p95=30.0, max_failure_rate=0.05)
+    
+        explorer = built(problem=problem_of(scenario=scenario))
+    
+>       assert explorer.ladders[0].published == 30.0
+               ^^^^^^^^^^^^^^^^^^^
+E       IndexError: tuple index out of range
+
+tests\test_explorer.py:112: IndexError
+______________ test_the_front_is_read_over_the_admitted_set_only ______________
+
+    def test_the_front_is_read_over_the_admitted_set_only():
+        points = built().points
+    
+>       assert front_indices(points, (0, 1, 2, 3)) == (0, 1, 3)
+E       assert () == (0, 1, 3)
+E         
+E         Right contains 3 more items, first extra item: 0
+E         Use -v to get more diff
+
+tests\test_explorer.py:123: AssertionError
+____ test_two_configurations_that_measure_the_same_both_stay_on_the_front _____
+
+    def test_two_configurations_that_measure_the_same_both_stay_on_the_front():
+        """Collapsing them would hide one real configuration behind another."""
+        explorer = built(problem=problem_of({0.0: A, 0.1: A}), steps=2)
+    
+>       assert front_indices(explorer.points, (0, 1)) == (0, 1)
+E       assert () == (0, 1)
+E         
+E         Right contains 2 more items, first extra item: 0
+E         Use -v to get more diff
+
+tests\test_explorer.py:132: AssertionError
+______ test_a_point_carries_the_mean_of_its_repetitions_and_not_one_draw ______
+
+    def test_a_point_carries_the_mean_of_its_repetitions_and_not_one_draw():
+        world = {0.0: (measurement(0.0, 1.0, 1.0, 0.0, 0.0), measurement(0.4, 3.0, 3.0, 0.0, 0.2))}
+    
+>       point = built(problem=problem_of(world), steps=2).points[0]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: tuple index out of range
+
+tests\test_explorer.py:138: IndexError
+_____________ test_every_combination_of_ceilings_becomes_a_state ______________
+
+    def test_every_combination_of_ceilings_becomes_a_state():
+        explorer = built()
+    
+        expected = 1
+        for rung in explorer.ladders:
+            expected *= len(rung.steps)
+>       assert len(explorer.states) == expected
+E       AssertionError: assert 0 == 1
+E        +  where 0 = len({})
+E        +    where {} = Explorer(title='Explorador de ensaio', points=(), ladders=(), states={}, positions=(), axes=(0, 1)).states
+
+tests\test_explorer.py:155: AssertionError
+______ test_the_loosest_state_admits_everybody_and_shows_the_whole_front ______
+
+    def test_the_loosest_state_admits_everybody_and_shows_the_whole_front():
+        explorer = built()
+    
+>       state = explorer.states[loosest(explorer)]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: ()
+
+tests\test_explorer.py:161: KeyError
+__________________ test_the_tightest_state_can_admit_nobody ___________________
+
+    def test_the_tightest_state_can_admit_nobody():
+        """The lowest latency is A's and the lowest cost is B's, so no configuration meets both."""
+        explorer = built()
+    
+>       state = explorer.states[(0, 0, 0)]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: (0, 0, 0)
+
+tests\test_explorer.py:171: KeyError
+____ test_a_ceiling_that_excludes_the_dominator_promotes_who_it_was_hiding ____
+
+    def test_a_ceiling_that_excludes_the_dominator_promotes_who_it_was_hiding():
+        """Latency 2.0 admits A and C only, and A dominates C, so the front is A alone."""
+        explorer = built()
+    
+>       assert explorer.ladders[0].steps == (1.0, 2.0, 3.0, 5.0)
+               ^^^^^^^^^^^^^^^^^^^
+E       IndexError: tuple index out of range
+
+tests\test_explorer.py:181: IndexError
+_____ test_the_classes_tell_the_front_from_the_admitted_from_the_excluded _____
+
+    def test_the_classes_tell_the_front_from_the_admitted_from_the_excluded():
+        explorer = built()
+    
+>       assert explorer.classes(explorer.states[loosest(explorer)]) == "ffvf"
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: ()
+
+tests\test_explorer.py:191: KeyError
+__________ test_the_explorer_refuses_more_states_than_it_was_allowed __________
+
+    def test_the_explorer_refuses_more_states_than_it_was_allowed():
+>       with pytest.raises(TooManyStates, match="64"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TooManyStates
+
+tests\test_explorer.py:203: Failed
+_________ test_the_page_is_one_file_and_asks_the_network_for_nothing __________
+
+    def test_the_page_is_one_file_and_asks_the_network_for_nothing():
+        page = render(built(steps=2))
+    
+>       assert page.lower().startswith("<!doctype html>")
+E       AssertionError: assert False
+E        +  where False = <built-in method startswith of str object at 0x00007FFF3A6A1790>('<!doctype html>')
+E        +    where <built-in method startswith of str object at 0x00007FFF3A6A1790> = ''.startswith
+E        +      where '' = <built-in method lower of str object at 0x00007FFF3A6A1790>()
+E        +        where <built-in method lower of str object at 0x00007FFF3A6A1790> = ''.lower
+
+tests\test_explorer.py:213: AssertionError
+________________ test_the_page_escapes_what_came_from_the_data ________________
+
+    def test_the_page_escapes_what_came_from_the_data():
+        space = search_space(("a<b",))
+        explorer = built(
+            problem=problem_of(space=space, model="a<b"),
+            title="um <script> no titulo",
+        )
+    
+        page = render(explorer)
+    
+        assert "<script> no titulo" not in page
+>       assert html.escape("um <script> no titulo") in page
+E       AssertionError: assert 'um &lt;script&gt; no titulo' in ''
+E        +  where 'um &lt;script&gt; no titulo' = <function escape at 0x0000021EDD73D430>('um <script> no titulo')
+E        +    where <function escape at 0x0000021EDD73D430> = html.escape
+
+tests\test_explorer.py:229: AssertionError
+_________ test_the_page_carries_the_configuration_behind_every_point __________
+
+    def test_the_page_carries_the_configuration_behind_every_point():
+        explorer = built()
+    
+>       payload = _embedded(render(explorer), "points")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_explorer.py:236: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+page = '', name = 'points'
+
+    def _embedded(page, name):
+        match = re.search(
+            rf'<script type="application/json" id="{name}">(.*?)</script>', page, flags=re.DOTALL
+        )
+>       assert match, f"the page carries no {name} payload"
+E       AssertionError: the page carries no points payload
+E       assert None
+
+tests\test_explorer.py:344: AssertionError
+___________ test_the_page_carries_one_class_string_for_every_state ____________
+
+    def test_the_page_carries_one_class_string_for_every_state():
+        explorer = built(steps=2)
+    
+>       payload = _embedded(render(explorer), "states")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_explorer.py:246: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+page = '', name = 'states'
+
+    def _embedded(page, name):
+        match = re.search(
+            rf'<script type="application/json" id="{name}">(.*?)</script>', page, flags=re.DOTALL
+        )
+>       assert match, f"the page carries no {name} payload"
+E       AssertionError: the page carries no states payload
+E       assert None
+
+tests\test_explorer.py:344: AssertionError
+_______ test_the_drawing_parses_as_xml_and_has_one_mark_for_each_point ________
+
+    def test_the_drawing_parses_as_xml_and_has_one_mark_for_each_point():
+        page = render(built())
+    
+>       root = ET.fromstring(_svg(page))
+                             ^^^^^^^^^^
+
+tests\test_explorer.py:255: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+page = ''
+
+    def _svg(page):
+>       start = page.index("<svg")
+                ^^^^^^^^^^^^^^^^^^
+E       ValueError: substring not found
+
+tests\test_explorer.py:349: ValueError
+________________________ test_both_axes_carry_numbers _________________________
+
+    def test_both_axes_carry_numbers():
+        """ADR 0021: a drawing nobody can read a value off is not a figure."""
+>       root = ET.fromstring(_svg(render(built())))
+                             ^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_explorer.py:264: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+page = ''
+
+    def _svg(page):
+>       start = page.index("<svg")
+                ^^^^^^^^^^^^^^^^^^
+E       ValueError: substring not found
+
+tests\test_explorer.py:349: ValueError
+______ test_the_page_says_that_the_ceilings_are_the_ones_it_precomputed _______
+
+    def test_the_page_says_that_the_ceilings_are_the_ones_it_precomputed():
+        """The limitation ADR 0023 accepts has to be visible to whoever reads the page."""
+        page = render(built(steps=2))
+    
+>       assert "pré-computad" in page
+E       AssertionError: assert 'pré-computad' in ''
+
+tests\test_explorer.py:278: AssertionError
+_________________ test_write_explorer_writes_exactly_one_file _________________
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-342/test_write_explorer_writes_exa0')
+
+    def test_write_explorer_writes_exactly_one_file(tmp_path):
+        path = write_explorer(built(steps=2), tmp_path / "explorador.html")
+    
+>       assert path.read_text(encoding="utf-8").lower().startswith("<!doctype html>")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_explorer.py:284: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-342/test_write_explorer_writes_exa0/explorador.html')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\fariaslrc\\AppData\\Local\\Temp\\pytest-of-fariaslrc\\pytest-342\\test_write_explorer_writes_exa0\\explorador.html'
+
+C:\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+___________________ test_main_writes_a_page_from_a_release ____________________
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-342/test_main_writes_a_page_from_a0')
+capsys = <_pytest.capture.CaptureFixture object at 0x0000021EE1733230>
+
+    def test_main_writes_a_page_from_a_release(tmp_path, capsys):
+        release = seeded_release(tmp_path / "release")
+        out = tmp_path / "explorador.html"
+    
+        assert main([str(release), "--out", str(out), "--steps", "2"]) == 0
+    
+>       assert out.read_text(encoding="utf-8").lower().startswith("<!doctype html>")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_explorer.py:318: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-342/test_main_writes_a_page_from_a0/explorador.html')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\fariaslrc\\AppData\\Local\\Temp\\pytest-of-fariaslrc\\pytest-342\\test_main_writes_a_page_from_a0\\explorador.html'
+
+C:\Python314\Lib\pathlib\__init__.py:771: FileNotFoundError
+_______________ test_main_refuses_to_run_without_an_output_path _______________
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-342/test_main_refuses_to_run_witho0')
+
+    def test_main_refuses_to_run_without_an_output_path(tmp_path):
+>       with pytest.raises(SystemExit):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SystemExit
+
+tests\test_explorer.py:325: Failed
+________________ test_main_reports_a_release_it_cannot_explore ________________
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-342/test_main_reports_a_release_it0')
+capsys = <_pytest.capture.CaptureFixture object at 0x0000021EE166EE90>
+
+    def test_main_reports_a_release_it_cannot_explore(tmp_path, capsys):
+        release = seeded_release(tmp_path / "release")
+    
+>       assert main([str(release), "--out", str(tmp_path / "e.html"), "--max-states", "2"]) == 2
+E       AssertionError: assert 0 == 2
+E        +  where 0 = main(['C:\\Users\\fariaslrc\\AppData\\Local\\Temp\\pytest-of-fariaslrc\\pytest-342\\test_main_reports_a_release_it0\\releas...\\AppData\\Local\\Temp\\pytest-of-fariaslrc\\pytest-342\\test_main_reports_a_release_it0\\e.html', '--max-states', '2'])
+
+tests\test_explorer.py:332: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_explorer.py::test_a_ladder_keeps_the_extremes_and_sorts_its_steps
+FAILED tests/test_explorer.py::test_a_ladder_shorter_than_the_sample_spaces_its_steps
+FAILED tests/test_explorer.py::test_a_ladder_drops_a_step_that_admits_exactly_who_the_last_one_admitted
+FAILED tests/test_explorer.py::test_a_ladder_needs_a_sample - Failed: DID NOT...
+FAILED tests/test_explorer.py::test_a_ladder_needs_at_least_two_steps_to_be_a_control
+FAILED tests/test_explorer.py::test_a_ladder_remembers_the_ceiling_the_published_scenario_fixed
+FAILED tests/test_explorer.py::test_the_front_is_read_over_the_admitted_set_only
+FAILED tests/test_explorer.py::test_two_configurations_that_measure_the_same_both_stay_on_the_front
+FAILED tests/test_explorer.py::test_a_point_carries_the_mean_of_its_repetitions_and_not_one_draw
+FAILED tests/test_explorer.py::test_every_combination_of_ceilings_becomes_a_state
+FAILED tests/test_explorer.py::test_the_loosest_state_admits_everybody_and_shows_the_whole_front
+FAILED tests/test_explorer.py::test_the_tightest_state_can_admit_nobody - Key...
+FAILED tests/test_explorer.py::test_a_ceiling_that_excludes_the_dominator_promotes_who_it_was_hiding
+FAILED tests/test_explorer.py::test_the_classes_tell_the_front_from_the_admitted_from_the_excluded
+FAILED tests/test_explorer.py::test_the_explorer_refuses_more_states_than_it_was_allowed
+FAILED tests/test_explorer.py::test_the_page_is_one_file_and_asks_the_network_for_nothing
+FAILED tests/test_explorer.py::test_the_page_escapes_what_came_from_the_data
+FAILED tests/test_explorer.py::test_the_page_carries_the_configuration_behind_every_point
+FAILED tests/test_explorer.py::test_the_page_carries_one_class_string_for_every_state
+FAILED tests/test_explorer.py::test_the_drawing_parses_as_xml_and_has_one_mark_for_each_point
+FAILED tests/test_explorer.py::test_both_axes_carry_numbers - ValueError: sub...
+FAILED tests/test_explorer.py::test_the_page_says_that_the_ceilings_are_the_ones_it_precomputed
+FAILED tests/test_explorer.py::test_write_explorer_writes_exactly_one_file - ...
+FAILED tests/test_explorer.py::test_main_writes_a_page_from_a_release - FileN...
+FAILED tests/test_explorer.py::test_main_refuses_to_run_without_an_output_path
+FAILED tests/test_explorer.py::test_main_reports_a_release_it_cannot_explore

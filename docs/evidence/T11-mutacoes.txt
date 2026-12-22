@@ -1,0 +1,11 @@
+MORTA  a escada deixa de espacar e usa todos os valores | FAILED tests/test_explorer.py::test_a_ladder_shorter_than_th
+MORTA  a frente colapsa duas configuracoes que mediram igual | FAILED tests/test_explorer.py::test_the_front_is_read_over_t
+MORTA  o ponto passa a ser um sorteio e nao a media | FAILED tests/test_explorer.py::test_a_point_carries_the_mean
+MORTA  o teto passa a excluir quem esta exatamente nele | FAILED tests/test_explorer.py::test_the_loosest_state_admits
+MORTA  a pagina deixa de recusar estados demais | FAILED tests/test_explorer.py::test_the_explorer_refuses_mor
+MORTA  a frente passa a ser desenhada como viavel dominada | FAILED tests/test_explorer.py::test_the_classes_tell_the_fro
+MORTA  o payload deixa de escapar o sinal de menor | FAILED tests/test_explorer.py::test_the_page_escapes_what_ca
+MORTA  o rotulo volta a mostrar o float cru | FAILED tests/test_explorer.py::test_the_control_shows_a_numb
+MORTA  a pagina volta a seguir o tema de quem abre | FAILED tests/test_explorer.py::test_the_page_does_not_follow
+MORTA  o parametro inativo volta a ser o token interno | FAILED tests/test_explorer.py::test_an_inactive_parameter_re
+MORTA  o teto publicado some do controle | FAILED tests/test_explorer.py::test_the_page_names_the_ceili

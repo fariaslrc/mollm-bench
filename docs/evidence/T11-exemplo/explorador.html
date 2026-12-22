@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<title>MOLLM-Bench: explorador de exemplo</title>
+<style>
+/* The page fixes its own colours on purpose. Following the reader's theme would invert the
+   drawing: a front in near-black disappears on a dark background and the dominated marks, drawn
+   hollow, become the brightest thing on the page. It also prints as it shows. */
+html { background: #fff; }
+body { background: #fff; color: #222; max-width: 48rem; margin: 2rem auto; padding: 0 1rem;
+  font-family: system-ui, sans-serif; line-height: 1.5; }
+h1 { font-size: 1.4rem; }
+.lead, .note, .published { color: #555; }
+.note { font-size: .9rem; border-top: 1px solid #ccc; padding-top: .8rem; margin-top: 2rem; }
+.control { display: grid; grid-template-columns: 15rem 11rem 4.5rem auto; align-items: center;
+  gap: .8rem; margin: .4rem 0; }
+.control output { font-variant-numeric: tabular-nums; text-align: right; }
+.published { font-size: .85rem; }
+svg { width: 100%; height: auto; border: 1px solid #ddd; background: #fff; }
+.axis { stroke: #333; stroke-width: 1; }
+.tick, .label { font-family: system-ui, sans-serif; font-size: 12px; fill: #333;
+  text-anchor: middle; }
+.end { text-anchor: end; }
+.start { text-anchor: start; }
+.mark { cursor: pointer; }
+.mark.f { fill: #111; stroke: #111; stroke-width: 1; }
+.mark.v { fill: #fff; stroke: #111; stroke-width: 1.5; }
+.mark.x { fill: #fff; stroke: #c8c8c8; stroke-width: 1; }
+.mark:focus { outline: 2px solid #0a60c2; outline-offset: 2px; }
+#summary { font-weight: 600; }
+#detail { background: #f6f6f6; color: #222; padding: .8rem; border-radius: 4px;
+  white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: .85rem;
+  min-height: 3rem; }
+</style>
+</head>
+<body>
+<h1>MOLLM-Bench: explorador de exemplo</h1>
+<p class="lead">Mova os tetos e veja quem continua viável e quem forma a frente. Clique numa marca para ler a configuração por trás dela. Marca cheia está na frente, marca vazia é viável e dominada, marca apagada foi excluída por algum teto.</p>
+<div class="controls"><div class="control"><label for="c0">Teto de latência p95 (s)</label><input type="range" id="c0" min="0" max="3" step="1" value="3"><output id="v0"></output><span class="published">cenário publicado: 30</span></div><div class="control"><label for="c1">Teto de taxa de falha</label><input type="range" id="c1" min="0" max="3" step="1" value="3"><output id="v1"></output><span class="published">cenário publicado: 0.05</span></div><div class="control"><label for="c2">Teto de custo por mil (USD)</label><input type="range" id="c2" min="0" max="3" step="1" value="3"><output id="v2"></output></div></div>
+<svg id="plot" viewBox="0 0 640 480" role="img"><rect x="0" y="0" width="640" height="480" fill="#fff"/><line x1="80.0" y1="420.0" x2="600.0" y2="420.0" class="axis"/><line x1="80.0" y1="60.0" x2="80.0" y2="420.0" class="axis"/><text x="80" y="440" class="tick">0.349</text><text x="210" y="440" class="tick">0.417</text><text x="340" y="440" class="tick">0.486</text><text x="470" y="440" class="tick">0.554</text><text x="600" y="440" class="tick">0.622</text><text x="72" y="424" class="tick end">3.48</text><text x="72" y="334" class="tick end">6.36</text><text x="72" y="244" class="tick end">9.25</text><text x="72" y="154" class="tick end">12.1</text><text x="72" y="64" class="tick end">15</text><text x="340.0" y="468" class="label">Erro</text><text x="80.0" y="40" class="label start">Custo por mil (USD)</text><circle id="p0" cx="546.6717" cy="403.6364" r="5" class="mark f" tabindex="0"/><circle id="p1" cx="343.6184" cy="356.8831" r="5" class="mark f" tabindex="0"/><circle id="p2" cx="333.6046" cy="310.1299" r="5" class="mark f" tabindex="0"/><circle id="p3" cx="406.7583" cy="263.3766" r="5" class="mark f" tabindex="0"/><circle id="p4" cx="576.3636" cy="403.6364" r="5" class="mark f" tabindex="0"/><circle id="p5" cx="344.0814" cy="356.8831" r="5" class="mark f" tabindex="0"/><circle id="p6" cx="377.0305" cy="310.1299" r="5" class="mark f" tabindex="0"/><circle id="p7" cx="410.3139" cy="263.3766" r="5" class="mark f" tabindex="0"/><circle id="p8" cx="342.6814" cy="403.6364" r="5" class="mark f" tabindex="0"/><circle id="p9" cx="215.8633" cy="356.8831" r="5" class="mark f" tabindex="0"/><circle id="p10" cx="182.8722" cy="310.1299" r="5" class="mark f" tabindex="0"/><circle id="p11" cx="166.4404" cy="263.3766" r="5" class="mark f" tabindex="0"/><circle id="p12" cx="312.4159" cy="216.6234" r="5" class="mark f" tabindex="0"/><circle id="p13" cx="136.1891" cy="169.8701" r="5" class="mark f" tabindex="0"/><circle id="p14" cx="136.5017" cy="123.1169" r="5" class="mark f" tabindex="0"/><circle id="p15" cx="103.6364" cy="76.3636" r="5" class="mark f" tabindex="0"/></svg>
+<p id="summary"></p>
+<div id="detail">Clique numa marca para ler a configuração.</div>
+<p class="note">Os tetos desta página são os que ela pré-computou: cada degrau é um valor que foi medido, e o navegador não calcula nada, apenas mostra o estado que o Python já decidiu. Um teto fora da escada pede outra geração da página. As posições mostram dois dos quatro objetivos; a viabilidade e a dominância usam os quatro.</p>
+<script type="application/json" id="points">[{"config": {"chunk_size": "inativo", "max_steps": 4, "model": "model-a-small", "prompt_variant": "zero_shot", "reranker": "inativo", "retriever": "none", "samples": 3, "temperature": 0.7, "top_k": "inativo"}, "index": 0, "objectives": [0.5937672012084272, 4.0, 0.8, 0.05], "repetitions": 2}, {"config": {"chunk_size": 512, "max_steps": 4, "model": "model-a-small", "prompt_variant": "zero_shot", "reranker": 1, "retriever": "bm25", "samples": 3, "temperature": 0.7, "top_k": 5}, "index": 1, "objectives": [0.48742586290171885, 5.5, 1.2000000000000002, 0.05], "repetitions": 2}, {"config": {"chunk_size": 512, "max_steps": 4, "model": "model-a-small", "prompt_variant": "zero_shot", "reranker": 1, "retriever": "dense", "samples": 3, "temperature": 0.7, "top_k": 5}, "index": 2, "objectives": [0.48218151802685205, 7.0, 1.6, 0.05], "repetitions": 2}, {"config": {"chunk_size": 512, "max_steps": 4, "model": "model-a-small", "prompt_variant": "zero_shot", "reranker": 1, "retriever": "hybrid", "samples": 3, "temperature": 0.7, "top_k": 5}, "index": 3, "objectives": [0.5204929624871701, 8.5, 2.0, 0.05], "repetitions": 2}, {"config": {"chunk_size": "inativo", "max_steps": 4, "model": "model-a-small", "prompt_variant": "few_shot_3", "reranker": "inativo", "retriever": "none", "samples": 3, "temperature": 0.7, "top_k": "inativo"}, "index": 4, "objectives": [0.6093172222503123, 4.0, 0.8, 0.05], "repetitions": 2}, {"config": {"chunk_size": 512, "max_steps": 4, "model": "model-a-small", "prompt_variant": "few_shot_3", "reranker": 1, "retriever": "bm25", "samples": 3, "temperature": 0.7, "top_k": 5}, "index": 5, "objectives": [0.487668331711466, 5.5, 1.2000000000000002, 0.05], "repetitions": 2}, {"config": {"chunk_size": 512, "max_steps": 4, "model": "model-a-small", "prompt_variant": "few_shot_3", "reranker": 1, "retriever": "dense", "samples": 3, "temperature": 0.7, "top_k": 5}, "index": 6, "objectives": [0.5049241479244432, 7.0, 1.6, 0.05], "repetitions": 2}, {"config": {"chunk_size": 512, "max_steps": 4, "model": "model-a-small", "prompt_variant": "few_shot_3", "reranker": 1, "retriever": "hybrid", "samples": 3, "temperature": 0.7, "top_k": 5}, "index": 7, "objectives": [0.5223550793477074, 8.5, 2.0, 0.05], "repetitions": 2}, {"config": {"chunk_size": "inativo", "max_steps": 4, "model": "model-a-small", "prompt_variant": "cot", "reranker": "inativo", "retriever": "none", "samples": 3, "temperature": 0.7, "top_k": "inativo"}, "index": 8, "objectives": [0.4869351331462811, 4.0, 0.8, 0.05], "repetitions": 2}, {"config": {"chunk_size": 512, "max_steps": 4, "model": "model-a-small", "prompt_variant": "cot", "reranker": 1, "retriever": "bm25", "samples": 3, "temperature": 0.7, "top_k": 5}, "index": 9, "objectives": [0.4205190418057061, 5.5, 1.2000000000000002, 0.05], "repetitions": 2}, {"config": {"chunk_size": 512, "max_steps": 4, "model": "model-a-small", "prompt_variant": "cot", "reranker": 1, "retriever": "dense", "samples": 3, "temperature": 0.7, "top_k": 5}, "index": 10, "objectives": [0.40324121507150473, 7.0, 1.6, 0.05], "repetitions": 2}, {"config": {"chunk_size": 512, "max_steps": 4, "model": "model-a-small", "prompt_variant": "cot", "reranker": 1, "retriever": "hybrid", "samples": 3, "temperature": 0.7, "top_k": 5}, "index": 11, "objectives": [0.3946356978207, 8.5, 2.0, 0.05], "repetitions": 2}, {"config": {"chunk_size": "inativo", "max_steps": 4, "model": "model-a-small", "prompt_variant": "cot_self_consistency", "reranker": "inativo", "retriever": "none", "samples": 3, "temperature": 0.7, "top_k": "inativo"}, "index": 12, "objectives": [0.47108475629525454, 10.0, 2.2, 0.04], "repetitions": 2}, {"config": {"chunk_size": 512, "max_steps": 4, "model": "model-a-small", "prompt_variant": "cot_self_consistency", "reranker": 1, "retriever": "bm25", "samples": 3, "temperature": 0.7, "top_k": 5}, "index": 13, "objectives": [0.3787927166047689, 11.5, 2.6, 0.04], "repetitions": 2}, {"config": {"chunk_size": 512, "max_steps": 4, "model": "model-a-small", "prompt_variant": "cot_self_consistency", "reranker": 1, "retriever": "dense", "samples": 3, "temperature": 0.7, "top_k": 5}, "index": 14, "objectives": [0.37895642687493125, 13.0, 3.0, 0.04], "repetitions": 2}, {"config": {"chunk_size": 512, "max_steps": 4, "model": "model-a-small", "prompt_variant": "cot_self_consistency", "reranker": 1, "retriever": "hybrid", "samples": 3, "temperature": 0.7, "top_k": 5}, "index": 15, "objectives": [0.36174448231040335, 14.5, 3.4000000000000004, 0.04], "repetitions": 2}]</script>
+<script type="application/json" id="states">["xxxxxxxxxxxxxxxx", "xxxxxxxxxxxxxxxx", "xxxxxxxxxxxxxxxx", "xxxxxxxxxxxxxxxx", "fxxxxxxxxxxxxxxx", "fxxxxxxxxxxxxxxx", "fxxxxxxxxxxxxxxx", "fxxxxxxxxxxxxxxx", "vxxxvxxxfxxxxxxx", "vxxxvxxxfxxxxxxx", "vxxxvxxxfxxxxxxx", "vxxxvxxxfxxxxxxx", "vxxxvxxxfxxxxxxx", "vxxxvxxxfxxxxxxx", "vxxxvxxxfxxxxxxx", "vxxxvxxxfxxxxxxx", "xxxxxxxxxxxxxxxx", "xffxxxxxxxxxxxxx", "xffxxxxxxxxxxxxx", "xffxxxxxxxxxxxxx", "fxxxxxxxxxxxxxxx", "fffxxvvxxxxxxxxx", "fffxxvvxxxxxxxxx", "fffxxvvxxxxxxxxx", "vxxxvxxxfxxxxxxx", "vvvxvvvxfffxxxxx", "vvvxvvvxfffxxxxx", "vvvxvvvxfffxxxxx", "vxxxvxxxfxxxxxxx", "vvvxvvvxfffxxxxx", "vvvxvvvxfffxxxxx", "vvvxvvvxfffxxxxx", "xxxxxxxxxxxxxxxx", "xffxxxxxxxxxxxxx", "xffvxxxxxxxxxxxx", "xffvxxxxxxxxxxxx", "fxxxxxxxxxxxxxxx", "fffxxvvxxxxxxxxx", "fffvxvvvxxxxxxxx", "fffvxvvvxxxxxxxx", "vxxxvxxxfxxxxxxx", "vvvxvvvxfffxxxxx", "vvvvvvvvffffxxxx", "vvvvvvvvffffxxxx", "vxxxvxxxfxxxxxxx", "vvvxvvvxfffxxxxx", "vvvvvvvvffffffxx", "vvvvvvvvffffffxx", "xxxxxxxxxxxxxxxx", "xffxxxxxxxxxxxxx", "xffvxxxxxxxxxxxx", "xffvxxxxxxxxxxxx", "fxxxxxxxxxxxxxxx", "fffxxvvxxxxxxxxx", "fffvxvvvxxxxxxxx", "fffvxvvvxxxxxxxx", "vxxxvxxxfxxxxxxx", "vvvxvvvxfffxxxxx", "vvvvvvvvffffxxxx", "vvvvvvvvffffxxxx", "vxxxvxxxfxxxxxxx", "vvvxvvvxfffxxxxx", "vvvvvvvvffffffxx", "vvvvvvvvffffffvf"]</script>
+<script type="application/json" id="meta">{"labels": [["0.8", "1.6", "2.6", "3.4"], ["0.005", "0.015", "0.03", "0.04"], ["4", "7", "11.5", "14.5"]], "objectives": ["Erro", "Custo por mil (USD)", "Latência p95 (s)", "Instabilidade"], "sizes": [4, 4, 4], "steps": [[0.8, 1.6, 2.6, 3.4000000000000004], [0.005, 0.015, 0.03, 0.04], [4.0, 7.0, 11.5, 14.5]]}</script>
+<script>
+const points = JSON.parse(document.getElementById("points").textContent);
+const states = JSON.parse(document.getElementById("states").textContent);
+const meta = JSON.parse(document.getElementById("meta").textContent);
+const sliders = [0, 1, 2].map((i) => document.getElementById("c" + i));
+const outputs = [0, 1, 2].map((i) => document.getElementById("v" + i));
+const marks = points.map((p) => document.getElementById("p" + p.index));
+const summary = document.getElementById("summary");
+const detail = document.getElementById("detail");
+let chosen = null;
+
+function current() {
+  const at = sliders.map((s) => Number(s.value));
+  return (at[0] * meta.sizes[1] + at[1]) * meta.sizes[2] + at[2];
+}
+
+function describe(point) {
+  const lines = Object.keys(point.config).sort().map(
+    (k) => "  " + k + ": " + String(point.config[k])
+  );
+  return [
+    "configuração #" + point.index
+      + " (" + point.repetitions + " repetições)",
+    lines.join("\n"),
+    "",
+    meta.objectives.map((name, i) => "  " + name + ": " + point.objectives[i]).join("\n"),
+  ].join("\n");
+}
+
+function paint() {
+  const classes = states[current()];
+  let front = 0;
+  let admitted = 0;
+  for (let i = 0; i < marks.length; i += 1) {
+    marks[i].setAttribute("class", "mark " + classes[i]);
+    if (classes[i] === "f") { front += 1; admitted += 1; }
+    else if (classes[i] === "v") { admitted += 1; }
+  }
+  sliders.forEach((s, i) => { outputs[i].textContent = meta.labels[i][Number(s.value)]; });
+  summary.textContent = admitted + " de " + points.length
+    + " configurações viáveis, " + front + " na frente";
+  if (chosen !== null) { detail.textContent = describe(points[chosen]); }
+}
+
+marks.forEach((mark, index) => {
+  const show = () => { chosen = index; detail.textContent = describe(points[index]); };
+  mark.addEventListener("click", show);
+  mark.addEventListener("focus", show);
+});
+sliders.forEach((slider) => slider.addEventListener("input", paint));
+paint();
+</script>
+</body>
+</html>
