@@ -47,3 +47,22 @@ def test_the_report_example_goes_from_runs_to_tables_and_figures():
     assert "execucoes: 30" in result.stdout
     assert "friedman hypervolume" in result.stdout
     assert "arquivos escritos: 10" in result.stdout
+
+
+def test_the_explorer_example_writes_one_self_contained_page():
+    """The explorer is a deliverable, so the gate runs the command that produces it."""
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "examples" / "explorer_demo.py")],
+        capture_output=True,
+        text=True,
+        timeout=300,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "configuracoes: 16" in result.stdout
+    assert "estados: 64" in result.stdout
+
+    written = Path(result.stdout.rsplit("escrito: ", 1)[1].strip())
+    page = written.read_text(encoding="utf-8")
+    assert page.lower().startswith("<!doctype html>")
+    assert "http" not in page.lower()
