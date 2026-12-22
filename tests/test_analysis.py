@@ -1,0 +1,273 @@
+"""The statistical analysis, tested against closed forms and cases derived by hand.
+
+There is no scipy here to compare against, which is the point: every expected value in this file
+comes from a closed form or from arithmetic a reader can redo on paper. See
+``docs/adr/0020-analise-estatistica.md``.
+"""
+
+import math
+
+import pytest
+
+from mollm_bench.analysis import (
+    FriedmanResult,
+    a12,
+    average_ranks,
+    chi_square_sf,
+    dispersion,
+    friedman,
+    metric_table,
+    nemenyi_critical_difference,
+)
+from mollm_bench.study import RunResult
+
+# --- ranks -------------------------------------------------------------------------------------
+
+
+def test_ranks_go_from_the_best_to_the_worst():
+    assert average_ranks([10.0, 20.0, 30.0]) == (1.0, 2.0, 3.0)
+
+
+def test_ranks_can_read_a_metric_where_more_is_better():
+    assert average_ranks([10.0, 20.0, 30.0], lower_is_better=False) == (3.0, 2.0, 1.0)
+
+
+def test_a_tie_splits_the_ranks_it_occupies():
+    """Positions two and three are tied, so both take 2.5 and the next one still takes 4."""
+    assert average_ranks([10.0, 20.0, 20.0, 40.0]) == (1.0, 2.5, 2.5, 4.0)
+
+
+def test_everything_tied_gives_everyone_the_middle_rank():
+    assert average_ranks([7.0, 7.0, 7.0]) == (2.0, 2.0, 2.0)
+
+
+# --- the chi-square tail -----------------------------------------------------------------------
+
+
+def test_the_tail_with_two_degrees_of_freedom_is_the_closed_form():
+    """For two degrees of freedom the survival function is exactly exp(-x/2)."""
+    for x in (0.5, 2.0, 7.0, 20.0):
+        assert chi_square_sf(x, 2) == pytest.approx(math.exp(-x / 2), rel=1e-12)
+
+
+def test_the_tail_with_four_degrees_of_freedom_is_the_closed_form():
+    for x in (0.5, 3.0, 11.0):
+        assert chi_square_sf(x, 4) == pytest.approx(math.exp(-x / 2) * (1 + x / 2), rel=1e-12)
+
+
+def test_the_tail_with_one_degree_of_freedom_is_the_error_function():
+    for x in (0.004, 1.0, 3.841459, 10.0):
+        assert chi_square_sf(x, 1) == pytest.approx(math.erfc(math.sqrt(x / 2)), rel=1e-10)
+
+
+def test_a_statistic_of_zero_leaves_the_whole_mass_in_the_tail():
+    assert chi_square_sf(0.0, 3) == 1.0
+
+
+def test_the_tail_refuses_a_negative_statistic_and_an_empty_design():
+    with pytest.raises(ValueError):
+        chi_square_sf(-1.0, 2)
+    with pytest.raises(ValueError):
+        chi_square_sf(1.0, 0)
+
+
+# --- Friedman ----------------------------------------------------------------------------------
+
+
+def test_a_perfectly_consistent_table_gives_the_statistic_computed_by_hand():
+    """Three algorithms, ten blocks, the same order every time.
+
+    Mean ranks are 1, 2 and 3, so the statistic is 12N/(k(k+1)) * sum(R^2) - 3N(k+1), that is
+    120/12 * 14 - 120 = 20. With two degrees of freedom the tail is exp(-10).
+    """
+    table = [[1.0, 2.0, 3.0]] * 10
+
+    result = friedman(table)
+
+    assert isinstance(result, FriedmanResult)
+    assert result.blocks == 10
+    assert result.treatments == 3
+    assert result.degrees_of_freedom == 2
+    assert result.mean_ranks == (1.0, 2.0, 3.0)
+    assert result.statistic == pytest.approx(20.0, rel=1e-12)
+    assert result.p_value == pytest.approx(math.exp(-10.0), rel=1e-12)
+    assert result.significant(alpha=0.05)
+
+
+def test_a_table_where_nothing_differs_has_no_evidence_against_the_null():
+    table = [[5.0, 5.0, 5.0]] * 8
+
+    result = friedman(table)
+
+    assert result.mean_ranks == (2.0, 2.0, 2.0)
+    assert result.statistic == pytest.approx(0.0, abs=1e-12)
+    assert result.p_value == 1.0
+    assert not result.significant(alpha=0.05)
+
+
+def test_the_order_of_the_blocks_cannot_change_the_statistic():
+    table = [[1.0, 3.0, 2.0], [2.0, 1.0, 3.0], [3.0, 2.0, 1.0], [1.0, 2.0, 3.0]]
+
+    assert friedman(table).statistic == pytest.approx(friedman(table[::-1]).statistic, rel=1e-12)
+
+
+def test_friedman_refuses_a_design_it_cannot_read():
+    with pytest.raises(ValueError):
+        friedman([[1.0], [2.0]])  # one treatment compares with nothing
+    with pytest.raises(ValueError):
+        friedman([])
+    with pytest.raises(ValueError):
+        friedman([[1.0, 2.0], [1.0, 2.0, 3.0]])  # a block missing a treatment
+
+
+# --- Nemenyi -----------------------------------------------------------------------------------
+
+
+def test_the_critical_difference_is_the_published_constant_times_the_design():
+    """k=3 and N=10: 2.343 * sqrt(3*4 / (6*10)) = 2.343 * sqrt(0.2)."""
+    expected = 2.343 * math.sqrt(0.2)
+
+    assert nemenyi_critical_difference(3, 10) == pytest.approx(expected, rel=1e-12)
+
+
+def test_more_blocks_narrow_the_critical_difference():
+    assert nemenyi_critical_difference(5, 31) < nemenyi_critical_difference(5, 10)
+
+
+def test_a_looser_alpha_narrows_the_critical_difference():
+    assert nemenyi_critical_difference(5, 10, alpha=0.10) < nemenyi_critical_difference(5, 10)
+
+
+def test_the_critical_difference_refuses_what_the_table_does_not_cover():
+    with pytest.raises(ValueError):
+        nemenyi_critical_difference(11, 10)
+    with pytest.raises(ValueError):
+        nemenyi_critical_difference(1, 10)
+    with pytest.raises(ValueError):
+        nemenyi_critical_difference(3, 0)
+    with pytest.raises(ValueError):
+        nemenyi_critical_difference(3, 10, alpha=0.01)
+
+
+# --- effect size -------------------------------------------------------------------------------
+
+
+def test_the_effect_size_of_a_sample_against_itself_is_a_half():
+    assert a12([1.0, 2.0, 3.0], [1.0, 2.0, 3.0]) == pytest.approx(0.5)
+
+
+def test_the_effect_size_is_one_when_every_value_is_larger():
+    assert a12([4.0, 5.0], [1.0, 2.0, 3.0]) == 1.0
+
+
+def test_the_effect_size_counts_a_tie_as_half_a_win():
+    """Pairs (1,2), (1,3), (2,2), (2,3): one tie and three losses, so (0 + 0.5) / 4."""
+    assert a12([1.0, 2.0], [2.0, 3.0]) == pytest.approx(0.125)
+
+
+def test_the_effect_size_needs_both_samples():
+    with pytest.raises(ValueError):
+        a12([], [1.0])
+    with pytest.raises(ValueError):
+        a12([1.0], [])
+
+
+# --- dispersion --------------------------------------------------------------------------------
+
+
+def test_the_dispersion_carries_the_spread_next_to_the_centre():
+    """A table that shows only a mean hides the thirty-one runs behind it."""
+    spread = dispersion([1.0, 2.0, 3.0, 4.0])
+
+    assert spread.count == 4
+    assert spread.mean == pytest.approx(2.5)
+    assert spread.median == pytest.approx(2.5)
+    assert spread.stdev == pytest.approx(math.sqrt(5.0 / 3.0))
+
+
+def test_the_interquartile_range_is_the_distance_between_the_quartiles():
+    """Nine values put the quartiles on real observations, so 3 and 7 under any convention."""
+    assert dispersion([1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0]).iqr == pytest.approx(4.0)
+
+
+def test_a_single_run_has_a_centre_but_no_spread():
+    spread = dispersion([3.0])
+
+    assert spread.mean == 3.0
+    assert spread.stdev == 0.0
+    assert spread.iqr == 0.0
+
+
+def test_the_dispersion_refuses_an_empty_sample():
+    with pytest.raises(ValueError):
+        dispersion([])
+
+
+# --- from the study's results to a table ---------------------------------------------------------
+
+
+def _result(algorithm, scenario, seed, believed):
+    return RunResult(
+        algorithm=algorithm,
+        version="1",
+        scenario=scenario,
+        seed=seed,
+        budget=4,
+        evaluations=4,
+        believed=tuple(believed),
+        truth=tuple(believed),
+        feasible_believed=len(believed),
+        infeasible_believed=0,
+        history=(),
+    )
+
+
+def test_a_table_blocks_by_scenario_and_seed_and_columns_by_algorithm():
+    results = [
+        _result("alpha", "batch", 1, [(0.1, 0.1)]),
+        _result("beta", "batch", 1, [(0.2, 0.2)]),
+        _result("alpha", "batch", 2, [(0.3, 0.3)]),
+        _result("beta", "batch", 2, [(0.4, 0.4)]),
+    ]
+
+    table = metric_table(results, lambda result: result.believed[0][0])
+
+    assert table.algorithms == ("alpha", "beta")
+    assert table.blocks == (("batch", 1), ("batch", 2))
+    assert table.rows == ((0.1, 0.2), (0.3, 0.4))
+
+
+def test_an_unbalanced_design_is_refused_rather_than_averaged_away():
+    """Friedman needs every algorithm in every block. A missing run is a fact, not a gap to fill."""
+    results = [
+        _result("alpha", "batch", 1, [(0.1, 0.1)]),
+        _result("beta", "batch", 1, [(0.2, 0.2)]),
+        _result("alpha", "batch", 2, [(0.3, 0.3)]),
+    ]
+
+    with pytest.raises(ValueError, match="beta"):
+        metric_table(results, lambda result: result.believed[0][0])
+
+
+def test_two_runs_of_the_same_algorithm_in_one_block_are_refused():
+    results = [
+        _result("alpha", "batch", 1, [(0.1, 0.1)]),
+        _result("alpha", "batch", 1, [(0.9, 0.9)]),
+    ]
+
+    with pytest.raises(ValueError, match="twice"):
+        metric_table(results, lambda result: result.believed[0][0])
+
+
+def test_the_table_feeds_friedman_straight():
+    results = []
+    for seed in (1, 2, 3, 4):
+        results.append(_result("alpha", "batch", seed, [(0.1, 0.1)]))
+        results.append(_result("beta", "batch", seed, [(0.2, 0.2)]))
+        results.append(_result("gamma", "batch", seed, [(0.3, 0.3)]))
+
+    table = metric_table(results, lambda result: result.believed[0][0])
+    result = friedman(table.rows)
+
+    assert result.mean_ranks == (1.0, 2.0, 3.0)
+    assert result.blocks == 4
