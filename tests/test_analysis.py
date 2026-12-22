@@ -271,3 +271,35 @@ def test_the_table_feeds_friedman_straight():
 
     assert result.mean_ranks == (1.0, 2.0, 3.0)
     assert result.blocks == 4
+
+
+def test_a_column_is_the_paired_sample_of_one_algorithm():
+    """Â12 compares two algorithms over the same blocks; the column is what it reads."""
+    results = [
+        _result("alpha", "batch", 1, [(0.1, 0.1)]),
+        _result("beta", "batch", 1, [(0.2, 0.2)]),
+        _result("alpha", "batch", 2, [(0.3, 0.3)]),
+        _result("beta", "batch", 2, [(0.4, 0.4)]),
+    ]
+
+    table = metric_table(results, lambda result: result.believed[0][0])
+
+    assert table.column("alpha") == (0.1, 0.3)
+    assert table.column("beta") == (0.2, 0.4)
+
+
+def test_a_table_with_no_runs_at_all_is_refused():
+    with pytest.raises(ValueError, match="at least one run"):
+        metric_table([], lambda result: 0.0)
+
+
+def test_a_metric_where_more_is_better_reverses_the_ranks():
+    """Hypervolume is maximised; IGD+ is minimised. The test has to be told which it is reading."""
+    table = [[1.0, 2.0, 3.0]] * 6
+
+    minimising = friedman(table)
+    maximising = friedman(table, lower_is_better=False)
+
+    assert minimising.mean_ranks == (1.0, 2.0, 3.0)
+    assert maximising.mean_ranks == (3.0, 2.0, 1.0)
+    assert maximising.statistic == pytest.approx(minimising.statistic, rel=1e-12)
