@@ -1,0 +1,5 @@
+MORTA  o 401 volta ao caminho generico | FAILED tests/test_providers.py::test_a_refused_credential_is
+MORTA  o 403 deixa de contar como credencial recusada | FAILED tests/test_providers.py::test_a_refused_credential_is
+MORTA  a credencial recusada volta a ser tentada de novo | FAILED tests/test_providers.py::test_a_refused_credential_is
+MORTA  a recusa deixa de nomear a variavel | FAILED tests/test_providers.py::test_the_refusal_names_the_v
+MORTA  a recusa volta a virar tentativa falha | FAILED tests/test_cli.py::test_a_refused_credential_stops_th
