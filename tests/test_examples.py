@@ -32,3 +32,18 @@ def test_the_ensaio_example_runs_the_same_path_the_real_run_takes():
     assert "linhas no release: 4" in result.stdout
     assert "base do preco: list" in result.stdout
     assert "scenario realtime" in result.stdout
+
+
+def test_the_report_example_goes_from_runs_to_tables_and_figures():
+    """The last stretch of the pipeline, proved end to end and without a provider."""
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "examples" / "study_report.py")],
+        capture_output=True,
+        text=True,
+        timeout=300,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "execucoes: 30" in result.stdout
+    assert "friedman hypervolume" in result.stdout
+    assert "arquivos escritos: 10" in result.stdout

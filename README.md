@@ -25,6 +25,12 @@ Para ver o pipeline inteiro funcionando, sem rede e sem custo:
 
 ```
 python examples/offline_collection.py
+```
+
+E para ver a outra ponta, do estudo às tabelas e figuras do artigo, também sem rede:
+
+```
+python examples/study_report.py
 ``` O que cada alegação sustenta está rotulado em
 [`docs/protocolo.md`](docs/protocolo.md).
 
