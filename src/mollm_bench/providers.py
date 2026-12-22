@@ -27,18 +27,33 @@ from typing import Any
 
 from mollm_bench.task import Attempt
 
+DEFAULT_TIMEOUT_S = 180.0
+"""How long to wait for a reply, in seconds.
+
+The ensaio measured single calls at 27 s, 34 s, 50 s, 70 s and 95 s against a free tier: a
+reasoning model spends most of its time before the first token. A ceiling below those numbers
+does not measure the model, it measures our patience.
+"""
+
 
 class ProviderError(RuntimeError):
-    """A call that failed in a way a retry might fix, or a reply that cannot be read."""
+    """A call that failed in a way a retry might fix, or a reply that cannot be read.
+
+    ``waits_on_the_clock`` says which wait a retry uses: the provider's clock (a fixed, long
+    wait) or ours (a doubling wait from one second).
+    """
+
+    waits_on_the_clock = False
 
 
 class ProviderUnavailable(ProviderError):
-    """The provider refused to serve, for its own state, and not for anything the model did.
+    """No reply came, for a reason that says nothing about the model.
 
-    A quota window and a load spike are both the provider's clock, not the model's quality. The
-    distinction is load-bearing: recorded as a failed attempt, a refusal would enter the release
-    as failure rate (f4) and could push a configuration outside the availability constraint (g2),
-    measuring an outage instead of a pipeline.
+    A quota window, a load spike and a ceiling of our own are all facts about the harness and the
+    provider's state, not about the pipeline being measured. The distinction is load-bearing:
+    recorded as a failed attempt, any of them would enter the release as failure rate (f4) and
+    could push a configuration outside the availability constraint (g2), measuring an outage or
+    our own impatience instead of a pipeline.
     """
 
 
@@ -49,6 +64,8 @@ class RateLimited(ProviderUnavailable):
     429 on a clock, not on a retry.
     """
 
+    waits_on_the_clock = True
+
 
 class Overloaded(ProviderUnavailable):
     """The provider refused because the model is under demand (HTTP 503).
@@ -56,6 +73,18 @@ class Overloaded(ProviderUnavailable):
     Seen on the first real contact of the suite, against a free tier: "This model is currently
     experiencing high demand." Nothing about the configuration caused it, and nothing about the
     configuration fixes it.
+    """
+
+    waits_on_the_clock = True
+
+
+class Timedout(ProviderUnavailable):
+    """We stopped waiting before the reply came.
+
+    Not the provider's clock: waiting thirty seconds before trying again buys nothing. And not a
+    failure of the model either, which may have been about to answer. A timeout that survives
+    every attempt says the ceiling is too low for this model, and the operator raises it with
+    ``--timeout``.
     """
 
 
@@ -103,7 +132,13 @@ def _urllib_transport(
             raise Overloaded("provider answered 503: the model is under demand") from error
         raise ProviderError(f"provider answered {error.code}") from error
     except urllib.error.URLError as error:
+        # A connect timeout arrives wrapped here; a read timeout does not, and used to escape the
+        # hierarchy entirely. See docs/evidence/T04e-falhas-diagnostico.txt.
+        if isinstance(error.reason, TimeoutError):
+            raise Timedout(f"provider took longer than {timeout}s to answer") from error
         raise ProviderError(f"provider unreachable: {error.reason}") from error
+    except TimeoutError as error:
+        raise Timedout(f"provider took longer than {timeout}s to answer") from error
 
 
 class HTTPGenerator:
@@ -116,7 +151,7 @@ class HTTPGenerator:
         api_key_env: str,
         pricing: Pricing,
         transport: Callable[..., dict] | None = None,
-        timeout: float = 60.0,
+        timeout: float = DEFAULT_TIMEOUT_S,
         send_seed: bool = True,
     ) -> None:
         self.base_url = base_url.rstrip("/")
@@ -124,7 +159,7 @@ class HTTPGenerator:
         self.api_key_env = api_key_env
         self.pricing = pricing
         self._transport = transport or _urllib_transport
-        self._timeout = timeout
+        self.timeout = timeout
         self._send_seed = send_seed
 
     def __repr__(self) -> str:
@@ -156,7 +191,7 @@ class HTTPGenerator:
             f"{self.base_url}/chat/completions",
             payload,
             {"Authorization": f"Bearer {key}"},
-            self._timeout,
+            self.timeout,
         )
         latency = time.perf_counter() - started
 
@@ -302,7 +337,7 @@ class Retrying:
                     if isinstance(error, ProviderUnavailable):
                         raise
                     return Attempt(output=None, cost_usd=cost, latency_s=latency, failed=True)
-                if isinstance(error, ProviderUnavailable):
+                if error.waits_on_the_clock:
                     self._sleeper(self._rate_limit_wait)
                 else:
                     self._sleeper(self._base_wait * 2 ** (attempt_number - 1))

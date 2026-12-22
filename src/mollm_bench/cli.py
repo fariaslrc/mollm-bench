@@ -22,6 +22,7 @@ from mollm_bench.collect import estimate_cost, measure
 from mollm_bench.hotpotqa import HotpotQA, load_hotpot
 from mollm_bench.pipeline import PipelineRunner
 from mollm_bench.providers import (
+    DEFAULT_TIMEOUT_S,
     BudgetCap,
     BudgetExhausted,
     HTTPGenerator,
@@ -74,6 +75,7 @@ class Plan:
     send_seed: bool = True
     price_basis: str = "billed"
     daily_quota: int | None = None
+    timeout_s: float = DEFAULT_TIMEOUT_S
 
 
 @dataclass(frozen=True)
@@ -270,9 +272,19 @@ def _parse_price(value: str) -> tuple[str, tuple[float, float]]:
         ) from None
 
 
-def main(
-    argv: Sequence[str] | None = None, generator_for: Callable[[str], Any] | None = None
-) -> int:
+def generator_from(plan: Plan, model: str) -> HTTPGenerator:
+    """The generator the command builds for one model of the plan."""
+    return HTTPGenerator(
+        base_url=plan.base_url,
+        model=model,
+        api_key_env=plan.api_key_env,
+        pricing=Pricing(*plan.prices[model]),
+        send_seed=plan.send_seed,
+        timeout=plan.timeout_s,
+    )
+
+
+def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Collect a MOLLM-Bench release.")
     parser.add_argument("--dataset", required=True, type=Path, help="HotpotQA distractor JSON")
     parser.add_argument("--release", required=True, type=Path, help="output directory")
@@ -313,15 +325,23 @@ def main(
         choices=("billed", "list"),
         help="'list' when nothing is charged, as on a free tier",
     )
+    parser.add_argument(
+        "--timeout",
+        type=float,
+        default=DEFAULT_TIMEOUT_S,
+        help="seconds to wait for one reply, above the slowest model you mean to measure",
+    )
     parser.add_argument("--yes", action="store_true", help="really call the provider and spend")
-    arguments = parser.parse_args(argv)
+    return parser
 
-    prices = dict(arguments.price)
-    plan = Plan(
+
+def plan_from(arguments: argparse.Namespace) -> Plan:
+    """The plan the command line describes."""
+    return Plan(
         dataset=arguments.dataset,
         release=arguments.release,
         models=tuple(arguments.models),
-        prices=prices,
+        prices=dict(arguments.price),
         items=arguments.items,
         seeds=tuple(arguments.seeds),
         repetitions=arguments.repetitions,
@@ -334,16 +354,18 @@ def main(
         send_seed=not arguments.no_seed,
         price_basis=arguments.price_basis,
         daily_quota=arguments.daily_quota,
+        timeout_s=arguments.timeout,
     )
 
+
+def main(
+    argv: Sequence[str] | None = None, generator_for: Callable[[str], Any] | None = None
+) -> int:
+    arguments = _parser().parse_args(argv)
+    plan = plan_from(arguments)
+
     def build(model: str) -> Any:
-        return HTTPGenerator(
-            base_url=plan.base_url,
-            model=model,
-            api_key_env=plan.api_key_env,
-            pricing=Pricing(*prices[model]),
-            send_seed=plan.send_seed,
-        )
+        return generator_from(plan, model)
 
     run_collection(plan, generator_for=generator_for or build, confirmed=arguments.yes)
     return 0
