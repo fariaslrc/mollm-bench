@@ -1,0 +1,11 @@
+T04e-timeout — vermelho (os nomes e a passagem ainda nao existem)
+data: 2026-12-22T15:40:49Z
+
+tests\test_cli.py:339: ImportError
+=========================== short test summary info ===========================
+FAILED tests/test_providers.py::test_a_read_timeout_becomes_a_provider_error_not_a_bare_exception
+FAILED tests/test_providers.py::test_a_timeout_waits_the_doubling_wait_not_the_clock_wait
+FAILED tests/test_providers.py::test_a_timeout_that_outlives_the_retries_is_not_a_failed_model_either
+FAILED tests/test_providers.py::test_the_patience_is_above_the_latencies_the_ensaio_measured
+FAILED tests/test_cli.py::test_the_patience_of_the_collection_comes_from_the_command_line
+FAILED tests/test_cli.py::test_the_generator_the_command_builds_carries_the_patience_of_the_plan

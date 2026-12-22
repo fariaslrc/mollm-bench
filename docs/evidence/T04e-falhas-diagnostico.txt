@@ -1,0 +1,29 @@
+T04e — diagnostico das falhas do ensaio
+data: 2026-12-22, modelo gemini-3.5-flash (o 3.8 seguia em 503), --no-seed, --per-minute 5
+
+As quatro configuracoes do piloto, com cada troca HTTP registrada:
+
+
+=== zero_shot / none (max_steps=2) 162.6s ===
+failed=True output=None latency=69.9
+  ERRO NO TRANSPORTE Overloaded('provider answered 503: the model is under demand')
+  ERRO NO TRANSPORTE Overloaded('provider answered 503: the model is under demand')
+  resposta {"finish_reason": "stop", "content": "SEARCH: inventor Kessler valve company founded year", "content_vazio": false, "usage": {"completion_tokens": 8, "prompt_tokens": 76, "total_tokens": 202}}
+  ERRO NO TRANSPORTE Overloaded('provider answered 503: the model is under demand')
+  resposta {"finish_reason": "stop", "content": "SEARCH: Kessler valve inventor company founded year", "content_vazio": false, "usage": {"completion_tokens": 8, "prompt_tokens": 76, "total_tokens": 154}}
+
+=== zero_shot / bm25 (max_steps=2) 60.2s ===
+failed=True output=None latency=0.0
+  ERRO NO TRANSPORTE TimeoutError('The read operation timed out')
+
+=== cot / none (max_steps=2) 90.8s ===
+failed=True output=None latency=0.0
+  ERRO NO TRANSPORTE Overloaded('provider answered 503: the model is under demand')
+  ERRO NO TRANSPORTE TimeoutError('The read operation timed out')
+
+=== cot / bm25 (max_steps=2) 65.1s ===
+failed=False output='1962' latency=34.0
+  ERRO NO TRANSPORTE Overloaded('provider answered 503: the model is under demand')
+  resposta {"finish_reason": "stop", "content": "To answer the question, we can follow these steps:\n1. Identify the inventor of the Kessler valve from the passage [Kessler valve]: Hugo Kessler.\n2. Identify the", "content_vazio": false, "usage": {"completion_tokens": 72, "prompt_tokens": 144, "total_tokens": 466}}
+
+

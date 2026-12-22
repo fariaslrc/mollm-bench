@@ -318,3 +318,37 @@ def test_an_unavailable_provider_stops_the_collection_and_keeps_what_was_paid_fo
     assert not summary.stopped_by_budget, "the money was never the reason"
     assert summary.configurations_collected == 1, "the first finished before the refusal"
     assert any("503" in line for line in lines)
+
+
+def test_the_patience_of_the_collection_comes_from_the_command_line():
+    """A model that thinks for a minute needs a ceiling above a minute, and the operator sets it."""
+    from mollm_bench.cli import _parser, plan_from
+    from mollm_bench.providers import DEFAULT_TIMEOUT_S
+
+    base = [
+        "--dataset",
+        "d.json",
+        "--release",
+        "r",
+        "--models",
+        "m",
+        "--price",
+        "m=0.0,0.0",
+        "--budget",
+        "1.0",
+    ]
+
+    assert plan_from(_parser().parse_args(base)).timeout_s == DEFAULT_TIMEOUT_S
+    assert plan_from(_parser().parse_args([*base, "--timeout", "300"])).timeout_s == 300.0
+
+
+def test_the_generator_the_command_builds_carries_the_patience_of_the_plan(tmp_path):
+    """Nothing is measured by a ceiling the plan did not choose."""
+    from mollm_bench.cli import generator_from
+
+    plan = build_plan(tmp_path, models=("model-a-small",), timeout_s=300.0)
+
+    generator = generator_from(plan, "model-a-small")
+
+    assert generator.timeout == 300.0
+    assert generator.model == "model-a-small"

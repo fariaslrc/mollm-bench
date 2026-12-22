@@ -388,3 +388,78 @@ def test_an_ordinary_provider_error_is_still_reported_as_a_failed_attempt():
     attempt = Retrying(Broken(), attempts=2, sleeper=lambda _: None).generate("p", 0.0, 1)
 
     assert attempt.failed
+
+
+def test_a_read_timeout_becomes_a_provider_error_not_a_bare_exception(monkeypatch):
+    """The ensaio measured this: a read timeout escaped the hierarchy entirely.
+
+    Outside ProviderError it is never retried, and the agent loop records it as a model that
+    failed to answer, which is the client's patience wearing the model's failure rate.
+    """
+    import urllib.request
+
+    from mollm_bench.providers import Timedout, _urllib_transport
+
+    def too_slow(request, timeout):
+        raise TimeoutError("The read operation timed out")
+
+    monkeypatch.setattr(urllib.request, "urlopen", too_slow)
+
+    with pytest.raises(Timedout):
+        _urllib_transport("https://provider.example/v1/chat/completions", {}, {}, 10.0)
+
+
+def test_a_timeout_waits_the_doubling_wait_not_the_clock_wait():
+    """Nothing about a timeout is on the provider's clock: waiting thirty seconds buys nothing."""
+    from mollm_bench.providers import Timedout
+
+    class Slow:
+        def __init__(self):
+            self.calls = 0
+
+        def generate(self, prompt, temperature, seed):
+            self.calls += 1
+            if self.calls == 1:
+                raise Timedout("provider took longer than 60.0s to answer")
+            return Attempt(output="Answer: ok", cost_usd=0.0, latency_s=0.1)
+
+    sleeps = []
+    Retrying(
+        Slow(), attempts=2, base_wait_s=1.0, rate_limit_wait_s=30.0, sleeper=sleeps.append
+    ).generate("p", 0.0, 1)
+
+    assert sleeps == [1.0]
+
+
+def test_a_timeout_that_outlives_the_retries_is_not_a_failed_model_either():
+    """It says the ceiling is too low for this model, which is a fact about the harness."""
+    from mollm_bench.providers import Timedout
+
+    class Slow:
+        def generate(self, prompt, temperature, seed):
+            raise Timedout("provider took longer than 60.0s to answer")
+
+    with pytest.raises(Timedout):
+        Retrying(Slow(), attempts=2, sleeper=lambda _: None).generate("p", 0.0, 1)
+
+
+def test_the_patience_is_above_the_latencies_the_ensaio_measured():
+    """The ensaio saw 27s, 34s, 50s, 70s and 95s.
+
+    A 60s ceiling measured the client, not the model.
+    """
+    from mollm_bench.providers import DEFAULT_TIMEOUT_S
+
+    assert DEFAULT_TIMEOUT_S >= 120.0
+
+
+def test_the_generator_waits_as_long_as_it_was_told(monkeypatch):
+    seen = {}
+
+    def transport(url, payload, headers, timeout):
+        seen["timeout"] = timeout
+        return reply()
+
+    build(transport, monkeypatch, timeout=300.0).generate("p", temperature=0.0, seed=1)
+
+    assert seen["timeout"] == 300.0
