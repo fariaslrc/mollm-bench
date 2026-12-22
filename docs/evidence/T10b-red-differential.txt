@@ -1,0 +1,308 @@
+FFFFFFFFFFF.FFFFFFFFFFFFFF                                               [100%]
+================================== FAILURES ===================================
+_ test_a_value_in_the_middle_of_the_domain_lands_in_the_middle_of_the_extent __
+
+    def test_a_value_in_the_middle_of_the_domain_lands_in_the_middle_of_the_extent():
+>       assert scale(5.0, (0.0, 10.0), (0.0, 100.0)) == pytest.approx(50.0)
+E       assert 0.0 == 50.0 ± 5.0e-05
+E         
+E         comparison failed
+E         Obtained: 0.0
+E         Expected: 50.0 ± 5.0e-05
+
+tests\test_figures.py:30: AssertionError
+_________ test_the_ends_of_the_domain_land_on_the_ends_of_the_extent __________
+
+    def test_the_ends_of_the_domain_land_on_the_ends_of_the_extent():
+>       assert scale(2.0, (2.0, 6.0), (60.0, 580.0)) == pytest.approx(60.0)
+E       assert 0.0 == 60.0 ± 6.0e-05
+E         
+E         comparison failed
+E         Obtained: 0.0
+E         Expected: 60.0 ± 6.0e-05
+
+tests\test_figures.py:34: AssertionError
+_____________ test_an_extent_that_runs_backwards_flips_the_value ______________
+
+    def test_an_extent_that_runs_backwards_flips_the_value():
+        """Pixels grow downwards, so a vertical axis maps the larger value to the smaller y."""
+>       assert scale(10.0, (0.0, 10.0), (300.0, 40.0)) == pytest.approx(40.0)
+E       assert 0.0 == 40.0 ± 4.0e-05
+E         
+E         comparison failed
+E         Obtained: 0.0
+E         Expected: 40.0 ± 4.0e-05
+
+tests\test_figures.py:40: AssertionError
+______ test_a_domain_of_one_point_is_refused_rather_than_divided_by_zero ______
+
+    def test_a_domain_of_one_point_is_refused_rather_than_divided_by_zero():
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_figures.py:44: Failed
+_______________ test_the_document_declares_its_size_and_its_box _______________
+
+    def test_the_document_declares_its_size_and_its_box():
+        figure = Figure(width=640, height=200, title="t", marks=())
+    
+        svg = render(figure)
+    
+>       assert svg.startswith("<?xml")
+E       AssertionError: assert False
+E        +  where False = <built-in method startswith of str object at 0x00007FFF66871790>('<?xml')
+E        +    where <built-in method startswith of str object at 0x00007FFF66871790> = ''.startswith
+
+tests\test_figures.py:56: AssertionError
+____________________ test_every_mark_reaches_the_document _____________________
+
+    def test_every_mark_reaches_the_document():
+        figure = Figure(
+            width=100,
+            height=100,
+            title="t",
+            marks=(Line(1.0, 2.0, 3.0, 4.0), Text(5.0, 6.0, "hello"), Dot(7.0, 8.0)),
+        )
+    
+        svg = render(figure)
+    
+>       assert '<line x1="1" y1="2" x2="3" y2="4"' in svg
+E       assert '<line x1="1" y1="2" x2="3" y2="4"' in ''
+
+tests\test_figures.py:73: AssertionError
+________ test_a_label_that_carries_markup_is_escaped_and_not_injected _________
+
+    def test_a_label_that_carries_markup_is_escaped_and_not_injected():
+        """An algorithm called 'a<b & c' must not close a tag."""
+        svg = render(Figure(width=10, height=10, title="x", marks=(Text(0.0, 0.0, "a<b & c"),)))
+    
+>       assert "a&lt;b &amp; c" in svg
+E       AssertionError: assert 'a&lt;b &amp; c' in ''
+
+tests\test_figures.py:82: AssertionError
+___________ test_the_title_reaches_the_document_as_a_title_element ____________
+
+    def test_the_title_reaches_the_document_as_a_title_element():
+        svg = render(Figure(width=10, height=10, title="hipervolume", marks=()))
+    
+>       assert "<title>hipervolume</title>" in svg
+E       AssertionError: assert '<title>hipervolume</title>' in ''
+
+tests\test_figures.py:89: AssertionError
+_____________ test_a_dashed_line_says_so_and_a_solid_one_does_not _____________
+
+    def test_a_dashed_line_says_so_and_a_solid_one_does_not():
+>       assert "stroke-dasharray" in render(
+            Figure(10, 10, "t", (Line(0.0, 0.0, 1.0, 1.0, dashed=True),))
+        )
+E       AssertionError: assert 'stroke-dasharray' in ''
+E        +  where '' = render(Figure(width=10, height=10, title='t', marks=(Line(x1=0.0, y1=0.0, x2=1.0, y2=1.0, width=1.0, dashed=True),)))
+E        +    where Figure(width=10, height=10, title='t', marks=(Line(x1=0.0, y1=0.0, x2=1.0, y2=1.0, width=1.0, dashed=True),)) = Figure(10, 10, 't', (Line(x1=0.0, y1=0.0, x2=1.0, y2=1.0, width=1.0, dashed=True),))
+
+tests\test_figures.py:93: AssertionError
+_______ test_neighbours_closer_than_the_critical_difference_are_joined ________
+
+    def test_neighbours_closer_than_the_critical_difference_are_joined():
+        """Ranks 1, 2 and 3 with a bar of 1.5: 1-2 and 2-3 join, 1-3 does not."""
+>       assert cliques((1.0, 2.0, 3.0), 1.5) == ((0, 1), (1, 2))
+E       assert () == ((0, 1), (1, 2))
+E         
+E         Right contains 2 more items, first extra item: (0, 1)
+E         Use -v to get more diff
+
+tests\test_figures.py:106: AssertionError
+__________ test_a_bar_wider_than_the_whole_axis_joins_everyone_once ___________
+
+    def test_a_bar_wider_than_the_whole_axis_joins_everyone_once():
+>       assert cliques((1.0, 2.0, 3.0), 2.5) == ((0, 1, 2),)
+E       assert () == ((0, 1, 2),)
+E         
+E         Right contains one more item: (0, 1, 2)
+E         Use -v to get more diff
+
+tests\test_figures.py:110: AssertionError
+____________ test_a_group_contained_in_another_is_not_drawn_twice _____________
+
+    def test_a_group_contained_in_another_is_not_drawn_twice():
+        """Four algorithms, bar 1.5: 1-2-3 and 2-3-4 are the groups; 2-3 alone is inside both."""
+>       assert cliques((1.0, 2.0, 3.0, 4.0), 2.5) == ((0, 1, 2), (1, 2, 3))
+E       assert () == ((0, 1, 2), (1, 2, 3))
+E         
+E         Right contains 2 more items, first extra item: (0, 1, 2)
+E         Use -v to get more diff
+
+tests\test_figures.py:119: AssertionError
+_________ test_the_cliques_read_the_ranks_in_the_order_they_are_given _________
+
+    def test_the_cliques_read_the_ranks_in_the_order_they_are_given():
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_figures.py:123: Failed
+_____________ test_the_best_rank_sits_on_the_left_end_of_the_axis _____________
+
+    def test_the_best_rank_sits_on_the_left_end_of_the_axis():
+        figure = critical_difference_diagram(("alpha", "beta", "gamma"), (1.0, 2.0, 3.0), 1.5)
+    
+        drops = [mark for mark in figure.marks if isinstance(mark, Line) and mark.x1 == mark.x2]
+    
+>       assert min(drop.x1 for drop in drops) == pytest.approx(AXIS_LEFT)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: min() iterable argument is empty
+
+tests\test_figures.py:135: ValueError
+________________ test_every_algorithm_is_named_in_the_diagram _________________
+
+    def test_every_algorithm_is_named_in_the_diagram():
+        figure = critical_difference_diagram(("alpha", "beta", "gamma"), (1.0, 2.0, 3.0), 1.5)
+    
+        labels = {mark.content for mark in figure.marks if isinstance(mark, Text)}
+    
+>       assert {"alpha", "beta", "gamma"} <= labels
+E       AssertionError: assert {'alpha', 'beta', 'gamma'} <= set()
+E         
+E         Extra items in the left set:
+E         'beta'
+E         'alpha'
+E         'gamma'
+
+tests\test_figures.py:144: AssertionError
+__________ test_the_diagram_says_how_wide_the_critical_difference_is __________
+
+    def test_the_diagram_says_how_wide_the_critical_difference_is():
+        figure = critical_difference_diagram(("alpha", "beta"), (1.0, 2.0), 1.25)
+    
+        labels = " ".join(mark.content for mark in figure.marks if isinstance(mark, Text))
+    
+>       assert "1.25" in labels
+E       AssertionError: assert '1.25' in ''
+
+tests\test_figures.py:152: AssertionError
+___ test_the_diagram_refuses_a_list_of_names_that_does_not_match_the_ranks ____
+
+    def test_the_diagram_refuses_a_list_of_names_that_does_not_match_the_ranks():
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_figures.py:156: Failed
+______________ test_the_diagram_needs_two_algorithms_to_compare _______________
+
+    def test_the_diagram_needs_two_algorithms_to_compare():
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_figures.py:161: Failed
+__ test_the_smallest_value_of_each_objective_lands_on_the_corner_of_the_plot __
+
+    def test_the_smallest_value_of_each_objective_lands_on_the_corner_of_the_plot():
+        """Both objectives are minimised, so the best corner is bottom left."""
+        figure = front_projection({"alpha": [(0.0, 0.0), (1.0, 1.0)]}, labels=("f1", "f2"))
+    
+        dots = [mark for mark in figure.marks if isinstance(mark, Dot)]
+    
+>       assert len(dots) == 2
+E       assert 0 == 2
+E        +  where 0 = len([])
+
+tests\test_figures.py:174: AssertionError
+_____ test_two_fronts_are_drawn_with_two_different_shapes_and_both_named ______
+
+    def test_two_fronts_are_drawn_with_two_different_shapes_and_both_named():
+        figure = front_projection(
+            {"alpha": [(0.0, 1.0), (1.0, 0.0)], "beta": [(0.5, 0.5)]}, labels=("f1", "f2")
+        )
+    
+        dots = [mark for mark in figure.marks if isinstance(mark, Dot)]
+        labels = {mark.content for mark in figure.marks if isinstance(mark, Text)}
+    
+>       assert len({dot.shape for dot in dots}) == 2
+E       assert 0 == 2
+E        +  where 0 = len(set())
+
+tests\test_figures.py:187: AssertionError
+_____________ test_a_projection_of_a_single_point_still_draws_it ______________
+
+    def test_a_projection_of_a_single_point_still_draws_it():
+        """One point gives a degenerate domain; the figure must not divide by zero."""
+        figure = front_projection({"alpha": [(2.0, 3.0)]}, labels=("f1", "f2"))
+    
+>       assert len([mark for mark in figure.marks if isinstance(mark, Dot)]) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests\test_figures.py:195: AssertionError
+__________________ test_a_projection_refuses_an_empty_study ___________________
+
+    def test_a_projection_refuses_an_empty_study():
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_figures.py:199: Failed
+_______ test_the_box_spans_the_quartiles_and_the_whiskers_the_extremes ________
+
+    def test_the_box_spans_the_quartiles_and_the_whiskers_the_extremes():
+        figure = spread_plot({"alpha": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0]}, label="hv")
+    
+        ys = [mark.y1 for mark in figure.marks if isinstance(mark, Line)]
+        ys += [mark.y2 for mark in figure.marks if isinstance(mark, Line)]
+    
+>       assert min(ys) < max(ys)
+               ^^^^^^^
+E       ValueError: min() iterable argument is empty
+
+tests\test_figures.py:214: ValueError
+__________________ test_every_sample_is_named_under_its_box ___________________
+
+    def test_every_sample_is_named_under_its_box():
+        figure = spread_plot({"alpha": [1.0, 2.0], "beta": [3.0, 4.0]}, label="hv")
+    
+        labels = {mark.content for mark in figure.marks if isinstance(mark, Text)}
+    
+>       assert {"alpha", "beta", "hv"} <= labels
+E       AssertionError: assert {'alpha', 'beta', 'hv'} <= set()
+E         
+E         Extra items in the left set:
+E         'beta'
+E         'hv'
+E         'alpha'
+
+tests\test_figures.py:222: AssertionError
+___________ test_a_spread_plot_refuses_a_sample_it_cannot_summarise ___________
+
+    def test_a_spread_plot_refuses_a_sample_it_cannot_summarise():
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_figures.py:226: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_figures.py::test_a_value_in_the_middle_of_the_domain_lands_in_the_middle_of_the_extent
+FAILED tests/test_figures.py::test_the_ends_of_the_domain_land_on_the_ends_of_the_extent
+FAILED tests/test_figures.py::test_an_extent_that_runs_backwards_flips_the_value
+FAILED tests/test_figures.py::test_a_domain_of_one_point_is_refused_rather_than_divided_by_zero
+FAILED tests/test_figures.py::test_the_document_declares_its_size_and_its_box
+FAILED tests/test_figures.py::test_every_mark_reaches_the_document - assert '...
+FAILED tests/test_figures.py::test_a_label_that_carries_markup_is_escaped_and_not_injected
+FAILED tests/test_figures.py::test_the_title_reaches_the_document_as_a_title_element
+FAILED tests/test_figures.py::test_a_dashed_line_says_so_and_a_solid_one_does_not
+FAILED tests/test_figures.py::test_neighbours_closer_than_the_critical_difference_are_joined
+FAILED tests/test_figures.py::test_a_bar_wider_than_the_whole_axis_joins_everyone_once
+FAILED tests/test_figures.py::test_a_group_contained_in_another_is_not_drawn_twice
+FAILED tests/test_figures.py::test_the_cliques_read_the_ranks_in_the_order_they_are_given
+FAILED tests/test_figures.py::test_the_best_rank_sits_on_the_left_end_of_the_axis
+FAILED tests/test_figures.py::test_every_algorithm_is_named_in_the_diagram - ...
+FAILED tests/test_figures.py::test_the_diagram_says_how_wide_the_critical_difference_is
+FAILED tests/test_figures.py::test_the_diagram_refuses_a_list_of_names_that_does_not_match_the_ranks
+FAILED tests/test_figures.py::test_the_diagram_needs_two_algorithms_to_compare
+FAILED tests/test_figures.py::test_the_smallest_value_of_each_objective_lands_on_the_corner_of_the_plot
+FAILED tests/test_figures.py::test_two_fronts_are_drawn_with_two_different_shapes_and_both_named
+FAILED tests/test_figures.py::test_a_projection_of_a_single_point_still_draws_it
+FAILED tests/test_figures.py::test_a_projection_refuses_an_empty_study - Fail...
+FAILED tests/test_figures.py::test_the_box_spans_the_quartiles_and_the_whiskers_the_extremes
+FAILED tests/test_figures.py::test_every_sample_is_named_under_its_box - Asse...
+FAILED tests/test_figures.py::test_a_spread_plot_refuses_a_sample_it_cannot_summarise
