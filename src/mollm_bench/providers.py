@@ -113,6 +113,33 @@ class Pricing:
         )
 
 
+def billable_tokens(usage: Mapping[str, Any]) -> tuple[int, int]:
+    """What the provider will bill for a reply: (prompt tokens, output tokens).
+
+    A reasoning model spends tokens thinking before it answers. Those tokens are billed at the
+    output price and do not appear in ``completion_tokens``; the ensaio measured a reply with
+    76 + 8 reported and 202 in the total, so two thirds of the bill were invisible. Pricing from
+    the reported pair alone understates f2 on exactly the models the study most wants to compare.
+
+    The rule, in order: an explicit count of reasoning tokens if the endpoint gives one, else
+    what the total implies, else the reported pair. The reported pair is a floor, never a
+    ceiling: a total smaller than its own parts says the provider is confused, not that the
+    reply was cheaper.
+    """
+    prompt = int(usage["prompt_tokens"])
+    completion = int(usage["completion_tokens"])
+
+    details = usage.get("completion_tokens_details") or {}
+    reasoning = details.get("reasoning_tokens")
+    if reasoning is not None:
+        return prompt, completion + int(reasoning)
+
+    total = usage.get("total_tokens")
+    if total is None:
+        return prompt, completion
+    return prompt, max(completion, int(total) - prompt)
+
+
 def _urllib_transport(
     url: str, payload: Mapping[str, Any], headers: Mapping[str, str], timeout: float
 ) -> dict:
@@ -206,9 +233,10 @@ class HTTPGenerator:
                 "reply carries no usage; pricing it at zero would understate the cost objective"
             )
 
+        prompt_tokens, output_tokens = billable_tokens(usage)
         return Attempt(
             output=content,
-            cost_usd=self.pricing.cost(usage["prompt_tokens"], usage["completion_tokens"]),
+            cost_usd=self.pricing.cost(prompt_tokens, output_tokens),
             latency_s=latency,
         )
 
