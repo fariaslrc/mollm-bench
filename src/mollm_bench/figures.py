@@ -185,6 +185,15 @@ def cliques(mean_ranks: Sequence[float], critical_difference: float) -> tuple[tu
     )
 
 
+def _anchor(x: float) -> str:
+    """Keep a label inside the canvas: at the ends it hangs from the tick, not around it."""
+    if x <= AXIS_LEFT + 40.0:
+        return "start"
+    if x >= AXIS_RIGHT - 40.0:
+        return "end"
+    return "middle"
+
+
 def critical_difference_diagram(
     algorithms: Sequence[str], mean_ranks: Sequence[float], critical_difference: float
 ) -> Figure:
@@ -215,7 +224,7 @@ def critical_difference_diagram(
         x = scale(float(rank), domain, extent)
         drop = axis_y + 24.0 + index * 18.0
         marks.append(Line(x, axis_y, x, drop))
-        marks.append(Text(x, drop + 14.0, name, size=12.0))
+        marks.append(Text(x, drop + 14.0, name, anchor=_anchor(x), size=12.0))
 
     bar_y = axis_y + 24.0 + count * 18.0 + 24.0
     for offset, group in enumerate(cliques(mean_ranks, critical_difference)):
@@ -242,6 +251,24 @@ def critical_difference_diagram(
         title="Diagrama de diferenca critica",
         marks=tuple(marks),
     )
+
+
+def _tick_label(value: float) -> str:
+    """A number a reader can read, not the full float: three significant digits."""
+    return f"{value:.3g}"
+
+
+def ticks(domain: tuple[float, float], count: int = 5) -> tuple[float, ...]:
+    """``count`` values spread evenly across the domain, ends included.
+
+    An axis without numbers is a picture, not a figure: nobody can read a value off it, and the
+    protocol asks for figures a reviewer can check against the tables.
+    """
+    if count < 2:
+        raise ValueError(f"an axis needs at least its two ends, got {count!r}")
+    low, high = domain
+    step = (high - low) / (count - 1)
+    return tuple(low + step * index for index in range(count))
 
 
 def _padded(values: Sequence[float]) -> tuple[float, float]:
@@ -273,9 +300,17 @@ def front_projection(
     marks: list[Mark] = [
         Line(AXIS_LEFT, PLOT_BOTTOM, AXIS_RIGHT, PLOT_BOTTOM),
         Line(AXIS_LEFT, PLOT_TOP, AXIS_LEFT, PLOT_BOTTOM),
-        Text((AXIS_LEFT + AXIS_RIGHT) / 2, PLOT_BOTTOM + 34.0, labels[0]),
-        Text(AXIS_LEFT - 50.0, (PLOT_TOP + PLOT_BOTTOM) / 2, labels[1], anchor="start"),
+        Text((AXIS_LEFT + AXIS_RIGHT) / 2, PLOT_BOTTOM + 40.0, labels[0]),
+        Text(AXIS_LEFT - 60.0, PLOT_TOP - 20.0, labels[1], anchor="start"),
     ]
+    for value in ticks(horizontal):
+        x = scale(value, horizontal, (AXIS_LEFT, AXIS_RIGHT))
+        marks.append(Line(x, PLOT_BOTTOM, x, PLOT_BOTTOM + 5.0))
+        marks.append(Text(x, PLOT_BOTTOM + 20.0, _tick_label(value), size=10.0))
+    for value in ticks(vertical):
+        y = scale(value, vertical, (PLOT_BOTTOM, PLOT_TOP))
+        marks.append(Line(AXIS_LEFT - 5.0, y, AXIS_LEFT, y))
+        marks.append(Text(AXIS_LEFT - 9.0, y + 4.0, _tick_label(value), anchor="end", size=10.0))
 
     for index, (name, front) in enumerate(sorted(fronts.items())):
         shape = SHAPES[index % len(SHAPES)]
@@ -309,8 +344,12 @@ def spread_plot(samples: Mapping[str, Sequence[float]], label: str) -> Figure:
     extent = (PLOT_BOTTOM, PLOT_TOP)
     marks: list[Mark] = [
         Line(AXIS_LEFT, PLOT_TOP, AXIS_LEFT, PLOT_BOTTOM),
-        Text(AXIS_LEFT - 50.0, PLOT_TOP - 20.0, label, anchor="start"),
+        Text(AXIS_LEFT - 60.0, PLOT_TOP - 20.0, label, anchor="start"),
     ]
+    for value in ticks(domain):
+        y = scale(value, domain, extent)
+        marks.append(Line(AXIS_LEFT - 5.0, y, AXIS_LEFT, y))
+        marks.append(Text(AXIS_LEFT - 9.0, y + 4.0, _tick_label(value), anchor="end", size=10.0))
 
     step = (AXIS_RIGHT - AXIS_LEFT) / (len(summaries) + 1)
     half = min(step / 3.0, 40.0)

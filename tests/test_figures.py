@@ -20,6 +20,7 @@ from mollm_bench.figures import (
     render,
     scale,
     spread_plot,
+    ticks,
 )
 
 # --- the scale ---------------------------------------------------------------------------------
@@ -141,6 +142,16 @@ def test_every_algorithm_is_named_in_the_diagram():
     assert {"alpha", "beta", "gamma"} <= labels
 
 
+def test_a_label_at_the_end_of_the_axis_hangs_inwards_instead_of_spilling_out():
+    """Centred on the tick, the first and the last name would run off the canvas."""
+    figure = critical_difference_diagram(("alpha", "beta"), (1.0, 2.0), 0.5)
+
+    anchors = {mark.content: mark.anchor for mark in figure.marks if isinstance(mark, Text)}
+
+    assert anchors["alpha"] == "start"
+    assert anchors["beta"] == "end"
+
+
 def test_the_diagram_says_how_wide_the_critical_difference_is():
     figure = critical_difference_diagram(("alpha", "beta"), (1.0, 2.0), 1.25)
 
@@ -229,3 +240,47 @@ def test_a_spread_plot_refuses_a_sample_it_cannot_summarise():
         spread_plot({}, label="hv")
     with pytest.raises(ValueError):
         spread_plot({"alpha": []}, label="hv")
+
+
+@pytest.mark.parametrize(
+    ("shape", "element"),
+    [("circle", "<circle"), ("square", "<rect"), ("diamond", "<polygon"), ("triangle", "<polygon")],
+)
+def test_every_shape_reaches_the_document_as_its_own_element(shape, element):
+    """Four methods on one plot have to be told apart in print, without colour."""
+    svg = render(Figure(50, 50, "t", (Dot(10.0, 10.0, shape=shape),)))
+
+    assert element in svg
+
+
+def test_the_diamond_and_the_triangle_are_not_the_same_polygon():
+    diamond = render(Figure(50, 50, "t", (Dot(10.0, 10.0, shape="diamond"),)))
+    triangle = render(Figure(50, 50, "t", (Dot(10.0, 10.0, shape="triangle"),)))
+
+    assert diamond != triangle
+
+
+def test_an_axis_carries_its_ends_and_the_values_in_between():
+    assert ticks((0.0, 1.0), count=5) == pytest.approx((0.0, 0.25, 0.5, 0.75, 1.0))
+
+
+def test_an_axis_of_one_tick_is_refused():
+    with pytest.raises(ValueError):
+        ticks((0.0, 1.0), count=1)
+
+
+def test_the_projection_puts_numbers_on_both_axes():
+    """A plot nobody can read a value off is a picture, not a figure."""
+    figure = front_projection({"alpha": [(0.0, 0.0), (1.0, 1.0)]}, labels=("f1", "f2"))
+
+    labels = {mark.content for mark in figure.marks if isinstance(mark, Text)}
+
+    assert {"0", "0.5", "1"} <= labels
+
+
+def test_the_spread_plot_puts_numbers_on_its_axis():
+    figure = spread_plot({"alpha": [0.0, 1.0]}, label="hv")
+
+    labels = {mark.content for mark in figure.marks if isinstance(mark, Text)}
+
+    assert {"0", "1"} <= labels
