@@ -162,11 +162,16 @@ def test_the_diagram_needs_two_algorithms_to_compare():
 # --- the projection of a front -------------------------------------------------------------------
 
 
+def _data_dots(figure):
+    """The measured points only: a legend draws the same shapes and must not be counted."""
+    return [mark for mark in figure.marks if isinstance(mark, Dot) and mark.role == "data"]
+
+
 def test_the_smallest_value_of_each_objective_lands_on_the_corner_of_the_plot():
     """Both objectives are minimised, so the best corner is bottom left."""
     figure = front_projection({"alpha": [(0.0, 0.0), (1.0, 1.0)]}, labels=("f1", "f2"))
 
-    dots = [mark for mark in figure.marks if isinstance(mark, Dot)]
+    dots = _data_dots(figure)
 
     assert len(dots) == 2
     assert min(dot.x for dot in dots) == pytest.approx(AXIS_LEFT)
@@ -178,7 +183,7 @@ def test_two_fronts_are_drawn_with_two_different_shapes_and_both_named():
         {"alpha": [(0.0, 1.0), (1.0, 0.0)], "beta": [(0.5, 0.5)]}, labels=("f1", "f2")
     )
 
-    dots = [mark for mark in figure.marks if isinstance(mark, Dot)]
+    dots = _data_dots(figure)
     labels = {mark.content for mark in figure.marks if isinstance(mark, Text)}
 
     assert len({dot.shape for dot in dots}) == 2
@@ -189,7 +194,7 @@ def test_a_projection_of_a_single_point_still_draws_it():
     """One point gives a degenerate domain; the figure must not divide by zero."""
     figure = front_projection({"alpha": [(2.0, 3.0)]}, labels=("f1", "f2"))
 
-    assert len([mark for mark in figure.marks if isinstance(mark, Dot)]) == 1
+    assert len(_data_dots(figure)) == 1
 
 
 def test_a_projection_refuses_an_empty_study():
