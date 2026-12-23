@@ -154,4 +154,7 @@ bash scripts/gate.sh
 
 Lucas Rodolfo Celestino de Farias ([@fariaslrc](https://github.com/fariaslrc)).
 
+O código está sob a [licença MIT](LICENSE). O HotpotQA, usado na coleta, tem licença própria
+(CC BY-SA 4.0) e não é distribuído aqui.
+
 Os documentos estão em português. Código, commits e mensagens de ferramenta estão em inglês.
