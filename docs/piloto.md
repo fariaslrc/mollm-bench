@@ -118,8 +118,8 @@ O mesmo comando, com `--release releases/piloto --items 30 --seeds 1 2 3 --repet
 próprias e `--budget` 25% acima do projetado.
 
 - **O teto vale por execução.** Ao retomar, a contagem recomeça do zero: desconte o que já gastou.
-- **Interromper custa uma configuração.** O release grava ao fim de cada uma (270 tentativas), e a
-  que ficou pela metade é perdida.
+- **Interromper custa uma repetição.** Cada uma (90 tentativas) é guardada ao terminar, e só a que
+  estava em andamento é perdida.
 - **O preço muda em 01/01/2027.** Depois disso, passe `gemini-3.8-flash=0.0015,0.0075`. Não
   misture os dois preços no mesmo release.
 - **Tempo:** as chamadas são uma por vez. A 5 s por tentativa são 3 horas; a 15 s, 9; a 40 s, 24.

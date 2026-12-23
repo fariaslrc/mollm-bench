@@ -29,6 +29,8 @@ em dinheiro jogado fora.
 - **Uma configuração cortada ao meio pelo teto é descartada**, porque um registro precisa conter
   todas as suas repetições. O dinheiro gasto nela é perdido. Portanto o teto deve ficar acima do
   custo de uma configuração inteira, nunca entre dois valores. Isso está preso em teste.
+  **Substituído pela [ADR 0028](0028-cada-repeticao-e-gravada-ao-terminar.md):** as repetições
+  concluídas são guardadas à parte, e só a que estava em andamento se perde.
 - A estimativa usa a média dos preços de entrada e saída por chamada de mil tokens. É grosseira de
   propósito, pela ADR 0004: serve para abortar por ordem de grandeza.
 - O manifesto guarda o preço de entrada por modelo. Guardar o par completo é trabalho de uma

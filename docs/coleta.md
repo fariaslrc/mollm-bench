@@ -168,9 +168,10 @@ python -m mollm_bench.cli \
 Conferida a estimativa, repita o comando com `--yes` para coletar de verdade. Interromper é seguro:
 o que já foi escrito permanece e a próxima execução retoma de onde parou.
 
-Um cuidado que está preso em teste e vale repetir: **uma configuração cortada ao meio pelo teto é
-descartada**, porque um registro precisa conter todas as suas repetições, e o dinheiro gasto nela é
-perdido. Coloque o teto acima do custo de uma configuração inteira, nunca entre dois valores.
+Cada repetição concluída é guardada em `partial.jsonl`, e a retomada continua dela. **Só a repetição
+em andamento se perde.** `records.jsonl` recebe apenas configurações completas, e o arquivo parcial é
+apagado quando a coleta termina ([ADR 0028](adr/0028-cada-repeticao-e-gravada-ao-terminar.md)).
+Coloque o teto acima do custo de uma repetição, ou nenhuma chegará ao fim.
 
 ## Camada gratuita
 

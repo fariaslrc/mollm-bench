@@ -1,0 +1,129 @@
+........F.FFF..................................                          [100%]
+================================== FAILURES ===================================
+____________ test_a_finished_repetition_survives_the_interruption _____________
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-378/test_a_finished_repetition_sur0')
+
+    def test_a_finished_repetition_survives_the_interruption(tmp_path):
+        plan = cut_after_one_repetition(tmp_path)
+        provider = AlwaysAnswers(cost_usd=0.02)
+    
+        summary = run_collection(plan, generator_for=lambda model: provider, confirmed=True)
+    
+>       assert provider.calls == 28, "4 points x 8 attempts, minus the 4 already paid for"
+E       AssertionError: 4 points x 8 attempts, minus the 4 already paid for
+E       assert 32 == 28
+E        +  where 32 = <tests.test_cli.AlwaysAnswers object at 0x0000012D7EF88450>.calls
+
+tests\test_cli.py:150: AssertionError
+---------------------------- Captured stdout call -----------------------------
+4 configurations, 32 attempts, about USD 0.16
+stopping: budget of USD 0.05 reached; spent USD 0.0500
+planned 32 attempts (about USD 0.16); collected 0, skipped 0, spent USD 0.0500, stopped by the budget
+4 configurations, 32 attempts, about USD 0.16
+collected model-a-small / zero_shot / none
+collected model-a-small / zero_shot / bm25
+collected model-a-small / cot / none
+collected model-a-small / cot / bm25
+planned 32 attempts (about USD 0.16); collected 4, skipped 0, spent USD 0.6400
+scenario realtime: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario batch: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario low_budget: 0/4 feasible, 0 borderline
+  warning: no configuration out of 4 is feasible, so the scenario leaves nothing to search
+__________ test_a_kept_repetition_is_protected_from_other_conditions __________
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-378/test_a_kept_repetition_is_prot0')
+
+    def test_a_kept_repetition_is_protected_from_other_conditions(tmp_path):
+        """No record exists yet, but a paid repetition does, and it was measured with ``em``."""
+        plan = cut_after_one_repetition(tmp_path)
+    
+>       with pytest.raises(IncompatibleRelease, match="task"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE IncompatibleRelease
+
+tests\test_cli.py:168: Failed
+---------------------------- Captured stdout call -----------------------------
+4 configurations, 32 attempts, about USD 0.16
+stopping: budget of USD 0.05 reached; spent USD 0.0500
+planned 32 attempts (about USD 0.16); collected 0, skipped 0, spent USD 0.0500, stopped by the budget
+4 configurations, 32 attempts, about USD 0.16
+collected model-a-small / zero_shot / none
+collected model-a-small / zero_shot / bm25
+collected model-a-small / cot / none
+collected model-a-small / cot / bm25
+planned 32 attempts (about USD 0.16); collected 4, skipped 0, spent USD 0.0320
+scenario realtime: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario batch: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario low_budget: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+__________________ test_the_command_says_what_it_is_reusing ___________________
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-378/test_the_command_says_what_it_0')
+
+    def test_the_command_says_what_it_is_reusing(tmp_path):
+        plan = cut_after_one_repetition(tmp_path)
+        said = []
+    
+        run_collection(
+            plan, generator_for=lambda model: AlwaysAnswers(), confirmed=True, printer=said.append
+        )
+    
+>       assert any("1 of 2 repetitions already measured" in line for line in said)
+E       assert False
+E        +  where False = any(<generator object test_the_command_says_what_it_is_reusing.<locals>.<genexpr> at 0x0000012D7D927D30>)
+
+tests\test_cli.py:182: AssertionError
+---------------------------- Captured stdout call -----------------------------
+4 configurations, 32 attempts, about USD 0.16
+stopping: budget of USD 0.05 reached; spent USD 0.0500
+planned 32 attempts (about USD 0.16); collected 0, skipped 0, spent USD 0.0500, stopped by the budget
+____ test_a_crash_between_the_last_repetition_and_the_record_costs_nothing ____
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-378/test_a_crash_between_the_last_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000012D7EB4CE90>
+
+    def test_a_crash_between_the_last_repetition_and_the_record_costs_nothing(tmp_path, monkeypatch):
+        plan = build_plan(tmp_path, models=("model-a-small",))
+    
+        def crash(*args, **kwargs):
+            raise KeyboardInterrupt
+    
+        with monkeypatch.context() as patch:
+            patch.setattr("mollm_bench.cli.append_record", crash)
+            with pytest.raises(KeyboardInterrupt):
+                run_collection(plan, generator_for=lambda model: AlwaysAnswers(), confirmed=True)
+        provider = AlwaysAnswers()
+    
+        summary = run_collection(plan, generator_for=lambda model: provider, confirmed=True)
+    
+        assert summary.configurations_collected == 4
+>       assert provider.calls == 24, "the first point was already whole"
+E       AssertionError: the first point was already whole
+E       assert 32 == 24
+E        +  where 32 = <tests.test_cli.AlwaysAnswers object at 0x0000012D7EEA6ED0>.calls
+
+tests\test_cli.py:200: AssertionError
+---------------------------- Captured stdout call -----------------------------
+4 configurations, 32 attempts, about USD 0.16
+4 configurations, 32 attempts, about USD 0.16
+collected model-a-small / zero_shot / none
+collected model-a-small / zero_shot / bm25
+collected model-a-small / cot / none
+collected model-a-small / cot / bm25
+planned 32 attempts (about USD 0.16); collected 4, skipped 0, spent USD 0.0320
+scenario realtime: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario batch: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario low_budget: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+=========================== short test summary info ===========================
+FAILED tests/test_cli.py::test_a_finished_repetition_survives_the_interruption
+FAILED tests/test_cli.py::test_a_kept_repetition_is_protected_from_other_conditions
+FAILED tests/test_cli.py::test_the_command_says_what_it_is_reusing - assert F...
+FAILED tests/test_cli.py::test_a_crash_between_the_last_repetition_and_the_record_costs_nothing
