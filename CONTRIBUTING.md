@@ -13,8 +13,9 @@ Ele roda, nesta ordem:
 1. **Estilo e formatação**, com `ruff check` e `ruff format --check` sobre código e testes.
 2. **A suíte de testes**, sob medição de cobertura. Teste pulado conta como falha.
 3. **As verificações estruturais**, que fazem parte da suíte: todo módulo tem o seu arquivo de
-   teste, todo caminho citado por uma ADR existe, a numeração das ADRs não tem buraco, e as regras
-   do próprio portão estão declaradas onde deveriam.
+   teste, todo caminho citado por uma ADR existe, a numeração das ADRs não tem buraco, as regras
+   do próprio portão estão declaradas onde deveriam, e os dois READMEs têm links válidos, as mesmas
+   seções e um exemplo que imprime o que dizem.
 4. **O piso de cobertura**, total e por módulo, com ramos contados.
 
 Os pisos estão em `pyproject.toml` e em `scripts/check_coverage.py`, com a justificativa na

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" role="img" aria-label="MOLLM-Bench. Qual configuração de um pipeline de LLM escolher?" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<rect width="1200" height="280" rx="16" fill="#0d2233"/>
+<text x="64" y="88" font-size="48" font-weight="700" fill="#ffffff">MOLLM-Bench</text>
+<text x="64" y="128" font-size="23" fill="#e3eef6">Qual configuração de um pipeline de LLM escolher?</text>
+<text x="64" y="162" font-size="17" fill="#a9c1d3">Medir uma vez, comparar algoritmos sem gastar de novo.</text>
+<rect x="64" y="196" width="107" height="32" rx="16" fill="#16324a" stroke="#2f5b7c"/><text x="117.5" y="217" text-anchor="middle" font-size="15" fill="#cfe6f5">qualidade</text>
+<rect x="181" y="196" width="73" height="32" rx="16" fill="#16324a" stroke="#2f5b7c"/><text x="217.5" y="217" text-anchor="middle" font-size="15" fill="#cfe6f5">custo</text>
+<rect x="264" y="196" width="98" height="32" rx="16" fill="#16324a" stroke="#2f5b7c"/><text x="313.0" y="217" text-anchor="middle" font-size="15" fill="#cfe6f5">latência</text>
+<rect x="372" y="196" width="133" height="32" rx="16" fill="#16324a" stroke="#2f5b7c"/><text x="438.5" y="217" text-anchor="middle" font-size="15" fill="#cfe6f5">estabilidade</text>
+<path d="M770 48V236H1136" fill="none" stroke="#6d8ba3" stroke-width="2"/>
+<path d="M800 78 L838 128 L892 168 L968 196 L1066 212" fill="none" stroke="#5cc8b0" stroke-width="2.5"/>
+<circle cx="800" cy="78" r="7" fill="#5cc8b0"/><circle cx="838" cy="128" r="7" fill="#5cc8b0"/><circle cx="892" cy="168" r="7" fill="#5cc8b0"/><circle cx="968" cy="196" r="7" fill="#5cc8b0"/><circle cx="1066" cy="212" r="7" fill="#5cc8b0"/><circle cx="880" cy="96" r="6" fill="none" stroke="#6d8ba3" stroke-width="2"/><circle cx="934" cy="122" r="6" fill="none" stroke="#6d8ba3" stroke-width="2"/><circle cx="1000" cy="108" r="6" fill="none" stroke="#6d8ba3" stroke-width="2"/><circle cx="1010" cy="150" r="6" fill="none" stroke="#6d8ba3" stroke-width="2"/><circle cx="1080" cy="166" r="6" fill="none" stroke="#6d8ba3" stroke-width="2"/><circle cx="1100" cy="96" r="6" fill="none" stroke="#6d8ba3" stroke-width="2"/><circle cx="950" cy="70" r="6" fill="none" stroke="#6d8ba3" stroke-width="2"/>
+</svg>

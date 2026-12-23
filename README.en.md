@@ -1,69 +1,108 @@
+<div align="center">
+<img src="docs/img/banner.en.svg" width="100%" alt="MOLLM-Bench. Which LLM pipeline configuration should you pick? Quality, cost, latency and stability.">
+</div>
+
 # MOLLM-Bench
 
 [![gate](https://github.com/fariaslrc/mollm-bench/actions/workflows/gate.yml/badge.svg)](https://github.com/fariaslrc/mollm-bench/actions/workflows/gate.yml)
 
 [Português](README.md) | **English**
 
-**Which LLM pipeline configuration should you pick when quality, cost, latency and stability pull in
-different directions?**
+Choosing a model, a prompt, retrieval, a temperature and a number of steps means trading off quality,
+cost, latency and stability. With five models there are 225,680 distinct configurations, and measuring
+each one costs money. MOLLM-Bench treats that choice as an expensive, constrained and noisy
+multi-objective optimization problem: it measures once against a real provider, keeps every
+repetition, and lets any search algorithm be evaluated afterwards at no API cost.
 
-Model, prompt, retrieval, temperature, number of steps: with five models there are 225,680 distinct
-combinations, and measuring each one costs money. MOLLM-Bench treats that choice as an expensive,
-constrained and noisy multi-objective optimization problem. The suite measures once against a real
-provider, keeps every repetition on disk, and lets any search algorithm be evaluated afterwards at no
-API cost.
+> **Status:** the suite works end to end. The first collection with real data is under way, and
+> **there is no result to cite yet**. See [what has been measured](#what-has-been-measured).
+
+## Quick start
+
+You need Python 3.11 or newer. There are no dependencies, no API key and no cost.
+
+1. Get the repository:
+
+   ```sh
+   git clone https://github.com/fariaslrc/mollm-bench.git
+   cd mollm-bench
+   ```
+
+2. Run `python examples/explorer_demo.py`. It prints the path of an HTML page.
+3. Open the page, move the latency, failure and cost limits, and see which configurations stay on the
+   Pareto front.
 
 ![Pareto front explorer: cost per thousand runs against error, with three adjustable limits](docs/img/explorador-dados-ficticios.png)
 
-*The interactive explorer, showing the example's **made-up data** (its interface is in Portuguese).
-Filled marks are on the Pareto front; hollow marks are feasible but dominated.*
+*The explorer with the example's **made-up data** (its interface is in Portuguese). Filled marks are
+on the Pareto front; hollow marks are feasible but dominated.*
 
-## Try it in a minute
-
-All you need is Python 3.11 or newer. No dependencies, no API key, no cost.
-
-```
-git clone https://github.com/fariaslrc/mollm-bench.git
-cd mollm-bench
-python examples/explorer_demo.py
-```
-
-The command prints the path of an HTML page. Open it, move the latency, failure and cost limits, and
-see which configurations stay on the front. Two more examples also run offline:
-
-| Command | What it shows |
+| Command | Effect |
 | --- | --- |
-| `python examples/offline_collection.py` | a full collection, from measurement to a release on disk |
-| `python examples/study_report.py` | a full study, from the algorithms to the tables, figures and statistical tests |
+| `python examples/explorer_demo.py` | Builds the interactive explorer |
+| `python examples/offline_collection.py` | Runs a full collection, from measurement to a release on disk |
+| `python examples/study_report.py` | Runs a full study, from the algorithms to the tables, figures and statistical tests |
+| `bash scripts/gate.sh` | Checks style, tests and minimum coverage, as CI does. First: `pip install -e ".[dev]"` |
 
-The numbers in the examples are made up. The code they go through is the same one a real collection
-uses.
+The examples run offline on made-up numbers, through the same code as a real collection. To measure a
+real provider, follow the [collection guide](docs/coleta.md) (in Portuguese).
 
-## How it works
+## Architecture
 
 ```mermaid
 flowchart LR
-    A["Configuration<br/>model, prompt, retrieval..."] --> B["Collection<br/>real provider, once"]
-    B --> C[("Release<br/>every repetition")]
-    C --> D["Oracle<br/>draws one repetition"]
-    D <--> E["Algorithm<br/>with a fixed budget"]
+    A["Configuration<br/>model, prompt, retrieval"] --> B["① Collection<br/>real provider, once"]
+    B --> C[("② Release<br/>every repetition")]
+    C --> D["③ Oracle<br/>draws one repetition"]
+    D <--> E["④ Algorithm<br/>with a fixed budget"]
     C --> F["Reference truth<br/>mean of the repetitions"]
-    E --> G["Evaluation<br/>and statistics"]
+    E --> G["⑤ Evaluation<br/>metrics and statistics"]
     F --> G
 ```
 
-The algorithm sees one repetition drawn at random, with the noise an engineer would see. The mean of
-all repetitions stays hidden and is used only for evaluation. That makes it possible to measure how
-far a method **was fooled by noise**, not just how good its front looks.
+1. **Collection.** Runs each configuration over the same questions, with several seeds and
+   repetitions. It is the only step that spends money. [Command](src/mollm_bench/cli.py) ·
+   [Provider](src/mollm_bench/providers.py)
+2. **Release.** A directory with the manifest, which freezes prices and conditions, and every
+   repetition. [Format](src/mollm_bench/release.py)
+3. **Oracle.** Returns one repetition drawn at random, with the noise an engineer would see, and
+   counts the budget. [Study](src/mollm_bench/study.py)
+4. **Algorithm.** Decides what to measure and returns the configurations it believes in.
+   [Proposed method](src/mollm_bench/proposed.py) · [Adapters](src/mollm_bench/external.py)
+5. **Evaluation.** Compares what the algorithm believes with the mean of all repetitions. That is how
+   the suite measures how far it **was fooled by noise**. [Metrics](src/mollm_bench/metrics.py) ·
+   [Statistics](src/mollm_bench/analysis.py)
 
-Each configuration has four objectives, all minimized: error, cost per thousand runs, p95 latency,
-and instability across seeds. Three scenarios set the limits:
+### Objectives and scenarios
+
+Each configuration has four objectives, all minimized: error, cost per thousand runs, p95 latency and
+instability across seeds. Three scenarios set the limits:
 
 | Scenario | p95 latency | Failure rate | Cost per thousand |
 | --- | --- | --- | --- |
 | `realtime` | up to 2 s | up to 2% | no limit |
 | `batch` | up to 30 s | up to 5% | no limit |
 | `low_budget` | up to 30 s | up to 5% | up to USD 1 |
+
+The full formalization is in [docs/problema.md](docs/problema.md).
+
+## What makes the measurement trustworthy
+
+Each guarantee points to the code that delivers it, the test that protects it and the decision that
+explains it.
+
+| Guarantee | Goal | How it works | Code · Test · Decision |
+| --- | --- | --- | --- |
+| **Dry run by default** | Never spend by accident | Without `--yes`, the command only shows the plan and the estimated cost. | [code](src/mollm_bench/cli.py) · [test](tests/test_cli.py) · [ADR 0008](docs/adr/0008-comando-de-coleta.md) |
+| **Spending cap** | Bound every run | At the dollar limit, the collection stops and keeps the repetitions already finished. | [code](src/mollm_bench/providers.py) · [test](tests/test_cli.py) · [ADR 0007](docs/adr/0007-gerador-teto-de-gasto-e-repeticao.md) |
+| **Condition lock** | Never mix measurements | A resume is refused if models, prices, questions, seeds or the suite version changed. | [code](src/mollm_bench/release.py) · [test](tests/test_cli.py) · [ADR 0027](docs/adr/0027-retomada-so-nas-mesmas-condicoes.md) |
+| **Saved per repetition** | Lose little to a crash | Each repetition is saved as it finishes. Only the one in progress is lost. | [code](src/mollm_bench/release.py) · [test](tests/test_cli.py) · [ADR 0028](docs/adr/0028-cada-repeticao-e-gravada-ao-terminar.md) |
+| **A refusal is not a failure** | Do not blame the model for the provider | An exhausted quota, an overload or a timeout stops the collection and is never recorded as a model error. | [code](src/mollm_bench/providers.py) · [test](tests/test_providers.py) · [ADR 0017](docs/adr/0017-recusa-do-provedor-nao-e-falha-do-modelo.md) |
+| **Hidden truth** | Evaluate without leakage | The algorithm only receives repetitions drawn at random. The reference mean is out of the oracle's reach. | [code](src/mollm_bench/study.py) · [test](tests/test_study.py) · [ADR 0012](docs/adr/0012-execucao-do-estudo.md) |
+| **Same noise for everyone** | Compare in pairs | Under the same seed, two algorithms that measure the same point meet the same noise. | [code](src/mollm_bench/study.py) · [test](tests/test_study.py) · [ADR 0012](docs/adr/0012-execucao-do-estudo.md) |
+| **Checked scenarios** | Constraints that constrain | After a collection, the suite warns if a scenario accepts or rejects every configuration. | [code](src/mollm_bench/scenarios.py) · [test](tests/test_scenarios.py) · [ADR 0011](docs/adr/0011-cenarios-nomeados.md) |
+| **Checked statistics** | Get the arithmetic right | Friedman, Nemenyi and effect size are tested against known values. | [code](src/mollm_bench/analysis.py) · [test](tests/test_analysis.py) · [ADR 0020](docs/adr/0020-analise-estatistica.md) |
+| **Nothing typed by hand** | Trace every number | The study's tables and figures come out of one command, from the recorded results. | [code](src/mollm_bench/report.py) · [test](tests/test_report.py) · [ADR 0021](docs/adr/0021-figuras-em-svg-escritas-aqui.md) |
 
 ## Evaluate your own algorithm
 
@@ -101,7 +140,7 @@ for algorithm in (RandomSearch(), LookTwice()):
     print(algorithm.name, round(sum(errors) / len(errors), 2))
 ```
 
-```
+```text
 random_search 7.23
 look_twice 3.28
 ```
@@ -110,39 +149,48 @@ The number is the mean absolute **belief error**: the gap between the front a me
 found and what that front is really worth. In this made-up world, measuring twice cuts it by about
 half. Whether that holds on real data is one of the questions the study asks.
 
-## Where it stands
+## What has been measured
 
 | Part | Status |
 | --- | --- |
 | Search space, tabular problem and scenarios | done |
-| Resumable collection with a spending cap | done, and tried against a real provider in small trials |
+| Resumable collection with a spending cap | done, and used against a real provider |
 | Metrics, statistical tests, tables and figures | done, checked against known values |
 | Proposed method and its ablation | implemented, **no measured result yet** |
-| Pilot collection on HotpotQA | in preparation: [plan and costs](docs/piloto.md) |
+| Calibration on HotpotQA | done on 2026-12-23: 8 configurations, 5 questions each |
+| Pilot collection on HotpotQA | under way: 8 configurations, 30 questions, 3 seeds, 3 repetitions |
 | Comparative study and paper | to do |
 
-**There is no result to cite yet.** The trials so far use five questions per configuration: enough to
-find defects, not to compare models. Numbers will appear here once the pilot has run.
+The calibration is there to find defects and estimate cost, not to compare models. Even so, it already
+showed why the suite keeps repetitions: on the same 5 questions, at temperature 0, one configuration
+had an error of 0.65 in the evening and 0.47 the next morning.
 
-## What holds the code up
+<details>
+<summary>Limits of what is being measured</summary>
 
-- **No runtime dependencies.** From hypervolume to the Friedman and Nemenyi tests, it uses only the
-  Python standard library.
-- **Nothing is spent by accident.** The collection is a dry run unless it gets `--yes`, and it
-  respects a cap in dollars.
-- **An interrupted collection resumes where it stopped**, and refuses to mix measurements taken under
-  different conditions.
-- **Every decision is on record** in [docs/adr/](docs/adr/), with the alternatives rejected and why.
-- **Every claim carries a label:** proven, observed or not measured.
+- **Latency:** the pilot uses the provider's free tier, which distorts it. The values will carry that
+  caveat.
+- **Cost:** it is computed at list price, because the free tier charges nothing.
+- **`realtime` scenario:** none of the 8 calibration configurations fit within 2 s. The limit does not
+  move after seeing the data.
+- **Sample:** with 30 questions, small differences in error are not conclusive.
+- **Models:** both belong to the same low-cost line. The full study needs a stronger one.
 
-One command checks style, tests and minimum coverage, and it is the same one CI runs:
+</details>
 
-```
-pip install -e ".[dev]"
-bash scripts/gate.sh
-```
+Numbers, costs and the decision rule are in the [pilot plan](docs/piloto.md) (in Portuguese).
 
-## Going deeper
+## Repository
+
+| Path | What lives there |
+| --- | --- |
+| [`src/mollm_bench/`](src/mollm_bench) | The suite, on the Python standard library alone |
+| [`examples/`](examples) | Offline demonstrations with made-up data |
+| [`tests/`](tests) | One test file per module, plus the tests of the structure and of this README |
+| [`releases/`](releases) | Recorded measurements. Today, only a small trial |
+| [`docs/adr/`](docs/adr) | Every decision, with the alternatives rejected and why |
+| [`docs/evidence/`](docs/evidence) | Saved outputs that back the claims |
+| [`paper/`](paper) | The paper in preparation |
 
 These documents are in Portuguese.
 
@@ -151,10 +199,17 @@ These documents are in Portuguese.
 | [docs/problema.md](docs/problema.md) | How the problem is formalized: space, objectives, constraints and noise |
 | [docs/protocolo.md](docs/protocolo.md) | How the study will be run: questions, algorithms, metrics and statistics |
 | [docs/coleta.md](docs/coleta.md) | What the collection guarantees, and the release format |
-| [docs/piloto.md](docs/piloto.md) | The plan for the first collection with real data, with costs |
-| [paper/](paper/) | The paper in preparation |
+| [docs/piloto.md](docs/piloto.md) | The plan of the pilot collection, with calibration and costs |
+| [docs/ensaio.md](docs/ensaio.md) | The script for the first run against a provider |
 | [WORKPLAN.md](WORKPLAN.md) | Tasks, schedule and target journals |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute, and what the gate checks |
+
+## Contributing
+
+Every change covers one concern, starts with a failing test and ends with the gate passing. The
+[contributing guide](CONTRIBUTING.md) describes the flow, and [CI](.github/workflows/gate.yml) runs
+the same command you run locally.
+
+Documents are in Portuguese. Code, commits and tool messages are in English.
 
 ## Author and license
 

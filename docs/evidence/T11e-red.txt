@@ -1,0 +1,19 @@
+$ python -m pytest tests/test_readme.py   (READMEs como em f8f77c6)
+....F.....                                                               [100%]
+================================== FAILURES ===================================
+_______________ test_the_two_languages_point_to_the_same_places _______________
+
+    def test_the_two_languages_point_to_the_same_places():
+        portuguese, english = (local_targets(name) - PER_LANGUAGE for name in READMES)
+>       assert portuguese == english
+E       AssertionError: assert {'CONTRIBUTIN...leta.md', ...} == {'CONTRIBUTIN...ios.png', ...}
+E         
+E         Extra items in the left set:
+E         'docs/ensaio.md'
+E         'docs/adr/0024-o-artigo-mora-aqui-e-sai-do-papernization.md'
+E         Use -v to get more diff
+
+tests\test_readme.py:50: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_readme.py::test_the_two_languages_point_to_the_same_places
+1 failed, 9 passed in 3.38s

@@ -57,6 +57,7 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T11b | README para quem chega pelo portfólio, com exemplo executável | concluída; números entram com o piloto |
 | T11c | Licença MIT | concluída |
 | T11d | README em inglês | concluída |
+| T11e | READMEs com arquitetura, garantias ligadas ao código e testes próprios | concluída |
 | T12 | Preprint, DOI no Zenodo e submissão | em andamento: briefing e corpus feitos; triagem com o autor |
 
 ## Caminho de seis meses

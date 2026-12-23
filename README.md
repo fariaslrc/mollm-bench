@@ -1,58 +1,78 @@
+<div align="center">
+<img src="docs/img/banner.svg" width="100%" alt="MOLLM-Bench. Qual configuração de um pipeline de LLM escolher? Qualidade, custo, latência e estabilidade.">
+</div>
+
 # MOLLM-Bench
 
 [![gate](https://github.com/fariaslrc/mollm-bench/actions/workflows/gate.yml/badge.svg)](https://github.com/fariaslrc/mollm-bench/actions/workflows/gate.yml)
 
 **Português** | [English](README.en.md)
 
-**Qual configuração de um pipeline de LLM escolher, quando qualidade, custo, latência e estabilidade
-puxam para lados diferentes?**
+Escolher modelo, prompt, recuperação, temperatura e número de passos é decidir entre qualidade,
+custo, latência e estabilidade. Com cinco modelos são 225.680 configurações distintas, e medir cada
+uma custa dinheiro. O MOLLM-Bench trata essa escolha como otimização multiobjetivo cara, restrita e
+ruidosa: mede uma vez contra um provedor real, guarda cada repetição e deixa qualquer algoritmo de
+busca ser avaliado depois, sem gastar com API.
 
-Modelo, prompt, recuperação, temperatura, número de passos: são 225.680 combinações distintas com
-cinco modelos, e medir cada uma custa dinheiro. O MOLLM-Bench trata essa escolha como otimização
-multiobjetivo cara, restrita e ruidosa. A suíte mede uma vez contra um provedor real, guarda cada
-repetição em disco e deixa qualquer algoritmo de busca ser avaliado depois, sem gastar com API.
+> **Estado:** a suíte funciona de ponta a ponta. A primeira coleta com dados reais está em andamento,
+> e **ainda não há resultado para citar**. Veja [o que já foi medido](#o-que-já-foi-medido).
+
+## Início rápido
+
+Você precisa de Python 3.11 ou mais novo. Não há dependências, chave de API nem custo.
+
+1. Baixe o repositório:
+
+   ```sh
+   git clone https://github.com/fariaslrc/mollm-bench.git
+   cd mollm-bench
+   ```
+
+2. Rode `python examples/explorer_demo.py`. Ele imprime o caminho de uma página HTML.
+3. Abra a página, mova os tetos de latência, falha e custo, e veja quais configurações continuam na
+   frente de Pareto.
 
 ![Explorador da frente de Pareto: custo por mil execuções contra erro, com três tetos ajustáveis](docs/img/explorador-dados-ficticios.png)
 
-*O explorador interativo, com **dados fictícios** do exemplo. Marca cheia está na frente de Pareto;
-marca vazia é viável, mas dominada.*
+*O explorador com os **dados fictícios** do exemplo. Marca cheia está na frente de Pareto; marca
+vazia é viável, mas dominada.*
 
-## Experimente em um minuto
-
-Precisa só de Python 3.11 ou mais novo. Não há dependências, chave nem custo.
-
-```
-git clone https://github.com/fariaslrc/mollm-bench.git
-cd mollm-bench
-python examples/explorer_demo.py
-```
-
-O comando imprime o caminho de uma página HTML. Abra-a, mova os tetos de latência, falha e custo, e
-veja quais configurações continuam na frente. Há outros dois exemplos, também sem rede:
-
-| Comando | O que mostra |
+| Comando | Efeito |
 | --- | --- |
-| `python examples/offline_collection.py` | uma coleta inteira, da medição ao release em disco |
-| `python examples/study_report.py` | um estudo inteiro, dos algoritmos às tabelas, figuras e testes estatísticos |
+| `python examples/explorer_demo.py` | Gera o explorador interativo |
+| `python examples/offline_collection.py` | Faz uma coleta inteira, da medição ao release em disco |
+| `python examples/study_report.py` | Roda um estudo inteiro, dos algoritmos às tabelas, figuras e testes estatísticos |
+| `bash scripts/gate.sh` | Confere estilo, testes e cobertura mínima, como o CI. Antes: `pip install -e ".[dev]"` |
 
-Os números dos exemplos são inventados. O código por onde eles passam é o mesmo da coleta real.
+Os exemplos rodam sem rede e com números inventados, pelo mesmo código da coleta real. Para medir um
+provedor de verdade, siga o [guia da coleta](docs/coleta.md).
 
-## Como funciona
+## Arquitetura
 
 ```mermaid
 flowchart LR
-    A["Configuração<br/>modelo, prompt, busca..."] --> B["Coleta<br/>provedor real, uma vez"]
-    B --> C[("Release<br/>todas as repetições")]
-    C --> D["Oráculo<br/>sorteia uma repetição"]
-    D <--> E["Algoritmo<br/>com orçamento fixo"]
+    A["Configuração<br/>modelo, prompt, busca"] --> B["① Coleta<br/>provedor real, uma vez"]
+    B --> C[("② Release<br/>todas as repetições")]
+    C --> D["③ Oráculo<br/>sorteia uma repetição"]
+    D <--> E["④ Algoritmo<br/>com orçamento fixo"]
     C --> F["Verdade de referência<br/>média das repetições"]
-    E --> G["Avaliação<br/>e estatística"]
+    E --> G["⑤ Avaliação<br/>métricas e estatística"]
     F --> G
 ```
 
-O algoritmo vê uma repetição sorteada, com o ruído que um engenheiro veria. A média de todas elas
-fica escondida e só entra na avaliação. É isso que permite medir o quanto um método **se deixou
-enganar pelo ruído**, e não apenas o quanto a sua frente parece boa.
+1. **Coleta.** Executa cada configuração sobre as mesmas perguntas, com várias sementes e
+   repetições. É a única etapa que gasta. [Comando](src/mollm_bench/cli.py) · [Provedor](src/mollm_bench/providers.py)
+2. **Release.** Um diretório com o manifesto, que congela preços e condições, e todas as repetições.
+   [Formato](src/mollm_bench/release.py)
+3. **Oráculo.** Devolve uma repetição sorteada, com o ruído que um engenheiro veria, e conta o
+   orçamento. [Estudo](src/mollm_bench/study.py)
+4. **Algoritmo.** Decide o que medir e devolve as configurações em que acredita.
+   [Método proposto](src/mollm_bench/proposed.py) · [Adaptadores](src/mollm_bench/external.py)
+5. **Avaliação.** Compara o que o algoritmo acredita com a média de todas as repetições. É assim que
+   se mede o quanto ele **se deixou enganar pelo ruído**. [Métricas](src/mollm_bench/metrics.py) ·
+   [Estatística](src/mollm_bench/analysis.py)
+
+### Objetivos e cenários
 
 Cada configuração tem quatro objetivos, todos de minimização: erro, custo por mil execuções,
 latência p95 e instabilidade entre sementes. Três cenários fixam os limites:
@@ -63,10 +83,29 @@ latência p95 e instabilidade entre sementes. Três cenários fixam os limites:
 | `batch` | até 30 s | até 5% | sem limite |
 | `low_budget` | até 30 s | até 5% | até USD 1 |
 
+A formalização completa está em [docs/problema.md](docs/problema.md).
+
+## O que torna a medição confiável
+
+Cada garantia aponta para o código que a cumpre, o teste que a protege e a decisão que a explica.
+
+| Garantia | Objetivo | Como funciona | Código · Teste · Decisão |
+| --- | --- | --- | --- |
+| **Simulação por padrão** | Não gastar sem querer | Sem `--yes`, o comando só mostra o plano e o custo estimado. | [código](src/mollm_bench/cli.py) · [teste](tests/test_cli.py) · [ADR 0008](docs/adr/0008-comando-de-coleta.md) |
+| **Teto de gasto** | Limitar cada execução | Atingido o limite em dólares, a coleta para e preserva as repetições concluídas. | [código](src/mollm_bench/providers.py) · [teste](tests/test_cli.py) · [ADR 0007](docs/adr/0007-gerador-teto-de-gasto-e-repeticao.md) |
+| **Trava de condições** | Não misturar medições | A retomada é recusada se mudarem modelos, preços, perguntas, sementes ou versão da suíte. | [código](src/mollm_bench/release.py) · [teste](tests/test_cli.py) · [ADR 0027](docs/adr/0027-retomada-so-nas-mesmas-condicoes.md) |
+| **Gravação por repetição** | Perder pouco em uma queda | Cada repetição é salva ao terminar. Só a que estava em andamento se perde. | [código](src/mollm_bench/release.py) · [teste](tests/test_cli.py) · [ADR 0028](docs/adr/0028-cada-repeticao-e-gravada-ao-terminar.md) |
+| **Recusa não é falha** | Não culpar o modelo pelo provedor | Cota esgotada, sobrecarga e espera estourada param a coleta e não entram como erro do modelo. | [código](src/mollm_bench/providers.py) · [teste](tests/test_providers.py) · [ADR 0017](docs/adr/0017-recusa-do-provedor-nao-e-falha-do-modelo.md) |
+| **Verdade escondida** | Avaliar sem vazamento | O algoritmo só recebe repetições sorteadas. A média de referência fica fora do alcance do oráculo. | [código](src/mollm_bench/study.py) · [teste](tests/test_study.py) · [ADR 0012](docs/adr/0012-execucao-do-estudo.md) |
+| **Mesmo ruído para todos** | Comparar em pares | Na mesma semente, dois algoritmos que medem o mesmo ponto encontram o mesmo ruído. | [código](src/mollm_bench/study.py) · [teste](tests/test_study.py) · [ADR 0012](docs/adr/0012-execucao-do-estudo.md) |
+| **Cenário conferido** | Restrição que restringe | Ao fim da coleta, a suíte avisa se um cenário aceita ou recusa todas as configurações. | [código](src/mollm_bench/scenarios.py) · [teste](tests/test_scenarios.py) · [ADR 0011](docs/adr/0011-cenarios-nomeados.md) |
+| **Estatística conferida** | Não errar na conta | Friedman, Nemenyi e tamanho de efeito são testados contra valores conhecidos. | [código](src/mollm_bench/analysis.py) · [teste](tests/test_analysis.py) · [ADR 0020](docs/adr/0020-analise-estatistica.md) |
+| **Nada digitado à mão** | Rastrear cada número | As tabelas e figuras do estudo saem de um comando, a partir dos resultados gravados. | [código](src/mollm_bench/report.py) · [teste](tests/test_report.py) · [ADR 0021](docs/adr/0021-figuras-em-svg-escritas-aqui.md) |
+
 ## Avalie o seu algoritmo
 
 Um algoritmo é uma classe com nome, versão e um método `search`. Ele gasta o orçamento no oráculo e
-devolve as configurações em que acredita. Da raiz do repositório, com `pip install -e .`:
+devolve as configurações em que acredita. Da raiz do repositório, depois de `pip install -e .`:
 
 ```python
 import sys
@@ -98,65 +137,78 @@ for algorithm in (RandomSearch(), LookTwice()):
     print(algorithm.name, round(sum(errors) / len(errors), 2))
 ```
 
-```
+```text
 random_search 7.23
 look_twice 3.28
 ```
 
-O número é o **erro de crença** médio, em módulo: a distância entre a frente que o método acredita ter
-encontrado e o que ela vale de verdade. Neste mundo fictício, repetir a medição reduz o engano pela
-metade. Saber se isso vale com dados reais é uma das perguntas do estudo.
+O número é o **erro de crença** médio, em módulo: a distância entre a frente que o método acredita
+ter encontrado e o que ela vale de verdade. Neste mundo fictício, repetir a medição reduz o engano
+pela metade. Se isso vale com dados reais é uma das perguntas do estudo.
 
-## Em que pé está
+## O que já foi medido
 
 | Parte | Estado |
 | --- | --- |
 | Espaço de busca, problema tabular e cenários | pronto |
-| Coleta retomável, com teto de gasto | pronta e testada contra um provedor real, em ensaios pequenos |
+| Coleta retomável, com teto de gasto | pronta e usada contra um provedor real |
 | Métricas, testes estatísticos, tabelas e figuras | prontos, conferidos contra valores conhecidos |
 | Método proposto e a sua ablação | implementados, **sem resultado medido** |
-| Coleta piloto com o HotpotQA | em preparação: [plano e custos](docs/piloto.md) |
+| Calibração com o HotpotQA | feita em 23/12/2026: 8 configurações, 5 perguntas cada |
+| Coleta piloto com o HotpotQA | em andamento: 8 configurações, 30 perguntas, 3 sementes, 3 repetições |
 | Estudo comparativo e artigo | a fazer |
 
-**Ainda não há resultado para citar.** Os ensaios já feitos têm cinco perguntas por configuração e
-servem para achar defeito, não para comparar modelos. Os números entram aqui quando o piloto rodar.
+A calibração serve para achar defeitos e estimar custo, não para comparar modelos. Mesmo assim, ela
+já mostrou por que a suíte guarda repetições: nas mesmas 5 perguntas, em temperatura 0, uma
+configuração errou 0,65 à noite e 0,47 na manhã seguinte.
 
-## O que sustenta o código
+<details>
+<summary>Limites do que está sendo medido</summary>
 
-- **Sem dependências de execução.** Do cálculo de hipervolume aos testes de Friedman e Nemenyi, só a
-  biblioteca padrão do Python.
-- **Nada gasta por acidente.** A coleta só simula, a menos que receba `--yes`, e respeita um teto em
-  dólares.
-- **Uma coleta interrompida continua de onde parou**, e se recusa a misturar medições feitas em
-  condições diferentes.
-- **Cada decisão tem registro** em [docs/adr/](docs/adr/), com as alternativas rejeitadas e o motivo.
-- **Cada alegação tem rótulo:** provado, observado ou não medido.
+- **Latência:** o piloto usa a camada gratuita do provedor, que a distorce. Os valores servirão com
+  ressalva.
+- **Custo:** é calculado a preço de tabela, porque a camada gratuita não cobra.
+- **Cenário `realtime`:** nenhuma das 8 configurações da calibração coube em 2 s. O limite não muda
+  depois de ver os dados.
+- **Amostra:** com 30 perguntas, diferenças pequenas de erro não são conclusivas.
+- **Modelos:** os dois são da mesma linha econômica. O estudo completo precisa de um mais forte.
 
-Um comando confere estilo, testes e cobertura mínima, e é o mesmo que o CI roda:
+</details>
 
-```
-pip install -e ".[dev]"
-bash scripts/gate.sh
-```
+Números, custos e regra de decisão estão no [plano do piloto](docs/piloto.md).
 
-## Para ir mais fundo
+## Repositório
+
+| Caminho | O que há ali |
+| --- | --- |
+| [`src/mollm_bench/`](src/mollm_bench) | A suíte, só com a biblioteca padrão do Python |
+| [`examples/`](examples) | Demonstrações sem rede, com dados fictícios |
+| [`tests/`](tests) | Um arquivo de teste por módulo, mais os testes da estrutura e deste README |
+| [`releases/`](releases) | Medições gravadas. Hoje, só um ensaio pequeno |
+| [`docs/adr/`](docs/adr) | Cada decisão, com as alternativas rejeitadas e o motivo |
+| [`docs/evidence/`](docs/evidence) | Saídas guardadas que sustentam as alegações |
+| [`paper/`](paper) | O artigo em preparação |
 
 | Documento | O que responde |
 | --- | --- |
 | [docs/problema.md](docs/problema.md) | Como o problema é formalizado: espaço, objetivos, restrições e ruído |
 | [docs/protocolo.md](docs/protocolo.md) | Como o estudo será feito: perguntas, algoritmos, métricas e estatística |
 | [docs/coleta.md](docs/coleta.md) | O que a coleta garante, e o formato do release |
-| [docs/piloto.md](docs/piloto.md) | O plano da primeira coleta com dados reais, com custos |
+| [docs/piloto.md](docs/piloto.md) | O plano da coleta piloto, com calibração e custos |
 | [docs/ensaio.md](docs/ensaio.md) | O roteiro da primeira execução contra um provedor |
-| [paper/](paper/) | O artigo em preparação, produzido com uma ferramenta própria, o Papernization ([ADR 0024](docs/adr/0024-o-artigo-mora-aqui-e-sai-do-papernization.md)) |
 | [WORKPLAN.md](WORKPLAN.md) | Tarefas, prazos e periódicos alvo |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Como contribuir e o que o portão verifica |
 
-## Autor
+## Como contribuir
+
+Cada mudança trata de um assunto, começa por um teste que falha e termina com o portão aprovado. O
+[guia de contribuição](CONTRIBUTING.md) descreve o fluxo, e o [CI](.github/workflows/gate.yml) roda o
+mesmo comando que você roda localmente.
+
+Os documentos estão em português. Código, commits e mensagens de ferramenta estão em inglês.
+
+## Autor e licença
 
 Lucas Rodolfo Celestino de Farias ([@fariaslrc](https://github.com/fariaslrc)).
 
 O código está sob a [licença MIT](LICENSE). O HotpotQA, usado na coleta, tem licença própria
 (CC BY-SA 4.0) e não é distribuído aqui.
-
-Os documentos estão em português. Código, commits e mensagens de ferramenta estão em inglês.

@@ -1,0 +1,3 @@
+$ python -m pytest tests/test_readme.py   (READMEs novos)
+..........                                                               [100%]
+10 passed in 2.81s
