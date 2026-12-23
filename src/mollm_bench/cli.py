@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import datetime as _datetime
 import math
+import sys
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -34,9 +35,12 @@ from mollm_bench.providers import (
     Retrying,
 )
 from mollm_bench.release import (
+    IncompatibleRelease,
     Manifest,
     already_collected,
     append_record,
+    check_resume,
+    has_records,
     load_repetitions,
     write_manifest,
 )
@@ -173,22 +177,30 @@ def run_collection(
     task = HotpotQA(items, metric=plan.metric)
     release = Path(plan.release)
 
-    if not (release / "manifest.json").exists():
-        write_manifest(
-            release,
-            Manifest(
-                suite_version=plan.suite_version,
-                task=task.name,
-                space_version=space.version,
-                repetitions=plan.repetitions,
-                seeds=tuple(plan.seeds),
-                models=tuple(plan.models),
-                prices_usd={model: plan.prices[model][0] for model in plan.models},
-                collected_at=_datetime.date.today().isoformat(),
-                price_basis=plan.price_basis,
-                notes=plan.notes,
-            ),
-        )
+    manifest = Manifest(
+        suite_version=plan.suite_version,
+        task=task.name,
+        space_version=space.version,
+        repetitions=plan.repetitions,
+        seeds=tuple(plan.seeds),
+        models=tuple(plan.models),
+        prices_usd={model: plan.prices[model][0] for model in plan.models},
+        output_prices_usd={model: plan.prices[model][1] for model in plan.models},
+        item_ids=tuple(item.id for item in items),
+        collected_at=_datetime.date.today().isoformat(),
+        price_basis=plan.price_basis,
+        notes=plan.notes,
+    )
+    if has_records(release):
+        unrecorded = check_resume(release, manifest)
+        if unrecorded:
+            printer(
+                f"warning: this release never recorded {', '.join(unrecorded)}; "
+                "check by hand that they have not changed"
+            )
+    else:
+        # Nothing was measured yet, so there is nothing to mix with.
+        write_manifest(release, manifest)
 
     done = already_collected(release, space)
     ledger = Ledger()
@@ -368,7 +380,11 @@ def main(
     def build(model: str) -> Any:
         return generator_from(plan, model)
 
-    run_collection(plan, generator_for=generator_for or build, confirmed=arguments.yes)
+    try:
+        run_collection(plan, generator_for=generator_for or build, confirmed=arguments.yes)
+    except IncompatibleRelease as error:
+        print(f"refused: {error}", file=sys.stderr)
+        return 2
     return 0
 
 

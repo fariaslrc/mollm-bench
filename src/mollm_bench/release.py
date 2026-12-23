@@ -21,8 +21,28 @@ from mollm_bench.space import InactiveValue, SearchSpace, search_space
 
 #: Bumped whenever the files on disk change shape. A reader refuses what it does not know.
 #: Version 2 added ``price_basis``, because a free tier bills nothing and a price there is a list
-#: price, not an amount charged.
-SCHEMA_VERSION = 2
+#: price, not an amount charged. Version 3 added ``item_ids`` and ``output_prices_usd``.
+SCHEMA_VERSION = 3
+
+#: Version 2 is still read: version 3 only adds fields, and their absence is reported on resume.
+READABLE_SCHEMAS = (2, 3)
+
+#: What decides a measured number. A release is resumed only when all of it matches; the date, the
+#: notes, the budget and the pace may change from one day to the next.
+CONDITIONS = (
+    "suite_version",
+    "space_version",
+    "task",
+    "item_ids",
+    "seeds",
+    "repetitions",
+    "models",
+    "prices_usd",
+    "output_prices_usd",
+    "price_basis",
+)
+#: Conditions whose order carries no meaning.
+_UNORDERED = ("item_ids", "seeds", "models")
 
 MANIFEST_NAME = "manifest.json"
 RECORDS_NAME = "records.jsonl"
@@ -49,6 +69,10 @@ class Manifest:
     #: ``billed`` when the prices are what the provider charged, ``list`` when nothing was charged
     #: (a free tier) and the prices come from the published table.
     price_basis: str = "billed"
+    #: The items measured, by id. ``None`` when the producer did not record them.
+    item_ids: Sequence[str] | None = None
+    #: Price per 1k output tokens; ``prices_usd`` is the input price.
+    output_prices_usd: Mapping[str, float] | None = None
     notes: str = ""
     schema_version: int = field(default=SCHEMA_VERSION)
 
@@ -69,6 +93,8 @@ def write_manifest(path: Path, manifest: Manifest) -> None:
     payload = asdict(manifest)
     payload["seeds"] = list(manifest.seeds)
     payload["models"] = list(manifest.models)
+    if manifest.item_ids is not None:
+        payload["item_ids"] = list(manifest.item_ids)
     payload["schema_version"] = SCHEMA_VERSION
     (path / MANIFEST_NAME).write_text(
         json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8"
@@ -77,12 +103,55 @@ def write_manifest(path: Path, manifest: Manifest) -> None:
 
 def read_manifest(path: Path) -> Mapping[str, Any]:
     stored = json.loads((Path(path) / MANIFEST_NAME).read_text(encoding="utf-8"))
-    if stored.get("schema_version") != SCHEMA_VERSION:
+    if stored.get("schema_version") not in READABLE_SCHEMAS:
         raise IncompatibleRelease(
             f"release uses schema {stored.get('schema_version')!r}, this reader knows "
-            f"{SCHEMA_VERSION}"
+            f"{', '.join(str(version) for version in READABLE_SCHEMAS)}"
         )
     return stored
+
+
+def has_records(path: Path) -> bool:
+    """Whether anything was measured into this release yet."""
+    records = Path(path) / RECORDS_NAME
+    return records.exists() and bool(records.read_text(encoding="utf-8").strip())
+
+
+def check_resume(path: Path, manifest: Manifest) -> tuple[str, ...]:
+    """Refuse to add ``manifest``'s measurements to a release made under other conditions.
+
+    Returns the conditions the stored manifest never recorded, which therefore went unchecked.
+    """
+    if not (Path(path) / MANIFEST_NAME).exists():
+        raise IncompatibleRelease(
+            f"{path} has records and no manifest, so nobody knows how they were measured"
+        )
+    stored = read_manifest(path)
+    asked = asdict(manifest)
+    unrecorded = tuple(name for name in CONDITIONS if stored.get(name) is None)
+    differences = [
+        f"{name} was {_brief(stored[name])}, now {_brief(asked[name])}"
+        for name in CONDITIONS
+        if name not in unrecorded
+        and _comparable(name, stored[name]) != _comparable(name, asked[name])
+    ]
+    if differences:
+        raise IncompatibleRelease(
+            f"{path} was measured under other conditions: {'; '.join(differences)}. "
+            "Use another release directory, or repeat the original conditions"
+        )
+    return unrecorded
+
+
+def _comparable(name: str, value: Any) -> Any:
+    return sorted(value) if name in _UNORDERED and value is not None else value
+
+
+def _brief(value: Any) -> str:
+    """A value short enough for one line of an error."""
+    if isinstance(value, (list, tuple)) and len(value) > 4:
+        return f"{len(value)} values starting with {value[0]!r}"
+    return repr(list(value) if isinstance(value, tuple) else value)
 
 
 def append_record(

@@ -1,12 +1,14 @@
 """Tests for the collection command: the estimate, the confirmation, the resume, the ceiling."""
 
 import json
+from dataclasses import replace
 
 import pytest
 
 import mollm_bench
 from mollm_bench.cli import Plan, main, pilot_configurations, run_collection
 from mollm_bench.providers import BudgetExhausted
+from mollm_bench.release import IncompatibleRelease
 from mollm_bench.space import SEARCH_SPACE_V1
 from mollm_bench.task import Attempt
 from tests.test_hotpotqa import RECORD
@@ -393,3 +395,125 @@ def test_the_generator_the_command_builds_carries_the_patience_of_the_plan(tmp_p
 
     assert generator.timeout == 300.0
     assert generator.model == "model-a-small"
+
+
+def collected_release(tmp_path, **overrides):
+    """A release with every configuration of a one-model plan already measured."""
+    plan = build_plan(tmp_path, models=("model-a-small",), **overrides)
+    run_collection(plan, generator_for=lambda model: AlwaysAnswers(), confirmed=True)
+    return plan
+
+
+@pytest.mark.parametrize(
+    ("changed", "names"),
+    [
+        ({"suite_version": "9.9.9"}, "suite_version"),
+        ({"metric": "f1"}, "task"),
+        ({"seeds": (1, 2, 3)}, "seeds"),
+        ({"repetitions": 5}, "repetitions"),
+        ({"items": 3}, "item_ids"),
+        ({"item_seed": 3}, "item_ids"),
+        ({"prices": {"model-a-small": (0.0010, 0.0015)}}, "prices_usd"),
+        ({"prices": {"model-a-small": (0.0005, 0.0030)}}, "output_prices_usd"),
+        ({"price_basis": "list"}, "price_basis"),
+        ({"models": ("model-a-small", "model-a-medium")}, "models"),
+    ],
+)
+def test_a_release_measured_under_other_conditions_is_not_resumed(tmp_path, changed, names):
+    """Appending would put two experiments in one file, and nothing later could tell them apart."""
+    plan = collected_release(tmp_path)
+    before = {path.name: path.read_bytes() for path in plan.release.iterdir()}
+    provider = AlwaysAnswers()
+
+    with pytest.raises(IncompatibleRelease, match=rf"\b{names}\b"):
+        run_collection(
+            replace(plan, **changed), generator_for=lambda model: provider, confirmed=True
+        )
+
+    assert provider.calls == 0, "refused before anything is paid for"
+    assert {path.name: path.read_bytes() for path in plan.release.iterdir()} == before
+
+
+def test_what_does_not_change_the_measurement_does_not_block_the_resume(tmp_path):
+    plan = collected_release(tmp_path)
+
+    summary = run_collection(
+        replace(plan, notes="second day", budget_usd=1.0, seeds=(2, 1), per_minute=600.0),
+        generator_for=lambda model: AlwaysAnswers(),
+        confirmed=True,
+    )
+
+    assert summary.configurations_skipped == 4
+
+
+def test_the_order_of_the_models_does_not_block_the_resume(tmp_path):
+    plan = build_plan(tmp_path)
+    run_collection(plan, generator_for=lambda model: AlwaysAnswers(), confirmed=True)
+
+    summary = run_collection(
+        replace(plan, models=tuple(reversed(plan.models))),
+        generator_for=lambda model: AlwaysAnswers(),
+        confirmed=True,
+    )
+
+    assert summary.configurations_skipped == 8
+
+
+def test_an_older_release_resumes_and_says_what_it_could_not_check(tmp_path):
+    """Schema 2 never wrote which items it measured, so a difference there is only announced."""
+    plan = collected_release(tmp_path)
+    path = plan.release / "manifest.json"
+    stored = json.loads(path.read_text(encoding="utf-8"))
+    stored["schema_version"] = 2
+    del stored["item_ids"], stored["output_prices_usd"]
+    path.write_text(json.dumps(stored), encoding="utf-8")
+    said = []
+
+    summary = run_collection(
+        plan, generator_for=lambda model: AlwaysAnswers(), confirmed=True, printer=said.append
+    )
+
+    assert summary.configurations_skipped == 4
+    warning = next(line for line in said if line.startswith("warning:"))
+    assert "item_ids" in warning and "output_prices_usd" in warning
+
+
+def test_records_without_a_manifest_are_not_adopted(tmp_path):
+    """A manifest written now would claim to describe numbers nobody knows the origin of."""
+    plan = collected_release(tmp_path)
+    (plan.release / "manifest.json").unlink()
+
+    with pytest.raises(IncompatibleRelease, match="manifest"):
+        run_collection(plan, generator_for=lambda model: AlwaysAnswers(), confirmed=True)
+
+    assert not (plan.release / "manifest.json").exists()
+
+
+def test_a_release_without_a_single_record_takes_the_new_conditions(tmp_path):
+    """Stopped before the first record, there is nothing to mix with."""
+
+    class Refuses:
+        def generate(self, prompt, temperature, seed):
+            raise BudgetExhausted("nothing left")
+
+    plan = build_plan(tmp_path, models=("model-a-small",))
+    run_collection(plan, generator_for=lambda model: Refuses(), confirmed=True)
+
+    run_collection(
+        replace(plan, metric="f1"), generator_for=lambda model: AlwaysAnswers(), confirmed=True
+    )
+
+    manifest = json.loads((plan.release / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["task"] == "hotpotqa-distractor-f1"
+
+
+def test_the_command_reports_the_refusal_instead_of_a_traceback(tmp_path, capsys):
+    plan = collected_release(tmp_path)
+    arguments = ["--dataset", str(plan.dataset), "--release", str(plan.release), "--yes"]
+    arguments += ["--models", "model-a-small", "--price", "model-a-small=0.0005,0.0015"]
+    arguments += ["--items", "2", "--seeds", "1", "2", "--repetitions", "2", "--budget", "1"]
+
+    code = main([*arguments, "--metric", "f1"], generator_for=lambda model: AlwaysAnswers())
+
+    assert code == 2
+    assert "task" in capsys.readouterr().err
