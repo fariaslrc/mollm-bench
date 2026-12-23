@@ -50,9 +50,23 @@ O que cada alegação sustenta está rotulado em
 | [docs/protocolo.md](docs/protocolo.md) | Protocolo experimental: baselines, métricas, testes estatísticos |
 | [docs/coleta.md](docs/coleta.md) | Contrato da coleta: medição, formato de release, o comando, o que fica com quem roda |
 | [docs/ensaio.md](docs/ensaio.md) | O roteiro da primeira execução contra um provedor real |
+| [paper/](paper/) | O artigo: briefing, corpus da busca e triagem, produzidos pelo Papernization |
 | [WORKPLAN.md](WORKPLAN.md) | Tarefas, caminho até a submissão e periódicos alvo |
 | [docs/adr/](docs/adr/) | As decisões estruturais e o que as sustenta |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Como contribuir e o que o portão verifica |
+
+## O artigo
+
+O preprint mora em [`paper/`](paper/) e é produzido pelo
+[Papernization](https://github.com/fariaslrc/paper), apontado para esse diretório. Ele não é
+dependência deste pacote, e o portão daqui não confere uma linha do artigo. Com os dois checkouts
+lado a lado:
+
+```
+PYTHONPATH=../paper/src python -m papernization.check_paper paper
+```
+
+O porquê está na [ADR 0024](docs/adr/0024-o-artigo-mora-aqui-e-sai-do-papernization.md).
 
 ## O portão
 

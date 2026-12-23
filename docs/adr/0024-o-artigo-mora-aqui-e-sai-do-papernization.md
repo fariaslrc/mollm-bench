@@ -1,0 +1,72 @@
+# ADR 0024: o artigo mora neste repositório e é produzido pelo Papernization
+
+- **Data:** 22/12/2026
+- **Status:** aceita, parcialmente implementada. Existem o briefing e o corpus em `paper/`; a
+  triagem, a extração e a redação ainda não foram feitas.
+
+## Contexto
+
+O T12 pede preprint, DOI no Zenodo e submissão. Duas perguntas precisam de resposta antes de
+qualquer linha de LaTeX: onde o artigo mora, e quem o reprova.
+
+O [Papernization](https://github.com/fariaslrc/paper) existe e foi construído exatamente para a
+segunda pergunta. Ele tem dez estágios, nove implementados, e um portão que confere quatro coisas
+que um artigo escrito com apoio de modelo erra com frequência: chave de citação sem entrada,
+entrada sem DOI, DOI que não resolve, e frase que afirma sem âncora para o registro de evidência
+que a sustenta. O portão recusa compilar o que não conseguiu conferir, e não apenas o que
+conseguiu reprovar.
+
+Escrever o artigo em LaTeX solto aqui jogaria isso fora. Escrevê-lo dentro do repositório do
+Papernization confundiria a ferramenta com a saída dela: aquele repositório guarda o pipeline e um
+artigo de exemplo, e um artigo de verdade morando lá seria produto dentro da fábrica.
+
+## Decisão
+
+1. **O artigo é um diretório deste repositório, `paper/`.** Ele afirma coisas sobre esta suíte e
+   tira os seus números deste código. Num repositório à parte, os dois andariam separados, e um
+   release traria o artigo descrevendo uma versão que já mudou.
+2. **O Papernization é ferramenta apontada para esse diretório, nunca dependência deste pacote.**
+   `dependencies = []` continua verdade: nada em `src/mollm_bench` o importa, e o portão daqui não
+   o executa. Os estágios rodam com o `PYTHONPATH` apontando para o outro checkout.
+3. **O portão do artigo é o `check_paper` do Papernization, e não o `scripts/gate.sh` daqui.**
+   Isso está dito em vez de subentendido: o portão deste repositório não confere uma única frase do
+   artigo, e quem ler o verde dele não deve concluir nada sobre o texto.
+4. **A busca de literatura fica gravada, não só o resultado dela.** `corpus.jsonl` e
+   `corpus-descartados.jsonl` entram no histórico, o segundo com o motivo de cada descarte. Uma
+   revisão cuja busca ninguém pode refazer não é revisão.
+5. **A triagem é do autor e é um arquivo no diff**, como fixa a ADR-0012 do Papernization. Este
+   repositório não automatiza, não sugere e não preenche decisão de inclusão.
+6. **O título de trabalho está em português**, como todo documento daqui. O título submetido, em
+   inglês, é decisão de quando houver resultado medido para nomear.
+
+## Consequências
+
+- O CI deste repositório não compila nem confere o artigo. Conferir exige os dois checkouts lado a
+  lado, e o comando está no README.
+- A versão do Papernization muda o que o portão do artigo cobra. O `paper/state.json` grava a
+  versão de cada estágio que rodou; o corpus atual saiu do commit `76181e4`.
+- O corpus está incompleto por construção: o estágio 1 traz uma página por consulta, e disse isso
+  saindo 2. São 323 trabalhos de um universo que as próprias consultas estimam em dezenas de
+  milhares. Ampliar a busca é decisão de método, não de código.
+- Nada disto é verificado por teste neste repositório, e por isso não aparece no portão daqui. A
+  evidência é a saída dos estágios, guardada em `docs/evidence/`.
+
+## Alternativas consideradas
+
+1. **O artigo dentro do repositório do Papernization.** Rejeitada: produto dentro da ferramenta, e
+   o artigo deixaria de viajar com o código que ele descreve.
+2. **Repositório próprio para o artigo.** Rejeitada: três repositórios para um trabalho, e a
+   garantia de que artigo e suíte divergem na primeira semana corrida.
+3. **LaTeX escrito à mão aqui.** Rejeitada: joga fora a âncora de evidência e a verificação de
+   citação, que são a razão de o Papernization existir.
+
+## Sustentado por
+
+- `paper/brief.toml`
+- `paper/corpus.jsonl`
+- `paper/corpus-descartados.jsonl`
+- `paper/triagem.jsonl`
+- `docs/evidence/T12-brief-em-branco-reprova.txt`
+- `docs/evidence/T12-brief-passa.txt`
+- `docs/evidence/T12-discover.txt`
+- `docs/evidence/T12-triagem-pendente.txt`
