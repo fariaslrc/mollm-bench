@@ -186,6 +186,28 @@ def test_an_agent_that_runs_out_of_steps_fails_and_still_pays():
     assert attempt.cost_usd == pytest.approx(0.002), "a failure is not free"
 
 
+def test_a_search_is_only_offered_where_a_search_can_be_served():
+    """With the retriever off, a search request returns nothing and burns every step."""
+    generator = ScriptedGenerator(["Answer: Arthur's Magazine"])
+
+    PipelineRunner(generator).run(config(retriever="none", max_steps=2), ITEM, seed=1)
+
+    prompt = generator.calls[0].prompt
+    assert "SEARCH" not in prompt
+    assert "passages above" not in prompt, "there are none to use"
+    assert "Answer: <your answer>" in prompt
+
+
+def test_a_search_is_still_offered_when_the_retriever_is_on():
+    generator = ScriptedGenerator(["Answer: Arthur's Magazine"])
+
+    PipelineRunner(generator).run(config(retriever="bm25", max_steps=2), ITEM, seed=1)
+
+    prompt = generator.calls[0].prompt
+    assert "SEARCH: <what to look up>" in prompt
+    assert "Answer: <your answer>" in prompt
+
+
 def test_a_generator_that_raises_cannot_have_its_cost_attributed():
     """An exception carries no usage, so the harness records only what it actually knows."""
     generator = ScriptedGenerator([RuntimeError("provider said no")], cost_usd=0.002, latency_s=0.5)

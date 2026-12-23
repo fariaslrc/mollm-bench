@@ -32,11 +32,13 @@ PROMPT_VARIANTS = ("zero_shot", "few_shot_3", "cot", "cot_self_consistency")
 _ANSWER_MARKER = re.compile(r"answer\s*:\s*(.+)", flags=re.IGNORECASE)
 _SEARCH_MARKER = re.compile(r"search\s*:\s*(.+)", flags=re.IGNORECASE)
 
-_INSTRUCTION = (
-    "Answer the question using the passages above. "
-    "Reply with a line of the form 'Answer: <your answer>'. "
+_FORMAT = "Reply with a line of the form 'Answer: <your answer>'."
+_WITH_RETRIEVAL = (
+    f"Answer the question using the passages above. {_FORMAT} "
     "If a passage you still need is missing, reply instead with 'SEARCH: <what to look up>'."
 )
+#: With the retriever off a search can never be served, so none is offered.
+_WITHOUT_RETRIEVAL = f"Answer the question from what you already know. {_FORMAT}"
 _THINK = "Think step by step before answering."
 
 #: Fixed, versioned examples. They are part of what a release measured, so they never vary by run.
@@ -89,12 +91,17 @@ class ScriptedGenerator:
         return Attempt(output=reply, cost_usd=self._cost, latency_s=self._latency)
 
 
-def build_prompt(question: str, passages: Sequence[Chunk], variant: str) -> str:
+def build_prompt(
+    question: str, passages: Sequence[Chunk], variant: str, can_search: bool = True
+) -> str:
     """Assemble the prompt for one variant.
 
     ``cot`` and ``cot_self_consistency`` share the prompt on purpose: what separates them is the
     aggregation over samples, not the wording. Keeping them identical is what lets the study
     attribute any difference between the two to voting alone.
+
+    ``can_search`` says whether a ``SEARCH:`` request could be served. It follows the retriever,
+    not the passages: a search that found nothing may still find something with another query.
     """
     if variant not in PROMPT_VARIANTS:
         raise ValueError(
@@ -112,7 +119,7 @@ def build_prompt(question: str, passages: Sequence[Chunk], variant: str) -> str:
     else:
         blocks.append("Passages: no passages were retrieved for this question.")
 
-    blocks.append(_INSTRUCTION)
+    blocks.append(_WITH_RETRIEVAL if can_search else _WITHOUT_RETRIEVAL)
     if variant in ("cot", "cot_self_consistency"):
         blocks.append(_THINK)
     blocks.append(f"Question: {question}")
@@ -202,7 +209,12 @@ class PipelineRunner:
                 if chunk not in passages:
                     passages.append(chunk)
 
-            prompt = build_prompt(question, tuple(passages), variant=config["prompt_variant"])
+            prompt = build_prompt(
+                question,
+                tuple(passages),
+                variant=config["prompt_variant"],
+                can_search=config["retriever"] != "none",
+            )
             try:
                 reply = self._generator.generate(
                     prompt, temperature=float(config["temperature"]), seed=seed
