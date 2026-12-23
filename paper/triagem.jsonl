@@ -1,0 +1,323 @@
+{"decision": "", "doi": "10.1002/nag.1019", "reason": "", "title": "Single‐and multi‐objective genetic algorithm optimization for identifying soil parameters", "year": 2011}
+{"decision": "", "doi": "10.1007/978-3-030-13709-0_45", "reason": "", "title": "User Preferences in Bayesian Multi-objective Optimization: The Expected Weighted Hypervolume Improvement Criterion", "year": 2019}
+{"decision": "", "doi": "10.1007/978-3-031-34020-8_16", "reason": "", "title": "Multi-objective Optimization of Adhesive Bonding Process in Constrained and Noisy Settings", "year": 2023}
+{"decision": "", "doi": "10.1007/978-3-032-36223-0_4", "reason": "", "title": "An Easy-to-Use Extension of Surrogate-Assisted Multi-Objective Evolutionary Algorithms for Expensive Robust Optimization", "year": 2026}
+{"decision": "", "doi": "10.1007/978-3-319-10762-2_30", "reason": "", "title": "On the Effectiveness of Sampling for Evolutionary Optimization in Noisy Environments", "year": 2014}
+{"decision": "", "doi": "10.1007/978-3-319-89988-6_18", "reason": "", "title": "Interactive Inverse Modeling Based Multiobjective Evolutionary Algorithm", "year": 2018}
+{"decision": "", "doi": "10.1007/978-3-540-31880-4_29", "reason": "", "title": "Multi-objective Optimization of Problems with Epistemic Uncertainty", "year": 2005}
+{"decision": "", "doi": "10.1007/978-3-540-68860-0_13", "reason": "", "title": "Handling Uncertainties in Evolutionary Multi-Objective Optimization", "year": 2008}
+{"decision": "", "doi": "10.1007/978-3-540-70928-2_36", "reason": "", "title": "Combinatorial Optimization of Stochastic Multi-objective Problems: An Application to the Flow-Shop Scheduling Problem", "year": 2007}
+{"decision": "", "doi": "10.1007/978-3-540-92828-7_10", "reason": "", "title": "On Multi-Objective Evolutionary Algorithms", "year": 2010}
+{"decision": "", "doi": "10.1007/978-3-642-15871-1_27", "reason": "", "title": "New Uncertainty Handling Strategies in Multi-objective Evolutionary Optimization", "year": 2010}
+{"decision": "", "doi": "10.1007/978-981-96-3506-1_14", "reason": "", "title": "Single and Multi-objective Optimization Benchmark Problems Focusing on Human-Powered Aircraft Design", "year": 2025}
+{"decision": "", "doi": "10.1007/s00158-022-03382-y", "reason": "", "title": "Bayesian optimization for mixed-variable, multi-objective problems", "year": 2022}
+{"decision": "", "doi": "10.1007/s00267-023-01837-6", "reason": "", "title": "Multi-objective Allocation Optimization of Soil Conservation Measures Under Data Uncertainty", "year": 2023}
+{"decision": "", "doi": "10.1007/s00366-023-01900-0", "reason": "", "title": "Cheap-expensive multi-objective Bayesian optimization for permanent magnet synchronous motor design", "year": 2023}
+{"decision": "", "doi": "10.1007/s00500-023-08227-4", "reason": "", "title": "A clustering-based surrogate-assisted evolutionary algorithm (CSMOEA) for expensive multi-objective optimization", "year": 2023}
+{"decision": "", "doi": "10.1007/s00521-022-07097-5", "reason": "", "title": "A bagging-based surrogate-assisted evolutionary algorithm for expensive multi-objective optimization", "year": 2022}
+{"decision": "", "doi": "10.1007/s10462-022-10359-2", "reason": "", "title": "A survey on multi-objective hyperparameter optimization algorithms for machine learning", "year": 2022}
+{"decision": "", "doi": "10.1007/s10589-014-9717-1", "reason": "", "title": "Interval-based ranking in noisy evolutionary multi-objective optimization", "year": 2014}
+{"decision": "", "doi": "10.1007/s10710-006-9013-7", "reason": "", "title": "Inverse multi-objective robust evolutionary design", "year": 2006}
+{"decision": "", "doi": "10.1007/s10710-012-9164-7", "reason": "", "title": "Quantum control experiments as a testbed for evolutionary multi-objective algorithms", "year": 2012}
+{"decision": "", "doi": "10.1007/s10898-015-0270-y", "reason": "", "title": "Multi objective optimization of computationally expensive multi-modal functions with RBF surrogates and multi-rule selection", "year": 2015}
+{"decision": "", "doi": "10.1007/s10898-016-0427-3", "reason": "", "title": "A Bayesian approach to constrained single- and multi-objective optimization", "year": 2016}
+{"decision": "", "doi": "10.1007/s10994-021-05961-4", "reason": "", "title": "Challenges of real-world reinforcement learning: definitions, benchmarks and analysis", "year": 2021}
+{"decision": "", "doi": "10.1007/s11633-020-1253-0", "reason": "", "title": "Evolutionary Computation for Large-scale Multi-objective Optimization: A Decade of Progresses", "year": 2021}
+{"decision": "", "doi": "10.1007/s11704-026-60308-3", "reason": "", "title": "A Survey of Large Language Models", "year": 2026}
+{"decision": "", "doi": "10.1007/s12065-024-00956-1", "reason": "", "title": "A clustering-based coevolutionary multi-objective evolutionary algorithm for handling robust and noisy optimization", "year": 2024}
+{"decision": "", "doi": "10.1007/s40747-017-0057-5", "reason": "", "title": "Effectiveness and efficiency of non-dominated sorting for evolutionary multi- and many-objective optimization", "year": 2017}
+{"decision": "", "doi": "10.1007/s40747-018-0080-1", "reason": "", "title": "Model-based evolutionary algorithms: a short survey", "year": 2018}
+{"decision": "", "doi": "10.1007/s40747-020-00249-x", "reason": "", "title": "Surrogate-assisted evolutionary algorithm for expensive constrained multi-objective discrete optimization problems", "year": 2021}
+{"decision": "", "doi": "10.1007/s40747-022-00717-6", "reason": "", "title": "An adaptive model switch-based surrogate-assisted evolutionary algorithm for noisy expensive multi-objective optimization", "year": 2022}
+{"decision": "", "doi": "10.1007/s40747-022-00747-0", "reason": "", "title": "A decomposition-based many-objective evolutionary algorithm with optional performance indicators", "year": 2022}
+{"decision": "", "doi": "10.1007/s40747-023-01020-8", "reason": "", "title": "Personalized Bayesian optimization for noisy problems", "year": 2023}
+{"decision": "", "doi": "10.1007/s40747-024-01465-5", "reason": "", "title": "Surrogate-assisted evolutionary algorithms for expensive combinatorial optimization: a survey", "year": 2024}
+{"decision": "", "doi": "10.1007/s40747-025-01905-w", "reason": "", "title": "Preference-based expensive multi-objective optimization without using an ideal point", "year": 2025}
+{"decision": "", "doi": "10.1007/s40747-025-02160-9", "reason": "", "title": "Grouping via sensitivity analysis evolutionary algorithm for high-dimensional expensive multi-objective optimization", "year": 2025}
+{"decision": "", "doi": "10.1007/s41965-024-00165-w", "reason": "", "title": "A survey of surrogate-assisted evolutionary algorithms for expensive optimization", "year": 2024}
+{"decision": "", "doi": "10.1007/s42235-026-00982-y", "reason": "", "title": "A Review of Surrogate-assisted Evolutionary Algorithms for Expensive Multi-objective Optimization Problems", "year": 2026}
+{"decision": "", "doi": "10.1016/j.asoc.2020.106078", "reason": "", "title": "An easy-to-use real-world multi-objective optimization problem suite", "year": 2020}
+{"decision": "", "doi": "10.1016/j.asoc.2021.107268", "reason": "", "title": "Neighborhood samples and surrogate assisted multi-objective evolutionary algorithm for expensive many-objective optimization problems", "year": 2021}
+{"decision": "", "doi": "10.1016/j.asoc.2021.107807", "reason": "", "title": "Local Latin hypercube refinement for multi-objective design uncertainty optimization", "year": 2021}
+{"decision": "", "doi": "10.1016/j.asoc.2023.110785", "reason": "", "title": "Surrogate-assisted operator-repeated evolutionary algorithm for computationally expensive multi-objective problems", "year": 2023}
+{"decision": "", "doi": "10.1016/j.asoc.2023.110879", "reason": "", "title": "A dual surrogate assisted evolutionary algorithm based on parallel search for expensive multi/many-objective optimization", "year": 2023}
+{"decision": "", "doi": "10.1016/j.asoc.2024.112226", "reason": "", "title": "A surrogate-assisted expensive constrained multi-objective global optimization algorithm and application", "year": 2024}
+{"decision": "", "doi": "10.1016/j.asoc.2025.113670", "reason": "", "title": "A surrogate-assisted evolutionary algorithm based on the two-round selection strategy incorporating local search for expensive high-dimensional multi/many-objective optimization", "year": 2025}
+{"decision": "", "doi": "10.1016/j.asoc.2026.115673", "reason": "", "title": "A surrogate-assisted evolutionary algorithm based on problem reconstruction and feature extraction for high-dimensional expensive multi-objective optimization problems", "year": 2026}
+{"decision": "", "doi": "10.1016/j.ast.2023.108673", "reason": "", "title": "Towards a multi-fidelity & multi-objective Bayesian optimization efficient algorithm", "year": 2023}
+{"decision": "", "doi": "10.1016/j.compchemeng.2022.107770", "reason": "", "title": "Performance-oriented model learning for control via multi-objective Bayesian optimization", "year": 2022}
+{"decision": "", "doi": "10.1016/j.engappai.2025.113460", "reason": "", "title": "Reinforcement learning enhanced evolutionary algorithms for inverse design of electric cargo truck frames", "year": 2025}
+{"decision": "", "doi": "10.1016/j.engappai.2026.116950", "reason": "", "title": "Latent diffusion models: A unified framework, design trade-offs, and emerging foundations", "year": 2026}
+{"decision": "", "doi": "10.1016/j.eswa.2012.10.058", "reason": "", "title": "Hybridizing a multi-objective simulated annealing algorithm with a multi-objective evolutionary algorithm to solve a multi-objective project scheduling problem", "year": 2012}
+{"decision": "", "doi": "10.1016/j.eswa.2022.119328", "reason": "", "title": "Parallel predictive entropy search for multi-objective Bayesian optimization with constraints applied to the tuning of machine learning algorithms", "year": 2022}
+{"decision": "", "doi": "10.1016/j.eswa.2024.126050", "reason": "", "title": "SEAMS: A surrogate-assisted evolutionary algorithm with metric-based dynamic strategy for expensive multi-objective optimization", "year": 2024}
+{"decision": "", "doi": "10.1016/j.eswa.2024.126103", "reason": "", "title": "Multiple surrogates-assisted evolutionary algorithm for high-dimensional expensive multi-objective optimization with adaptive diffusion map", "year": 2024}
+{"decision": "", "doi": "10.1016/j.eswa.2026.131379", "reason": "", "title": "An efficient dominance decomposition-based deep graph evolutionary algorithm for the expensive multi-objective optimization", "year": 2026}
+{"decision": "", "doi": "10.1016/j.firesaf.2017.03.082", "reason": "", "title": "Pyrolysis kinetics and multi-objective inverse modelling of cellulose at the microscale", "year": 2017}
+{"decision": "", "doi": "10.1016/j.ijepes.2012.06.034", "reason": "", "title": "Chaotic multi-objective optimization based design of fractional order PIλDμ controller in AVR system", "year": 2012}
+{"decision": "", "doi": "10.1016/j.ins.2020.01.048", "reason": "", "title": "An adaptive Bayesian approach to surrogate-assisted evolutionary multi-objective optimization", "year": 2020}
+{"decision": "", "doi": "10.1016/j.ins.2023.01.018", "reason": "", "title": "A performance approximation assisted expensive many-objective evolutionary algorithm", "year": 2023}
+{"decision": "", "doi": "10.1016/j.ins.2023.03.094", "reason": "", "title": "Dynamic multi-objective evolutionary algorithms in noisy environments", "year": 2023}
+{"decision": "", "doi": "10.1016/j.ins.2026.124537", "reason": "", "title": "Surrogate-assisted multi-objective optimization via preference-embedding clustered low-rank learning for high-dimensional expensive problems", "year": 2026}
+{"decision": "", "doi": "10.1016/j.jbi.2023.104580", "reason": "", "title": "Retrieval augmentation of large language models for lay language generation", "year": 2023}
+{"decision": "", "doi": "10.1016/j.jbi.2024.104769", "reason": "", "title": "BiomedRAG: A retrieval augmented large language model for biomedicine", "year": 2025}
+{"decision": "", "doi": "10.1016/j.jpdc.2018.04.012", "reason": "", "title": "A unified view of parallel multi-objective evolutionary algorithms", "year": 2018}
+{"decision": "", "doi": "10.1016/j.knosys.2017.07.018", "reason": "", "title": "Optimization of problems with multiple objectives using the multi-verse optimization algorithm", "year": 2017}
+{"decision": "", "doi": "10.1016/j.knosys.2019.06.026", "reason": "", "title": "Batch Bayesian optimization using multi-scale search", "year": 2019}
+{"decision": "", "doi": "10.1016/j.knosys.2020.106520", "reason": "", "title": "A surrogate-ensemble assisted expensive many-objective optimization", "year": 2020}
+{"decision": "", "doi": "10.1016/j.knosys.2020.106612", "reason": "", "title": "A dynamic multi-objective optimization evolutionary algorithm for complex environmental changes", "year": 2021}
+{"decision": "", "doi": "10.1016/j.knosys.2021.107049", "reason": "", "title": "A surrogate-assisted multi-objective particle swarm optimization of expensive constrained combinatorial optimization problems", "year": 2021}
+{"decision": "", "doi": "10.1016/j.knosys.2022.108416", "reason": "", "title": "A classification surrogate-assisted multi-objective evolutionary algorithm for expensive optimization", "year": 2022}
+{"decision": "", "doi": "10.1016/j.knosys.2024.112758", "reason": "", "title": "Soft prompt tuning for augmenting dense retrieval with large language models", "year": 2024}
+{"decision": "", "doi": "10.1016/j.knosys.2026.117112", "reason": "", "title": "A surrogate-assisted multi-objective evolutionary algorithm for expensive constrained multi-objective optimization problems involving mixed-integer variables", "year": 2026}
+{"decision": "", "doi": "10.1016/j.neucom.2019.06.025", "reason": "", "title": "Predictive Entropy Search for Multi-objective Bayesian Optimization with Constraints", "year": 2019}
+{"decision": "", "doi": "10.1016/j.neucom.2023.126290", "reason": "", "title": "Improved max-value entropy search for multi-objective bayesian optimization with constraints", "year": 2023}
+{"decision": "", "doi": "10.1016/j.neucom.2025.131674", "reason": "", "title": "Joint entropy search for multi-objective Bayesian optimization with constraints and multiple fidelities", "year": 2025}
+{"decision": "", "doi": "10.1016/j.neunet.2026.109951", "reason": "", "title": "TrojanRAG: Retrieval-augmented generation can be a backdoor driver in large language models", "year": 2026}
+{"decision": "", "doi": "10.1016/j.patter.2025.101260", "reason": "", "title": "Unleashing the potential of prompt engineering for large language models", "year": 2025}
+{"decision": "", "doi": "10.1016/j.petrol.2020.107192", "reason": "", "title": "A surrogate-assisted multi-objective evolutionary algorithm with dimension-reduction for production optimization", "year": 2020}
+{"decision": "", "doi": "10.1016/j.physa.2018.08.077", "reason": "", "title": "Inverse modelling-based multi-objective evolutionary algorithm with decomposition for community detection in complex networks", "year": 2018}
+{"decision": "", "doi": "10.1016/j.swevo.2018.02.005", "reason": "", "title": "Multi-objective Gene-pool Optimal Mixing Evolutionary Algorithm with the Interleaved Multi-start Scheme", "year": 2018}
+{"decision": "", "doi": "10.1016/j.swevo.2022.101107", "reason": "", "title": "A Two-stage Surrogate-Assisted Evolutionary Algorithm (TS-SAEA) for Expensive Multi/Many-objective Optimization", "year": 2022}
+{"decision": "", "doi": "10.1016/j.swevo.2022.101146", "reason": "", "title": "An approach for computationally expensive multi-objective optimization problems with independently evaluable objectives", "year": 2022}
+{"decision": "", "doi": "10.1016/j.swevo.2023.101293", "reason": "", "title": "Batch Bayesian optimization with adaptive batch acquisition functions via multi-objective optimization", "year": 2023}
+{"decision": "", "doi": "10.1016/j.swevo.2023.101323", "reason": "", "title": "A pairwise comparison based surrogate-assisted evolutionary algorithm for expensive multi-objective optimization", "year": 2023}
+{"decision": "", "doi": "10.1016/j.swevo.2023.101429", "reason": "", "title": "A benchmark test suite for evolutionary multi-objective multi-concept optimization", "year": 2023}
+{"decision": "", "doi": "10.1016/j.swevo.2023.101466", "reason": "", "title": "Large-scale evolutionary optimization: A review and comparative study", "year": 2024}
+{"decision": "", "doi": "10.1016/j.swevo.2024.101492", "reason": "", "title": "A noise-resistant infill sampling criterion in surrogate-assisted multi-objective evolutionary algorithms", "year": 2024}
+{"decision": "", "doi": "10.1016/j.swevo.2024.101506", "reason": "", "title": "Regularity model based offspring generation in surrogate-assisted evolutionary algorithms for expensive multi-objective optimization", "year": 2024}
+{"decision": "", "doi": "10.1016/j.swevo.2024.101508", "reason": "", "title": "Parallel multi-objective optimization for expensive and inexpensive objectives and constraints", "year": 2024}
+{"decision": "", "doi": "10.1016/j.swevo.2024.101610", "reason": "", "title": "Accelerating surrogate assisted evolutionary algorithms for expensive multi-objective optimization via explainable machine learning", "year": 2024}
+{"decision": "", "doi": "10.1016/j.swevo.2024.101663", "reason": "", "title": "When large language model meets optimization", "year": 2024}
+{"decision": "", "doi": "10.1016/j.swevo.2025.101978", "reason": "", "title": "Regression and relation-assisted evolutionary algorithm for high-dimensional expensive multi-objective optimization", "year": 2025}
+{"decision": "", "doi": "10.1016/j.swevo.2025.102020", "reason": "", "title": "Surrogate-assisted neural learning and evolutionary optimization for expensive constrained multi-objective problems", "year": 2025}
+{"decision": "", "doi": "10.1016/j.swevo.2025.102033", "reason": "", "title": "Expensive constrained multi-objective optimization via adaptive surrogate-assisted dense weight multi-objective evolutionary algorithm", "year": 2025}
+{"decision": "", "doi": "10.1016/j.swevo.2025.102068", "reason": "", "title": "Surrogate-assisted evolutionary algorithm with stage-adaptive infill sampling criterion for expensive multimodal multi-objective optimization", "year": 2025}
+{"decision": "", "doi": "10.1016/j.swevo.2025.102161", "reason": "", "title": "A population-oriented hybrid search surrogate-assisted evolutionary algorithm for expensive constrained optimization multi-objective problems with small feasible regions", "year": 2025}
+{"decision": "", "doi": "10.1016/j.swevo.2025.102232", "reason": "", "title": "Surrogate-assisted evolutionary algorithm with adaptive local region search for high-dimensional expensive multi-objective optimization problems", "year": 2025}
+{"decision": "", "doi": "10.1016/j.swevo.2025.102275", "reason": "", "title": "A surrogate-assisted evolutionary algorithm with multi-perspective infill sampling for expensive super-many-objective optimization problems", "year": 2026}
+{"decision": "", "doi": "10.1016/j.swevo.2026.102312", "reason": "", "title": "Composite indicator-guided infilling sampling for expensive multi-objective optimization", "year": 2026}
+{"decision": "", "doi": "10.1016/j.swevo.2026.102361", "reason": "", "title": "Benchmarking continuous dynamic multi-objective optimization: Survey and generalized test suite", "year": 2026}
+{"decision": "", "doi": "10.1016/j.swevo.2026.102490", "reason": "", "title": "K-DPSA: A hierarchical surrogate-assisted evolutionary algorithm for expensive constrained multi-objective optimization with application to UAV path planning", "year": 2026}
+{"decision": "", "doi": "10.1038/srep33870", "reason": "", "title": "Complex Network Clustering by a Multi-objective Evolutionary Algorithm Based on Decomposition and Membrane Structure", "year": 2016}
+{"decision": "", "doi": "10.1080/03052150500035591", "reason": "", "title": "Inverse modelling of multi-objective thermodynamically optimized turbojet engines using GMDH-type neural networks and evolutionary algorithms", "year": 2005}
+{"decision": "", "doi": "10.1080/08839514.2026.2766681", "reason": "", "title": "Prompt Composition and Length Trade-offs in Structured Information Extraction with Large Language Models", "year": 2026}
+{"decision": "", "doi": "10.1093/bioinformatics/btae238", "reason": "", "title": "Improving medical reasoning through retrieval and self-reflection with retrieval-augmented large language models", "year": 2024}
+{"decision": "", "doi": "10.1093/bioinformatics/btae560", "reason": "", "title": "Biomedical knowledge graph-optimized prompt generation for large language models", "year": 2024}
+{"decision": "", "doi": "10.1109/4235.873238", "reason": "", "title": "Stochastic ranking for constrained evolutionary optimization", "year": 2000}
+{"decision": "", "doi": "10.1109/access.2016.2605759", "reason": "", "title": "Interactive Reference Region Based Multi-Objective Evolutionary Algorithm Through Decomposition", "year": 2016}
+{"decision": "", "doi": "10.1109/access.2017.2751071", "reason": "", "title": "Benchmarking Multi- and Many-Objective Evolutionary Algorithms Under Two Optimization Scenarios", "year": 2017}
+{"decision": "", "doi": "10.1109/access.2018.2875176", "reason": "", "title": "An Efficient Meta-Heuristic for Multi-Objective Flexible Job Shop Inverse Scheduling Problem", "year": 2018}
+{"decision": "", "doi": "10.1109/access.2019.2939217", "reason": "", "title": "Evolutionary Multi-Objective Membrane Algorithm", "year": 2019}
+{"decision": "", "doi": "10.1109/access.2020.2990193", "reason": "", "title": "Decomposition Multi-Objective Evolutionary Algorithm Based on Adaptive Neighborhood Adjustment Strategy", "year": 2020}
+{"decision": "", "doi": "10.1109/access.2021.3131587", "reason": "", "title": "A Surrogate-Assisted Many-Objective Evolutionary Algorithm Using Multi- Classification and Coevolution for Expensive Optimization Problems", "year": 2021}
+{"decision": "", "doi": "10.1109/access.2022.3188762", "reason": "", "title": "A Survey of Decomposition Based Evolutionary Algorithms for Many-Objective Optimization Problems", "year": 2022}
+{"decision": "", "doi": "10.1109/access.2023.3234226", "reason": "", "title": "A Multi-Objective Evolutionary Algorithm With Hierarchical Clustering-Based Selection", "year": 2023}
+{"decision": "", "doi": "10.1109/access.2024.3383916", "reason": "", "title": "Benchmarking Real-World Many-Objective Problems: A Problem Suite With Baseline Results", "year": 2024}
+{"decision": "", "doi": "10.1109/access.2025.3590300", "reason": "", "title": "An Inverse Modeling Multi-Objective Optimization Technique Based on Incremental Learning and Fuzzy Clustering", "year": 2025}
+{"decision": "", "doi": "10.1109/asew67777.2025.00064", "reason": "", "title": "Traceability and Accountability in Role-Specialized Multi-Agent LLM Pipelines", "year": 2025}
+{"decision": "", "doi": "10.1109/bigdata59044.2023.10386113", "reason": "", "title": "Prompting Large Language Models for Topic Modeling", "year": 2023}
+{"decision": "", "doi": "10.1109/bigdata62323.2024.10825103", "reason": "", "title": "SoK: Prompt Hacking of Large Language Models", "year": 2024}
+{"decision": "", "doi": "10.1109/ccci58712.2023.10290829", "reason": "", "title": "Predicted Improvement Aggregation Adjustment Search for Parallel Multi-Objective Bayesian Optimization", "year": 2023}
+{"decision": "", "doi": "10.1109/cec.2005.1554691", "reason": "", "title": "Multi-objective optimisation in the presence of uncertainty", "year": 2005}
+{"decision": "", "doi": "10.1109/cec.2006.1688466", "reason": "", "title": "Noise Handling in Evolutionary Multi-Objective Optimization", "year": 2006}
+{"decision": "", "doi": "10.1109/cec.2008.4631228", "reason": "", "title": "A parallel surrogate-assisted multi-objective evolutionary algorithm for computationally expensive optimization problems", "year": 2008}
+{"decision": "", "doi": "10.1109/cec.2019.8789913", "reason": "", "title": "A Hybrid Surrogate-Assisted Evolutionary Algorithm for Computationally Expensive Many-Objective Optimization", "year": 2019}
+{"decision": "", "doi": "10.1109/cec53210.2023.10254148", "reason": "", "title": "A Generalized Surrogate-Assisted Evolutionary Algorithm for Expensive Multi-Objective Optimization", "year": 2023}
+{"decision": "", "doi": "10.1109/cec60901.2024.10611854", "reason": "", "title": "A Meta-Learning - Based Surrogate-Assisted Evolutionary Algorithm for Expensive Multi-Objective Optimization Problems", "year": 2024}
+{"decision": "", "doi": "10.1109/cis54983.2021.00012", "reason": "", "title": "A Multi-Objective Decomposition Based Evolutionary Algorithm Using Adaptive Searching Method", "year": 2021}
+{"decision": "", "doi": "10.1109/cvpr52734.2025.00302", "reason": "", "title": "The Devil is in the Prompts: Retrieval-Augmented Prompt Optimization for Text-To-Video Generation", "year": 2025}
+{"decision": "", "doi": "10.1109/cvpr52734.2025.00866", "reason": "", "title": "Bridging Modalities: Improving Universal Multimodal Retrieval by Multimodal Large Language Models", "year": 2025}
+{"decision": "", "doi": "10.1109/docs60977.2023.10294795", "reason": "", "title": "A New Expected Improvement Acquisition Function for Expensive Multi-Objective Optimization", "year": 2023}
+{"decision": "", "doi": "10.1109/docs63458.2024.10704384", "reason": "", "title": "Model Management Agent for Expensive Constrained Multi-Objective Optimization", "year": 2024}
+{"decision": "", "doi": "10.1109/docs70981.2026.11698630", "reason": "", "title": "A Diffusion Model-Based Strategy for Noisy Multi-Objective Optimization", "year": 2026}
+{"decision": "", "doi": "10.1109/icassp48485.2024.10447605", "reason": "", "title": "Prompting Large Language Models with Speech Recognition Abilities", "year": 2024}
+{"decision": "", "doi": "10.1109/icbdse70225.2026.11635511", "reason": "", "title": "High-dimensional Multi-objective Bayesian Optimization with Learned Variable Interactions", "year": 2026}
+{"decision": "", "doi": "10.1109/iciea.2014.6931307", "reason": "", "title": "Uncertainty and evolutionary optimization: A novel approach", "year": 2014}
+{"decision": "", "doi": "10.1109/mci.2017.2742868", "reason": "", "title": "PlatEMO: A MATLAB Platform for Evolutionary Multi-Objective Optimization [Educational Forum]", "year": 2017}
+{"decision": "", "doi": "10.1109/ntci67886.2025.11308712", "reason": "", "title": "A Variable Grouping-based Surrogate-Assisted Evolutionary Algorithm for Large-Scale Expensive Multi-Objective Optimization Problems", "year": 2025}
+{"decision": "", "doi": "10.1109/smc52423.2021.9658650", "reason": "", "title": "IM-MOEA/D: An Inverse Modeling Multi-Objective Evolutionary Algorithm Based on Decomposition", "year": 2021}
+{"decision": "", "doi": "10.1109/smc54092.2024.10831275", "reason": "", "title": "An Inverse Modeling Constrained Multi-Objective Evolutionary Algorithm Based on Decomposition", "year": 2024}
+{"decision": "", "doi": "10.1109/southeastcon63549.2026.11475987", "reason": "", "title": "When Do Tools and Planning Help Large Language Models Think? A Cost- and Latency-Aware Benchmark", "year": 2026}
+{"decision": "", "doi": "10.1109/tcyb.2020.3008697", "reason": "", "title": "A Fuzzy Decomposition-Based Multi/Many-Objective Evolutionary Algorithm", "year": 2020}
+{"decision": "", "doi": "10.1109/tetci.2024.3359517", "reason": "", "title": "A Surrogate-Assisted Expensive Constrained Multi-Objective Optimization Algorithm Based on Adaptive Switching of Acquisition Functions", "year": 2024}
+{"decision": "", "doi": "10.1109/tetci.2024.3372378", "reason": "", "title": "Surrogate-Assisted Evolutionary Multi-Objective Optimization of Medium-Scale Problems by Random Grouping and Sparse Gaussian Modeling", "year": 2024}
+{"decision": "", "doi": "10.1109/tetci.2026.3670690", "reason": "", "title": "A Review of Surrogate-Assisted Evolutionary Multi-Objective Optimization", "year": 2026}
+{"decision": "", "doi": "10.1109/tetci.2026.3738680", "reason": "", "title": "An Expensive Multi-/Many-Objective Evolutionary Algorithm With Evaluation on a Subset of Objective Functions", "year": 2026}
+{"decision": "", "doi": "10.1109/tevc.2008.924423", "reason": "", "title": "A Method for Handling Uncertainty in Evolutionary Optimization With an Application to Feedback Control of Combustion", "year": 2008}
+{"decision": "", "doi": "10.1109/tevc.2009.2014361", "reason": "", "title": "Reliability-Based Optimization Using Evolutionary Algorithms", "year": 2009}
+{"decision": "", "doi": "10.1109/tevc.2016.2519378", "reason": "", "title": "A Reference Vector Guided Evolutionary Algorithm for Many-Objective Optimization", "year": 2016}
+{"decision": "", "doi": "10.1109/tevc.2016.2622301", "reason": "", "title": "A Surrogate-Assisted Reference Vector Guided Evolutionary Algorithm for Computationally Expensive Many-Objective Optimization", "year": 2016}
+{"decision": "", "doi": "10.1109/tevc.2018.2791283", "reason": "", "title": "IGD Indicator-Based Evolutionary Algorithm for Many-Objective Optimization Problems", "year": 2018}
+{"decision": "", "doi": "10.1109/tevc.2018.2802784", "reason": "", "title": "A Classification-Based Surrogate-Assisted Evolutionary Algorithm for Expensive Many-Objective Optimization", "year": 2018}
+{"decision": "", "doi": "10.1109/tevc.2019.2899030", "reason": "", "title": "A Multiple Surrogate Assisted Decomposition-Based Evolutionary Algorithm for Expensive Multi/Many-Objective Optimization", "year": 2019}
+{"decision": "", "doi": "10.1109/tevc.2021.3073648", "reason": "", "title": "A Kriging-Assisted Two-Archive Evolutionary Algorithm for Expensive Many-Objective Optimization", "year": 2021}
+{"decision": "", "doi": "10.1109/tevc.2023.3250350", "reason": "", "title": "A Survey on Learnable Evolutionary Algorithms for Scalable Multiobjective Optimization", "year": 2023}
+{"decision": "", "doi": "10.1109/tevc.2024.3409431", "reason": "", "title": "Hyperbolic Neural Network-Based Preselection for Expensive Multiobjective Optimization", "year": 2024}
+{"decision": "", "doi": "10.1109/tevc.2026.3716135", "reason": "", "title": "Reinforcement Learning and Reference Vector-Driven Expensive Multi-objective Optimization", "year": 2026}
+{"decision": "", "doi": "10.1109/tkde.2025.3554028", "reason": "", "title": "A Survey on Mixture of Experts in Large Language Models", "year": 2025}
+{"decision": "", "doi": "10.1109/tmc.2025.3649881", "reason": "", "title": "Automated Federated Pipeline for Parameter-Efficient Fine-Tuning of Large Language Models", "year": 2025}
+{"decision": "", "doi": "10.1109/tsusc.2023.3244081", "reason": "", "title": "ENF-S: An Evolutionary-Neuro-Fuzzy Multi-Objective Task Scheduler for Heterogeneous Multi-Core Processors", "year": 2023}
+{"decision": "", "doi": "10.1109/wsc52266.2021.9715343", "reason": "", "title": "Thinking Inside the Box: A Tutorial on Grey-Box Bayesian Optimization", "year": 2021}
+{"decision": "", "doi": "10.1115/1.0003872v", "reason": "", "title": "An Approach to Bayesian Optimization in Optimizing Weighted Tchebycheff Multi-Objective Black-Box Functions", "year": 2021}
+{"decision": "", "doi": "10.1115/1.4051787", "reason": "", "title": "A Multi‐Objective Bayesian Optimization Approach Using the Weighted Tchebycheff Method", "year": 2021}
+{"decision": "", "doi": "10.1115/1.4054480", "reason": "", "title": "A Nested Weighted Tchebycheff Multi-Objective Bayesian Optimization Approach for Flexibility of Unknown Utopia Estimation in Expensive Black-Box Design Problems", "year": 2022}
+{"decision": "", "doi": "10.1115/1.4062789", "reason": "", "title": "Multi‐Objective Bayesian Optimization Supported by an Expected Pareto Distance Change", "year": 2023}
+{"decision": "", "doi": "10.1115/imece2020-23414", "reason": "", "title": "An Approach to Bayesian Optimization in Optimizing Weighted Tchebycheff Multi-Objective Black-Box Functions", "year": 2020}
+{"decision": "", "doi": "10.1145/2576768.2598261", "reason": "", "title": "Multi-objective gene-pool optimal mixing evolutionary algorithms", "year": 2014}
+{"decision": "", "doi": "10.1145/3205651.3208243", "reason": "", "title": "A framework for high-dimensional robust evolutionary multi-objective optimization", "year": 2018}
+{"decision": "", "doi": "10.1145/3419111.3421285", "reason": "", "title": "InferLine: latency-aware provisioning and scaling for prediction serving pipelines", "year": 2020}
+{"decision": "", "doi": "10.1145/3470971", "reason": "", "title": "Evolutionary Large-Scale Multi-Objective Optimization: A Survey", "year": 2021}
+{"decision": "", "doi": "10.1145/3524495", "reason": "", "title": "Evolutionary Dynamic Multi-objective Optimisation: A Survey", "year": 2022}
+{"decision": "", "doi": "10.1145/3583131.3590435", "reason": "", "title": "RM-SAEA: Regularity Model Based Surrogate-Assisted Evolutionary Algorithms for Expensive Multi-Objective Optimization", "year": 2023}
+{"decision": "", "doi": "10.1145/3583133.3590601", "reason": "", "title": "Comparison of Single- and Multi- Objective Optimization Quality for Evolutionary Equation Discovery", "year": 2023}
+{"decision": "", "doi": "10.1145/3589334.3645481", "reason": "", "title": "Metacognitive Retrieval-Augmented Large Language Models", "year": 2024}
+{"decision": "", "doi": "10.1145/3610536", "reason": "", "title": "Multi-Objective Hyperparameter Optimization in Machine Learning—An Overview", "year": 2023}
+{"decision": "", "doi": "10.1145/3620665.3640411", "reason": "", "title": "SpotServe: Serving Generative Large Language Models on Preemptible Instances", "year": 2024}
+{"decision": "", "doi": "10.1145/3632410.3632427", "reason": "", "title": "Preference-Aware Constrained Multi-Objective Bayesian Optimization", "year": 2024}
+{"decision": "", "doi": "10.1145/3639475.3640097", "reason": "", "title": "Greening Large Language Models of Code", "year": 2024}
+{"decision": "", "doi": "10.1145/3658644.3690298", "reason": "", "title": "PromSec: Prompt Optimization for Secure Generation of Functional Source Code with Large Language Models (LLMs)", "year": 2024}
+{"decision": "", "doi": "10.1145/3669940.3707224", "reason": "", "title": "PipeLLM: Fast and Confidential Large Language Model Services with Speculative Pipelined Encryption", "year": 2025}
+{"decision": "", "doi": "10.1145/3712255.3734349", "reason": "", "title": "Benchmarking Seven Multi-objective Optimization Methods from the PlatEMO Platform on the bbob-biobj Test Suite", "year": 2025}
+{"decision": "", "doi": "10.1145/3726302.3730058", "reason": "", "title": "PR-Attack: Coordinated Prompt-RAG Attacks on Retrieval-Augmented Generation in Large Language Models via Bilevel Optimization", "year": 2025}
+{"decision": "", "doi": "10.1145/3734865", "reason": "", "title": "Evolutionary Computation for Sparse Multi-Objective Optimization: A Survey", "year": 2025}
+{"decision": "", "doi": "10.1145/3748304", "reason": "", "title": "Large Language Models for Information Retrieval: A Survey", "year": 2025}
+{"decision": "", "doi": "10.1145/3773084", "reason": "", "title": "Large Language Models for Constructing and Optimizing Machine Learning Workflows: A Survey", "year": 2026}
+{"decision": "", "doi": "10.1145/3786679", "reason": "", "title": "PRISM: Navigating Cost–Accuracy Trade-offs for NL2SQL", "year": 2026}
+{"decision": "", "doi": "10.1145/3788089", "reason": "", "title": "Characterizing Performance–Energy Trade-offs of Large Language Models in Multi-Request Workflows", "year": 2026}
+{"decision": "", "doi": "10.1145/3795101.3805410", "reason": "", "title": "A Unified Multi-Objective Particle Swarm Optimization Framework for Prompt and Hyperparameters Optimization in Large Language Models", "year": 2026}
+{"decision": "", "doi": "10.1145/3795101.3805423", "reason": "", "title": "Evolutionary Multi-Objective Calibration of MC-Dropout Predictive Uncertainty Quantification for Diabetic Retinopathy", "year": 2026}
+{"decision": "", "doi": "10.1145/3872265", "reason": "", "title": "A Survey on Personalized Large Language Models", "year": 2026}
+{"decision": "", "doi": "10.1162/coli_a_00524", "reason": "", "title": "Bias and Fairness in Large Language Models: A Survey", "year": 2024}
+{"decision": "", "doi": "10.1162/evco_a_00066", "reason": "", "title": "Multi-Objective Optimization with Estimation of Distribution Algorithm in a Noisy Environment", "year": 2012}
+{"decision": "", "doi": "10.1162/evco_a_00201", "reason": "", "title": "On the Effectiveness of Sampling for Evolutionary Optimization in Noisy Environments", "year": 2016}
+{"decision": "", "doi": "10.1162/evco_a_00217", "reason": "", "title": "A Large-Scale Experimental Evaluation of High-Performing Multi- and Many-Objective Evolutionary Algorithms", "year": 2017}
+{"decision": "", "doi": "10.14293/pr2199.003569.v2", "reason": "", "title": "On-Device Large Language Models for Mobile Applications: A Systematic Survey of Compression, Runtime Efficiency, and Accuracy Latency Privacy Energy Trade-offs", "year": 2026}
+{"decision": "", "doi": "10.14428/esann/2024.es2024-24", "reason": "", "title": "Joint Entropy Search for Multi-objective Bayesian Optimization with Constraints and Multiple Fidelities", "year": 2024}
+{"decision": "", "doi": "10.1609/aaai.v38i10.28951", "reason": "", "title": "Pareto Front-Diverse Batch Multi-Objective Bayesian Optimization", "year": 2024}
+{"decision": "", "doi": "10.1609/aaai.v38i13.29364", "reason": "", "title": "Multi-Objective Bayesian Optimization with Active Preference Learning", "year": 2024}
+{"decision": "", "doi": "10.1609/aaai.v38i21.30418", "reason": "", "title": "Preference-Aware Constrained Multi-Objective Bayesian Optimization (Student Abstract)", "year": 2024}
+{"decision": "", "doi": "10.1609/aaai.v39i18.34167", "reason": "", "title": "Improving Pareto Set Learning for Expensive Multi-objective Optimization via Stein Variational Hypernetworks", "year": 2025}
+{"decision": "", "doi": "10.1609/aaai.v39i25.34913", "reason": "", "title": "Expensive Multi-Objective Bayesian Optimization Based on Diffusion Models", "year": 2025}
+{"decision": "", "doi": "10.18653/2026.docinsights-1.2", "reason": "", "title": "The Right Information Extraction Pipeline Depends on the Document: Accuracy-Energy Trade-offs for Small, Local Models", "year": 2026}
+{"decision": "", "doi": "10.18653/2026.emnlp-industry.123", "reason": "", "title": "Beyond Accuracy: Robustness, Cost, and Governance Trade-offs for Vision-Language Models in Templated Document Extraction", "year": 2026}
+{"decision": "", "doi": "10.18653/v1/2023.acl-long.294", "reason": "", "title": "Reasoning with Language Model Prompting: A Survey", "year": 2023}
+{"decision": "", "doi": "10.18653/v1/2023.emnlp-main.488", "reason": "", "title": "Federated Learning of Large Language Models with Parameter-Efficient Prompt Tuning and Adaptive Optimization", "year": 2023}
+{"decision": "", "doi": "10.18653/v1/2023.findings-acl.528", "reason": "", "title": "Cross-Lingual Retrieval Augmented Prompt for Low-Resource Languages", "year": 2023}
+{"decision": "", "doi": "10.18653/v1/2023.findings-emnlp.215", "reason": "", "title": "MAPO: Boosting Large Language Model Performance with Model-Adaptive Prompt Optimization", "year": 2023}
+{"decision": "", "doi": "10.18653/v1/2023.findings-emnlp.968", "reason": "", "title": "Context-faithful Prompting for Large Language Models", "year": 2023}
+{"decision": "", "doi": "10.18653/v1/2024.acl-long.642", "reason": "", "title": "Improving Text Embeddings with Large Language Models", "year": 2024}
+{"decision": "", "doi": "10.18653/v1/2024.emnlp-main.250", "reason": "", "title": "PromptReps: Prompting Large Language Models to Generate Dense and Sparse Representations for Zero-Shot Document Retrieval", "year": 2024}
+{"decision": "", "doi": "10.18653/v1/2024.naacl-long.463", "reason": "", "title": "REPLUG: Retrieval-Augmented Black-Box Language Models", "year": 2024}
+{"decision": "", "doi": "10.18653/v1/2025.acl-long.826", "reason": "", "title": "Improving Contextual Faithfulness of Large Language Models via Retrieval Heads-Induced Optimization", "year": 2025}
+{"decision": "", "doi": "10.21203/rs.3.rs-10343711/v1", "reason": "", "title": "A Classification-Regression Cooperative Fuzzy Surrogate- Assisted Evolutionary Algorithm for Expensive High- Dimensional Multi-Objective Optimization", "year": 2026}
+{"decision": "", "doi": "10.21203/rs.3.rs-604125/v1", "reason": "", "title": "A Multi-Objective Cloud Workflow Scheduling Optimization Based on Evolutionary Multi-objective Algorithm with Decomposition", "year": 2021}
+{"decision": "", "doi": "10.2139/ssrn.5362197", "reason": "", "title": "Sequential Large Language Model-Based Hyper-Parameter Optimization", "year": 2025}
+{"decision": "", "doi": "10.2139/ssrn.6073587", "reason": "", "title": "Optimizing Prompts for Large Language Models: A Causal Approach", "year": 2026}
+{"decision": "", "doi": "10.2139/ssrn.7081217", "reason": "", "title": "HEARVEA: A Heterogeneous Ensemble Adaptive Surrogate-Assisted Reference Vector Guided Evolutionary Algorithm for Expensive Multi-Objective Optimization", "year": 2026}
+{"decision": "", "doi": "10.2139/ssrn.7226273", "reason": "", "title": "GA-Agent: Large Language Models as Hyperparameter Optimizers for Evolutionary Controller Synthesis", "year": 2026}
+{"decision": "", "doi": "10.2139/ssrn.7322263", "reason": "", "title": "A Preference-Driven Surrogate-Assisted Evolutionary Algorithm based on Decomposition for Expensive Multi-Objective Optimization", "year": 2026}
+{"decision": "", "doi": "10.21528/lnlm-vol21-no2-art5", "reason": "", "title": "Dynamic Multi-Objective Evolutionary Algorithms: An Overview", "year": 2023}
+{"decision": "", "doi": "10.22266/ijies2026.1031.67", "reason": "", "title": "A Modular Vision-language Pipeline for On-premise Information Extraction from HCMUE Administrative Documents: Benchmark, Integration, and Accuracy-latency Trade-off", "year": 2026}
+{"decision": "", "doi": "10.24963/ijcai.2025/902", "reason": "", "title": "Exploring the Trade-Offs: Quantization Methods, Task Difficulty, and Model Size in Large Language Models From Edge to Giant", "year": 2025}
+{"decision": "", "doi": "10.26153/tsw/63346", "reason": "", "title": "Characterizing the multi-dimensional configuration space of LLM inference : intent-aware trade-offs in carbon, energy, and latency", "year": 2025}
+{"decision": "", "doi": "10.32614/cran.package.mlrmbo", "reason": "", "title": "mlrMBO: Bayesian Optimization and Model-Based Optimization of Expensive Black-Box Functions", "year": 2017}
+{"decision": "", "doi": "10.32913/mic-ict-research.v2021.n1.948", "reason": "", "title": "A Guidance method for robustness surrogate assisted multi-objective evolutionary algorithms", "year": 2021}
+{"decision": "", "doi": "10.32913/mic-ict-research.v3.n13.347", "reason": "", "title": "A new balanced direction for multi-objective evolutionary algorithms", "year": 2016}
+{"decision": "", "doi": "10.3389/fams.2022.1076296", "reason": "", "title": "Investigating Bayesian optimization for expensive-to-evaluate black box functions: Application in fluid dynamics", "year": 2022}
+{"decision": "", "doi": "10.3390/a14030078", "reason": "", "title": "An Exploratory Landscape Analysis-Based Benchmark Suite", "year": 2021}
+{"decision": "", "doi": "10.3390/app15094847", "reason": "", "title": "A Preference Model-Based Surrogate-Assisted Constrained Multi-Objective Evolutionary Algorithm for Expensively Constrained Multi-Objective Problems", "year": 2025}
+{"decision": "", "doi": "10.3390/app8091673", "reason": "", "title": "Memory-Enhanced Dynamic Multi-Objective Evolutionary Algorithm Based on Lp Decomposition", "year": 2018}
+{"decision": "", "doi": "10.3390/app9142944", "reason": "", "title": "A Multi-Objective Evolutionary Algorithm Model for Product Form Design Based on Improved SPEA2", "year": 2019}
+{"decision": "", "doi": "10.3390/applmech3040080", "reason": "", "title": "Genotype-Phenotype Mapping for Applied Evolutionary Multi-Objective and Multi-Physics Topology Optimization", "year": 2022}
+{"decision": "", "doi": "10.3390/bdcc10050155", "reason": "", "title": "Performance Trade-Offs of Optimizing Small Language Models for E-Commerce", "year": 2026}
+{"decision": "", "doi": "10.3390/math11122702", "reason": "", "title": "A Two-Stage Multi-Objective Evolutionary Algorithm for Community Detection in Complex Networks", "year": 2023}
+{"decision": "", "doi": "10.3390/math12081178", "reason": "", "title": "A Multi-Task Decomposition-Based Evolutionary Algorithm for Tackling High-Dimensional Bi-Objective Feature Selection", "year": 2024}
+{"decision": "", "doi": "10.3390/math13030470", "reason": "", "title": "Two-Stage Archive Evolutionary Algorithm for Constrained Multi-Objective Optimization", "year": 2025}
+{"decision": "", "doi": "10.3390/math14081365", "reason": "", "title": "A Survey on Preference-Based Multi-Objective Evolutionary Algorithms", "year": 2026}
+{"decision": "", "doi": "10.3390/math8112048", "reason": "", "title": "Multi-Objective Evolutionary Algorithms to Find Community Structures in Large Networks", "year": 2020}
+{"decision": "", "doi": "10.3390/s150717572", "reason": "", "title": "Wireless Sensor Network Optimization: Multi-Objective Paradigm", "year": 2015}
+{"decision": "", "doi": "10.3390/s26020608", "reason": "", "title": "Latency-Aware Benchmarking of Large Language Models for Natural-Language Robot Navigation in ROS 2", "year": 2026}
+{"decision": "", "doi": "10.3390/s26144582", "reason": "", "title": "Lossless Compression for the Model Context Protocol: Energy Consumption, Latency, and Bandwidth Trade-Offs", "year": 2026}
+{"decision": "", "doi": "10.34010/injiiscom.v8i1.15561", "reason": "", "title": "A Modified Metaheuristic Algorithms for Multi-objective Optimization", "year": 2026}
+{"decision": "", "doi": "10.36227/techrxiv.174140719.96375390/v2", "reason": "", "title": "A Comprehensive Survey of Prompt Engineering Techniques in Large Language Models", "year": 2025}
+{"decision": "", "doi": "10.36227/techrxiv.176105870.07117173/v1", "reason": "", "title": "Decomposition-based evolutionary sampling for expensive large-scale multi-objective optimization", "year": 2025}
+{"decision": "", "doi": "10.4271/2022-01-0703", "reason": "", "title": "Multi-Objective Bayesian Optimization of Lithium-Ion Battery Cells", "year": 2022}
+{"decision": "", "doi": "10.48009/2_iis_2026_144", "reason": "", "title": "PERFORMANCE AND EFFICIENCY TRADE-OFFS IN FINE-TUNED AND PRUNED LARGE LANGUAGE MODELS", "year": 2026}
+{"decision": "", "doi": "10.48550/arxiv.1511.05467", "reason": "", "title": "Predictive Entropy Search for Multi-objective Bayesian Optimization", "year": 2015}
+{"decision": "", "doi": "10.48550/arxiv.1703.03373", "reason": "", "title": "mlrMBO: A Modular Framework for Model-Based Optimization of Expensive Black-Box Functions", "year": 2017}
+{"decision": "", "doi": "10.48550/arxiv.1805.12168", "reason": "", "title": "A Flexible Framework for Multi-Objective Bayesian Optimization using Random Scalarizations", "year": 2020}
+{"decision": "", "doi": "10.48550/arxiv.2002.08645", "reason": "", "title": "Uncovering Coresets for Classification With Multi-Objective Evolutionary Algorithms", "year": 2020}
+{"decision": "", "doi": "10.48550/arxiv.2005.07513", "reason": "", "title": "A Distributional View on Multi-Objective Policy Optimization", "year": 2020}
+{"decision": "", "doi": "10.48550/arxiv.2006.05078", "reason": "", "title": "Differentiable Expected Hypervolume Improvement for Parallel Multi-Objective Bayesian Optimization", "year": 2020}
+{"decision": "", "doi": "10.48550/arxiv.2006.13888", "reason": "", "title": "RL Unplugged: A Suite of Benchmarks for Offline Reinforcement Learning", "year": 2020}
+{"decision": "", "doi": "10.48550/arxiv.2105.08195", "reason": "", "title": "Parallel Bayesian Optimization of Multiple Noisy Objectives with Expected Hypervolume Improvement", "year": 2021}
+{"decision": "", "doi": "10.48550/arxiv.2107.04126", "reason": "", "title": "Many Objective Bayesian Optimization", "year": 2021}
+{"decision": "", "doi": "10.48550/arxiv.2108.09588", "reason": "", "title": "Decomposition Multi-Objective Evolutionary Optimization: From State-of-the-Art to Future Opportunities", "year": 2021}
+{"decision": "", "doi": "10.48550/arxiv.2109.03670", "reason": "", "title": "YAHPO Gym -- An Efficient Multi-Objective Multi-Fidelity Benchmark for Hyperparameter Optimization", "year": 2022}
+{"decision": "", "doi": "10.48550/arxiv.2109.10964", "reason": "", "title": "Multi-Objective Bayesian Optimization over High-Dimensional Search Spaces", "year": 2022}
+{"decision": "", "doi": "10.48550/arxiv.2110.05679", "reason": "", "title": "Large Language Models Can Be Strong Differentially Private Learners", "year": 2022}
+{"decision": "", "doi": "10.48550/arxiv.2111.02790", "reason": "", "title": "LassoBench: A High-Dimensional Hyperparameter Optimization Benchmark Suite for Lasso", "year": 2022}
+{"decision": "", "doi": "10.48550/arxiv.2202.07549", "reason": "", "title": "Robust Multi-Objective Bayesian Optimization Under Input Noise", "year": 2022}
+{"decision": "", "doi": "10.48550/arxiv.2208.03299", "reason": "", "title": "Atlas: Few-shot Learning with Retrieval Augmented Language Models", "year": 2022}
+{"decision": "", "doi": "10.48550/arxiv.2307.10169", "reason": "", "title": "Challenges and Applications of Large Language Models", "year": 2023}
+{"decision": "", "doi": "10.48550/arxiv.2310.16427", "reason": "", "title": "PromptAgent: Strategic Planning with Language Models Enables Expert-level Prompt Optimization", "year": 2024}
+{"decision": "", "doi": "10.48550/arxiv.2311.15297", "reason": "", "title": "Controllable Expensive Multi-objective Learning with Warm-starting Bayesian Optimization", "year": 2023}
+{"decision": "", "doi": "10.48550/arxiv.2312.03863", "reason": "", "title": "Efficient Large Language Models: A Survey", "year": 2024}
+{"decision": "", "doi": "10.48550/arxiv.2401.09670", "reason": "", "title": "DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving", "year": 2024}
+{"decision": "", "doi": "10.48550/arxiv.2402.01881", "reason": "", "title": "Large Language Model Agent for Hyper-Parameter Optimization", "year": 2024}
+{"decision": "", "doi": "10.48550/arxiv.2402.07867", "reason": "", "title": "PoisonedRAG: Knowledge Corruption Attacks to Retrieval-Augmented Generation of Large Language Models", "year": 2025}
+{"decision": "", "doi": "10.48550/arxiv.2402.09486", "reason": "", "title": "UMOEA/D: A Multiobjective Evolutionary Algorithm for Uniform Pareto Objectives based on Decomposition", "year": 2024}
+{"decision": "", "doi": "10.48550/arxiv.2402.19078", "reason": "", "title": "Smooth Tchebycheff Scalarization for Multi-Objective Optimization", "year": 2024}
+{"decision": "", "doi": "10.48550/arxiv.2405.20139", "reason": "", "title": "GNN-RAG: Graph Neural Retrieval for Large Language Model Reasoning", "year": 2024}
+{"decision": "", "doi": "10.48550/arxiv.2406.03722", "reason": "", "title": "Offline Multi-Objective Optimization", "year": 2024}
+{"decision": "", "doi": "10.48550/arxiv.2406.17811", "reason": "", "title": "CATBench: A Compiler Autotuning Benchmarking Suite for Black-box Optimization", "year": 2025}
+{"decision": "", "doi": "10.48550/arxiv.2407.01449", "reason": "", "title": "ColPali: Efficient Document Retrieval with Vision Language Models", "year": 2025}
+{"decision": "", "doi": "10.48550/arxiv.2411.19443", "reason": "", "title": "Auto-RAG: Autonomous Retrieval-Augmented Generation for Large Language Models", "year": 2024}
+{"decision": "", "doi": "10.48550/arxiv.2412.08085", "reason": "", "title": "Non-Myopic Multi-Objective Bayesian Optimization", "year": 2025}
+{"decision": "", "doi": "10.48550/arxiv.2503.21495", "reason": "", "title": "Adaptive Resampling with Bootstrap for Noisy Multi-Objective Optimization Problems", "year": 2025}
+{"decision": "", "doi": "10.48550/arxiv.2505.24478", "reason": "", "title": "Optimizing the Interface Between Knowledge Graphs and LLMs for Complex Reasoning", "year": 2025}
+{"decision": "", "doi": "10.48550/arxiv.2507.00257", "reason": "", "title": "Gym4ReaL: A Suite for Benchmarking Real-World Reinforcement Learning", "year": 2025}
+{"decision": "", "doi": "10.48550/arxiv.2507.13334", "reason": "", "title": "A Survey of Context Engineering for Large Language Models", "year": 2025}
+{"decision": "", "doi": "10.48550/arxiv.2509.03244", "reason": "", "title": "FoMEMO: Towards Foundation Models for Expensive Multi-objective Optimization", "year": 2025}
+{"decision": "", "doi": "10.48550/arxiv.2510.16727", "reason": "", "title": "Beacon: Single-Turn Diagnosis and Mitigation of Latent Sycophancy in Large Language Models", "year": 2025}
+{"decision": "", "doi": "10.48550/arxiv.2511.09545", "reason": "", "title": "Practical RAG Evaluation: A Rarity-Aware Set-Based Metric and Cost-Latency-Quality Trade-offs", "year": 2025}
+{"decision": "", "doi": "10.48550/arxiv.2511.11788", "reason": "", "title": "MALBO: Optimizing LLM-Based Multi-Agent Teams via Multi-Objective Bayesian Optimization", "year": 2025}
+{"decision": "", "doi": "10.48550/arxiv.2511.20333", "reason": "", "title": "NNGPT: Rethinking AutoML with Large Language Models", "year": 2025}
+{"decision": "", "doi": "10.48550/arxiv.2512.02556", "reason": "", "title": "DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models", "year": 2025}
+{"decision": "", "doi": "10.48550/arxiv.2601.22131", "reason": "", "title": "SMOG: Scalable Meta-Learning for Multi-Objective Bayesian Optimization", "year": 2026}
+{"decision": "", "doi": "10.48550/arxiv.2602.00540", "reason": "", "title": "Surrogate Ensemble in Expensive Multi-Objective Optimization via Deep Q-Learning", "year": 2026}
+{"decision": "", "doi": "10.48550/arxiv.2603.22281", "reason": "", "title": "ThinkJEPA: Empowering Latent World Models with Large Vision-Language Reasoning Model", "year": 2026}
+{"decision": "", "doi": "10.48550/arxiv.2603.22301", "reason": "", "title": "Latent Semantic Manifolds in Large Language Models", "year": 2026}
+{"decision": "", "doi": "10.48550/arxiv.2603.27195", "reason": "", "title": "AutoMS: Multi-Agent Evolutionary Search for Cross-Physics Inverse Microstructure Design", "year": 2026}
+{"decision": "", "doi": "10.48550/arxiv.2604.00323", "reason": "", "title": "Large Language Models in the Abuse Detection Pipeline", "year": 2026}
+{"decision": "", "doi": "10.48550/arxiv.2604.03888", "reason": "", "title": "PolySwarm: A Multi-Agent Large Language Model Framework for Prediction Market Trading and Latency Arbitrage", "year": 2026}
+{"decision": "", "doi": "10.48550/arxiv.2605.08305", "reason": "", "title": "LLMSYS-HPOBench: Hyperparameter Optimization Benchmark Suite for Real-World LLM Systems", "year": 2026}
+{"decision": "", "doi": "10.48550/arxiv.2606.09421", "reason": "", "title": "What Should a Skill Remember? Quality--Cost Trade-offs in Cost-Aware Skill Rewriting for Language Model Agents", "year": 2026}
+{"decision": "", "doi": "10.48550/arxiv.2608.00474", "reason": "", "title": "SDDMO-Bench: A Benchmark Suite for Streaming Data-Driven Dynamic Multi-Objective Optimization", "year": 2026}
+{"decision": "", "doi": "10.48550/arxiv.2608.14264", "reason": "", "title": "Multi-Objective Bayesian Optimization for Model Merging", "year": 2026}
+{"decision": "", "doi": "10.48550/arxiv.2609.39661", "reason": "", "title": "The Evolution of Attention in Large Language Models: Mechanisms, Trade-offs, and Emerging Trends", "year": 2026}
+{"decision": "", "doi": "10.48550/arxiv.2610.19405", "reason": "", "title": "Scaling LLM Inference via Parallelism: Throughput-Latency Trade-off", "year": 2026}
+{"decision": "", "doi": "10.48550/arxiv.2610.36327", "reason": "", "title": "Training-Free Inference Acceleration for Video Large Language Models: Methods, Trade-offs, and Evaluation", "year": 2026}
+{"decision": "", "doi": "10.48550/arxiv.2611.00312", "reason": "", "title": "RaMMOBO: Random Max-Margin Multi-Objective Bayesian Optimization", "year": 2026}
+{"decision": "", "doi": "10.48550/arxiv.2611.13565", "reason": "", "title": "Investigating Composite Modeling in Multi-Objective Bayesian Optimization for Scientific Design", "year": 2026}
+{"decision": "", "doi": "10.51519/journalisi.v7i3.1170", "reason": "", "title": "Hybrid Cloud Architecture for Efficient and Cost-Effective Large Language Model Deployment", "year": 2025}
+{"decision": "", "doi": "10.52202/068431-0721", "reason": "", "title": "Joint Entropy Search for Multi-Objective Bayesian Optimization", "year": 2022}
+{"decision": "", "doi": "10.52202/068431-1398", "reason": "", "title": "Pareto Set Learning for Expensive Multi-Objective Optimization", "year": 2022}
+{"decision": "", "doi": "10.52202/075280-0944", "reason": "", "title": "LeanDojo: Theorem Proving with Retrieval-Augmented Language Models", "year": 2023}
+{"decision": "", "doi": "10.52202/075280-2338", "reason": "", "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model", "year": 2023}
+{"decision": "", "doi": "10.52202/075280-2735", "reason": "", "title": "Guiding Large Language Models via Directional Stimulus Prompting", "year": 2023}
+{"decision": "", "doi": "10.52202/075280-2837", "reason": "", "title": "Grammar Prompting for Domain-Specific Language Generation with Large Language Models", "year": 2023}
+{"decision": "", "doi": "10.52202/079017-0196", "reason": "", "title": "KnowGPT: Knowledge Graph based Prompting for Large Language Models", "year": 2024}
+{"decision": "", "doi": "10.52202/079017-3754", "reason": "", "title": "Large Language Model Unlearning via Embedding-Corrupted Prompts", "year": 2024}
+{"decision": "", "doi": "10.52202/079017-4025", "reason": "", "title": "IPO: Interpretable Prompt Optimization for Vision-Language Models", "year": 2024}
+{"decision": "", "doi": "10.52202/085713-1689", "reason": "", "title": "Large Language Diffusion Models", "year": 2025}
+{"decision": "", "doi": "10.52783/jisem.v10i13s.2002", "reason": "", "title": "A Hybrid Multi-Objective Evolutionary Optimization Algorithm for Next-Release Problem", "year": 2025}
+{"decision": "", "doi": "10.5281/zenodo.20623236", "reason": "", "title": "Supplementary Materials for ''An Easy-to-Use Extension of Surrogate-Assisted Multi-Objective Evolutionary Algorithms for Expensive Robust Optimization''", "year": 2026}
+{"decision": "", "doi": "10.5281/zenodo.23001418", "reason": "", "title": "Performance Efficiency Trade-offs in LoRA and QLoRA-Based Fine-Tuning of Large Language Models", "year": 2026}
+{"decision": "", "doi": "10.5281/zenodo.23504005", "reason": "", "title": "Fine-tuning large language models in resource-constrained environments: Methods and trade-offs", "year": 2026}
+{"decision": "", "doi": "10.53846/goediss-4482", "reason": "", "title": "Concepts of Robustness for Uncertain Multi-Objective Optimization", "year": 2014}
+{"decision": "", "doi": "10.54660/.ijmrge.2020.1.3.163-170", "reason": "", "title": "Portfolio Optimization with Multi-Objective Evolutionary Algorithms- Balancing Risk, Return, and Sustainability Metrics", "year": 2020}
+{"decision": "", "doi": "10.56726/irjmets80949", "reason": "", "title": "OPTIMIZING LATENCY AND ACCURACY TRADE-OFFS IN LARGE-SCALE RETRIEVAL-AUGMENTED GENERATION PIPELINES", "year": 2025}
+{"decision": "", "doi": "10.67228/30713315/ijaidt-2019pii5c9r", "reason": "", "title": "Continuous Integration Pipelines for Lifecycle Management of Large Language Models", "year": 2019}
+{"decision": "", "doi": "10.82444/warw.33624544", "reason": "", "title": "Multi-objective worst case optimization by means of evolutionary algorithms", "year": 2013}

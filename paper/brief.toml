@@ -1,0 +1,45 @@
+# Briefing do artigo. Preencha tudo; o contrato está em
+# docs/formato-brief-toml.md. Enquanto houver campo em branco, o estágio 0
+# reprova, e é essa a intenção.
+
+titulo = "MOLLM-Bench: configuração de pipelines de LLM como otimização multiobjetivo cara, restrita e ruidosa"
+
+# Quem assina. Vai para o \author do paper.tex, e é quem responde pelo que
+# o artigo afirma: o estágio 6 não gera a folha de rosto sem este campo.
+autor = "Lucas Farias"
+
+# A pergunta de pesquisa, em uma frase. Esta parte não se automatiza.
+pergunta = "Algoritmos evolucionários multiobjetivo assistidos por modelo substituto encontram frentes melhores que busca aleatória e que otimização bayesiana multiobjetivo, sob orçamento fixo de avaliações, num problema real de configuração de pipeline de LLM?"
+
+# O MVP entrega pacote para o arXiv. Ver D-13 em docs/workplan-mvp.md.
+veiculo = "arxiv"
+
+# O que o artigo cobre.
+escopo = [
+  "suíte de benchmark tabular construída a partir de medição real, com as repetições guardadas",
+  "quatro objetivos em conflito: erro, custo por mil, latência p95 e instabilidade",
+  "três cenários de restrição publicados e versionados",
+  "comparação de algoritmos sob orçamento fixo de avaliações, com números aleatórios comuns",
+  "erro de crença como medida do efeito do ruído sobre a frente que o algoritmo reporta",
+  "modelagem inversa com preservação topológica como método proposto",
+]
+
+# O que fica de fora de propósito, para ninguém ler silêncio como esquecimento.
+fora_de_escopo = [
+  "qualidade percebida por avaliação humana",
+  "treino, ajuste fino ou alteração do próprio modelo de linguagem",
+  "configurações fora do conjunto medido: a suíte não interpola",
+  "ajuste dos hiperparâmetros dos baselines a favor do método proposto",
+  "garantia de que os preços e modelos medidos continuem válidos depois do release",
+]
+
+# As buscas que o estágio 1 vai mandar para o OpenAlex.
+queries = [
+  "surrogate assisted evolutionary algorithm expensive multi-objective optimization",
+  "noisy multi-objective optimization uncertainty handling evolutionary",
+  "benchmark suite real world expensive multi-objective optimization",
+  "inverse modeling multi-objective evolutionary algorithm decomposition",
+  "multi-objective bayesian optimization expensive black box",
+  "large language model pipeline configuration cost latency trade-off",
+  "hyperparameter optimization large language model prompt retrieval",
+]
