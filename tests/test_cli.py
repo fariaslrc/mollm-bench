@@ -4,6 +4,7 @@ import json
 
 import pytest
 
+import mollm_bench
 from mollm_bench.cli import Plan, main, pilot_configurations, run_collection
 from mollm_bench.providers import BudgetExhausted
 from mollm_bench.space import SEARCH_SPACE_V1
@@ -195,6 +196,16 @@ def test_the_price_basis_of_the_plan_reaches_the_manifest(tmp_path):
 
     manifest = json.loads((plan.release / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["price_basis"] == "list"
+
+
+def test_the_manifest_names_the_version_of_the_suite_that_measured_it(tmp_path):
+    """The prompt belongs to the version, so a stale number here misattributes a release."""
+    plan = build_plan(tmp_path, models=("model-a-small",))
+
+    run_collection(plan, generator_for=lambda model: AlwaysAnswers(), confirmed=True)
+
+    manifest = json.loads((plan.release / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["suite_version"] == mollm_bench.__version__
 
 
 def test_a_free_tier_daily_quota_is_compared_against_the_plan(tmp_path, capsys):

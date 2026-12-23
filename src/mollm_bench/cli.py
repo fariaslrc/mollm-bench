@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from mollm_bench import __version__
 from mollm_bench.collect import estimate_cost, measure
 from mollm_bench.hotpotqa import HotpotQA, load_hotpot
 from mollm_bench.pipeline import PipelineRunner
@@ -69,7 +70,7 @@ class Plan:
     api_key_env: str = "MOLLM_API_KEY"
     metric: str = "em"
     item_seed: int = 1
-    suite_version: str = "0.1.0"
+    suite_version: str = __version__
     notes: str = ""
     per_minute: float | None = None
     send_seed: bool = True
