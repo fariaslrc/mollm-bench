@@ -1,0 +1,19 @@
+.......................F......                                           [100%]
+================================== FAILURES ===================================
+____ test_a_search_written_after_the_answer_marker_is_followed_not_scored _____
+
+    def test_a_search_written_after_the_answer_marker_is_followed_not_scored():
+        """A real model wrote this, and the request itself earned partial credit as an answer."""
+        generator = ScriptedGenerator(["Answer: SEARCH: First for Women", "Answer: Arthur's Magazine"])
+    
+        attempt = PipelineRunner(generator).run(config(max_steps=2), ITEM, seed=1)
+    
+>       assert attempt.output == "Arthur's Magazine"
+E       assert 'SEARCH: First for Women' == "Arthur's Magazine"
+E         
+E         - Arthur's Magazine
+E         + SEARCH: First for Women
+
+tests\test_pipeline.py:238: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_pipeline.py::test_a_search_written_after_the_answer_marker_is_followed_not_scored

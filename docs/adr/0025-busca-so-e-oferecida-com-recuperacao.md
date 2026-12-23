@@ -33,8 +33,8 @@ faria qualquer recuperador parecer excelente.
 - Conferido com o modelo real, nas mesmas 5 perguntas e nas duas variantes: 0 falhas em 10. O acerto
   exato continuou zero, com F1 médio perto de 0,3. A correção tira a falha artificial, e não promete
   acerto.
-- Fica de fora um defeito vizinho: com `bm25`, a busca ainda é oferecida no último passo, quando já
-  não pode ser atendida.
+- Ficou de fora um defeito vizinho: com `bm25`, a busca ainda era oferecida no último passo, quando
+  já não podia ser atendida. A [ADR 0026](0026-sem-busca-no-ultimo-passo.md) o resolve.
 
 ## Alternativas consideradas
 

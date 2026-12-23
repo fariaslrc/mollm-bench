@@ -21,7 +21,8 @@ incomparáveis.
    `SEARCH: <consulta>`. Sem marcador, a extração cai na última linha não vazia, em vez de
    descartar a tentativa; uma resposta certa sem o formato pedido continua sendo uma resposta
    certa. Desde a versão 0.2.0, `SEARCH:` só é oferecido quando há recuperação
-   ([ADR 0025](0025-busca-so-e-oferecida-com-recuperacao.md)).
+   ([ADR 0025](0025-busca-so-e-oferecida-com-recuperacao.md)) e, desde a 0.3.0, quando resta um
+   passo para usá-la ([ADR 0026](0026-sem-busca-no-ultimo-passo.md)).
 4. **O laço de agente acumula passagens.** Cada `SEARCH` recupera de novo e soma ao contexto, até
    `max_steps` gerações. Esgotar os passos é falha, e a tentativa continua pagando o que gastou.
 5. **O voto compara respostas normalizadas.** Votar em texto cru separaria `The Arthur's Magazine`

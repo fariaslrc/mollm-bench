@@ -1,0 +1,16 @@
+gemini-3.5-flash-lite, retriever "bm25", max_steps 2, temperature 0, 23/12/2026.
+As mesmas 5 perguntas da calibracao (item_seed 1), camada gratuita, custo a preco de tabela.
+
+Antes (releases/calibracao, prompt 0.1.0):
+  zero_shot  3 falhas em 5, em 1/5, USD 0,479 por mil
+  cot        1 falha em 5,  em 1/5, USD 0,668 por mil
+
+1a conferencia, so com a correcao do ultimo passo:
+  zero_shot  9 chamadas, 0 falhas em 5, em 0/5, f1 medio 0,38, USD 0,636 por mil
+  cot        8 chamadas, 0 falhas em 5, em 1/5; uma resposta foi 'SEARCH: Hammerfest county',
+             pontuada com f1 0,40: o pedido veio depois do marcador "Answer:"
+
+2a conferencia, com as duas correcoes (so cot):
+  cot        9 chamadas, 0 falhas em 5, em 1/5, f1 medio 0,41, USD 0,904 por mil
+
+O modelo pediu busca em 4 das 5 perguntas em cada execucao, sempre no 1o passo.

@@ -84,14 +84,17 @@ São 5 perguntas por linha: servem para achar defeito, não para comparar config
    recuperador desligado, e o modelo esgotava os 2 passos pedindo. Nas mesmas 5 perguntas e nas duas
    variantes, as falhas caíram de 10 em 10 para 0 em 10. O acerto exato seguiu zero, com F1 médio
    perto de 0,3.
-3. **Com `bm25`, o modelo às vezes repete a mesma busca** e falha do mesmo jeito.
+3. **Com `bm25`, a busca era oferecida até no último passo. Corrigido em 23/12/2026**, na versão
+   0.3.0 ([ADR 0026](adr/0026-sem-busca-no-ultimo-passo.md)). Nas mesmas 5 perguntas, as falhas
+   caíram de 3 para 0 em `zero_shot` e de 1 para 0 em `cot`.
 4. **O acerto exato é severo aqui.** "her gaoler's family" contra o gabarito "the Queen's gaoler"
    vale zero. A métrica `f1`, já disponível, daria crédito parcial.
 
 **Decisão: calibrar de novo antes do piloto.** Os números acima vêm do prompt antigo. Falta escolher
 a métrica e usar uma chave com cobrança. As 10 tentativas refeitas sem recuperação custaram
 USD 0,46 por mil, a preço de tabela, contra menos de 0,10 antes: responder custa mais que pedir
-busca.
+busca. Com `bm25`, foram USD 0,64 (`zero_shot`) e 0,90 (`cot`). Nesse ritmo, a parte do Flash-Lite
+no piloto ficaria perto de USD 0,67.
 
 ## A decisão
 
