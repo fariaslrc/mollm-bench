@@ -1,0 +1,5 @@
+bash scripts/gate.sh em 55b4e80, arvore limpa
+All checks passed!
+486 passed in 5.05s
+TOTAL                           1842     48    514     42  96.10%
+GATE: PASS
