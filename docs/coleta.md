@@ -98,7 +98,8 @@ attempt = runner.run(config, item, seed=1)
 O comportamento de cada parâmetro está fixado na
 [ADR 0006](adr/0006-montagem-de-prompt-e-laco-de-agente.md). Em resumo: `cot` e
 `cot_self_consistency` usam o mesmo prompt e diferem só no voto; os exemplos de few-shot são fixos
-e versionados; o modelo responde `Answer:` ou pede `SEARCH:`; o laço acumula passagens até
+e versionados; o modelo responde `Answer:` ou, quando há recuperação, pede `SEARCH:`
+([ADR 0025](adr/0025-busca-so-e-oferecida-com-recuperacao.md)); o laço acumula passagens até
 `max_steps` gerações; o voto compara respostas normalizadas; e `samples` é ignorado em temperatura
 zero, porque o espaço o desativa ali.
 

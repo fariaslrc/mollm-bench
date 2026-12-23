@@ -1,0 +1,16 @@
+gemini-3.5-flash-lite, retriever "none", max_steps 2, temperature 0, 23/12/2026.
+As mesmas 5 perguntas da calibracao (item_seed 1), camada gratuita, custo a preco de tabela.
+
+Antes (releases/calibracao, prompt 0.1.0): zero_shot 5 falhas em 5; cot 5 falhas em 5.
+
+Depois (prompt 0.2.0):
+  zero_shot  5 chamadas, 0 pedidos SEARCH, 0 falhas em 5, em 0/5, f1 medio 0,27
+  cot        5 chamadas, 0 pedidos SEARCH, 0 falhas em 5, em 0/5, f1 medio 0,34
+  custo das 10 tentativas: USD 0.00464
+
+Respostas de zero_shot, contra o gabarito:
+  'Christopher Walken (known for his distinctively unique voice and iconic supporting roles in films like *The Deer Hunter* and *Pulp Fiction*)' | 'superhero roles as the Marvel Comics' | f1 0.08
+  'August Derleth' | 'Sir Arthur Conan Doyle' | f1 0.00
+  '1940 to 1945 (and 1951 to 1955)' | '1945 to 1951' | f1 0.60
+  'George Douglas' | "the Queen's gaoler" | f1 0.00
+  'Finnmark' | 'Finnmark county,' | f1 0.67

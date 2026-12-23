@@ -1,0 +1,57 @@
+...................F...................F...........                      [100%]
+================================== FAILURES ===================================
+_________ test_a_search_is_only_offered_where_a_search_can_be_served __________
+
+    def test_a_search_is_only_offered_where_a_search_can_be_served():
+        """With the retriever off, a search request returns nothing and burns every step."""
+        generator = ScriptedGenerator(["Answer: Arthur's Magazine"])
+    
+        PipelineRunner(generator).run(config(retriever="none", max_steps=2), ITEM, seed=1)
+    
+        prompt = generator.calls[0].prompt
+>       assert "SEARCH" not in prompt
+E       AssertionError: assert 'SEARCH' not in 'Passages: n...arted first?'
+E         
+E         'SEARCH' is contained here:
+E           ead with 'SEARCH: <what to look up>'.
+E         ?           ++++++
+E           
+E           Question: Which magazine was started first?
+
+tests\test_pipeline.py:196: AssertionError
+______ test_the_manifest_names_the_version_of_the_suite_that_measured_it ______
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-360/test_the_manifest_names_the_ve0')
+
+    def test_the_manifest_names_the_version_of_the_suite_that_measured_it(tmp_path):
+        """The prompt belongs to the version, so a stale number here misattributes a release."""
+        plan = build_plan(tmp_path, models=("model-a-small",))
+    
+        run_collection(plan, generator_for=lambda model: AlwaysAnswers(), confirmed=True)
+    
+        manifest = json.loads((plan.release / "manifest.json").read_text(encoding="utf-8"))
+>       assert manifest["suite_version"] == mollm_bench.__version__
+E       AssertionError: assert '0.1.0' == '0.2.0'
+E         
+E         - 0.2.0
+E         ?   ^
+E         + 0.1.0
+E         ?   ^
+
+tests\test_cli.py:208: AssertionError
+---------------------------- Captured stdout call -----------------------------
+4 configurations, 32 attempts, about USD 0.16
+collected model-a-small / zero_shot / none
+collected model-a-small / zero_shot / bm25
+collected model-a-small / cot / none
+collected model-a-small / cot / bm25
+planned 32 attempts (about USD 0.16); collected 4, skipped 0, spent USD 0.0320
+scenario realtime: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario batch: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario low_budget: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+=========================== short test summary info ===========================
+FAILED tests/test_pipeline.py::test_a_search_is_only_offered_where_a_search_can_be_served
+FAILED tests/test_cli.py::test_the_manifest_names_the_version_of_the_suite_that_measured_it
