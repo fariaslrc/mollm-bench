@@ -208,6 +208,27 @@ def test_a_search_is_still_offered_when_the_retriever_is_on():
     assert "Answer: <your answer>" in prompt
 
 
+def test_the_last_step_does_not_offer_a_search_it_cannot_follow():
+    """A search asked for on the last step is never served: the attempt just fails."""
+    generator = ScriptedGenerator(["SEARCH: First for Women", "Answer: Arthur's Magazine"])
+
+    PipelineRunner(generator).run(config(max_steps=2), ITEM, seed=1)
+
+    first, last = (call.prompt for call in generator.calls)
+    assert "SEARCH: <what to look up>" in first
+    assert "SEARCH" not in last
+    assert "using the passages above" in last, "the passages are still there to be used"
+    assert "Answer: <your answer>" in last
+
+
+def test_a_single_step_never_offers_a_search():
+    generator = ScriptedGenerator(["Answer: Arthur's Magazine"])
+
+    PipelineRunner(generator).run(config(max_steps=1), ITEM, seed=1)
+
+    assert "SEARCH" not in generator.calls[0].prompt
+
+
 def test_a_generator_that_raises_cannot_have_its_cost_attributed():
     """An exception carries no usage, so the harness records only what it actually knows."""
     generator = ScriptedGenerator([RuntimeError("provider said no")], cost_usd=0.002, latency_s=0.5)

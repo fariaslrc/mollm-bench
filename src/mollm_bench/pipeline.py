@@ -33,12 +33,12 @@ _ANSWER_MARKER = re.compile(r"answer\s*:\s*(.+)", flags=re.IGNORECASE)
 _SEARCH_MARKER = re.compile(r"search\s*:\s*(.+)", flags=re.IGNORECASE)
 
 _FORMAT = "Reply with a line of the form 'Answer: <your answer>'."
-_WITH_RETRIEVAL = (
-    f"Answer the question using the passages above. {_FORMAT} "
+_FROM_PASSAGES = f"Answer the question using the passages above. {_FORMAT}"
+_WITH_SEARCH = (
+    f"{_FROM_PASSAGES} "
     "If a passage you still need is missing, reply instead with 'SEARCH: <what to look up>'."
 )
-#: With the retriever off a search can never be served, so none is offered.
-_WITHOUT_RETRIEVAL = f"Answer the question from what you already know. {_FORMAT}"
+_FROM_MEMORY = f"Answer the question from what you already know. {_FORMAT}"
 _THINK = "Think step by step before answering."
 
 #: Fixed, versioned examples. They are part of what a release measured, so they never vary by run.
@@ -100,8 +100,9 @@ def build_prompt(
     aggregation over samples, not the wording. Keeping them identical is what lets the study
     attribute any difference between the two to voting alone.
 
-    ``can_search`` says whether a ``SEARCH:`` request could be served. It follows the retriever,
-    not the passages: a search that found nothing may still find something with another query.
+    ``can_search`` says whether a ``SEARCH:`` request could still be served: the retriever is on
+    and a step is left to use what it finds. It does not follow the passages, because a search
+    that found nothing may still find something with another query.
     """
     if variant not in PROMPT_VARIANTS:
         raise ValueError(
@@ -119,7 +120,10 @@ def build_prompt(
     else:
         blocks.append("Passages: no passages were retrieved for this question.")
 
-    blocks.append(_WITH_RETRIEVAL if can_search else _WITHOUT_RETRIEVAL)
+    if can_search:
+        blocks.append(_WITH_SEARCH)
+    else:
+        blocks.append(_FROM_PASSAGES if passages else _FROM_MEMORY)
     if variant in ("cot", "cot_self_consistency"):
         blocks.append(_THINK)
     blocks.append(f"Question: {question}")
@@ -195,7 +199,8 @@ class PipelineRunner:
         cost = 0.0
         latency = 0.0
 
-        for _ in range(int(config["max_steps"])):
+        steps = int(config["max_steps"])
+        for step in range(steps):
             found = retrieve(
                 paragraphs,
                 query,
@@ -213,7 +218,7 @@ class PipelineRunner:
                 question,
                 tuple(passages),
                 variant=config["prompt_variant"],
-                can_search=config["retriever"] != "none",
+                can_search=config["retriever"] != "none" and step < steps - 1,
             )
             try:
                 reply = self._generator.generate(
