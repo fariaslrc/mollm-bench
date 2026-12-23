@@ -2,7 +2,7 @@
 
 O plano da primeira coleta com dados de verdade, em duas etapas: calibrar por centavos, depois
 decidir o piloto com custo medido. A calibração terminou em 23/12/2026 e projeta **USD 0,96** para o
-piloto, a preço de tabela. O piloto ainda não rodou.
+piloto, a preço de tabela. O piloto começou no mesmo dia e está em andamento.
 
 ## O que o piloto responde
 
@@ -87,6 +87,15 @@ São 5 perguntas por linha: servem para achar defeito, não para comparar config
 **Decisão: o piloto pode rodar**, pela regra abaixo, com uma chave que tenha cobrança. O motivo não é
 o preço: é que a latência é um dos quatro objetivos, e a camada gratuita a distorce.
 
+**Mudança, no mesmo dia: o piloto roda na camada gratuita.** A chave usada não tem cobrança, e a
+escolha foi seguir assim, sem custo. O que isso muda:
+
+- **Latência:** só pode ser citada com ressalva. As três primeiras repetições de uma mesma
+  configuração deram p95 de 23,4 s, 17,3 s e 5,8 s.
+- **Cota:** são 500 chamadas por dia no `3.1-flash-lite`, então a coleta leva alguns dias e as
+  repetições de uma configuração podem vir de dias diferentes.
+- **Custo:** o manifesto registra `list`, preço de tabela, porque nada é cobrado.
+
 ## A decisão
 
 | Custo projetado | O que fazer |
@@ -122,7 +131,8 @@ próprias e `--budget` 25% acima do projetado.
 
 ## Antes de começar
 
-1. Chave do Gemini em projeto com cobrança ativa, e um limite de gasto no próprio console.
+1. Chave do Gemini. Com cobrança ativa, a latência é mais confiável: defina também um limite de
+   gasto no próprio console.
 2. ~~O arquivo do HotpotQA~~: já está em `data/raw/`, que o git ignora.
 
 ### De onde veio o HotpotQA
