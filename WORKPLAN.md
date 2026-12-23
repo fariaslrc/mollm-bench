@@ -42,6 +42,7 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T04f | Suporte a camada gratuita: ritmo, semente opcional, preço de tabela | concluída |
 | T04g | Busca oferecida só quando há recuperação; versão 0.2.0 | concluída |
 | T04h | Sem oferta de busca no último passo; versão 0.3.0 | concluída |
+| T04j | Retomada recusada quando as condições da medição mudaram | concluída |
 | T04e | Execução do piloto e release 0.1 | roteiro pronto em [docs/ensaio.md](docs/ensaio.md); a execução depende da chave |
 | T05 | Cenários nomeados e verificação automática de restrições | concluída |
 | T06a | Execução reprodutível do estudo, oráculo e baselines sem dependência | concluída |

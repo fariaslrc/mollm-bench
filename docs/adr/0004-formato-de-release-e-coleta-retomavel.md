@@ -23,7 +23,8 @@ quando a coleta para no meio.
 3. **O leitor recusa o que não conhece.** Esquema desconhecido ou release medido contra outra
    versão do espaço levantam `IncompatibleRelease`, em vez de interpretar na marra.
 4. **A coleta é retomável.** `already_collected` devolve as chaves canônicas já presentes, e a
-   coleta pula o que já foi pago.
+   coleta pula o que já foi pago. Desde a [ADR 0027](0027-retomada-so-nas-mesmas-condicoes.md), só
+   nas mesmas condições.
 5. **O custo é estimado antes.** `estimate_cost` devolve número de chamadas e dólares, de forma
    deliberadamente grosseira: uma coleta é abortada por ordem de grandeza, não por arredondamento.
 

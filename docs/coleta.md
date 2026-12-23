@@ -45,7 +45,7 @@ para prever a fatura ao centavo.
 ## O release
 
 Um diretório com `manifest.json` e `records.jsonl`. O manifesto congela versão do esquema, versão
-do espaço, tarefa, sementes, modelos, **preços do dia** e data. Os registros são acrescentados ao
+do espaço, tarefa, itens medidos, sementes, modelos, **preços do dia** (entrada e saída) e data. Os registros são acrescentados ao
 fim, uma linha por configuração, o que torna a coleta retomável e o arquivo auditável.
 
 ```python
@@ -53,7 +53,10 @@ from mollm_bench.release import already_collected, append_record, load_release, 
 ```
 
 `already_collected` devolve as chaves canônicas já presentes, e é assim que uma coleta interrompida
-retoma sem pagar de novo. `load_release` recusa, com `IncompatibleRelease`, um release de esquema
+retoma sem pagar de novo. A retomada só acontece nas mesmas condições: se a versão, a métrica, os
+itens, as sementes, as repetições, os modelos ou os preços mudaram, o comando recusa antes da
+primeira chamada e diz o que mudou
+([ADR 0027](adr/0027-retomada-so-nas-mesmas-condicoes.md)). `load_release` recusa, com `IncompatibleRelease`, um release de esquema
 desconhecido ou medido contra outra versão do espaço de busca.
 
 ## A primeira tarefa

@@ -1,0 +1,621 @@
+.........................FFFFFFFFFF..FFFF                                [100%]
+================================== FAILURES ===================================
+_ test_a_release_measured_under_other_conditions_is_not_resumed[changed0-suite_version] _
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-374/test_a_release_measured_under_0')
+changed = {'suite_version': '9.9.9'}, names = 'suite_version'
+
+    @pytest.mark.parametrize(
+        ("changed", "names"),
+        [
+            ({"suite_version": "9.9.9"}, "suite_version"),
+            ({"metric": "f1"}, "task"),
+            ({"seeds": (1, 2, 3)}, "seeds"),
+            ({"repetitions": 5}, "repetitions"),
+            ({"items": 3}, "item_ids"),
+            ({"item_seed": 3}, "item_ids"),
+            ({"prices": {"model-a-small": (0.0010, 0.0015)}}, "prices_usd"),
+            ({"prices": {"model-a-small": (0.0005, 0.0030)}}, "output_prices_usd"),
+            ({"price_basis": "list"}, "price_basis"),
+            ({"models": ("model-a-small", "model-a-medium")}, "models"),
+        ],
+    )
+    def test_a_release_measured_under_other_conditions_is_not_resumed(tmp_path, changed, names):
+        """Appending would put two experiments in one file, and nothing later could tell them apart."""
+        plan = collected_release(tmp_path)
+        before = {path.name: path.read_bytes() for path in plan.release.iterdir()}
+        provider = AlwaysAnswers()
+    
+>       with pytest.raises(IncompatibleRelease, match=rf"\b{names}\b"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE IncompatibleRelease
+
+tests\test_cli.py:428: Failed
+---------------------------- Captured stdout call -----------------------------
+4 configurations, 32 attempts, about USD 0.16
+collected model-a-small / zero_shot / none
+collected model-a-small / zero_shot / bm25
+collected model-a-small / cot / none
+collected model-a-small / cot / bm25
+planned 32 attempts (about USD 0.16); collected 4, skipped 0, spent USD 0.0320
+scenario realtime: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario batch: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario low_budget: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+4 configurations, 32 attempts, about USD 0.16
+planned 32 attempts (about USD 0.16); collected 0, skipped 4, spent USD 0.0000
+_ test_a_release_measured_under_other_conditions_is_not_resumed[changed1-task] _
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-374/test_a_release_measured_under_1')
+changed = {'metric': 'f1'}, names = 'task'
+
+    @pytest.mark.parametrize(
+        ("changed", "names"),
+        [
+            ({"suite_version": "9.9.9"}, "suite_version"),
+            ({"metric": "f1"}, "task"),
+            ({"seeds": (1, 2, 3)}, "seeds"),
+            ({"repetitions": 5}, "repetitions"),
+            ({"items": 3}, "item_ids"),
+            ({"item_seed": 3}, "item_ids"),
+            ({"prices": {"model-a-small": (0.0010, 0.0015)}}, "prices_usd"),
+            ({"prices": {"model-a-small": (0.0005, 0.0030)}}, "output_prices_usd"),
+            ({"price_basis": "list"}, "price_basis"),
+            ({"models": ("model-a-small", "model-a-medium")}, "models"),
+        ],
+    )
+    def test_a_release_measured_under_other_conditions_is_not_resumed(tmp_path, changed, names):
+        """Appending would put two experiments in one file, and nothing later could tell them apart."""
+        plan = collected_release(tmp_path)
+        before = {path.name: path.read_bytes() for path in plan.release.iterdir()}
+        provider = AlwaysAnswers()
+    
+>       with pytest.raises(IncompatibleRelease, match=rf"\b{names}\b"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE IncompatibleRelease
+
+tests\test_cli.py:428: Failed
+---------------------------- Captured stdout call -----------------------------
+4 configurations, 32 attempts, about USD 0.16
+collected model-a-small / zero_shot / none
+collected model-a-small / zero_shot / bm25
+collected model-a-small / cot / none
+collected model-a-small / cot / bm25
+planned 32 attempts (about USD 0.16); collected 4, skipped 0, spent USD 0.0320
+scenario realtime: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario batch: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario low_budget: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+4 configurations, 32 attempts, about USD 0.16
+planned 32 attempts (about USD 0.16); collected 0, skipped 4, spent USD 0.0000
+_ test_a_release_measured_under_other_conditions_is_not_resumed[changed2-seeds] _
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-374/test_a_release_measured_under_2')
+changed = {'seeds': (1, 2, 3)}, names = 'seeds'
+
+    @pytest.mark.parametrize(
+        ("changed", "names"),
+        [
+            ({"suite_version": "9.9.9"}, "suite_version"),
+            ({"metric": "f1"}, "task"),
+            ({"seeds": (1, 2, 3)}, "seeds"),
+            ({"repetitions": 5}, "repetitions"),
+            ({"items": 3}, "item_ids"),
+            ({"item_seed": 3}, "item_ids"),
+            ({"prices": {"model-a-small": (0.0010, 0.0015)}}, "prices_usd"),
+            ({"prices": {"model-a-small": (0.0005, 0.0030)}}, "output_prices_usd"),
+            ({"price_basis": "list"}, "price_basis"),
+            ({"models": ("model-a-small", "model-a-medium")}, "models"),
+        ],
+    )
+    def test_a_release_measured_under_other_conditions_is_not_resumed(tmp_path, changed, names):
+        """Appending would put two experiments in one file, and nothing later could tell them apart."""
+        plan = collected_release(tmp_path)
+        before = {path.name: path.read_bytes() for path in plan.release.iterdir()}
+        provider = AlwaysAnswers()
+    
+>       with pytest.raises(IncompatibleRelease, match=rf"\b{names}\b"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE IncompatibleRelease
+
+tests\test_cli.py:428: Failed
+---------------------------- Captured stdout call -----------------------------
+4 configurations, 32 attempts, about USD 0.16
+collected model-a-small / zero_shot / none
+collected model-a-small / zero_shot / bm25
+collected model-a-small / cot / none
+collected model-a-small / cot / bm25
+planned 32 attempts (about USD 0.16); collected 4, skipped 0, spent USD 0.0320
+scenario realtime: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario batch: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario low_budget: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+4 configurations, 48 attempts, about USD 0.24
+planned 48 attempts (about USD 0.24); collected 0, skipped 4, spent USD 0.0000
+_ test_a_release_measured_under_other_conditions_is_not_resumed[changed3-repetitions] _
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-374/test_a_release_measured_under_3')
+changed = {'repetitions': 5}, names = 'repetitions'
+
+    @pytest.mark.parametrize(
+        ("changed", "names"),
+        [
+            ({"suite_version": "9.9.9"}, "suite_version"),
+            ({"metric": "f1"}, "task"),
+            ({"seeds": (1, 2, 3)}, "seeds"),
+            ({"repetitions": 5}, "repetitions"),
+            ({"items": 3}, "item_ids"),
+            ({"item_seed": 3}, "item_ids"),
+            ({"prices": {"model-a-small": (0.0010, 0.0015)}}, "prices_usd"),
+            ({"prices": {"model-a-small": (0.0005, 0.0030)}}, "output_prices_usd"),
+            ({"price_basis": "list"}, "price_basis"),
+            ({"models": ("model-a-small", "model-a-medium")}, "models"),
+        ],
+    )
+    def test_a_release_measured_under_other_conditions_is_not_resumed(tmp_path, changed, names):
+        """Appending would put two experiments in one file, and nothing later could tell them apart."""
+        plan = collected_release(tmp_path)
+        before = {path.name: path.read_bytes() for path in plan.release.iterdir()}
+        provider = AlwaysAnswers()
+    
+>       with pytest.raises(IncompatibleRelease, match=rf"\b{names}\b"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE IncompatibleRelease
+
+tests\test_cli.py:428: Failed
+---------------------------- Captured stdout call -----------------------------
+4 configurations, 32 attempts, about USD 0.16
+collected model-a-small / zero_shot / none
+collected model-a-small / zero_shot / bm25
+collected model-a-small / cot / none
+collected model-a-small / cot / bm25
+planned 32 attempts (about USD 0.16); collected 4, skipped 0, spent USD 0.0320
+scenario realtime: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario batch: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario low_budget: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+4 configurations, 80 attempts, about USD 0.40
+planned 80 attempts (about USD 0.40); collected 0, skipped 4, spent USD 0.0000
+_ test_a_release_measured_under_other_conditions_is_not_resumed[changed4-item_ids] _
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-374/test_a_release_measured_under_4')
+changed = {'items': 3}, names = 'item_ids'
+
+    @pytest.mark.parametrize(
+        ("changed", "names"),
+        [
+            ({"suite_version": "9.9.9"}, "suite_version"),
+            ({"metric": "f1"}, "task"),
+            ({"seeds": (1, 2, 3)}, "seeds"),
+            ({"repetitions": 5}, "repetitions"),
+            ({"items": 3}, "item_ids"),
+            ({"item_seed": 3}, "item_ids"),
+            ({"prices": {"model-a-small": (0.0010, 0.0015)}}, "prices_usd"),
+            ({"prices": {"model-a-small": (0.0005, 0.0030)}}, "output_prices_usd"),
+            ({"price_basis": "list"}, "price_basis"),
+            ({"models": ("model-a-small", "model-a-medium")}, "models"),
+        ],
+    )
+    def test_a_release_measured_under_other_conditions_is_not_resumed(tmp_path, changed, names):
+        """Appending would put two experiments in one file, and nothing later could tell them apart."""
+        plan = collected_release(tmp_path)
+        before = {path.name: path.read_bytes() for path in plan.release.iterdir()}
+        provider = AlwaysAnswers()
+    
+>       with pytest.raises(IncompatibleRelease, match=rf"\b{names}\b"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE IncompatibleRelease
+
+tests\test_cli.py:428: Failed
+---------------------------- Captured stdout call -----------------------------
+4 configurations, 32 attempts, about USD 0.16
+collected model-a-small / zero_shot / none
+collected model-a-small / zero_shot / bm25
+collected model-a-small / cot / none
+collected model-a-small / cot / bm25
+planned 32 attempts (about USD 0.16); collected 4, skipped 0, spent USD 0.0320
+scenario realtime: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario batch: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario low_budget: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+4 configurations, 48 attempts, about USD 0.24
+planned 48 attempts (about USD 0.24); collected 0, skipped 4, spent USD 0.0000
+_ test_a_release_measured_under_other_conditions_is_not_resumed[changed5-item_ids] _
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-374/test_a_release_measured_under_5')
+changed = {'item_seed': 3}, names = 'item_ids'
+
+    @pytest.mark.parametrize(
+        ("changed", "names"),
+        [
+            ({"suite_version": "9.9.9"}, "suite_version"),
+            ({"metric": "f1"}, "task"),
+            ({"seeds": (1, 2, 3)}, "seeds"),
+            ({"repetitions": 5}, "repetitions"),
+            ({"items": 3}, "item_ids"),
+            ({"item_seed": 3}, "item_ids"),
+            ({"prices": {"model-a-small": (0.0010, 0.0015)}}, "prices_usd"),
+            ({"prices": {"model-a-small": (0.0005, 0.0030)}}, "output_prices_usd"),
+            ({"price_basis": "list"}, "price_basis"),
+            ({"models": ("model-a-small", "model-a-medium")}, "models"),
+        ],
+    )
+    def test_a_release_measured_under_other_conditions_is_not_resumed(tmp_path, changed, names):
+        """Appending would put two experiments in one file, and nothing later could tell them apart."""
+        plan = collected_release(tmp_path)
+        before = {path.name: path.read_bytes() for path in plan.release.iterdir()}
+        provider = AlwaysAnswers()
+    
+>       with pytest.raises(IncompatibleRelease, match=rf"\b{names}\b"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE IncompatibleRelease
+
+tests\test_cli.py:428: Failed
+---------------------------- Captured stdout call -----------------------------
+4 configurations, 32 attempts, about USD 0.16
+collected model-a-small / zero_shot / none
+collected model-a-small / zero_shot / bm25
+collected model-a-small / cot / none
+collected model-a-small / cot / bm25
+planned 32 attempts (about USD 0.16); collected 4, skipped 0, spent USD 0.0320
+scenario realtime: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario batch: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario low_budget: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+4 configurations, 32 attempts, about USD 0.16
+planned 32 attempts (about USD 0.16); collected 0, skipped 4, spent USD 0.0000
+_ test_a_release_measured_under_other_conditions_is_not_resumed[changed6-prices_usd] _
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-374/test_a_release_measured_under_6')
+changed = {'prices': {'model-a-small': (0.001, 0.0015)}}, names = 'prices_usd'
+
+    @pytest.mark.parametrize(
+        ("changed", "names"),
+        [
+            ({"suite_version": "9.9.9"}, "suite_version"),
+            ({"metric": "f1"}, "task"),
+            ({"seeds": (1, 2, 3)}, "seeds"),
+            ({"repetitions": 5}, "repetitions"),
+            ({"items": 3}, "item_ids"),
+            ({"item_seed": 3}, "item_ids"),
+            ({"prices": {"model-a-small": (0.0010, 0.0015)}}, "prices_usd"),
+            ({"prices": {"model-a-small": (0.0005, 0.0030)}}, "output_prices_usd"),
+            ({"price_basis": "list"}, "price_basis"),
+            ({"models": ("model-a-small", "model-a-medium")}, "models"),
+        ],
+    )
+    def test_a_release_measured_under_other_conditions_is_not_resumed(tmp_path, changed, names):
+        """Appending would put two experiments in one file, and nothing later could tell them apart."""
+        plan = collected_release(tmp_path)
+        before = {path.name: path.read_bytes() for path in plan.release.iterdir()}
+        provider = AlwaysAnswers()
+    
+>       with pytest.raises(IncompatibleRelease, match=rf"\b{names}\b"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE IncompatibleRelease
+
+tests\test_cli.py:428: Failed
+---------------------------- Captured stdout call -----------------------------
+4 configurations, 32 attempts, about USD 0.16
+collected model-a-small / zero_shot / none
+collected model-a-small / zero_shot / bm25
+collected model-a-small / cot / none
+collected model-a-small / cot / bm25
+planned 32 attempts (about USD 0.16); collected 4, skipped 0, spent USD 0.0320
+scenario realtime: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario batch: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario low_budget: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+4 configurations, 32 attempts, about USD 0.04
+planned 32 attempts (about USD 0.04); collected 0, skipped 4, spent USD 0.0000
+_ test_a_release_measured_under_other_conditions_is_not_resumed[changed7-output_prices_usd] _
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-374/test_a_release_measured_under_7')
+changed = {'prices': {'model-a-small': (0.0005, 0.003)}}
+names = 'output_prices_usd'
+
+    @pytest.mark.parametrize(
+        ("changed", "names"),
+        [
+            ({"suite_version": "9.9.9"}, "suite_version"),
+            ({"metric": "f1"}, "task"),
+            ({"seeds": (1, 2, 3)}, "seeds"),
+            ({"repetitions": 5}, "repetitions"),
+            ({"items": 3}, "item_ids"),
+            ({"item_seed": 3}, "item_ids"),
+            ({"prices": {"model-a-small": (0.0010, 0.0015)}}, "prices_usd"),
+            ({"prices": {"model-a-small": (0.0005, 0.0030)}}, "output_prices_usd"),
+            ({"price_basis": "list"}, "price_basis"),
+            ({"models": ("model-a-small", "model-a-medium")}, "models"),
+        ],
+    )
+    def test_a_release_measured_under_other_conditions_is_not_resumed(tmp_path, changed, names):
+        """Appending would put two experiments in one file, and nothing later could tell them apart."""
+        plan = collected_release(tmp_path)
+        before = {path.name: path.read_bytes() for path in plan.release.iterdir()}
+        provider = AlwaysAnswers()
+    
+>       with pytest.raises(IncompatibleRelease, match=rf"\b{names}\b"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE IncompatibleRelease
+
+tests\test_cli.py:428: Failed
+---------------------------- Captured stdout call -----------------------------
+4 configurations, 32 attempts, about USD 0.16
+collected model-a-small / zero_shot / none
+collected model-a-small / zero_shot / bm25
+collected model-a-small / cot / none
+collected model-a-small / cot / bm25
+planned 32 attempts (about USD 0.16); collected 4, skipped 0, spent USD 0.0320
+scenario realtime: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario batch: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario low_budget: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+4 configurations, 32 attempts, about USD 0.06
+planned 32 attempts (about USD 0.06); collected 0, skipped 4, spent USD 0.0000
+_ test_a_release_measured_under_other_conditions_is_not_resumed[changed8-price_basis] _
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-374/test_a_release_measured_under_8')
+changed = {'price_basis': 'list'}, names = 'price_basis'
+
+    @pytest.mark.parametrize(
+        ("changed", "names"),
+        [
+            ({"suite_version": "9.9.9"}, "suite_version"),
+            ({"metric": "f1"}, "task"),
+            ({"seeds": (1, 2, 3)}, "seeds"),
+            ({"repetitions": 5}, "repetitions"),
+            ({"items": 3}, "item_ids"),
+            ({"item_seed": 3}, "item_ids"),
+            ({"prices": {"model-a-small": (0.0010, 0.0015)}}, "prices_usd"),
+            ({"prices": {"model-a-small": (0.0005, 0.0030)}}, "output_prices_usd"),
+            ({"price_basis": "list"}, "price_basis"),
+            ({"models": ("model-a-small", "model-a-medium")}, "models"),
+        ],
+    )
+    def test_a_release_measured_under_other_conditions_is_not_resumed(tmp_path, changed, names):
+        """Appending would put two experiments in one file, and nothing later could tell them apart."""
+        plan = collected_release(tmp_path)
+        before = {path.name: path.read_bytes() for path in plan.release.iterdir()}
+        provider = AlwaysAnswers()
+    
+>       with pytest.raises(IncompatibleRelease, match=rf"\b{names}\b"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE IncompatibleRelease
+
+tests\test_cli.py:428: Failed
+---------------------------- Captured stdout call -----------------------------
+4 configurations, 32 attempts, about USD 0.16
+collected model-a-small / zero_shot / none
+collected model-a-small / zero_shot / bm25
+collected model-a-small / cot / none
+collected model-a-small / cot / bm25
+planned 32 attempts (about USD 0.16); collected 4, skipped 0, spent USD 0.0320
+scenario realtime: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario batch: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario low_budget: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+4 configurations, 32 attempts, about USD 0.16
+planned 32 attempts (about USD 0.16); collected 0, skipped 4, spent USD 0.0000
+_ test_a_release_measured_under_other_conditions_is_not_resumed[changed9-models] _
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-374/test_a_release_measured_under_9')
+changed = {'models': ('model-a-small', 'model-a-medium')}, names = 'models'
+
+    @pytest.mark.parametrize(
+        ("changed", "names"),
+        [
+            ({"suite_version": "9.9.9"}, "suite_version"),
+            ({"metric": "f1"}, "task"),
+            ({"seeds": (1, 2, 3)}, "seeds"),
+            ({"repetitions": 5}, "repetitions"),
+            ({"items": 3}, "item_ids"),
+            ({"item_seed": 3}, "item_ids"),
+            ({"prices": {"model-a-small": (0.0010, 0.0015)}}, "prices_usd"),
+            ({"prices": {"model-a-small": (0.0005, 0.0030)}}, "output_prices_usd"),
+            ({"price_basis": "list"}, "price_basis"),
+            ({"models": ("model-a-small", "model-a-medium")}, "models"),
+        ],
+    )
+    def test_a_release_measured_under_other_conditions_is_not_resumed(tmp_path, changed, names):
+        """Appending would put two experiments in one file, and nothing later could tell them apart."""
+        plan = collected_release(tmp_path)
+        before = {path.name: path.read_bytes() for path in plan.release.iterdir()}
+        provider = AlwaysAnswers()
+    
+>       with pytest.raises(IncompatibleRelease, match=rf"\b{names}\b"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE IncompatibleRelease
+
+tests\test_cli.py:428: Failed
+---------------------------- Captured stdout call -----------------------------
+4 configurations, 32 attempts, about USD 0.16
+collected model-a-small / zero_shot / none
+collected model-a-small / zero_shot / bm25
+collected model-a-small / cot / none
+collected model-a-small / cot / bm25
+planned 32 attempts (about USD 0.16); collected 4, skipped 0, spent USD 0.0320
+scenario realtime: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario batch: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario low_budget: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+8 configurations, 64 attempts, about USD 0.32
+collected model-a-medium / zero_shot / none
+collected model-a-medium / zero_shot / bm25
+collected model-a-medium / cot / none
+collected model-a-medium / cot / bm25
+planned 64 attempts (about USD 0.32); collected 4, skipped 4, spent USD 0.0320
+scenario realtime: 8/8 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario batch: 8/8 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario low_budget: 8/8 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+_______ test_an_older_release_resumes_and_says_what_it_could_not_check ________
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-374/test_an_older_release_resumes_0')
+
+    def test_an_older_release_resumes_and_says_what_it_could_not_check(tmp_path):
+        """Schema 2 never wrote which items it measured, so a difference there is only announced."""
+        plan = collected_release(tmp_path)
+        path = plan.release / "manifest.json"
+        stored = json.loads(path.read_text(encoding="utf-8"))
+        stored["schema_version"] = 2
+>       del stored["item_ids"], stored["output_prices_usd"]
+            ^^^^^^^^^^^^^^^^^^
+E       KeyError: 'item_ids'
+
+tests\test_cli.py:468: KeyError
+---------------------------- Captured stdout call -----------------------------
+4 configurations, 32 attempts, about USD 0.16
+collected model-a-small / zero_shot / none
+collected model-a-small / zero_shot / bm25
+collected model-a-small / cot / none
+collected model-a-small / cot / bm25
+planned 32 attempts (about USD 0.16); collected 4, skipped 0, spent USD 0.0320
+scenario realtime: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario batch: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario low_budget: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+_______________ test_records_without_a_manifest_are_not_adopted _______________
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-374/test_records_without_a_manifes0')
+
+    def test_records_without_a_manifest_are_not_adopted(tmp_path):
+        """A manifest written now would claim to describe numbers nobody knows the origin of."""
+        plan = collected_release(tmp_path)
+        (plan.release / "manifest.json").unlink()
+    
+>       with pytest.raises(IncompatibleRelease, match="manifest"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE IncompatibleRelease
+
+tests\test_cli.py:486: Failed
+---------------------------- Captured stdout call -----------------------------
+4 configurations, 32 attempts, about USD 0.16
+collected model-a-small / zero_shot / none
+collected model-a-small / zero_shot / bm25
+collected model-a-small / cot / none
+collected model-a-small / cot / bm25
+planned 32 attempts (about USD 0.16); collected 4, skipped 0, spent USD 0.0320
+scenario realtime: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario batch: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario low_budget: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+4 configurations, 32 attempts, about USD 0.16
+planned 32 attempts (about USD 0.16); collected 0, skipped 4, spent USD 0.0000
+_______ test_a_release_without_a_single_record_takes_the_new_conditions _______
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-374/test_a_release_without_a_singl0')
+
+    def test_a_release_without_a_single_record_takes_the_new_conditions(tmp_path):
+        """Stopped before the first record, there is nothing to mix with."""
+    
+        class Refuses:
+            def generate(self, prompt, temperature, seed):
+                raise BudgetExhausted("nothing left")
+    
+        plan = build_plan(tmp_path, models=("model-a-small",))
+        run_collection(plan, generator_for=lambda model: Refuses(), confirmed=True)
+    
+        run_collection(
+            replace(plan, metric="f1"), generator_for=lambda model: AlwaysAnswers(), confirmed=True
+        )
+    
+        manifest = json.loads((plan.release / "manifest.json").read_text(encoding="utf-8"))
+>       assert manifest["task"] == "hotpotqa-distractor-f1"
+E       AssertionError: assert 'hotpotqa-distractor-em' == 'hotpotqa-distractor-f1'
+E         
+E         - hotpotqa-distractor-f1
+E         ?                     ^^
+E         + hotpotqa-distractor-em
+E         ?                     ^^
+
+tests\test_cli.py:507: AssertionError
+---------------------------- Captured stdout call -----------------------------
+4 configurations, 32 attempts, about USD 0.16
+stopping: nothing left
+planned 32 attempts (about USD 0.16); collected 0, skipped 0, spent USD 0.0000, stopped by the budget
+4 configurations, 32 attempts, about USD 0.16
+collected model-a-small / zero_shot / none
+collected model-a-small / zero_shot / bm25
+collected model-a-small / cot / none
+collected model-a-small / cot / bm25
+planned 32 attempts (about USD 0.16); collected 4, skipped 0, spent USD 0.0320
+scenario realtime: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario batch: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario low_budget: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+_________ test_the_command_reports_the_refusal_instead_of_a_traceback _________
+
+tmp_path = WindowsPath('C:/Users/fariaslrc/AppData/Local/Temp/pytest-of-fariaslrc/pytest-374/test_the_command_reports_the_r0')
+capsys = <_pytest.capture.CaptureFixture object at 0x000001B28F67FDF0>
+
+    def test_the_command_reports_the_refusal_instead_of_a_traceback(tmp_path, capsys):
+        plan = collected_release(tmp_path)
+        arguments = ["--dataset", str(plan.dataset), "--release", str(plan.release), "--yes"]
+        arguments += ["--models", "model-a-small", "--price", "model-a-small=0.0005,0.0015"]
+        arguments += ["--items", "2", "--seeds", "1", "2", "--repetitions", "2", "--budget", "1"]
+    
+        code = main([*arguments, "--metric", "f1"], generator_for=lambda model: AlwaysAnswers())
+    
+>       assert code == 2
+E       assert 0 == 2
+
+tests\test_cli.py:518: AssertionError
+---------------------------- Captured stdout call -----------------------------
+4 configurations, 32 attempts, about USD 0.16
+collected model-a-small / zero_shot / none
+collected model-a-small / zero_shot / bm25
+collected model-a-small / cot / none
+collected model-a-small / cot / bm25
+planned 32 attempts (about USD 0.16); collected 4, skipped 0, spent USD 0.0320
+scenario realtime: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario batch: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario low_budget: 4/4 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+4 configurations, 32 attempts, about USD 0.03
+planned 32 attempts (about USD 0.03); collected 0, skipped 4, spent USD 0.0000
+=========================== short test summary info ===========================
+FAILED tests/test_cli.py::test_a_release_measured_under_other_conditions_is_not_resumed[changed0-suite_version]
+FAILED tests/test_cli.py::test_a_release_measured_under_other_conditions_is_not_resumed[changed1-task]
+FAILED tests/test_cli.py::test_a_release_measured_under_other_conditions_is_not_resumed[changed2-seeds]
+FAILED tests/test_cli.py::test_a_release_measured_under_other_conditions_is_not_resumed[changed3-repetitions]
+FAILED tests/test_cli.py::test_a_release_measured_under_other_conditions_is_not_resumed[changed4-item_ids]
+FAILED tests/test_cli.py::test_a_release_measured_under_other_conditions_is_not_resumed[changed5-item_ids]
+FAILED tests/test_cli.py::test_a_release_measured_under_other_conditions_is_not_resumed[changed6-prices_usd]
+FAILED tests/test_cli.py::test_a_release_measured_under_other_conditions_is_not_resumed[changed7-output_prices_usd]
+FAILED tests/test_cli.py::test_a_release_measured_under_other_conditions_is_not_resumed[changed8-price_basis]
+FAILED tests/test_cli.py::test_a_release_measured_under_other_conditions_is_not_resumed[changed9-models]
+FAILED tests/test_cli.py::test_an_older_release_resumes_and_says_what_it_could_not_check
+FAILED tests/test_cli.py::test_records_without_a_manifest_are_not_adopted - F...
+FAILED tests/test_cli.py::test_a_release_without_a_single_record_takes_the_new_conditions
+FAILED tests/test_cli.py::test_the_command_reports_the_refusal_instead_of_a_traceback

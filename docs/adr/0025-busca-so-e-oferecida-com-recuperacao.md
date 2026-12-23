@@ -26,8 +26,9 @@ faria qualquer recuperador parecer excelente.
 
 ## Consequências
 
-- Releases 0.1.0 e 0.2.0 não são comparáveis nas configurações sem recuperação. O comando de coleta
-  **não recusa** retomar um release de outra versão: use um diretório novo.
+- Releases 0.1.0 e 0.2.0 não são comparáveis nas configurações sem recuperação. Desde a
+  [ADR 0027](0027-retomada-so-nas-mesmas-condicoes.md), o comando de coleta recusa retomar um
+  release de outra versão.
 - Sem recuperação, `max_steps` deixa de ter efeito prático se o modelo seguir o formato. Se ele
   pedir busca mesmo assim, o laço da ADR 0006 vale, e a tentativa falha ao esgotar os passos.
 - Conferido com o modelo real, nas mesmas 5 perguntas e nas duas variantes: 0 falhas em 10. O acerto
