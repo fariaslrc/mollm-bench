@@ -20,6 +20,11 @@ Não responde qual algoritmo de otimização é melhor. São 8 configurações, 
 | Perguntas | 30 do HotpotQA distractor, amostra fixa |
 | Sementes e repetições | 3 e 3 |
 | Tentativas | 2.160 (8 × 30 × 3 × 3) |
+| Métrica | F1 de tokens, decidida em 23/12/2026 |
+
+F1 porque o acerto exato dá zero a respostas quase iguais ao gabarito: "from 1945 to 1951" contra
+"1945 to 1951" vale 0 no acerto exato e 0,86 em F1. O erro medido passa a ser 1 menos o F1 médio, e
+não se compara com os releases em acerto exato.
 
 ## Preços
 
@@ -58,7 +63,7 @@ tokens por tentativa. Não use esse número para decidir.
 40 tentativas, teto de USD 2. Sem `--yes`, o comando só mostra o plano.
 
 ```
-python -m mollm_bench.cli --dataset data/raw/hotpot_dev_distractor_v1.json --release releases/calibracao-02 --models gemini-3.8-flash gemini-3.5-flash-lite --price gemini-3.8-flash=0.00075,0.00375 --price gemini-3.5-flash-lite=0.0003,0.0025 --items 5 --seeds 1 --repetitions 1 --budget 2 --base-url https://generativelanguage.googleapis.com/v1beta/openai --api-key-env GEMINI_API_KEY --no-seed --notes "calibracao de custo; nao e resultado"
+python -m mollm_bench.cli --dataset data/raw/hotpot_dev_distractor_v1.json --release releases/calibracao-02 --models gemini-3.8-flash gemini-3.5-flash-lite --price gemini-3.8-flash=0.00075,0.00375 --price gemini-3.5-flash-lite=0.0003,0.0025 --items 5 --seeds 1 --repetitions 1 --budget 2 --metric f1 --base-url https://generativelanguage.googleapis.com/v1beta/openai --api-key-env GEMINI_API_KEY --no-seed --notes "calibracao de custo; nao e resultado"
 ```
 
 O custo do piloto sai daí: a média de `cost_per_1k` das 8 configurações, vezes 2,16.
@@ -90,8 +95,8 @@ São 5 perguntas por linha: servem para achar defeito, não para comparar config
 4. **O acerto exato é severo aqui.** "her gaoler's family" contra o gabarito "the Queen's gaoler"
    vale zero. A métrica `f1`, já disponível, daria crédito parcial.
 
-**Decisão: calibrar de novo antes do piloto.** Os números acima vêm do prompt antigo. Falta escolher
-a métrica e usar uma chave com cobrança. As 10 tentativas refeitas sem recuperação custaram
+**Decisão: calibrar de novo antes do piloto.** Os números acima vêm do prompt antigo. A métrica
+passa a ser F1. Falta usar uma chave com cobrança. As 10 tentativas refeitas sem recuperação custaram
 USD 0,46 por mil, a preço de tabela, contra menos de 0,10 antes: responder custa mais que pedir
 busca. Com `bm25`, foram USD 0,64 (`zero_shot`) e 0,90 (`cot`). Nesse ritmo, a parte do Flash-Lite
 no piloto ficaria perto de USD 0,67.
