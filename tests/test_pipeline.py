@@ -229,6 +229,23 @@ def test_a_single_step_never_offers_a_search():
     assert "SEARCH" not in generator.calls[0].prompt
 
 
+def test_a_search_written_after_the_answer_marker_is_followed_not_scored():
+    """A real model wrote this, and the request itself earned partial credit as an answer."""
+    generator = ScriptedGenerator(["Answer: SEARCH: First for Women", "Answer: Arthur's Magazine"])
+
+    attempt = PipelineRunner(generator).run(config(max_steps=2), ITEM, seed=1)
+
+    assert attempt.output == "Arthur's Magazine"
+
+
+def test_an_answer_that_merely_mentions_a_search_is_still_an_answer():
+    generator = ScriptedGenerator(["SEARCH: not needed after all\nAnswer: Arthur's Magazine"])
+
+    attempt = PipelineRunner(generator).run(config(max_steps=2), ITEM, seed=1)
+
+    assert attempt.output == "Arthur's Magazine"
+
+
 def test_a_generator_that_raises_cannot_have_its_cost_attributed():
     """An exception carries no usage, so the harness records only what it actually knows."""
     generator = ScriptedGenerator([RuntimeError("provider said no")], cost_usd=0.002, latency_s=0.5)

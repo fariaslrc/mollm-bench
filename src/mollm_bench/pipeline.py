@@ -142,10 +142,16 @@ def extract_answer(text: str) -> str | None:
 
 
 def search_request(text: str) -> str | None:
-    """The query a reply asked for, when it asked for one instead of answering."""
-    if _ANSWER_MARKER.search(text or ""):
-        return None
-    match = _SEARCH_MARKER.search(text or "")
+    """The query a reply asked for, when it asked for one instead of answering.
+
+    A model may put the request behind the answer marker, as in ``Answer: SEARCH: ...``. That is
+    still a request: read as an answer, it would be scored.
+    """
+    answers = _ANSWER_MARKER.findall(text or "")
+    if answers:
+        match = _SEARCH_MARKER.match(answers[-1].strip())
+    else:
+        match = _SEARCH_MARKER.search(text or "")
     return match.group(1).strip() if match else None
 
 
