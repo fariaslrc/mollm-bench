@@ -46,6 +46,9 @@ _UNORDERED = ("item_ids", "seeds", "models")
 
 MANIFEST_NAME = "manifest.json"
 RECORDS_NAME = "records.jsonl"
+#: Repetitions of configurations still being measured. It is not part of a finished release: no
+#: reader of the analysis opens it, and the collection removes it once every record is whole.
+PARTIAL_NAME = "partial.jsonl"
 
 INACTIVE_TOKEN = "__inactive__"
 
@@ -112,9 +115,9 @@ def read_manifest(path: Path) -> Mapping[str, Any]:
 
 
 def has_records(path: Path) -> bool:
-    """Whether anything was measured into this release yet."""
-    records = Path(path) / RECORDS_NAME
-    return records.exists() and bool(records.read_text(encoding="utf-8").strip())
+    """Whether anything was measured into this release yet, a lone repetition included."""
+    files = (Path(path) / name for name in (RECORDS_NAME, PARTIAL_NAME))
+    return any(file.exists() and file.read_text(encoding="utf-8").strip() for file in files)
 
 
 def check_resume(path: Path, manifest: Manifest) -> tuple[str, ...]:
@@ -171,6 +174,37 @@ def append_record(
     if space is not None and space.canonical_key(config) in already_collected(path, space):
         raise ValueError("configuration already collected in this release")
 
+    _append_line(path / RECORDS_NAME, config, measurements)
+
+
+def append_repetition(path: Path, config: Mapping[str, Any], measurement: Measurement) -> None:
+    """Keep one finished repetition of a configuration that is not whole yet."""
+    _append_line(Path(path) / PARTIAL_NAME, config, [measurement])
+
+
+def kept_repetitions(
+    path: Path, config: Mapping[str, Any], space: SearchSpace
+) -> tuple[Measurement, ...]:
+    """The repetitions an interrupted collection already paid for, in the order they ran."""
+    key = space.canonical_key(config)
+    return tuple(
+        measurement
+        for stored, measurements in _iter_records(path, space, PARTIAL_NAME)
+        if space.canonical_key(stored) == key
+        for measurement in measurements
+    )
+
+
+def discard_partial(path: Path, space: SearchSpace) -> None:
+    """Remove the kept repetitions, once every one of them is inside a record."""
+    kept = {space.canonical_key(config) for config, _ in _iter_records(path, space, PARTIAL_NAME)}
+    if kept <= already_collected(path, space):
+        (Path(path) / PARTIAL_NAME).unlink(missing_ok=True)
+
+
+def _append_line(
+    file: Path, config: Mapping[str, Any], measurements: Sequence[Measurement]
+) -> None:
     line = json.dumps(
         {
             "config": {name: encode_value(value) for name, value in dict(config).items()},
@@ -178,7 +212,7 @@ def append_record(
         },
         sort_keys=True,
     )
-    with (path / RECORDS_NAME).open("a", encoding="utf-8") as handle:
+    with file.open("a", encoding="utf-8") as handle:
         handle.write(line + "\n")
 
 
@@ -230,8 +264,10 @@ def load_repetitions(path: Path, space: SearchSpace) -> tuple[tuple[Measurement,
     return tuple(tuple(measurements) for _, measurements in _iter_records(path, space))
 
 
-def _iter_records(path: Path, space: SearchSpace) -> Iterable[tuple[dict, list[Measurement]]]:
-    records_path = Path(path) / RECORDS_NAME
+def _iter_records(
+    path: Path, space: SearchSpace, name: str = RECORDS_NAME
+) -> Iterable[tuple[dict, list[Measurement]]]:
+    records_path = Path(path) / name
     if not records_path.exists():
         return
     with records_path.open(encoding="utf-8") as handle:

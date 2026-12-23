@@ -39,8 +39,11 @@ from mollm_bench.release import (
     Manifest,
     already_collected,
     append_record,
+    append_repetition,
     check_resume,
+    discard_partial,
     has_records,
+    kept_repetitions,
     load_repetitions,
     write_manifest,
 )
@@ -219,11 +222,17 @@ def run_collection(
         if space.canonical_key(config) in done:
             skipped += 1
             continue
+        measurements = list(kept_repetitions(release, config, space))
+        if measurements:
+            printer(
+                f"{config['model']} / {config['prompt_variant']} / {config['retriever']}: "
+                f"{len(measurements)} of {plan.repetitions} repetitions already measured"
+            )
         try:
-            measurements = [
-                measure(config, task, runners[config["model"]], plan.seeds)
-                for _ in range(plan.repetitions)
-            ]
+            while len(measurements) < plan.repetitions:
+                measurement = measure(config, task, runners[config["model"]], plan.seeds)
+                append_repetition(release, config, measurement)
+                measurements.append(measurement)
         except BudgetExhausted as error:
             printer(f"stopping: {error}")
             stopped = True
@@ -237,6 +246,8 @@ def run_collection(
         append_record(release, config, measurements, space=space)
         collected += 1
         printer(f"collected {config['model']} / {config['prompt_variant']} / {config['retriever']}")
+
+    discard_partial(release, space)
 
     summary = Summary(
         attempts_planned=estimate.attempts,

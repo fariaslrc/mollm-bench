@@ -8,8 +8,8 @@ import pytest
 import mollm_bench
 from mollm_bench.cli import Plan, main, pilot_configurations, run_collection
 from mollm_bench.providers import BudgetExhausted
-from mollm_bench.release import IncompatibleRelease
-from mollm_bench.space import SEARCH_SPACE_V1
+from mollm_bench.release import IncompatibleRelease, load_repetitions
+from mollm_bench.space import SEARCH_SPACE_V1, search_space
 from mollm_bench.task import Attempt
 from tests.test_hotpotqa import RECORD
 
@@ -120,12 +120,9 @@ def test_an_exhausted_budget_stops_the_collection_and_keeps_what_was_paid_for(tm
     assert (plan.release / "records.jsonl").exists()
 
 
-def test_a_configuration_cut_in_half_by_the_budget_is_discarded(tmp_path):
-    """A record must hold all of its repetitions, so a partial one is dropped.
-
-    The money spent on it is lost, which is why the ceiling should be set above the cost of one
-    configuration, never between.
-    """
+def test_a_configuration_cut_in_half_is_never_a_record(tmp_path):
+    """A record must hold all of its repetitions, or R would vary between configurations."""
+    # One repetition costs 4 attempts: 2 seeds x 2 items. The second one is cut short.
     plan = build_plan(tmp_path, models=("model-a-small",), budget_usd=0.05)
     provider = AlwaysAnswers(cost_usd=0.01)
 
@@ -134,6 +131,82 @@ def test_a_configuration_cut_in_half_by_the_budget_is_discarded(tmp_path):
     assert summary.stopped_by_budget
     assert summary.configurations_collected == 0
     assert summary.spent_usd > 0, "the attempts that ran were still paid for"
+    assert not (plan.release / "records.jsonl").exists()
+
+
+def cut_after_one_repetition(tmp_path):
+    """A plan stopped by its budget with one of two repetitions of the first point measured."""
+    plan = build_plan(tmp_path, models=("model-a-small",), budget_usd=0.05)
+    run_collection(plan, generator_for=lambda model: AlwaysAnswers(cost_usd=0.01), confirmed=True)
+    return replace(plan, budget_usd=10.0)
+
+
+def test_a_finished_repetition_survives_the_interruption(tmp_path):
+    plan = cut_after_one_repetition(tmp_path)
+    provider = AlwaysAnswers(cost_usd=0.02)
+
+    summary = run_collection(plan, generator_for=lambda model: provider, confirmed=True)
+
+    assert provider.calls == 28, "4 points x 8 attempts, minus the 4 already paid for"
+    assert summary.configurations_collected == 4
+    lines = (plan.release / "records.jsonl").read_text(encoding="utf-8").splitlines()
+    first = json.loads(lines[0])["measurements"]
+    assert [round(m["cost_per_1k"], 6) for m in first] == [10.0, 20.0], "one from each day"
+    assert {len(json.loads(line)["measurements"]) for line in lines} == {2}
+
+
+def test_an_unfinished_configuration_is_invisible_to_the_analysis(tmp_path):
+    plan = cut_after_one_repetition(tmp_path)
+
+    assert load_repetitions(plan.release, search_space(plan.models)) == ()
+
+
+def test_a_kept_repetition_is_protected_from_other_conditions(tmp_path):
+    """No record exists yet, but a paid repetition does, and it was measured with ``em``."""
+    plan = cut_after_one_repetition(tmp_path)
+
+    with pytest.raises(IncompatibleRelease, match="task"):
+        run_collection(
+            replace(plan, metric="f1"), generator_for=lambda model: AlwaysAnswers(), confirmed=True
+        )
+
+
+def test_the_command_says_what_it_is_reusing(tmp_path):
+    plan = cut_after_one_repetition(tmp_path)
+    said = []
+
+    run_collection(
+        plan, generator_for=lambda model: AlwaysAnswers(), confirmed=True, printer=said.append
+    )
+
+    assert any("1 of 2 repetitions already measured" in line for line in said)
+
+
+def test_a_crash_between_the_last_repetition_and_the_record_costs_nothing(tmp_path, monkeypatch):
+    plan = build_plan(tmp_path, models=("model-a-small",))
+
+    def crash(*args, **kwargs):
+        raise KeyboardInterrupt
+
+    with monkeypatch.context() as patch:
+        patch.setattr("mollm_bench.cli.append_record", crash)
+        with pytest.raises(KeyboardInterrupt):
+            run_collection(plan, generator_for=lambda model: AlwaysAnswers(), confirmed=True)
+    provider = AlwaysAnswers()
+
+    summary = run_collection(plan, generator_for=lambda model: provider, confirmed=True)
+
+    assert summary.configurations_collected == 4
+    assert provider.calls == 24, "the first point was already whole"
+
+
+def test_a_finished_collection_leaves_only_the_release(tmp_path):
+    plan = collected_release(tmp_path)
+
+    assert sorted(path.name for path in plan.release.iterdir()) == [
+        "manifest.json",
+        "records.jsonl",
+    ]
 
 
 def test_the_command_refuses_to_spend_without_an_explicit_yes(tmp_path, capsys):
