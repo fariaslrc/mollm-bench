@@ -1,7 +1,8 @@
 # Coleta piloto
 
 O plano da primeira coleta com dados de verdade, em duas etapas: calibrar por centavos, depois
-decidir o piloto com custo medido. A calibração parou no meio e o piloto não rodou.
+decidir o piloto com custo medido. A calibração terminou em 23/12/2026 e projeta **USD 0,96** para o
+piloto, a preço de tabela. O piloto ainda não rodou.
 
 ## O que o piloto responde
 
@@ -15,7 +16,7 @@ Não responde qual algoritmo de otimização é melhor. São 8 configurações, 
 
 | Item | Valor |
 | --- | --- |
-| Modelos | `gemini-3.8-flash` e `gemini-3.5-flash-lite` |
+| Modelos | `gemini-3.1-flash-lite` e `gemini-3.5-flash-lite` |
 | Configurações | 4 por modelo: `zero_shot` e `cot`, com e sem `bm25` |
 | Perguntas | 30 do HotpotQA distractor, amostra fixa |
 | Sementes e repetições | 3 e 3 |
@@ -26,80 +27,65 @@ F1 porque o acerto exato dá zero a respostas quase iguais ao gabarito: "from 19
 "1945 to 1951" vale 0 no acerto exato e 0,86 em F1. O erro medido passa a ser 1 menos o F1 médio, e
 não se compara com os releases em acerto exato.
 
+**Por que não o `gemini-3.8-flash`.** Ele era o segundo modelo até 23/12/2026. Com a chave gratuita,
+não atendeu nenhuma de 5 chamadas de uma palavra: 503 ou mais de 60 s de espera. Os modelos `3.7`,
+`3.6` e `3.5-flash` também não responderam, em 2 tentativas cada. Se uma chave com cobrança muda
+isso, NÃO MEDIDO. A troca tem um preço: os dois modelos são da mesma linha econômica, e o contraste
+entre qualidade e custo tende a ser menor. O estudo completo precisa de um modelo mais forte.
+
 ## Preços
 
-Tabela oficial do Gemini, camada paga, em USD por milhão de tokens, lida em 22/12/2026.
+Tabela oficial do Gemini, camada paga, em USD por milhão de tokens, lida em 23/12/2026.
 A saída inclui os tokens de raciocínio.
 
 | Modelo | Entrada | Saída |
 | --- | --- | --- |
-| `gemini-3.8-flash`, até 31/12/2026 | 0,75 | 3,75 |
-| `gemini-3.8-flash`, a partir de 01/01/2027 | 1,50 | 7,50 |
+| `gemini-3.1-flash-lite` | 0,25 | 1,50 |
 | `gemini-3.5-flash-lite` | 0,30 | 2,50 |
 
 Fonte: https://ai.google.dev/gemini-api/docs/pricing
-
-## Custo estimado
-
-O que decide a conta é quanto o modelo raciocina, e isso está **NÃO MEDIDO**: o ensaio rodou com
-preço zero e não guarda contagem de tokens. Por isso são três cenários, e não um número.
-
-| Cenário | Chamadas por tentativa | Tokens de saída por chamada | Calibração | Piloto em dezembro | Piloto em janeiro |
-| --- | --- | --- | --- | --- | --- |
-| Baixo | 1,1 | 300 | 0,05 | 2,80 | 4,55 |
-| Médio | 1,4 | 1.200 | 0,23 | 12,17 | 19,57 |
-| Alto | 2,0 | 4.000 | 1,02 | 55,34 | 88,70 |
-
-Valores em USD, sem impostos nem câmbio. A conta supõe entrada de 110 tokens sem recuperação e
-750 com `bm25`. Medido depois nas 30 perguntas do piloto, com o prompt mais longo (`cot`): 391 e
-2.327 caracteres em média, perto de 98 e 582 tokens a 4 caracteres por token. A conta está um pouco
-acima do real, e a entrada pesa pouco no total.
-
-A estimativa que o próprio comando imprime para o piloto, USD 3,94, supõe uma chamada de mil
-tokens por tentativa. Não use esse número para decidir.
 
 ## Etapa 1: calibração
 
 40 tentativas, teto de USD 2. Sem `--yes`, o comando só mostra o plano.
 
 ```
-python -m mollm_bench.cli --dataset data/raw/hotpot_dev_distractor_v1.json --release releases/calibracao-02 --models gemini-3.8-flash gemini-3.5-flash-lite --price gemini-3.8-flash=0.00075,0.00375 --price gemini-3.5-flash-lite=0.0003,0.0025 --items 5 --seeds 1 --repetitions 1 --budget 2 --metric f1 --base-url https://generativelanguage.googleapis.com/v1beta/openai --api-key-env GEMINI_API_KEY --no-seed --notes "calibracao de custo; nao e resultado"
+python -m mollm_bench.cli --dataset data/raw/hotpot_dev_distractor_v1.json --release releases/calibracao-03 --models gemini-3.1-flash-lite gemini-3.5-flash-lite --price gemini-3.1-flash-lite=0.00025,0.0015 --price gemini-3.5-flash-lite=0.0003,0.0025 --items 5 --seeds 1 --repetitions 1 --budget 2 --metric f1 --price-basis list --per-minute 12 --base-url https://generativelanguage.googleapis.com/v1beta/openai --api-key-env GEMINI_API_KEY --no-seed --notes "calibracao de custo; nao e resultado"
 ```
 
-O custo do piloto sai daí: a média de `cost_per_1k` das 8 configurações, vezes 2,16.
+Com uma chave que cobra, use `--price-basis billed`. O custo do piloto sai daí: a média de `cost_per_1k` das 8 configurações, vezes 2,16.
 
-## O que a calibração mostrou, em 22 e 23/12/2026
+## O que a calibração mostrou, em 23/12/2026
 
-Ficou pela metade: 4 das 8 configurações, todas do `gemini-3.5-flash-lite`.
+Suíte 0.3.0, métrica F1, camada gratuita, custo a preço de tabela.
 
-| Configuração | Erro (EM) | Falha | USD por mil | Latência p95 |
-| --- | --- | --- | --- | --- |
-| `zero_shot`, sem recuperação | 1,00 | 100% | 0,094 | 5,1 s |
-| `zero_shot`, `bm25` | 0,80 | 60% | 0,479 | 6,0 s |
-| `cot`, sem recuperação | 1,00 | 100% | 0,097 | 3,2 s |
-| `cot`, `bm25` | 0,80 | 20% | 0,668 | 5,6 s |
+| Modelo | Configuração | Erro | Falha | USD por mil | Latência p95 |
+| --- | --- | --- | --- | --- | --- |
+| `3.1-flash-lite` | `zero_shot`, sem recuperação | 0,87 | 0% | 0,055 | 4,7 s |
+| `3.1-flash-lite` | `zero_shot`, `bm25` | 0,77 | 0% | 0,302 | 3,7 s |
+| `3.1-flash-lite` | `cot`, sem recuperação | 0,81 | 0% | 0,221 | 82,8 s |
+| `3.1-flash-lite` | `cot`, `bm25` | 0,55 | 0% | 0,578 | 109,7 s |
+| `3.5-flash-lite` | `zero_shot`, sem recuperação | 0,47 | 0% | 0,380 | 4,8 s |
+| `3.5-flash-lite` | `zero_shot`, `bm25` | 0,59 | 0% | 0,601 | 7,0 s |
+| `3.5-flash-lite` | `cot`, sem recuperação | 0,63 | 0% | 0,594 | 4,6 s |
+| `3.5-flash-lite` | `cot`, `bm25` | 0,62 | 0% | 0,810 | 7,4 s |
 
 São 5 perguntas por linha: servem para achar defeito, não para comparar configurações.
 
-1. **A chave é da camada gratuita.** O `gemini-3.8-flash` respondeu 503 duas vezes e depois 429, com
-   a cota `GenerateRequestsPerDayPerProjectPerModel-FreeTier`, de 20 chamadas por dia. O custo dele
-   segue NÃO MEDIDO.
-2. **Sem recuperação, a busca nunca podia dar certo. Corrigido em 23/12/2026**, na versão 0.2.0
-   ([ADR 0025](adr/0025-busca-so-e-oferecida-com-recuperacao.md)). O prompt oferecia `SEARCH:` com o
-   recuperador desligado, e o modelo esgotava os 2 passos pedindo. Nas mesmas 5 perguntas e nas duas
-   variantes, as falhas caíram de 10 em 10 para 0 em 10. O acerto exato seguiu zero, com F1 médio
-   perto de 0,3.
-3. **Com `bm25`, a busca era oferecida até no último passo. Corrigido em 23/12/2026**, na versão
-   0.3.0 ([ADR 0026](adr/0026-sem-busca-no-ultimo-passo.md)). Nas mesmas 5 perguntas, as falhas
-   caíram de 3 para 0 em `zero_shot` e de 1 para 0 em `cot`.
-4. **O acerto exato é severo aqui.** "her gaoler's family" contra o gabarito "the Queen's gaoler"
-   vale zero. A métrica `f1`, já disponível, daria crédito parcial.
+1. **O custo cabe com folga.** A projeção é de USD 0,31 para o `3.1-flash-lite` e 0,64 para o
+   `3.5-flash-lite`.
+2. **A mesma configuração não se repete, nem em temperatura 0.** O `3.5-flash-lite` em `zero_shot`
+   sem recuperação errou 0,65 à noite e 0,47 pela manhã, nas mesmas 5 perguntas. É o ruído que as
+   repetições do piloto existem para medir.
+3. **A latência da camada gratuita não é confiável.** Houve respostas de mais de 80 s em um modelo
+   que costuma responder em segundos. Com 5 tentativas, o p95 é o pior caso.
+4. **As falhas causadas pelo prompt sumiram.** A primeira calibração, em 22/12/2026, falhou de 20% a
+   100% das vezes. As causas e as correções estão nas ADRs
+   [0025](adr/0025-busca-so-e-oferecida-com-recuperacao.md) e
+   [0026](adr/0026-sem-busca-no-ultimo-passo.md).
 
-**Decisão: calibrar de novo antes do piloto.** Os números acima vêm do prompt antigo. A métrica
-passa a ser F1. Falta usar uma chave com cobrança. As 10 tentativas refeitas sem recuperação custaram
-USD 0,46 por mil, a preço de tabela, contra menos de 0,10 antes: responder custa mais que pedir
-busca. Com `bm25`, foram USD 0,64 (`zero_shot`) e 0,90 (`cot`). Nesse ritmo, a parte do Flash-Lite
-no piloto ficaria perto de USD 0,67.
+**Decisão: o piloto pode rodar**, pela regra abaixo, com uma chave que tenha cobrança. O motivo não é
+o preço: é que a latência é um dos quatro objetivos, e a camada gratuita a distorce.
 
 ## A decisão
 
@@ -110,7 +96,7 @@ no piloto ficaria perto de USD 0,67.
 | acima de 60 | parar e rever: outro modelo, ou limitar o raciocínio, o que exige mudar o código |
 
 Pare também se alguma configuração falhar em mais de 1 das 5 tentativas, ou se um modelo recusar a
-chamada. O `gemini-3.5-flash-lite` está na tabela de preços e respondeu na calibração.
+chamada.
 
 ## Etapa 2: piloto
 
@@ -120,16 +106,16 @@ próprias e `--budget` 25% acima do projetado.
 - **O teto vale por execução.** Ao retomar, a contagem recomeça do zero: desconte o que já gastou.
 - **Interromper custa uma repetição.** Cada uma (90 tentativas) é guardada ao terminar, e só a que
   estava em andamento é perdida.
-- **O preço muda em 01/01/2027.** Depois disso, passe `gemini-3.8-flash=0.0015,0.0075`. Não
-  misture os dois preços no mesmo release.
-- **Tempo:** as chamadas são uma por vez. A 5 s por tentativa são 3 horas; a 15 s, 9; a 40 s, 24.
+- **Tempo:** as chamadas são uma por vez. A calibração levou 15 minutos para 40 tentativas; nesse
+  ritmo, o piloto levaria perto de 13 horas. O computador precisa ficar acordado.
 
 ## Limites conhecidos
 
-- **Cenário `realtime`:** exige 2 s. No ensaio gratuito, as medidas de latência ficaram entre 51 e
-  159 s. É provável que ele exclua todas as configurações do `gemini-3.8-flash`.
-- **Cenário `low_budget`:** exige até USD 1 por mil execuções. Só o `gemini-3.5-flash-lite` no
-  cenário baixo chega perto, com 0,98.
+- **Cenário `realtime`:** exige 2 s, e nenhuma das 8 configurações da calibração coube. Se isso se
+  repetir no piloto, o cenário não serve para comparar algoritmos neste release. O limite não muda
+  depois de ver os dados.
+- **Cenários `batch` e `low_budget`:** aceitaram as mesmas 6 configurações. As 2 recusadas saíram só
+  pela latência.
 - **Instabilidade:** as 8 configurações usam temperatura 0, então ela deve sair baixa. As
   sementes não chegam ao provedor (`--no-seed`) e funcionam como repetição.
 - **30 perguntas são poucas:** diferenças pequenas de erro entre configurações não são conclusivas.
