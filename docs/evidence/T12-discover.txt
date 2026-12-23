@@ -1,0 +1,10 @@
+corpus: 323 trabalho(s), 22 descartado(s)
+query truncada: surrogate assisted evolutionary algorithm expensive multi-objective optimization trouxe 50 de 11177
+query truncada: noisy multi-objective optimization uncertainty handling evolutionary trouxe 50 de 20314
+query truncada: benchmark suite real world expensive multi-objective optimization trouxe 50 de 33683
+query truncada: inverse modeling multi-objective evolutionary algorithm decomposition trouxe 50 de 35821
+query truncada: multi-objective bayesian optimization expensive black box trouxe 50 de 36128
+query truncada: large language model pipeline configuration cost latency trade-off trouxe 50 de 76680
+query truncada: hyperparameter optimization large language model prompt retrieval trouxe 50 de 48054
+o corpus está incompleto: o estágio traz uma página por query
+saida: 2

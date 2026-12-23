@@ -1,0 +1,7 @@
+titulo: precisa de texto, e não está preenchido
+autor: precisa de texto, e não está preenchido
+pergunta: precisa de texto, e não está preenchido
+escopo: a lista está vazia
+fora_de_escopo: a lista está vazia
+queries: a lista está vazia
+saida: 1
