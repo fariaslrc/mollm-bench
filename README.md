@@ -2,6 +2,8 @@
 
 [![gate](https://github.com/fariaslrc/mollm-bench/actions/workflows/gate.yml/badge.svg)](https://github.com/fariaslrc/mollm-bench/actions/workflows/gate.yml)
 
+**Português** | [English](README.en.md)
+
 **Qual configuração de um pipeline de LLM escolher, quando qualidade, custo, latência e estabilidade
 puxam para lados diferentes?**
 
