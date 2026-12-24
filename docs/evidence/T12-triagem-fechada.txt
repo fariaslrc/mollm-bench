@@ -1,0 +1,3 @@
+PYTHONPATH=../paper/src python -m papernization.triage paper (Papernization em b0a6344)
+triagem fechada: ver prisma.md
+saida: 0
