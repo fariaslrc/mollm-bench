@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from mollm_bench import __version__
-from mollm_bench.collect import estimate_cost, measure
+from mollm_bench.collect import attempt_all, estimate_cost, summarise
 from mollm_bench.hotpotqa import HotpotQA, load_hotpot
 from mollm_bench.pipeline import PipelineRunner
 from mollm_bench.providers import (
@@ -39,6 +39,7 @@ from mollm_bench.release import (
     IncompatibleRelease,
     Manifest,
     already_collected,
+    append_attempts,
     append_record,
     append_repetition,
     check_resume,
@@ -233,7 +234,9 @@ def run_collection(
             )
         try:
             while len(measurements) < plan.repetitions:
-                measurement = measure(config, task, runners[config["model"]], plan.seeds)
+                attempts = attempt_all(config, task, runners[config["model"]], plan.seeds)
+                append_attempts(release, config, len(measurements) + 1, attempts)
+                measurement = summarise(attempts)
                 append_repetition(release, config, measurement)
                 measurements.append(measurement)
         except BudgetExhausted as error:

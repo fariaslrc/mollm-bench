@@ -314,6 +314,23 @@ def calibration(root: Path) -> Iterator[tuple[str, bool]]:
         yield f"calibration: {label}", f"| {' | '.join(cells)} |" in text
 
 
+def kept_attempts(root: Path) -> Iterator[tuple[str, bool]]:
+    """Every release that keeps its attempts: its numbers have to follow from them.
+
+    A collection still running keeps a partial file and is not published yet.
+    """
+    sys.path.insert(0, str(ROOT / "src"))
+    from mollm_bench.release import ATTEMPTS_SINCE, check_attempts, space_of
+
+    for path in sorted((root / "releases").glob("*/manifest.json")):
+        manifest = read_json(path)
+        if manifest["schema_version"] < ATTEMPTS_SINCE or (path.parent / "partial.jsonl").exists():
+            continue
+        problems = check_attempts(path.parent, space_of(manifest))
+        label = f"release {path.parent.name}: its numbers follow from its attempts"
+        yield "; ".join([label, *problems]), not problems
+
+
 def screening(root: Path) -> Iterator[tuple[str, bool]]:
     evidence = root / "docs/evidence"
     first = {
@@ -373,6 +390,7 @@ CHECKS = (
     firm_wording,
     official_score,
     calibration,
+    kept_attempts,
     screening,
 )
 

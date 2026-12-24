@@ -23,6 +23,23 @@ class Item:
 
 
 @dataclass(frozen=True)
+class ProviderCall:
+    """One reply of a provider, as it came: an attempt makes one per step and per sample.
+
+    ``text`` is the whole reply, kept even when it was cut and therefore answers nothing.
+    ``error`` says why there is no reply. Token counts are the ones the cost was computed from.
+    """
+
+    text: str | None = None
+    finish_reason: str | None = None
+    prompt_tokens: int | None = None
+    output_tokens: int | None = None
+    cost_usd: float = 0.0
+    latency_s: float = 0.0
+    error: str | None = None
+
+
+@dataclass(frozen=True)
 class Attempt:
     """One execution of one configuration on one item, under one seed.
 
@@ -35,6 +52,8 @@ class Attempt:
     cost_usd: float
     latency_s: float
     failed: bool = False
+    #: What the provider answered, in order. Empty when the generator does not say.
+    calls: tuple[ProviderCall, ...] = ()
 
     def __post_init__(self) -> None:
         if self.failed and self.output is not None:

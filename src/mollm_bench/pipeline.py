@@ -25,7 +25,7 @@ from typing import Any, Protocol
 from mollm_bench.hotpotqa import normalize_answer
 from mollm_bench.providers import BudgetExhausted, ProviderUnavailable
 from mollm_bench.retrieval import Chunk, retrieve
-from mollm_bench.task import Attempt, Item
+from mollm_bench.task import Attempt, Item, ProviderCall
 
 PROMPT_VARIANTS = ("zero_shot", "few_shot_3", "cot", "cot_self_consistency")
 
@@ -193,18 +193,25 @@ class PipelineRunner:
         samples = int(config["samples"]) if temperature > 0 else 1
 
         answers: list[str] = []
+        calls: list[ProviderCall] = []
         cost = 0.0
         latency = 0.0
         for sample in range(samples):
             outcome = self._one_pass(config, item, seed=seed + sample * 1000)
             cost += outcome.cost_usd
             latency += outcome.latency_s
+            calls.extend(outcome.calls)
             if outcome.output is not None:
                 answers.append(outcome.output)
 
-        if not answers:
-            return Attempt(output=None, cost_usd=cost, latency_s=latency, failed=True)
-        return Attempt(output=majority_vote(answers), cost_usd=cost, latency_s=latency)
+        answer = majority_vote(answers) if answers else None
+        return Attempt(
+            output=answer,
+            cost_usd=cost,
+            latency_s=latency,
+            failed=answer is None,
+            calls=tuple(calls),
+        )
 
     def _one_pass(self, config: Mapping[str, Any], item: Item, seed: int) -> Attempt:
         """One agent loop: retrieve, generate, follow a search request, up to ``max_steps``."""
@@ -212,8 +219,18 @@ class PipelineRunner:
         paragraphs = item.payload["paragraphs"]
         query = question
         passages: list[Chunk] = []
+        calls: list[ProviderCall] = []
         cost = 0.0
         latency = 0.0
+
+        def ended(answer: str | None) -> Attempt:
+            return Attempt(
+                output=answer,
+                cost_usd=cost,
+                latency_s=latency,
+                failed=answer is None,
+                calls=tuple(calls),
+            )
 
         steps = int(config["max_steps"])
         for step in range(steps):
@@ -247,20 +264,20 @@ class PipelineRunner:
                 # failed; a provider that refuses to serve would be written into the release as
                 # a model that answers nothing.
                 raise
-            except Exception:
-                return Attempt(output=None, cost_usd=cost, latency_s=latency, failed=True)
+            except Exception as error:
+                # The name only: the message of an unforeseen error may hold anything.
+                calls.append(ProviderCall(error=type(error).__name__))
+                return ended(None)
 
             cost += reply.cost_usd
             latency += reply.latency_s
+            calls.extend(reply.calls)
             if reply.failed or reply.output is None:
-                return Attempt(output=None, cost_usd=cost, latency_s=latency, failed=True)
+                return ended(None)
 
             follow_up = search_request(reply.output)
             if follow_up is None:
-                answer = extract_answer(reply.output)
-                return Attempt(
-                    output=answer, cost_usd=cost, latency_s=latency, failed=answer is None
-                )
+                return ended(extract_answer(reply.output))
             query = follow_up
 
-        return Attempt(output=None, cost_usd=cost, latency_s=latency, failed=True)
+        return ended(None)

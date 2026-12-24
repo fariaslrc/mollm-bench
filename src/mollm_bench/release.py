@@ -1,11 +1,14 @@
 """The release format: a suite someone else can load, unchanged, a year from now.
 
-A release is a directory with ``manifest.json`` and ``records.jsonl``. The manifest freezes what
-was true at collection time, prices included, because prices move and an analysis that reads
-today's price table would silently rewrite yesterday's experiment. The records file is append-only,
-so a collection that stops halfway resumes instead of paying twice.
+A release is a directory with ``manifest.json``, ``records.jsonl`` and ``attempts.jsonl``. The
+manifest freezes what was true at collection time, prices included, because prices move and an
+analysis that reads today's price table would silently rewrite yesterday's experiment. The records
+file is append-only, so a collection that stops halfway resumes instead of paying twice. The
+attempts file holds every reply behind the records, so that a number can be recomputed, and an
+answer scored again.
 
-The reasoning is in ``docs/adr/0004-formato-de-release-e-coleta-retomavel.md``.
+The reasoning is in ``docs/adr/0004-formato-de-release-e-coleta-retomavel.md`` and
+``docs/adr/0036-cada-tentativa-fica-no-release.md``.
 """
 
 from __future__ import annotations
@@ -16,18 +19,23 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
+from mollm_bench.collect import ScoredAttempt, summarise
 from mollm_bench.problem import Measurement, Scenario, TabularProblem
 from mollm_bench.space import InactiveValue, SearchSpace, search_space
+from mollm_bench.task import Attempt, ProviderCall
 
 #: Bumped whenever the files on disk change shape. A reader refuses what it does not know.
 #: Version 2 added ``price_basis``, because a free tier bills nothing and a price there is a list
 #: price, not an amount charged. Version 3 added ``item_ids`` and ``output_prices_usd``.
-#: Version 4 added ``max_output_tokens``.
-SCHEMA_VERSION = 4
+#: Version 4 added ``max_output_tokens``. Version 5 added the attempts file.
+SCHEMA_VERSION = 5
 
 #: Older versions are still read: each one only added fields, and their absence is reported on
 #: resume.
-READABLE_SCHEMAS = (2, 3, 4)
+READABLE_SCHEMAS = (2, 3, 4, 5)
+
+#: The first version that keeps the attempts.
+ATTEMPTS_SINCE = 5
 
 #: What decides a measured number. A release is resumed only when all of it matches; the date, the
 #: notes, the budget and the pace may change from one day to the next.
@@ -52,6 +60,8 @@ RECORDS_NAME = "records.jsonl"
 #: Repetitions of configurations still being measured. It is not part of a finished release: no
 #: reader of the analysis opens it, and the collection removes it once every record is whole.
 PARTIAL_NAME = "partial.jsonl"
+#: One line per attempt, with every reply behind it.
+ATTEMPTS_NAME = "attempts.jsonl"
 
 INACTIVE_TOKEN = "__inactive__"
 
@@ -120,8 +130,8 @@ def read_manifest(path: Path) -> Mapping[str, Any]:
 
 
 def has_records(path: Path) -> bool:
-    """Whether anything was measured into this release yet, a lone repetition included."""
-    files = (Path(path) / name for name in (RECORDS_NAME, PARTIAL_NAME))
+    """Whether anything was paid for in this release yet, a lone repetition included."""
+    files = (Path(path) / name for name in (RECORDS_NAME, PARTIAL_NAME, ATTEMPTS_NAME))
     return any(file.exists() and file.read_text(encoding="utf-8").strip() for file in files)
 
 
@@ -198,6 +208,97 @@ def kept_repetitions(
         if space.canonical_key(stored) == key
         for measurement in measurements
     )
+
+
+def append_attempts(
+    path: Path, config: Mapping[str, Any], repetition: int, attempts: Sequence[ScoredAttempt]
+) -> None:
+    """Keep every attempt of one repetition, counted from 1.
+
+    Written before the repetition itself: a crash in between leaves attempts with no measurement,
+    never a measurement with no attempts. The repetition then runs again, and its last run wins.
+    """
+    stored = {name: encode_value(value) for name, value in dict(config).items()}
+    lines = [
+        json.dumps(
+            {
+                "config": stored,
+                "repetition": repetition,
+                "seed": one.seed,
+                "item": one.item,
+                "score": one.score,
+                **asdict(one.attempt),
+            },
+            sort_keys=True,
+        )
+        for one in attempts
+    ]
+    with (Path(path) / ATTEMPTS_NAME).open("a", encoding="utf-8", newline="\n") as handle:
+        handle.write("".join(line + "\n" for line in lines))
+
+
+def load_attempts(
+    path: Path, space: SearchSpace
+) -> dict[tuple[tuple[Any, ...], int], tuple[ScoredAttempt, ...]]:
+    """The attempts of a release, by canonical configuration and repetition."""
+    groups: dict[tuple[tuple[Any, ...], int], dict[tuple[int, str], ScoredAttempt]] = {}
+    file = Path(path) / ATTEMPTS_NAME
+    if not file.exists():
+        return {}
+    for number, line in enumerate(file.read_text(encoding="utf-8").splitlines(), start=1):
+        if not line.strip():
+            continue
+        try:
+            stored = json.loads(line)
+            config = {name: decode_value(value) for name, value in stored["config"].items()}
+            one = ScoredAttempt(
+                seed=stored["seed"],
+                item=stored["item"],
+                score=stored["score"],
+                attempt=Attempt(
+                    output=stored["output"],
+                    cost_usd=stored["cost_usd"],
+                    latency_s=stored["latency_s"],
+                    failed=stored["failed"],
+                    calls=tuple(ProviderCall(**call) for call in stored["calls"]),
+                ),
+            )
+            key = (space.canonical_key(config), stored["repetition"])
+        except (AttributeError, KeyError, TypeError, ValueError) as error:
+            raise IncompatibleRelease(
+                f"{file.name} line {number} is not a readable attempt: {error}"
+            ) from error
+        groups.setdefault(key, {})[one.seed, one.item] = one
+    return {key: tuple(found.values()) for key, found in groups.items()}
+
+
+def check_attempts(path: Path, space: SearchSpace) -> tuple[str, ...]:
+    """What in the records does not follow from the attempts; empty when everything does."""
+    manifest = read_manifest(path)
+    if manifest["schema_version"] < ATTEMPTS_SINCE:
+        raise IncompatibleRelease(
+            f"{path} uses schema {manifest['schema_version']}, which kept no attempts"
+        )
+    attempts = load_attempts(path, space)
+    expected = {(seed, item) for seed in manifest["seeds"] for item in manifest["item_ids"] or ()}
+    problems = []
+    for config, measurements in _iter_records(path, space):
+        label = f"{config['model']} / {config['prompt_variant']} / {config['retriever']}"
+        for repetition, recorded in enumerate(measurements, start=1):
+            found = attempts.pop((space.canonical_key(config), repetition), ())
+            name = f"{label}, repetition {repetition}"
+            if {(one.seed, one.item) for one in found} != expected:
+                problems.append(f"{name}: {len(found)} attempts, expected {len(expected)}")
+                continue
+            again = asdict(summarise(found))
+            wrong = [field for field, value in asdict(recorded).items() if again[field] != value]
+            if wrong:
+                problems.append(f"{name}: {', '.join(wrong)} do not follow from the attempts")
+    problems += [
+        f"repetition {repetition} of {key} has attempts and no record"
+        for key, repetition in attempts
+    ]
+    return tuple(problems)
 
 
 def discard_partial(path: Path, space: SearchSpace) -> None:

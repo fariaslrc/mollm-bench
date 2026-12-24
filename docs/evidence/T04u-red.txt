@@ -1,0 +1,10 @@
+T04u, 24/12/2026: testes escritos antes da mudanca (suite 0.7.0). A coleta termina, e nenhuma tentativa fica guardada.
+
+E       FileNotFoundError: [Errno 2] No such file or directory: '.../release/attempts.jsonl'
+E       FileNotFoundError: [Errno 2] No such file or directory: '.../release/attempts.jsonl'
+E       FileNotFoundError: [Errno 2] No such file or directory: '.../release/attempts.jsonl'
+E       FileNotFoundError: [Errno 2] No such file or directory: '.../release/attempts.jsonl'
+FAILED tests/test_attempts.py::test_every_attempt_of_a_collection_is_kept - F...
+FAILED tests/test_attempts.py::test_an_attempt_keeps_the_whole_reply_and_not_only_the_extracted_answer
+FAILED tests/test_attempts.py::test_a_cut_reply_is_a_failure_whose_text_is_kept
+FAILED tests/test_attempts.py::test_the_kept_answers_can_be_scored_again_under_another_rule

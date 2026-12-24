@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from mollm_bench.problem import Measurement
-from mollm_bench.task import Runner, Task
+from mollm_bench.task import Attempt, Runner, Task
 
 
 def percentile_nearest_rank(values: Sequence[float], quantile: float) -> float:
@@ -32,13 +32,48 @@ def percentile_nearest_rank(values: Sequence[float], quantile: float) -> float:
     return ordered[rank - 1]
 
 
+@dataclass(frozen=True)
+class ScoredAttempt:
+    """One attempt, with the question and the seed it answered and what it scored."""
+
+    seed: int
+    item: str
+    score: float
+    attempt: Attempt
+
+
+def attempt_all(
+    config: Mapping[str, Any],
+    task: Task,
+    runner: Runner,
+    seeds: Sequence[int],
+) -> tuple[ScoredAttempt, ...]:
+    """Run the configuration over every item, under every seed. A failed attempt scores zero."""
+    if not seeds:
+        raise ValueError("a measurement needs at least one seed")
+    if not task.items:
+        raise ValueError("a measurement needs at least one item")
+    done = []
+    for seed in seeds:
+        for item in task.items:
+            attempt = runner.run(config, item, seed)
+            score = 0.0 if attempt.failed else float(task.score(item, attempt.output))
+            done.append(ScoredAttempt(seed=seed, item=item.id, score=score, attempt=attempt))
+    return tuple(done)
+
+
 def measure(
     config: Mapping[str, Any],
     task: Task,
     runner: Runner,
     seeds: Sequence[int],
 ) -> Measurement:
-    """Run one full measurement and reduce it to the four objectives.
+    """Run one full measurement and reduce it, for a caller that does not keep the attempts."""
+    return summarise(attempt_all(config, task, runner, seeds))
+
+
+def summarise(attempts: Sequence[ScoredAttempt]) -> Measurement:
+    """Reduce the attempts of one measurement to the four objectives.
 
     - ``error`` is one minus the mean quality over the seeds.
     - ``instability`` is the population standard deviation of the per-seed quality; with a single
@@ -48,28 +83,13 @@ def measure(
     - ``latency_p95`` is the nearest-rank 95th percentile over every attempt.
     - ``failure_rate`` is the fraction of attempts that failed; a failed attempt scores zero.
     """
-    if not seeds:
-        raise ValueError("a measurement needs at least one seed")
-    if not task.items:
-        raise ValueError("a measurement needs at least one item")
-
-    per_seed_quality: list[float] = []
-    latencies: list[float] = []
-    costs: list[float] = []
-    failures = 0
-
-    for seed in seeds:
-        scores: list[float] = []
-        for item in task.items:
-            attempt = runner.run(config, item, seed)
-            latencies.append(attempt.latency_s)
-            costs.append(attempt.cost_usd)
-            if attempt.failed:
-                failures += 1
-                scores.append(0.0)
-            else:
-                scores.append(float(task.score(item, attempt.output)))
-        per_seed_quality.append(sum(scores) / len(scores))
+    by_seed: dict[int, list[float]] = {}
+    for one in attempts:
+        by_seed.setdefault(one.seed, []).append(one.score)
+    per_seed_quality = [sum(scores) / len(scores) for scores in by_seed.values()]
+    latencies = [one.attempt.latency_s for one in attempts]
+    costs = [one.attempt.cost_usd for one in attempts]
+    failures = sum(one.attempt.failed for one in attempts)
 
     quality = sum(per_seed_quality) / len(per_seed_quality)
     return Measurement(

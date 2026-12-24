@@ -204,6 +204,7 @@ def test_a_finished_collection_leaves_only_the_release(tmp_path):
     plan = collected_release(tmp_path)
 
     assert sorted(path.name for path in plan.release.iterdir()) == [
+        "attempts.jsonl",
         "manifest.json",
         "records.jsonl",
     ]

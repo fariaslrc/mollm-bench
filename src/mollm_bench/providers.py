@@ -26,7 +26,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from mollm_bench.task import Attempt
+from mollm_bench.task import Attempt, ProviderCall
 
 DEFAULT_TIMEOUT_S = 180.0
 """How long to wait for a reply, in seconds.
@@ -285,8 +285,10 @@ class HTTPGenerator:
         try:
             choice = response["choices"][0]
             # Read first: a reply cut before its first visible word may carry no content at all.
-            cut = choice.get("finish_reason") == "length"
+            finish_reason = choice.get("finish_reason")
+            cut = finish_reason == "length"
             content = None if cut else choice["message"]["content"]
+            text = (choice.get("message") or {}).get("content")
         except (AttributeError, KeyError, IndexError, TypeError) as error:
             raise ProviderError(f"reply has no readable content: {error}") from error
 
@@ -297,12 +299,22 @@ class HTTPGenerator:
             )
 
         prompt_tokens, output_tokens = billable_tokens(usage)
+        cost = self.pricing.cost(prompt_tokens, output_tokens)
+        call = ProviderCall(
+            text=text,
+            finish_reason=finish_reason,
+            prompt_tokens=prompt_tokens,
+            output_tokens=output_tokens,
+            cost_usd=cost,
+            latency_s=latency,
+        )
         return Attempt(
             output=content,
-            cost_usd=self.pricing.cost(prompt_tokens, output_tokens),
+            cost_usd=cost,
             latency_s=latency,
             # The model never finished: its own failure, already paid for, so nobody retries it.
             failed=cut,
+            calls=(call,),
         )
 
 
@@ -431,7 +443,13 @@ class Retrying:
                 if attempt_number == self._attempts:
                     if isinstance(error, ProviderUnavailable):
                         raise
-                    return Attempt(output=None, cost_usd=cost, latency_s=latency, failed=True)
+                    return Attempt(
+                        output=None,
+                        cost_usd=cost,
+                        latency_s=latency,
+                        failed=True,
+                        calls=(ProviderCall(error=str(error)),),
+                    )
                 if error.waits_on_the_clock:
                     self._sleeper(self._rate_limit_wait)
                 else:

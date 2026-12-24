@@ -14,9 +14,15 @@ from pathlib import Path
 # So the example runs from a fresh clone, before `pip install -e .`.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from mollm_bench.collect import estimate_cost, measure
+from mollm_bench.collect import attempt_all, estimate_cost, summarise
 from mollm_bench.problem import Scenario
-from mollm_bench.release import Manifest, append_record, load_release, write_manifest
+from mollm_bench.release import (
+    Manifest,
+    append_attempts,
+    append_record,
+    load_release,
+    write_manifest,
+)
 from mollm_bench.space import SEARCH_SPACE_V1
 from mollm_bench.task import Attempt, Item, Runner
 
@@ -89,7 +95,11 @@ def main() -> None:
             ),
         )
         for config in configs:
-            measurements = [measure(config, task, runner, seeds) for _ in range(repetitions)]
+            measurements = []
+            for repetition in range(1, repetitions + 1):
+                attempts = attempt_all(config, task, runner, seeds)
+                append_attempts(release, config, repetition, attempts)
+                measurements.append(summarise(attempts))
             append_record(release, config, measurements, space=SEARCH_SPACE_V1)
 
         problem = load_release(
