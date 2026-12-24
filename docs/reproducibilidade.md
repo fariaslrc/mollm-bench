@@ -26,7 +26,8 @@ deixar de bater com os dados, o CI reprova.
 | T05: falhas, raciocínio e F1 por redação, e a regra da ADR 0033 | [evidência](evidence/T04r-cot-firme-medido.txt), [ADR 0033](adr/0033-cot-e-a-repeticao-sem-fim.md) | [`T05_resultado.json`](../experiments/T05/saida/T05_resultado.json) | a tabela, a regra e a decisão, sim; os intervalos de 95% são só comparados com o arquivo |
 | T04t: F1 publicado e F1 oficial das mesmas respostas | [evidência](evidence/T04t-f1-oficial.txt), [ADR 0035](adr/0035-f1-igual-ao-do-avaliador-oficial.md) | os resultados da T01, da T02, da T03 e da T05 | a tabela, sim; a comparação com o arquivo oficial, não |
 | Calibração: erro, falha, custo e latência | [plano do piloto](piloto.md) | [`calibracao-03`](../releases/calibracao-03) | sim |
-| Release da suíte 0.8.0 em diante: todas as médias | `records.jsonl` de cada release | `attempts.jsonl`, ao lado ([ADR 0036](adr/0036-cada-tentativa-fica-no-release.md)) | sim; ainda não há nenhum publicado |
+| Release da suíte 0.8.0 em diante: todas as médias | `records.jsonl` de cada release | `attempts.jsonl`, ao lado ([ADR 0036](adr/0036-cada-tentativa-fica-no-release.md)) | sim |
+| T06: tentativas guardadas, interrupção, corte e respostas repetidas | [evidência](evidence/T04v-coleta-local.txt), [ADR 0036](adr/0036-cada-tentativa-fica-no-release.md) | [`local-01`](../releases/local-01) e [`local-01-corte`](../releases/local-01-corte) | sim, exceto a nota, que precisa do HotpotQA, e a recusa, que está no registro |
 | Triagem: 100 incluídos em 323, concordância e kappa | [ADR 0024](adr/0024-o-artigo-mora-aqui-e-sai-do-papernization.md), [log](../paper/prisma.md) | `T12-triagem-*.jsonl` em [`docs/evidence/`](evidence) | sim |
 
 Os intervalos da T02, da T03 e da T05 foram calculados pelo programa do experimento e estão no arquivo de
@@ -37,7 +38,7 @@ leia as ressalvas de cada experimento e repita a medição.
 
 ## Repetir um experimento
 
-T01 a T05 rodam em modelos locais, sem custo de API. A máquina original tem uma RTX 2060 de 6 GB,
+T01 a T06 rodam em modelos locais, sem custo de API. A máquina original tem uma RTX 2060 de 6 GB,
 32 GB de memória, Windows 11, Python 3.12.10 e Ollama 0.40.25.
 
 1. Baixe o `hotpot_dev_distractor_v1.json` do [site do HotpotQA](https://hotpotqa.github.io/). São cerca
@@ -55,7 +56,8 @@ T01 a T05 rodam em modelos locais, sem custo de API. A máquina original tem uma
    python ../t02/comparar_prompts.py --results ../t02/saida --work ../t02/trabalho
    ```
 
-   Na T01, o programa se chama `teste_maquina.py`; na T04, `diagnosticar_timeouts.py`; na T05, `medir_cot.py`.
+   Na T01, o programa se chama `teste_maquina.py`; na T04, `diagnosticar_timeouts.py`; na T05, `medir_cot.py`; na T06,
+   `coletar.py`.
 
 **Não espere números idênticos.** OBSERVADO na T01: mesmo em temperatura 0, repetir a pergunta mudou o
 texto da resposta em 18, 9 e 3 de 40 casos, conforme o modelo. Latência e energia dependem da máquina.

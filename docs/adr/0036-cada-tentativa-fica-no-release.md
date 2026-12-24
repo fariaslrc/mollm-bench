@@ -2,7 +2,8 @@
 
 - **Data:** 24/12/2026
 - **Status:** aceita. Implementada em `src/mollm_bench/release.py`, `src/mollm_bench/collect.py` e
-  `src/mollm_bench/cli.py`. Testada contra um provedor simulado; NÃO MEDIDO em um provedor real.
+  `src/mollm_bench/cli.py`. Conferida com três modelos locais no
+  experimento T06; NÃO MEDIDO em um provedor pago.
 
 ## Contexto
 
@@ -48,6 +49,18 @@ Se algum ponto falhar, o defeito é corrigido e o teste repetido antes do estudo
 modelos, cortes e tamanho por tentativa são relatados e não decidem. **O teste é do processo, e não dos
 modelos:** 10 perguntas não servem para compará-los, e o custo é zero porque nada é cobrado.
 
+### Resultado
+
+Rodou em 24/12/2026, das 15h03 às 15h21, e **a regra foi cumprida**. Os seis primeiros pontos foram
+conferidos de novo a partir dos arquivos, sem a suíte e sem o programa do teste. O sétimo, a recusa, tem como
+prova o registro do programa. As coletas estão em [`releases/local-01`](../../releases/local-01) e
+[`releases/local-01-corte`](../../releases/local-01-corte), e os números, na
+[evidência](../evidence/T04v-coleta-local.txt).
+
+A coleta também mostrou algo que importa ao estudo: em temperatura 0, medir de novo deu a mesma resposta em
+230 de 240 casos, e o erro mudou em 1 das 12 configurações. Nessas condições, quase não há ruído no erro para
+um algoritmo enfrentar.
+
 ## Consequências
 
 - Um defeito na pontuação ou na extração da resposta pode ser corrigido sem nova coleta. Um defeito no
@@ -72,6 +85,7 @@ modelos:** 10 perguntas não servem para compará-los, e o custo é zero porque 
 
 ## Sustentado por
 
+- `docs/evidence/T04v-coleta-local.txt`
 - `src/mollm_bench/collect.py`
 - `src/mollm_bench/release.py`
 - `src/mollm_bench/cli.py`

@@ -52,7 +52,7 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T04s | Conexão derrubada para a coleta em vez de virar falha do modelo; versão 0.6.1 | concluída |
 | T04t | F1 e normalização iguais aos do avaliador oficial do HotpotQA (sim ou não, e apóstrofo); versão 0.7.0 | concluída; decisões da T01 à T05 mantidas |
 | T04u | Cada tentativa guardada no release, e médias refeitas a partir delas; versão 0.8.0 | concluída |
-| T04v | Coleta da 0.8.0 com modelos locais, interrompida de propósito | regra escrita na [ADR 0036](docs/adr/0036-cada-tentativa-fica-no-release.md); aguarda o experimento T06 |
+| T04v | Coleta da 0.8.0 com modelos locais, interrompida de propósito | concluída; a regra da [ADR 0036](docs/adr/0036-cada-tentativa-fica-no-release.md) foi cumprida no experimento T06 |
 | T04w | Estudo ranqueia a frente anunciada, lida pela referência, com o limite aplicado à média; versão 0.9.0 | concluída; [ADR 0037](docs/adr/0037-vale-a-frente-anunciada.md), de uma revisão do desenho feita antes de qualquer comparação |
 | T04e | Execução do piloto e release 0.1 | roteiro pronto em [docs/ensaio.md](docs/ensaio.md); a execução depende da chave |
 | T05 | Cenários nomeados e verificação automática de restrições | concluída |
