@@ -96,7 +96,7 @@ explains it.
 | --- | --- | --- | --- |
 | **Dry run by default** | Never spend by accident | Without `--yes`, the command only shows the plan and the estimated cost. | [code](src/mollm_bench/cli.py) · [test](tests/test_cli.py) · [ADR 0008](docs/adr/0008-comando-de-coleta.md) |
 | **Spending cap** | Bound every run | At the dollar limit, the collection stops and keeps the repetitions already finished. | [code](src/mollm_bench/providers.py) · [test](tests/test_cli.py) · [ADR 0007](docs/adr/0007-gerador-teto-de-gasto-e-repeticao.md) |
-| **Condition lock** | Never mix measurements | A resume is refused if models, prices, questions, seeds or the suite version changed. | [code](src/mollm_bench/release.py) · [test](tests/test_cli.py) · [ADR 0027](docs/adr/0027-retomada-so-nas-mesmas-condicoes.md) |
+| **Condition lock** | Never mix measurements | A resume is refused if models, prices, questions, seeds, the reply limit or the suite version changed. | [code](src/mollm_bench/release.py) · [test](tests/test_cli.py) · [ADR 0027](docs/adr/0027-retomada-so-nas-mesmas-condicoes.md) |
 | **Saved per repetition** | Lose little to a crash | Each repetition is saved as it finishes. Only the one in progress is lost. | [code](src/mollm_bench/release.py) · [test](tests/test_cli.py) · [ADR 0028](docs/adr/0028-cada-repeticao-e-gravada-ao-terminar.md) |
 | **A refusal is not a failure** | Do not blame the model for the provider | An exhausted quota, an overload or a timeout stops the collection and is never recorded as a model error. | [code](src/mollm_bench/providers.py) · [test](tests/test_providers.py) · [ADR 0017](docs/adr/0017-recusa-do-provedor-nao-e-falha-do-modelo.md) |
 | **Hidden truth** | Evaluate without leakage | The algorithm only receives repetitions drawn at random. The reference mean is out of the oracle's reach. | [code](src/mollm_bench/study.py) · [test](tests/test_study.py) · [ADR 0012](docs/adr/0012-execucao-do-estudo.md) |
@@ -161,6 +161,7 @@ half. Whether that holds on real data is one of the questions the study asks.
 | Calibration on HotpotQA | done on 2026-12-23: 8 configurations, 5 questions each |
 | Effect of asking for a short answer | measured on three local models: F1 from 0.279 to 0.459 over 60 questions ([experiment T02](experiments/README.md)) |
 | Reasoning written before the answer (`cot`) | measured on three local models: present in 99% to 100% of attempts, against 0% to 11% in the previous version ([experiment T03](experiments/README.md)) |
+| Replies that never end | observed on one local model: 25 of 665 calls repeated themselves without end; the suite now limits the reply and counts a cut as a failure ([experiment T04](experiments/README.md)) |
 | Pilot collection on HotpotQA | under way: 8 configurations, 30 questions, 3 seeds, 3 repetitions |
 | Comparative study and paper | to do |
 

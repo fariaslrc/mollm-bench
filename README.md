@@ -94,7 +94,7 @@ Cada garantia aponta para o código que a cumpre, o teste que a protege e a deci
 | --- | --- | --- | --- |
 | **Simulação por padrão** | Não gastar sem querer | Sem `--yes`, o comando só mostra o plano e o custo estimado. | [código](src/mollm_bench/cli.py) · [teste](tests/test_cli.py) · [ADR 0008](docs/adr/0008-comando-de-coleta.md) |
 | **Teto de gasto** | Limitar cada execução | Atingido o limite em dólares, a coleta para e preserva as repetições concluídas. | [código](src/mollm_bench/providers.py) · [teste](tests/test_cli.py) · [ADR 0007](docs/adr/0007-gerador-teto-de-gasto-e-repeticao.md) |
-| **Trava de condições** | Não misturar medições | A retomada é recusada se mudarem modelos, preços, perguntas, sementes ou versão da suíte. | [código](src/mollm_bench/release.py) · [teste](tests/test_cli.py) · [ADR 0027](docs/adr/0027-retomada-so-nas-mesmas-condicoes.md) |
+| **Trava de condições** | Não misturar medições | A retomada é recusada se mudarem modelos, preços, perguntas, sementes, limite de resposta ou versão da suíte. | [código](src/mollm_bench/release.py) · [teste](tests/test_cli.py) · [ADR 0027](docs/adr/0027-retomada-so-nas-mesmas-condicoes.md) |
 | **Gravação por repetição** | Perder pouco em uma queda | Cada repetição é salva ao terminar. Só a que estava em andamento se perde. | [código](src/mollm_bench/release.py) · [teste](tests/test_cli.py) · [ADR 0028](docs/adr/0028-cada-repeticao-e-gravada-ao-terminar.md) |
 | **Recusa não é falha** | Não culpar o modelo pelo provedor | Cota esgotada, sobrecarga e espera estourada param a coleta e não entram como erro do modelo. | [código](src/mollm_bench/providers.py) · [teste](tests/test_providers.py) · [ADR 0017](docs/adr/0017-recusa-do-provedor-nao-e-falha-do-modelo.md) |
 | **Verdade escondida** | Avaliar sem vazamento | O algoritmo só recebe repetições sorteadas. A média de referência fica fora do alcance do oráculo. | [código](src/mollm_bench/study.py) · [teste](tests/test_study.py) · [ADR 0012](docs/adr/0012-execucao-do-estudo.md) |
@@ -158,6 +158,7 @@ pela metade. Se isso vale com dados reais é uma das perguntas do estudo.
 | Calibração com o HotpotQA | feita em 23/12/2026: 8 configurações, 5 perguntas cada |
 | Efeito do prompt de resposta curta | medido em três modelos locais: F1 de 0,279 para 0,459 em 60 perguntas ([experimento T02](experiments/README.md)) |
 | Raciocínio escrito antes da resposta (`cot`) | medido em três modelos locais: presente em 99% a 100% das tentativas, contra 0% a 11% na versão anterior ([experimento T03](experiments/README.md)) |
+| Respostas que não terminam | observadas em um modelo local: 25 de 665 chamadas repetiam trechos sem fim; a suíte agora limita a resposta e conta o corte como falha ([experimento T04](experiments/README.md)) |
 | Coleta piloto com o HotpotQA | em andamento: 8 configurações, 30 perguntas, 3 sementes, 3 repetições |
 | Estudo comparativo e artigo | a fazer |
 

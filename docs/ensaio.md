@@ -110,6 +110,10 @@ ajusta. Um modelo que raciocina gasta quase todo o tempo antes do primeiro token
 chamada foi o maior valor visto. Estourado o teto, a coleta para em vez de registrar falha do
 modelo, pelo motivo da [ADR 0018](adr/0018-paciencia-do-cliente-nao-e-falha-do-modelo.md).
 
+Cada resposta também tem limite de 1.024 tokens, que `--max-output-tokens` ajusta. A resposta cortada
+por ele conta como falha do modelo. Se um modelo que raciocina em segredo falhar muito, suba o limite e
+calibre de novo ([ADR 0032](adr/0032-limite-de-tokens-por-resposta.md)).
+
 ## 6. O que me contar
 
 O que importa não é o número de acertos, e sim o que quebrou. Em particular: mensagem de erro
