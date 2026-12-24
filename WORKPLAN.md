@@ -51,7 +51,8 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T04r | Redação de `cot` diante da repetição sem fim | concluída; a redação atual cumpre a regra da [ADR 0033](docs/adr/0033-cot-e-a-repeticao-sem-fim.md) e fica |
 | T04s | Conexão derrubada para a coleta em vez de virar falha do modelo; versão 0.6.1 | concluída |
 | T04t | F1 e normalização iguais aos do avaliador oficial do HotpotQA (sim ou não, e apóstrofo); versão 0.7.0 | concluída; decisões da T01 à T05 mantidas |
-| T04u | Cada tentativa guardada no release, e médias refeitas a partir delas; versão 0.8.0 | concluída; falta usar em uma coleta real |
+| T04u | Cada tentativa guardada no release, e médias refeitas a partir delas; versão 0.8.0 | concluída |
+| T04v | Coleta da 0.8.0 com modelos locais, interrompida de propósito | regra escrita na [ADR 0036](docs/adr/0036-cada-tentativa-fica-no-release.md); aguarda o experimento T06 |
 | T04e | Execução do piloto e release 0.1 | roteiro pronto em [docs/ensaio.md](docs/ensaio.md); a execução depende da chave |
 | T05 | Cenários nomeados e verificação automática de restrições | concluída |
 | T06a | Execução reprodutível do estudo, oráculo e baselines sem dependência | concluída |

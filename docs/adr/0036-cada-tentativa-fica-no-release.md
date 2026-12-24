@@ -27,6 +27,27 @@ Pelo mesmo motivo, ninguém conseguia conferir se as médias publicadas saíam d
    tentativa faltando, a mais ou alterada. O portão executa esse comando.
 6. **O esquema passa a 5 e a suíte a 0.8.0.** Os esquemas 2 a 4 continuam legíveis, sem essa conferência.
 
+## Teste com modelos reais (T06)
+
+Regra escrita em 24/12/2026, antes dos dados. O comando de coleta do commit `ce270e4` roda no Ollama com
+`qwen2.5:3b`, `qwen2.5:7b` e `llama3.1:8b`: 12 configurações, 10 perguntas, 2 sementes e 2 repetições, ou
+480 tentativas. O processo é morto no meio da quarta repetição, e o mesmo comando roda de novo. Uma segunda
+coleta, de 8 tentativas, limita a resposta a 20 tokens para provocar o corte.
+
+**A 0.8.0 passa se tudo isto valer:**
+
+1. a retomada reaproveita o que foi medido, e as linhas já gravadas não mudam;
+2. há exatamente 480 tentativas, sem falta nem repetição, e só os três arquivos do release no fim;
+3. as médias seguem das tentativas, pela conferência da suíte e por uma conta escrita à parte;
+4. toda chamada respondida traz texto, motivo do fim e tokens;
+5. ao menos uma resposta é cortada em 20 tokens, e toda cortada é falha com o texto guardado;
+6. dar a nota de novo às respostas guardadas resulta na mesma nota;
+7. retomar com outro limite é recusado, sem tocar no release.
+
+Se algum ponto falhar, o defeito é corrigido e o teste repetido antes do estudo completo. Falhas dos
+modelos, cortes e tamanho por tentativa são relatados e não decidem. **O teste é do processo, e não dos
+modelos:** 10 perguntas não servem para compará-los, e o custo é zero porque nada é cobrado.
+
 ## Consequências
 
 - Um defeito na pontuação ou na extração da resposta pode ser corrigido sem nova coleta. Um defeito no
