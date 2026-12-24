@@ -1,8 +1,8 @@
 # ADR 0024: o artigo mora neste repositório e é produzido pelo Papernization
 
 - **Data:** 22/12/2026
-- **Status:** aceita, parcialmente implementada. Existem o briefing e o corpus em `paper/`; a
-  triagem, a extração e a redação ainda não foram feitas.
+- **Status:** aceita, parcialmente implementada. Existem o briefing, o corpus e a triagem em
+  `paper/`; a extração e a redação ainda não foram feitas. O item 5 foi revisto em 23/12/2026.
 
 ## Contexto
 
@@ -34,10 +34,28 @@ artigo de exemplo, e um artigo de verdade morando lá seria produto dentro da f�
 4. **A busca de literatura fica gravada, não só o resultado dela.** `corpus.jsonl` e
    `corpus-descartados.jsonl` entram no histórico, o segundo com o motivo de cada descarte. Uma
    revisão cuja busca ninguém pode refazer não é revisão.
-5. **A triagem é do autor e é um arquivo no diff**, como fixa a ADR-0012 do Papernization. Este
-   repositório não automatiza, não sugere e não preenche decisão de inclusão.
+5. **A triagem é do autor e é um arquivo no diff**, como fixa a ADR-0012 do Papernization.
+   *Revisto em 23/12/2026.* A redação original dizia que este repositório "não automatiza, não sugere
+   e não preenche decisão de inclusão". Não foi o que aconteceu, e a seção abaixo diz o que foi.
 6. **O título de trabalho está em português**, como todo documento daqui. O título submetido, em
    inglês, é decisão de quando houver resultado medido para nomear.
+
+## Como a triagem foi feita
+
+A pedido do autor, um modelo de linguagem (Claude) recomendou incluir ou excluir cada um dos 323
+trabalhos, com motivo e grau de confiança. O autor aceitou o conjunto em bloco em 23/12/2026, sem
+alterar nenhuma recomendação. São 106 incluídos e 217 excluídos.
+
+- **A leitura foi de título e resumo, nunca do texto completo.** Em 80 trabalhos não havia resumo, e a
+  recomendação saiu só do título.
+- **82 recomendações foram marcadas como dúvida**, com o que pesar em cada uma.
+- **Houve um único avaliador, e ele é um modelo.** Não há segunda leitura independente nem medida de
+  concordância. A ADR-0012 do Papernization rejeitou esse desenho porque quem revisa uma lista pronta
+  tende a concordar; essa limitação vale aqui.
+- **O artigo precisa declarar isso** no método e nas limitações.
+
+Cada recomendação está em `docs/evidence/T12-triagem-recomendacao.jsonl`. Mudar uma decisão é editar
+`paper/triagem.jsonl` e rodar o estágio `triage` de novo.
 
 ## Consequências
 
@@ -70,3 +88,5 @@ artigo de exemplo, e um artigo de verdade morando lá seria produto dentro da f�
 - `docs/evidence/T12-brief-passa.txt`
 - `docs/evidence/T12-discover.txt`
 - `docs/evidence/T12-triagem-pendente.txt`
+- `docs/evidence/T12-triagem-recomendacao.jsonl`
+- `docs/evidence/T12-triagem-fechada.txt`
