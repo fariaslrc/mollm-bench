@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import math
 import operator
+from bisect import bisect_left
 from collections.abc import Sequence
 
 Point = Sequence[float]
@@ -138,18 +139,31 @@ def igd_plus(front: Sequence[Point], reference_set: Sequence[Point]) -> float:
     return total / len(reference_set)
 
 
-def budget_to_target(history: Sequence[Point], target: float, reference: Point) -> int | None:
-    """How many evaluations it took to reach ``target`` hypervolume, counted from one.
+def budget_to_target(
+    delivered: Sequence[Sequence[Point]], target: float, reference: Point
+) -> int | None:
+    """How many evaluations it took to deliver ``target`` hypervolume, counted from one.
+
+    ``delivered`` holds one front per evaluation: what the run would have handed over had it
+    stopped there. A target reached and then lost to a later draw was reached.
 
     ``None`` when the target was never reached, which is itself a result and must not be reported
     as the budget: a run that never arrived has no time to average.
     """
-    if target < 0:
-        raise ValueError(f"the target must not be negative, got {target!r}")
-    for index in range(1, len(history) + 1):
-        if hypervolume(history[:index], reference) >= target:
-            return index
-    return None
+    if target <= 0:
+        raise ValueError(f"the target must be positive, got {target!r}")
+
+    def within_reach(count: int) -> bool:
+        together = nondominated([point for front in delivered[:count] for point in front])
+        return hypervolume(together, reference) >= target
+
+    # Everything delivered so far, put together, only grows and bounds each single front. The
+    # evaluations before it is enough cannot be the answer, and are most of them.
+    counts = range(1, len(delivered) + 1)
+    first = counts[bisect_left(counts, True, key=within_reach) :]
+    return next(
+        (count for count in first if hypervolume(delivered[count - 1], reference) >= target), None
+    )
 
 
 def belief_error(believed: Sequence[Point], truth: Sequence[Point], reference: Point) -> float:

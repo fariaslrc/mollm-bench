@@ -107,21 +107,56 @@ def test_the_nadir_is_the_worst_value_seen_on_each_objective():
     assert nadir(FRONT) == (3.0, 3.0)
 
 
-def test_the_budget_to_target_is_the_first_evaluation_that_reaches_it():
+def test_the_budget_to_target_is_the_first_evaluation_that_delivers_it():
     """The third evaluation completes the front and takes the hypervolume to 6."""
-    history = [(3.0, 1.0), (1.0, 3.0), (2.0, 2.0)]
+    delivered = [FRONT[:1], FRONT[:2], FRONT]
 
-    assert budget_to_target(history, target=6.0, reference=REFERENCE) == 3
+    assert budget_to_target(delivered, target=6.0, reference=REFERENCE) == 3
 
 
 def test_the_budget_to_target_counts_from_one():
-    assert budget_to_target([(1.0, 1.0)], target=9.0, reference=REFERENCE) == 1
+    assert budget_to_target([[(1.0, 1.0)]], target=9.0, reference=REFERENCE) == 1
 
 
 def test_a_target_never_reached_is_reported_as_missing():
-    history = [(3.0, 3.0)]
+    assert budget_to_target([(), [(3.0, 3.0)]], target=6.0, reference=REFERENCE) is None
+    assert budget_to_target([], target=6.0, reference=REFERENCE) is None
 
-    assert budget_to_target(history, target=6.0, reference=REFERENCE) is None
+
+def test_a_target_reached_and_lost_was_reached():
+    """Under noise a method may withdraw a good point. The first arrival is the budget."""
+    delivered = [(), FRONT, FRONT[:1], FRONT]
+
+    assert budget_to_target(delivered, target=6.0, reference=REFERENCE) == 2
+
+
+def test_pieces_that_were_never_delivered_together_do_not_reach_the_target():
+    """Everything ever delivered is worth 6, and no single moment was worth more than 4."""
+    delivered = [[point] for point in FRONT]
+
+    assert budget_to_target(delivered, target=5.0, reference=REFERENCE) is None
+
+
+def test_a_target_of_nothing_is_refused():
+    with pytest.raises(ValueError, match="target"):
+        budget_to_target([FRONT], target=0.0, reference=REFERENCE)
+
+
+def test_the_budget_to_target_agrees_with_a_search_step_by_step():
+    """The shipped one skips evaluations that cannot be enough. The answer must not change."""
+    rng = random.Random(16)
+    found = set()
+    for _ in range(300):
+        delivered = [
+            [(rng.random(), rng.random()) for _ in range(rng.randint(0, 3))] for _ in range(8)
+        ]
+        target = rng.uniform(0.3, 1.1)
+        volumes = [hypervolume(front, (1.0, 1.0)) for front in delivered]
+        expected = next((n for n, v in enumerate(volumes, start=1) if v >= target), None)
+
+        assert budget_to_target(delivered, target, (1.0, 1.0)) == expected
+        found.add(expected)
+    assert {None, 1, 8} <= found, "the cases must cover never, at once and only at the end"
 
 
 def test_the_belief_error_is_positive_when_the_algorithm_was_optimistic():
