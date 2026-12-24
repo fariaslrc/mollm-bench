@@ -1,6 +1,6 @@
 # Medições gravadas
 
-Cada pasta é uma coleta feita em um provedor real, com o manifesto e uma linha por configuração. O
+Cada pasta é uma coleta feita com modelos reais, com o manifesto e uma linha por configuração. O
 formato está no [guia da coleta](../docs/coleta.md).
 
 **Nada aqui é resultado para comparar modelos.** São coletas pequenas, feitas para achar defeitos e
@@ -13,10 +13,12 @@ estimar custo.
 | [`calibracao`](calibracao) | 0.1.0 | acerto exato | primeira estimativa de custo |
 | [`calibracao-02`](calibracao-02) | 0.3.0 | F1 | estimativa refeita com os prompts corrigidos |
 | [`calibracao-03`](calibracao-03) | 0.3.0 | F1 | dois modelos econômicos, base do [plano do piloto](../docs/piloto.md) |
+| [`local-01`](local-01) | 0.8.0 | F1 | três modelos locais; primeira coleta que guarda todas as respostas, [experimento T06](../experiments/README.md) |
+| [`local-01-corte`](local-01-corte) | 0.8.0 | F1 | 8 tentativas limitadas a 20 tokens, para registrar o corte |
 
-Estas coletas guardam só as médias. A partir da suíte 0.8.0, cada release traz também todas as respostas,
-em `attempts.jsonl` ([ADR 0036](../docs/adr/0036-cada-tentativa-fica-no-release.md)). As respostas são a
+As cinco primeiras guardam só as médias. A partir da suíte 0.8.0, cada release traz também todas as respostas,
+em `attempts.jsonl` ([ADR 0036](../docs/adr/0036-cada-tentativa-fica-no-release.md)). As respostas tratam de
 perguntas do [HotpotQA](https://hotpotqa.github.io/), sob CC BY-SA 4.0.
 
 Coletas de versões diferentes da suíte não se comparam. O custo é calculado a preço de tabela, porque a
-camada gratuita não cobra.
+camada gratuita não cobra. Nas coletas locais é zero, porque ele não foi medido.

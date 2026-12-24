@@ -1,0 +1,27 @@
+{
+  "collected_at": "2026-12-24",
+  "item_ids": [
+    "5abe953b5542993f32c2a170",
+    "5ab69f9a554299710c8d1ef8"
+  ],
+  "max_output_tokens": 20,
+  "models": [
+    "qwen2.5:3b"
+  ],
+  "notes": "T06, local models, nothing charged; the cost is not measured",
+  "output_prices_usd": {
+    "qwen2.5:3b": 0.0
+  },
+  "price_basis": "billed",
+  "prices_usd": {
+    "qwen2.5:3b": 0.0
+  },
+  "repetitions": 1,
+  "schema_version": 5,
+  "seeds": [
+    1
+  ],
+  "space_version": "v1",
+  "suite_version": "0.8.0",
+  "task": "hotpotqa-distractor-f1"
+}

@@ -1,0 +1,42 @@
+{
+  "collected_at": "2026-12-24",
+  "item_ids": [
+    "5abe953b5542993f32c2a170",
+    "5ab69f9a554299710c8d1ef8",
+    "5abc030e554299642a094bdc",
+    "5ae6c2285542995703ce8b9a",
+    "5ab57fc4554299488d4d99c0",
+    "5ade9c9c5542997c77adee8c",
+    "5a749af055429979e28829b7",
+    "5ae1389655429901ffe4ae05",
+    "5adcd4325542994d58a2f6ed",
+    "5a85c3225542992a431d1b95"
+  ],
+  "max_output_tokens": 1024,
+  "models": [
+    "qwen2.5:3b",
+    "qwen2.5:7b",
+    "llama3.1:8b"
+  ],
+  "notes": "T06, local models, nothing charged; the cost is not measured",
+  "output_prices_usd": {
+    "llama3.1:8b": 0.0,
+    "qwen2.5:3b": 0.0,
+    "qwen2.5:7b": 0.0
+  },
+  "price_basis": "billed",
+  "prices_usd": {
+    "llama3.1:8b": 0.0,
+    "qwen2.5:3b": 0.0,
+    "qwen2.5:7b": 0.0
+  },
+  "repetitions": 2,
+  "schema_version": 5,
+  "seeds": [
+    1,
+    2
+  ],
+  "space_version": "v1",
+  "suite_version": "0.8.0",
+  "task": "hotpotqa-distractor-f1"
+}
