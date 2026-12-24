@@ -464,6 +464,16 @@ def check(root: Path) -> int:
     return 1 if wrong else 0
 
 
+def packaged() -> list[str]:
+    """The experiments that run from a package; the pilot ran from a checkout."""
+    experiments = read_json(ROOT / "experiments/manifest.json")["experiments"]
+    return [
+        name
+        for name, entry in experiments.items()
+        if all(package.endswith(".zip") for package in entry["suites"])
+    ]
+
+
 def prepare(name: str, dataset: Path, target: Path) -> int:
     manifest = read_json(ROOT / "experiments/manifest.json")
     expected = manifest["dataset"]["sha256"]
@@ -495,7 +505,7 @@ def main() -> int:
     checking = commands.add_parser("check", help="compare hashes and recompute published numbers")
     checking.add_argument("--root", type=Path, default=ROOT)
     preparing = commands.add_parser("prepare", help="rebuild the package of one experiment")
-    preparing.add_argument("name", choices=("T01", "T02", "T03", "T04", "T05", "T06"))
+    preparing.add_argument("name", choices=packaged())
     preparing.add_argument("--dataset", type=Path, required=True)
     preparing.add_argument("--to", type=Path, required=True)
     arguments = parser.parse_args()

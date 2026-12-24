@@ -126,3 +126,23 @@ def test_every_experiment_says_which_code_and_which_rule_it_used():
         assert entry["question"] and entry["status"], name
         assert entry["suites"] and all(len(c) == 40 for c in entry["suites"].values()), name
         assert (ROOT / entry["rule"]).exists(), name
+
+
+def test_every_packaged_experiment_can_be_prepared_again():
+    """A name missing from the command would only be found by whoever tries to repeat it."""
+    manifest = json.loads((ROOT / "experiments/manifest.json").read_text(encoding="utf-8"))
+    packaged = [
+        name
+        for name, entry in manifest["experiments"].items()
+        if all(package.endswith(".zip") for package in entry["suites"])
+    ]
+
+    done = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/experiments.py"), "prepare", "--help"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+
+    assert "T07" in packaged and "piloto" not in packaged
+    assert "{" + ",".join(packaged) + "}" in done.stdout

@@ -38,7 +38,7 @@ leia as ressalvas de cada experimento e repita a medição.
 
 ## Repetir um experimento
 
-T01 a T06 rodam em modelos locais, sem custo de API. A máquina original tem uma RTX 2060 de 6 GB,
+T01 a T07 rodam em modelos locais, sem custo de API. A máquina original tem uma RTX 2060 de 6 GB,
 32 GB de memória, Windows 11, Python 3.12.10 e Ollama 0.40.25.
 
 1. Baixe o `hotpot_dev_distractor_v1.json` do [site do HotpotQA](https://hotpotqa.github.io/). São cerca
@@ -57,7 +57,7 @@ T01 a T06 rodam em modelos locais, sem custo de API. A máquina original tem uma
    ```
 
    Na T01, o programa se chama `teste_maquina.py`; na T04, `diagnosticar_timeouts.py`; na T05, `medir_cot.py`; na T06,
-   `coletar.py`.
+   `coletar.py`; na T07, `medir_ruido.py`.
 
 **Não espere números idênticos.** OBSERVADO na T01: mesmo em temperatura 0, repetir a pergunta mudou o
 texto da resposta em 18, 9 e 3 de 40 casos, conforme o modelo. Latência e energia dependem da máquina.
