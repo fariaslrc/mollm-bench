@@ -1,0 +1,5 @@
+bash scripts/gate.sh em a419cab, arvore limpa
+All checks passed!
+532 passed in 6.70s
+TOTAL                           1889     48    526     42  96.19%
+GATE: PASS
