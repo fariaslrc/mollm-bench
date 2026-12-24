@@ -32,7 +32,11 @@ PROMPT_VARIANTS = ("zero_shot", "few_shot_3", "cot", "cot_self_consistency")
 _ANSWER_MARKER = re.compile(r"answer\s*:\s*(.+)", flags=re.IGNORECASE)
 _SEARCH_MARKER = re.compile(r"search\s*:\s*(.+)", flags=re.IGNORECASE)
 
-_FORMAT = "Reply with a line of the form 'Answer: <your answer>'."
+#: The brevity belongs to the answer line, never to the reasoning before it: see ADR 0029.
+_FORMAT = (
+    "Reply with a line of the form 'Answer: <your answer>', where the answer is only the name, "
+    "date, number, short phrase, or yes or no that was asked for, never a full sentence."
+)
 _FROM_PASSAGES = f"Answer the question using the passages above. {_FORMAT}"
 _WITH_SEARCH = (
     f"{_FROM_PASSAGES} "

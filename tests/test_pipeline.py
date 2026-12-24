@@ -229,6 +229,25 @@ def test_a_single_step_never_offers_a_search():
     assert "SEARCH" not in generator.calls[0].prompt
 
 
+def test_every_prompt_asks_for_the_answer_and_not_for_a_sentence_around_it():
+    # Token F1 charges a right answer for every extra word: "Yes, both Colocasia and Coronilla are
+    # flowering plants." against "yes" scored 0.22 on a local model.
+    for variant in PROMPT_VARIANTS:
+        for passages in (PASSAGES, ()):
+            for can_search in (True, False):
+                prompt = build_prompt(QUESTION, passages, variant=variant, can_search=can_search)
+                assert "never a full sentence" in prompt, (variant, bool(passages), can_search)
+
+
+def test_the_brevity_is_asked_of_the_answer_line_and_not_of_the_reasoning():
+    prompt = build_prompt(QUESTION, PASSAGES, variant="cot")
+    asking = [part for part in prompt.split(". ") if "never a full sentence" in part]
+    assert len(asking) == 1, "asked once, in the sentence that describes the answer line"
+    sentence = asking[0]
+    assert "Answer: <your answer>" in sentence
+    assert "step by step" not in sentence
+
+
 def test_a_search_written_after_the_answer_marker_is_followed_not_scored():
     """A real model wrote this, and the request itself earned partial credit as an answer."""
     generator = ScriptedGenerator(["Answer: SEARCH: First for Women", "Answer: Arthur's Magazine"])
