@@ -7,7 +7,7 @@ brutas, sem edição posterior.
 | --- | --- | --- | --- |
 | [T01](T01) | A RTX 2060 roda a coleta com modelos abertos, e em quanto tempo? | [Instruções](T01/README_START_HERE.md) | concluído em 23/12/2026 |
 | [T02](T02) | Pedir resposta curta reduz o erro, ou só encurta o texto? | [ADR 0029](../docs/adr/0029-resposta-curta-pedida-no-prompt.md) | concluído em 23/12/2026 |
-| [T03](T03) | O `cot` volta a raciocinar quando o prompt pede o raciocínio antes? | [ADR 0030](../docs/adr/0030-cot-escreve-o-raciocinio-antes.md) | preparado, **sem resultado** |
+| [T03](T03) | O `cot` volta a raciocinar quando o prompt pede o raciocínio antes? | [ADR 0030](../docs/adr/0030-cot-escreve-o-raciocinio-antes.md) | concluído em 24/12/2026 |
 | [piloto](piloto) | Recuperação e raciocínio mudam erro, custo e latência em dois modelos? | [Plano do piloto](../docs/piloto.md) | em andamento, **sem resultado** |
 
 O [`manifest.json`](manifest.json) registra o commit exato de cada versão da suíte, o SHA-256 do
@@ -21,6 +21,10 @@ conjunto de dados e o de cada arquivo daqui. Como conferir e repetir está em
 - **T02, energia:** a execução parou em uma chamada que passou de 300 s e foi retomada. A energia por
   tentativa do `qwen2.5:3b` e do `llama3.1:8b` precisa ser lida em `T02_PARCIAL.json`. As tentativas
   desse arquivo já estão no resultado final: não some os dois.
+- **T03, tempo esgotado:** 22 chamadas do `llama3.1:8b` passaram de 300 s, por causa INDETERMINADA, e 8
+  tentativas falharam. O programa as conta como falha; na suíte, uma espera estourada para a coleta
+  ([ADR 0017](../docs/adr/0017-recusa-do-provedor-nao-e-falha-do-modelo.md)). A energia por tentativa
+  desse modelo inclui as esperas e não vale.
 - **Caminhos:** os programas e as instruções citam as pastas dos computadores em que rodaram. Os
   programas aceitam `--results` e `--work`; o do piloto precisa de ajuste no início do arquivo.
 

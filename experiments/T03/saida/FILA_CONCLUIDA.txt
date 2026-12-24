@@ -1,0 +1,2 @@
+﻿Fila concluida em 2026-12-24 01:51:05 (PC de execucao, RTX 2060). Tarefas: T01 OK, T02 OK, T03 OK.
+T03: varias chamadas do llama3.1:8b passaram de 300 s; 8 tentativas falharam nas duas chamadas (7 cot-reserve, 1 cot-0.5.0, todas bm25). A energia por tentativa do llama inclui essas esperas.

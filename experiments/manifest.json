@@ -26,7 +26,7 @@
     "T03": {
       "question": "O cot volta a raciocinar quando o prompt pede o raciocínio antes da resposta?",
       "rule": "docs/adr/0030-cot-escreve-o-raciocinio-antes.md",
-      "status": "preparado, sem resultado",
+      "status": "concluído em 2026-12-24",
       "suites": {
         "suite-0.3.0.zip": "b00cd6dce6df833d63bf3c9d1d30eed6c54b4e6b",
         "suite-0.4.0.zip": "a7c7630e6926031c7d652e23f9232828d85d8e12",
@@ -44,7 +44,7 @@
   },
   "files": {
     "experiments/piloto/piloto_gratis.py": "5015382a6e5542016ce148f40db78bed6ac63a9d5faf25c4e4b9efc4dcee4b26",
-    "experiments/README.md": "d5c141b9a996fe29ca48d45376e74bd700f6f20e2876c10090762480d6056095",
+    "experiments/README.md": "70aa2d52b37adaf8443ab2c5c09351978a71e5f97eb9e26ca703593ec8f714a2",
     "experiments/T01/README_START_HERE.md": "27c9443882a1d82e9a9b5ad47a4eeb58c4802ac3f91988f5c7daedaa878dcf88",
     "experiments/T01/saida/FILA_CONCLUIDA.txt": "a2b472dee91c80c1325637d745c7de04196d2e72553b9843aa1efaf643c5d520",
     "experiments/T01/saida/T01_log.txt": "31800cc8fb3f252eb513950b05c051566b6c586da205cdc0169b41167bdad921",
@@ -59,6 +59,9 @@
     "experiments/T02/saida/T02_resultado.json": "566edcd66edc1aa4222759dd666cb299ec98da925fe5931c04ed2ca86613649f",
     "experiments/T03/comparar_prompts.py": "4c6194c80c4373b54729f4a58bd538e3be00a58afe6c23e9e43e0cb810d44b82",
     "experiments/T03/perguntas_ja_usadas.json": "9cb90100d01f4f9129fa988dfccc2c59256f5c542178658b5e328a65e054f010",
-    "experiments/T03/README_START_HERE.md": "d6b7dec5dd001a15d055bb9b04d7d320438b97295144a2bb039326886c674a72"
+    "experiments/T03/README_START_HERE.md": "d6b7dec5dd001a15d055bb9b04d7d320438b97295144a2bb039326886c674a72",
+    "experiments/T03/saida/FILA_CONCLUIDA.txt": "500d3bacab95bedaeb752bf585316fb881fd0d0cdc250c4e80cb399c5064bdef",
+    "experiments/T03/saida/T03_log.txt": "414200bf537bdd8b3300734bd919a3c6beb9854301be048215c098738901147d",
+    "experiments/T03/saida/T03_resultado.json": "ae162744523a497434060958ecf46b65b6c5d1c9b2829233e690697a6fcd7b65"
   }
 }

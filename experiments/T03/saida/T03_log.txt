@@ -1,0 +1,66 @@
+{'gpu': 'NVIDIA GeForce RTX 2060, 6144 MiB, 621.47', 'os': 'Windows-11-10.0.26300-SP0', 'python': '3.12.10', 'ollama': 'ollama version is 0.40.25'}
+60 questions, none used before
+
+== qwen2.5:3b
+  finished none
+  finished bm25
+  idle 10.8 W, busy 161.9 W, 149.3 J per attempt
+
+== qwen2.5:7b
+  finished none
+  finished bm25
+  idle 15.9 W, busy 122.4 W, 425.7 J per attempt
+
+== llama3.1:8b
+  try 1 of cot-reserve broke: Timedout('provider took longer than 300.0s to answer')
+  try 1 of cot-0.3.0 broke: Timedout('provider took longer than 300.0s to answer')
+  try 1 of cot-0.5.0 broke: Timedout('provider took longer than 300.0s to answer')
+  try 1 of cot-reserve broke: Timedout('provider took longer than 300.0s to answer')
+  finished none
+  try 1 of cot-0.5.0 broke: Timedout('provider took longer than 300.0s to answer')
+  try 2 of cot-0.5.0 broke: Timedout('provider took longer than 300.0s to answer')
+  try 1 of cot-reserve broke: Timedout('provider took longer than 300.0s to answer')
+  try 2 of cot-reserve broke: Timedout('provider took longer than 300.0s to answer')
+  try 1 of cot-reserve broke: Timedout('provider took longer than 300.0s to answer')
+  try 1 of cot-reserve broke: Timedout('provider took longer than 300.0s to answer')
+  try 2 of cot-reserve broke: Timedout('provider took longer than 300.0s to answer')
+  try 1 of cot-reserve broke: Timedout('provider took longer than 300.0s to answer')
+  try 1 of cot-reserve broke: Timedout('provider took longer than 300.0s to answer')
+  try 2 of cot-reserve broke: Timedout('provider took longer than 300.0s to answer')
+  try 1 of cot-reserve broke: Timedout('provider took longer than 300.0s to answer')
+  try 2 of cot-reserve broke: Timedout('provider took longer than 300.0s to answer')
+  try 1 of cot-reserve broke: Timedout('provider took longer than 300.0s to answer')
+  try 2 of cot-reserve broke: Timedout('provider took longer than 300.0s to answer')
+  try 1 of cot-reserve broke: Timedout('provider took longer than 300.0s to answer')
+  try 2 of cot-reserve broke: Timedout('provider took longer than 300.0s to answer')
+  try 1 of cot-reserve broke: Timedout('provider took longer than 300.0s to answer')
+  try 2 of cot-reserve broke: Timedout('provider took longer than 300.0s to answer')
+  finished bm25
+  idle 15.7 W, busy 50.7 W, 719.4 J per attempt
+
+qwen2.5:3b
+  cot-0.3.0    {"attempts": 120, "f1": 0.273, "em": 0.117, "contains": 0.392, "failed": 0.0, "completion_tokens": 161.775, "reasoning_words": 88.042, "reasoned": 0.733, "answer_words": 17.575, "latency_median_s": 1.46}
+  cot-0.4.0    {"attempts": 120, "f1": 0.419, "em": 0.325, "contains": 0.35, "failed": 0.0, "completion_tokens": 28.817, "reasoning_words": 12.242, "reasoned": 0.108, "answer_words": 2.717, "latency_median_s": 0.26}
+  cot-0.5.0    {"attempts": 120, "f1": 0.453, "em": 0.35, "contains": 0.375, "failed": 0.0, "completion_tokens": 91.042, "reasoning_words": 56.908, "reasoned": 1.0, "answer_words": 2.85, "latency_median_s": 0.85}
+  cot-reserve  {"attempts": 120, "f1": 0.416, "em": 0.317, "contains": 0.342, "failed": 0.0, "completion_tokens": 160.075, "reasoning_words": 102.358, "reasoned": 0.9, "answer_words": 3.008, "latency_median_s": 1.55}
+  zero_shot    {"attempts": 120, "f1": 0.406, "em": 0.3, "contains": 0.333, "failed": 0.0, "completion_tokens": 10.867, "reasoning_words": 0.008, "reasoned": 0.0, "answer_words": 2.558, "latency_median_s": 0.14}
+
+qwen2.5:7b
+  cot-0.3.0    {"attempts": 120, "f1": 0.276, "em": 0.125, "contains": 0.408, "failed": 0.0, "completion_tokens": 186.083, "reasoning_words": 102.967, "reasoned": 0.908, "answer_words": 15.283, "latency_median_s": 6.33}
+  cot-0.4.0    {"attempts": 120, "f1": 0.488, "em": 0.367, "contains": 0.383, "failed": 0.0, "completion_tokens": 8.592, "reasoning_words": 0.0, "reasoned": 0.0, "answer_words": 2.208, "latency_median_s": 0.34}
+  cot-0.5.0    {"attempts": 120, "f1": 0.486, "em": 0.358, "contains": 0.392, "failed": 0.0, "completion_tokens": 90.817, "reasoning_words": 55.183, "reasoned": 1.0, "answer_words": 2.525, "latency_median_s": 3.07}
+  cot-reserve  {"attempts": 120, "f1": 0.534, "em": 0.417, "contains": 0.458, "failed": 0.0, "completion_tokens": 160.025, "reasoning_words": 102.283, "reasoned": 1.0, "answer_words": 2.4, "latency_median_s": 5.35}
+  zero_shot    {"attempts": 120, "f1": 0.472, "em": 0.358, "contains": 0.375, "failed": 0.0, "completion_tokens": 7.317, "reasoning_words": 0.033, "reasoned": 0.0, "answer_words": 2.158, "latency_median_s": 0.33}
+
+llama3.1:8b
+  cot-0.3.0    {"attempts": 120, "f1": 0.38, "em": 0.233, "contains": 0.467, "failed": 0.0, "completion_tokens": 20.742, "reasoning_words": 1.85, "reasoned": 0.008, "answer_words": 10.5, "latency_median_s": 0.9}
+  cot-0.4.0    {"attempts": 120, "f1": 0.46, "em": 0.333, "contains": 0.375, "failed": 0.0, "completion_tokens": 7.808, "reasoning_words": 0.0, "reasoned": 0.0, "answer_words": 2.483, "latency_median_s": 0.49}
+  cot-0.5.0    {"attempts": 120, "f1": 0.526, "em": 0.408, "contains": 0.458, "failed": 0.008, "completion_tokens": 79.408, "reasoning_words": 56.108, "reasoned": 0.992, "answer_words": 2.42, "latency_median_s": 4.02}
+  cot-reserve  {"attempts": 120, "f1": 0.513, "em": 0.383, "contains": 0.433, "failed": 0.058, "completion_tokens": 162.683, "reasoning_words": 116.933, "reasoned": 0.933, "answer_words": 2.416, "latency_median_s": 8.79}
+  zero_shot    {"attempts": 120, "f1": 0.464, "em": 0.35, "contains": 0.375, "failed": 0.0, "completion_tokens": 7.375, "reasoning_words": 0.0, "reasoned": 0.0, "answer_words": 2.342, "latency_median_s": 0.53}
+
+F1, reported and not judged: {"cot-0.5.0 minus cot-0.4.0": {"mean": 0.033, "interval_95": [-0.001, 0.066]}, "cot-0.5.0 minus zero_shot": {"mean": 0.041, "interval_95": [0.008, 0.074]}, "cot-0.5.0 minus cot-reserve": {"mean": 0.001, "interval_95": [-0.03, 0.032]}}
+rule of ADR 0030, cot-0.5.0: {"met": true, "by_model": {"qwen2.5:3b": {"reasoned_at_least_0.90": true, "answer_at_most_5_words": true, "failures_rise_at_most_2_points": true}, "qwen2.5:7b": {"reasoned_at_least_0.90": true, "answer_at_most_5_words": true, "failures_rise_at_most_2_points": true}, "llama3.1:8b": {"reasoned_at_least_0.90": true, "answer_at_most_5_words": true, "failures_rise_at_most_2_points": true}}}
+rule of ADR 0030, cot-reserve: {"met": false, "by_model": {"qwen2.5:3b": {"reasoned_at_least_0.90": true, "answer_at_most_5_words": true, "failures_rise_at_most_2_points": true}, "qwen2.5:7b": {"reasoned_at_least_0.90": true, "answer_at_most_5_words": true, "failures_rise_at_most_2_points": true}, "llama3.1:8b": {"reasoned_at_least_0.90": true, "answer_at_most_5_words": true, "failures_rise_at_most_2_points": false}}}
+
+OK: 1800 attempts, 0 problem(s)
