@@ -16,6 +16,7 @@ The reasoning is in ``docs/adr/0007-gerador-teto-de-gasto-e-repeticao.md``.
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import time
@@ -99,6 +100,17 @@ class Timedout(ProviderUnavailable):
     """
 
 
+class Disconnected(ProviderUnavailable):
+    """The connection never opened, or dropped before the whole reply came.
+
+    A server that restarts or a network that fails says nothing about the model. The wait is the
+    long one, because neither comes back in a second. See
+    ``docs/adr/0034-conexao-derrubada-nao-e-falha-do-modelo.md``.
+    """
+
+    waits_on_the_clock = True
+
+
 class CredentialRejected(ProviderUnavailable):
     """The provider refused the credential itself: HTTP 401 or 403.
 
@@ -178,7 +190,7 @@ def _urllib_transport(
     )
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            return json.loads(response.read().decode("utf-8"))
+            body = response.read()
     except urllib.error.HTTPError as error:
         if error.code == 429:
             raise RateLimited("provider answered 429: quota or pace exceeded") from error
@@ -194,9 +206,16 @@ def _urllib_transport(
         # hierarchy entirely. See docs/evidence/T04e-falhas-diagnostico.txt.
         if isinstance(error.reason, TimeoutError):
             raise Timedout(f"provider took longer than {timeout}s to answer") from error
-        raise ProviderError(f"provider unreachable: {error.reason}") from error
+        raise Disconnected(f"provider unreachable: {error.reason}") from error
     except TimeoutError as error:
         raise Timedout(f"provider took longer than {timeout}s to answer") from error
+    except (OSError, http.client.HTTPException) as error:
+        # After the request is sent, urllib lets a dropped connection through as it is.
+        raise Disconnected(f"the connection dropped before the reply ended: {error!r}") from error
+    try:
+        return json.loads(body.decode("utf-8"))
+    except ValueError as error:
+        raise ProviderError(f"reply is not readable JSON: {error}") from error
 
 
 class HTTPGenerator:

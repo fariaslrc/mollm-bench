@@ -494,6 +494,95 @@ def test_a_timeout_that_outlives_the_retries_is_not_a_failed_model_either():
         Retrying(Slow(), attempts=2, sleeper=lambda _: None).generate("p", 0.0, 1)
 
 
+@pytest.fixture
+def raw_server():
+    """A real socket that sends the bytes it is given and hangs up, counting the calls."""
+    import socket
+    import threading
+
+    listener = socket.create_server(("127.0.0.1", 0))
+    state = {"calls": 0, "sends": b"", "url": f"http://127.0.0.1:{listener.getsockname()[1]}"}
+
+    def serve():
+        while True:
+            try:
+                connection, _ = listener.accept()
+            except OSError:
+                return
+            with connection:
+                state["calls"] += 1
+                received = b""
+                while b"\r\n\r\n" not in received:
+                    received += connection.recv(65536)
+                headers, _, body = received.partition(b"\r\n\r\n")
+                length = int(headers.lower().split(b"content-length:")[1].split(b"\r\n")[0])
+                while len(body) < length:
+                    body += connection.recv(65536)
+                connection.sendall(state["sends"])
+
+    threading.Thread(target=serve, daemon=True).start()
+    yield state
+    listener.close()
+
+
+@pytest.mark.parametrize(
+    "sends",
+    [
+        b"",
+        b'HTTP/1.1 200 OK\r\nContent-Length: 500\r\n\r\n{"choices": [',
+    ],
+    ids=["before the reply", "in the middle of the reply"],
+)
+def test_a_dropped_connection_stops_the_collection_and_is_not_a_failed_model(
+    raw_server, monkeypatch, sends
+):
+    """Seen while testing T05: one drop was written down as a model that answered nothing."""
+    from mollm_bench.pipeline import PipelineRunner
+    from mollm_bench.providers import Disconnected
+    from mollm_bench.task import Item
+
+    raw_server["sends"] = sends
+    config = dict(prompt_variant="zero_shot", temperature=0.0, samples=1, retriever="none")
+    item = Item(id="q", payload={"question": "Q?", "paragraphs": []}, reference="x")
+    sleeps = []
+    generator = build(None, monkeypatch, base_url=raw_server["url"], timeout=10.0)
+
+    with pytest.raises(Disconnected):
+        PipelineRunner(Retrying(generator, sleeper=sleeps.append)).run(
+            {**config, "max_steps": 1}, item, seed=1
+        )
+
+    assert raw_server["calls"] == 3
+    assert sleeps == [30.0, 30.0], "a server that restarts needs more than a second"
+
+
+def test_a_server_that_cannot_be_reached_is_not_a_failed_model(monkeypatch):
+    """Without a network, every attempt of the collection would become a failure."""
+    import urllib.error
+    import urllib.request
+
+    from mollm_bench.providers import Disconnected, _urllib_transport
+
+    def offline(request, timeout):
+        raise urllib.error.URLError(ConnectionRefusedError("refused"))
+
+    monkeypatch.setattr(urllib.request, "urlopen", offline)
+
+    with pytest.raises(Disconnected, match="refused"):
+        _urllib_transport("https://provider.example/v1/chat/completions", {}, {}, 10.0)
+
+
+def test_a_whole_reply_that_is_not_json_is_tried_again_and_then_fails(raw_server, monkeypatch):
+    """The provider did answer, and nobody can read it: that is the attempt's own failure."""
+    raw_server["sends"] = b"HTTP/1.1 200 OK\r\nContent-Length: 4\r\n\r\noops"
+    generator = build(None, monkeypatch, base_url=raw_server["url"], timeout=10.0)
+
+    attempt = Retrying(generator, attempts=2, sleeper=lambda _: None).generate("p", 0.0, 1)
+
+    assert attempt.failed
+    assert raw_server["calls"] == 2
+
+
 def test_the_patience_is_above_the_latencies_the_ensaio_measured():
     """The ensaio saw 27s, 34s, 50s, 70s and 95s.
 

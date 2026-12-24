@@ -1,0 +1,18 @@
+T04s, 24/12/2026: testes escritos antes da correcao (suite 0.6.0), contra um servidor local que derruba a conexao.
+A queda nao sobe, nao e repetida e vira tentativa falha. Rodados com a classe comum ProviderUnavailable, porque Disconnected ainda nao existia.
+
+_ test_a_dropped_connection_stops_the_collection_and_is_not_a_failed_model[before the reply] _
+    def test_a_dropped_connection_stops_the_collection_and_is_not_a_failed_model(
+E       Failed: DID NOT RAISE ProviderUnavailable
+_ test_a_dropped_connection_stops_the_collection_and_is_not_a_failed_model[in the middle of the reply] _
+    def test_a_dropped_connection_stops_the_collection_and_is_not_a_failed_model(
+E       Failed: DID NOT RAISE ProviderUnavailable
+_________ test_a_server_that_cannot_be_reached_is_not_a_failed_model __________
+E       urllib.error.URLError: <urlopen error refused>
+    def test_a_server_that_cannot_be_reached_is_not_a_failed_model(monkeypatch):
+E           mollm_bench.providers.ProviderError: provider unreachable: refused
+E           json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+FAILED tests/test_providers.py::test_a_dropped_connection_stops_the_collection_and_is_not_a_failed_model[before the reply]
+FAILED tests/test_providers.py::test_a_dropped_connection_stops_the_collection_and_is_not_a_failed_model[in the middle of the reply]
+FAILED tests/test_providers.py::test_a_server_that_cannot_be_reached_is_not_a_failed_model
+FAILED tests/test_providers.py::test_a_whole_reply_that_is_not_json_is_tried_again_and_then_fails
