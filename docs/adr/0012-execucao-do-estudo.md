@@ -37,7 +37,8 @@ offline. Trazer `pymoo` ou `botorch` para dentro do pacote quebraria as duas coi
 5. **Duas frentes, as mesmas configurações.** A frente *acreditada* sai das crenças; a frente
    *verdadeira* sai da média de referência das mesmas configurações. O executor não reotimiza nada
    na segunda leitura: ele mantém as decisões do algoritmo e só troca a régua. A diferença entre os
-   hipervolumes é o erro de crença da ADR 0010.
+   hipervolumes é o erro de crença da ADR 0010. *(Precisada pela
+   [ADR 0037](0037-vale-a-frente-anunciada.md): só as configurações da frente anunciada são relidas.)*
 
 6. **A frente é viável.** Num estudo restrito, um ponto inviável não é resultado. Pontos
    acreditados que violam o cenário são contados à parte, em `infeasible_believed`, porque

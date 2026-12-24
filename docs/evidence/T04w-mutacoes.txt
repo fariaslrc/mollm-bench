@@ -1,0 +1,33 @@
+T04w, 24/12/2026: cada protecao da ADR 0037 desligada sozinha, em uma copia. O que reprova em cada caso.
+
+reprovada: o excesso volta a ser cortado antes da media (5)
+    test_a_search_that_saw_every_repetition_agrees_with_the_reference_on_the_limit
+    test_feasibility_is_judged_against_the_mean_not_against_one_draw
+    test_the_proposed_method_judges_a_point_by_the_mean_of_its_draws[scenario0-low0-high0]
+    test_the_proposed_method_judges_a_point_by_the_mean_of_its_draws[scenario1-low1-high1]
+    test_the_proposed_method_judges_a_point_by_the_mean_of_its_draws[scenario2-low2-high2]
+reprovada: so o metodo proposto corta antes da media (3)
+    test_the_proposed_method_judges_a_point_by_the_mean_of_its_draws[scenario0-low0-high0]
+    test_the_proposed_method_judges_a_point_by_the_mean_of_its_draws[scenario1-low1-high1]
+    test_the_proposed_method_judges_a_point_by_the_mean_of_its_draws[scenario2-low2-high2]
+reprovada: so o executor corta antes da media (2)
+    test_a_search_that_saw_every_repetition_agrees_with_the_reference_on_the_limit
+    test_every_reader_of_a_limit_gives_the_same_verdict_on_its_edge
+reprovada: a referencia volta a ler tudo o que foi devolvido (1)
+    test_a_point_the_run_did_not_announce_cannot_rescue_it
+reprovada: o anuncio vira tudo o que parece viavel (2)
+    test_a_point_the_run_did_not_announce_cannot_rescue_it
+    test_the_run_records_which_configurations_it_announced
+reprovada: o ranking volta a usar o hipervolume acreditado (2)
+    test_an_announced_point_that_breaks_the_limit_delivers_nothing
+    test_the_optimist_does_not_outrank_the_method_that_delivers
+reprovada: a viabilidade volta a ser a acreditada (2)
+    test_a_run_with_no_feasible_solution_counts_as_zero_not_as_a_missing_run
+    test_an_announced_point_that_breaks_the_limit_delivers_nothing
+reprovada: quem nao anuncia nada ganha zero falsos viaveis (1)
+    test_a_run_that_announced_nothing_has_no_share_of_broken_promises
+reprovada: a conferencia de cenario julga por sorteio (2)
+    test_every_reader_of_a_limit_gives_the_same_verdict_on_its_edge
+    test_feasibility_is_judged_against_the_mean_not_against_one_draw
+reprovada: o arquivo antigo e lido sem aviso (1)
+    test_a_file_from_before_the_announcement_is_refused_with_the_reason

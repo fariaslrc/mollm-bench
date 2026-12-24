@@ -65,17 +65,20 @@ implementadas. O método proposto e a sua ablação estão em `src/mollm_bench/p
 
 | Métrica | Para que serve | Observação |
 | --- | --- | --- |
-| Hipervolume | qualidade global da frente | ponto de referência fixado pelo nadir da união de todas as frentes, documentado no release |
+| Hipervolume entregue, RQ1 | qualidade global da frente anunciada, lida pela referência | ponto de referência fixado pelo nadir da união de todas as frentes, documentado no release |
 | IGD+ | proximidade e cobertura | referência é a melhor frente conhecida, união dos não dominados de todos os métodos |
-| Taxa de viabilidade | respeito às restrições | fração das execuções que termina com ao menos uma solução viável |
+| Taxa de entrega viável | respeito às restrições | fração das execuções que anuncia ao menos uma solução viável na referência |
+| Parcela de falsos viáveis | promessa que estoura um limite | fração das configurações anunciadas que a referência reprova; sem anúncio, fica indefinida |
 | Orçamento até o alvo | custo para ser útil | avaliações até atingir 95% do hipervolume final da melhor frente conhecida |
+| Hipervolume acreditado | o que o algoritmo prometeu | descrito ao lado do entregue, nunca ranqueado |
 | Erro de crença | efeito do ruído, RQ2 | hipervolume da frente reportada pelo algoritmo menos o hipervolume dessa mesma frente reavaliada contra a média de referência |
 
 A última linha é a métrica própria deste trabalho e precisa ser defendida no artigo: ela mede
 otimismo, isto é, o quanto o algoritmo se deixou enganar por repetições favoráveis. O sinal importa:
 positivo é otimismo, negativo é azar na amostragem.
 
-As cinco estão implementadas em `src/mollm_bench/metrics.py`, com as convenções fixadas na
+Só a entrega é ranqueada: o que o algoritmo prometeu descreve o método, e a razão está na
+[ADR 0037](adr/0037-vale-a-frente-anunciada.md). O cálculo está em `src/mollm_bench/metrics.py`, com as convenções fixadas na
 [ADR 0010](adr/0010-metricas-do-estudo.md): todos os objetivos são de minimização, o hipervolume é
 exato por fatiamento recursivo, um ponto que não supera a referência em todos os objetivos
 contribui zero, o orçamento é contado em avaliações a partir de um e um alvo nunca atingido é
@@ -129,7 +132,8 @@ o elemento não se justifica, e isso entra no artigo.
   arquivo, SVG escrito aqui para que duas versões difiram por um diff legível, formas em vez de
   cores, números em todo eixo, e métrica indefinida em alguma execução reportada com a sua
   dispersão mas nunca ranqueada. Um exemplo completo da saída está em
-  [`docs/evidence/T10b-exemplo/`](evidence/T10b-exemplo/).
+  [`docs/evidence/T10b-exemplo/`](evidence/T10b-exemplo/), anterior à
+  [ADR 0037](adr/0037-vale-a-frente-anunciada.md); `python examples/study_report.py` gera o atual.
 - **Leitura por quem tem outro teto:** os três cenários publicados fixam limites; quem lê o artigo
   costuma ter os seus. O explorador responde a isso em uma página só, sem rede e sem dependência:
 

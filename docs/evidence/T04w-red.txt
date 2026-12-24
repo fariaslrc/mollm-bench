@@ -1,0 +1,38 @@
+T04w, 24/12/2026: testes escritos antes da mudanca (suite 0.8.0, commit e7b7d02). Tres mundos de resposta conhecida.
+
+E       AssertionError: assert 0 == 1
+E       AttributeError: type object 'ProposedMethod' has no attribute 'first_belief'
+E       AttributeError: type object 'ProposedMethod' has no attribute 'first_belief'
+E       AttributeError: type object 'ProposedMethod' has no attribute 'first_belief'
+E           AssertionError: 0.02702702702702703
+E           assert True == (0 == 1)
+E       AssertionError: the announced point, and only it
+E       assert ((0.2, 0.0, 0.0, 0.0),) == ((0.6, 0.0, 0.0, 0.0),)
+E       AttributeError: 'RunResult' object has no attribute 'announced'
+E       AttributeError: 'RunResult' object has no attribute 'announced'
+E       AttributeError: 'RunResult' object has no attribute 'announced'
+E       KeyError: 'announced'
+E       assert 2.25 == 0.0
+E       AssertionError: assert {'honest': 2....ptimist': 1.0} == {'honest': 1....ptimist': 2.0}
+E         Differing items:
+E         {'honest': 2.0} != {'honest': 1.0}
+E         {'optimist': 1.0} != {'optimist': 2.0}
+E       KeyError: 'believed_hypervolume'
+E       KeyError: 'false_feasible'
+FAILED tests/test_delivered.py::test_a_search_that_saw_every_repetition_agrees_with_the_reference_on_the_limit
+FAILED tests/test_delivered.py::test_the_proposed_method_judges_a_point_by_the_mean_of_its_draws[scenario0-low0-high0]
+FAILED tests/test_delivered.py::test_the_proposed_method_judges_a_point_by_the_mean_of_its_draws[scenario1-low1-high1]
+FAILED tests/test_delivered.py::test_the_proposed_method_judges_a_point_by_the_mean_of_its_draws[scenario2-low2-high2]
+FAILED tests/test_delivered.py::test_every_reader_of_a_limit_gives_the_same_verdict_on_its_edge
+FAILED tests/test_delivered.py::test_a_point_the_run_did_not_announce_cannot_rescue_it
+FAILED tests/test_delivered.py::test_the_run_records_which_configurations_it_announced
+FAILED tests/test_delivered.py::test_two_configurations_that_look_equal_are_both_announced
+FAILED tests/test_delivered.py::test_a_configuration_handed_back_twice_is_announced_once
+FAILED tests/test_delivered.py::test_a_file_from_before_the_announcement_is_refused_with_the_reason
+FAILED tests/test_delivered.py::test_an_announced_point_that_breaks_the_limit_delivers_nothing
+FAILED tests/test_delivered.py::test_the_optimist_does_not_outrank_the_method_that_delivers
+FAILED tests/test_delivered.py::test_what_a_method_believes_is_described_and_never_ranked
+FAILED tests/test_delivered.py::test_a_run_that_announced_nothing_has_no_share_of_broken_promises
+
+As falhas de AttributeError e KeyError sao de campos que ainda nao existiam, e sozinhas nao provam a regra.
+A prova de cada regra, uma por vez, esta em T04w-mutacoes.txt.
