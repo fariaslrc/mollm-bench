@@ -1,0 +1,70 @@
+{
+ "task": "T06",
+ "suite": "ce270e40967784b1102fe5ed1c56a2acbc63e28b",
+ "started": "2026-12-24T15:03:32",
+ "machine": {
+  "gpu": "NVIDIA GeForce RTX 2060, 6144 MiB, 621.47",
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "ollama": "ollama version is 0.40.25"
+ },
+ "models": [
+  {
+   "model": "qwen2.5:3b",
+   "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+   "gpu_share": 1.0,
+   "context_length": 4096
+  },
+  {
+   "model": "qwen2.5:7b",
+   "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+   "gpu_share": 0.814,
+   "context_length": 4096
+  },
+  {
+   "model": "llama3.1:8b",
+   "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+   "gpu_share": 0.751,
+   "context_length": 4096
+  }
+ ],
+ "interruption": {
+  "attempts": 60,
+  "records": 1,
+  "kept_repetitions": 3,
+  "bytes": 36432,
+  "sha256": "8f278be13b95b1ccacee85fce91fc2eb75603ecc5e493d1744bbf60c0a71b2a6"
+ },
+ "described": {
+  "failures": {
+   "qwen2.5:3b": 0,
+   "qwen2.5:7b": 0,
+   "llama3.1:8b": 0
+  },
+  "cut": 0,
+  "calls": 559,
+  "errors": [],
+  "bytes_per_attempt": 768
+ },
+ "checks": {
+  "killed inside a repetition, with one record and work kept": true,
+  "the second run reused what was kept": true,
+  "what was kept did not change": true,
+  "480 attempts, none missing or repeated": true,
+  "a cut reply is a failure, and its text is kept": true,
+  "another limit is refused, and nothing is touched": true,
+  "local-01: the suite finds its numbers in its attempts": true,
+  "local-01: so does this program, on its own": true,
+  "local-01: every reply says its text, its end and its tokens": true,
+  "local-01: the kept answers give the same score again": true,
+  "local-01: only the release is left": true,
+  "local-01-corte: the suite finds its numbers in its attempts": true,
+  "local-01-corte: so does this program, on its own": true,
+  "local-01-corte: every reply says its text, its end and its tokens": true,
+  "local-01-corte: the kept answers give the same score again": true,
+  "local-01-corte: only the release is left": true
+ },
+ "decision": "rule met",
+ "problems": [],
+ "finished": "2026-12-24T15:21:46"
+}

@@ -84,6 +84,8 @@ def test_a_file_the_manifest_does_not_list_is_noticed(copy_of_the_inputs):
             "T05",
         ),
         ("docs/evidence/T04t-f1-oficial.txt", "| 0.274 | 19 |", "| 0.279 | 19 |", "T04t"),
+        ("docs/evidence/T04v-coleta-local.txt", "| 75 de 80 |", "| 76 de 80 |", "T06"),
+        ("docs/evidence/T04v-coleta-local.txt", "em 1 das 12", "em 2 das 12", "T06"),
         ("docs/piloto.md", "| 0,578 |", "| 0,579 |", "calibration"),
         ("paper/prisma.md", "incluídos: 100", "incluídos: 101", "screening"),
     ],
@@ -102,10 +104,23 @@ def test_a_number_that_the_data_does_not_give_is_noticed(
     assert [x for x in done.stdout.splitlines() if x.startswith("DIFFERS") and claim in x]
 
 
+def test_an_attempt_lost_from_a_published_release_is_noticed(copy_of_the_inputs):
+    path = copy_of_the_inputs / "releases/local-01/attempts.jsonl"
+    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+    path.write_text("".join(lines[:-1]), encoding="utf-8", newline="")
+
+    done = check(copy_of_the_inputs)
+
+    assert done.returncode == 1
+    differs = [line for line in done.stdout.splitlines() if line.startswith("DIFFERS")]
+    assert any("local-01 has 480 attempts" in line for line in differs)
+    assert any("release local-01: its numbers follow" in line for line in differs)
+
+
 def test_every_experiment_says_which_code_and_which_rule_it_used():
     manifest = json.loads((ROOT / "experiments/manifest.json").read_text(encoding="utf-8"))
 
-    assert set(manifest["experiments"]) == {"T01", "T02", "T03", "T04", "T05", "piloto"}
+    assert set(manifest["experiments"]) == {"T01", "T02", "T03", "T04", "T05", "T06", "piloto"}
     for name, entry in manifest["experiments"].items():
         assert entry["question"] and entry["status"], name
         assert entry["suites"] and all(len(c) == 40 for c in entry["suites"].values()), name

@@ -331,6 +331,65 @@ def kept_attempts(root: Path) -> Iterator[tuple[str, bool]]:
         yield "; ".join([label, *problems]), not problems
 
 
+def local_collection(root: Path) -> Iterator[tuple[str, bool]]:
+    """T06: the kept attempts are whole, survived the interruption, and how much they repeat.
+
+    The means are recomputed by ``kept_attempts``. This reads the files alone, without the suite.
+    """
+    result = read_json(root / "experiments/T06/saida/T06_resultado.json")
+    text = (root / "docs/evidence/T04v-coleta-local.txt").read_text(encoding="utf-8")
+    kept = {}
+    for name, count in (("local-01", 480), ("local-01-corte", 8)):
+        rows = read_lines(root / "releases" / name / "attempts.jsonl")
+        by_key = {
+            (json.dumps(r["config"], sort_keys=True), r["repetition"], r["seed"], r["item"]): r
+            for r in rows
+        }
+        yield f"T06: {name} has {count} attempts, none repeated", len(rows) == len(by_key) == count
+        calls = [call for row in rows for call in row["calls"]]
+        yield (
+            f"T06: {name}, every reply says its text, its end and its tokens",
+            all(c["text"] and c["finish_reason"] and c["output_tokens"] for c in calls),
+        )
+        kept[name] = by_key
+
+    before = result["interruption"]
+    written = (root / "releases/local-01/attempts.jsonl").read_bytes()[: before["bytes"]]
+    yield (
+        "T06: what was kept before the interruption did not change",
+        hashlib.sha256(written).hexdigest() == before["sha256"],
+    )
+    cut = [
+        row
+        for row in kept["local-01-corte"].values()
+        if row["calls"][-1]["finish_reason"] == "length"
+    ]
+    yield (
+        "T06: a cut reply is a failure",
+        bool(cut)
+        and all(row["failed"] for row in cut)
+        and f"{len(cut)} das 8 tentativas foram cortadas" in text,
+    )
+
+    rows = kept["local-01"]
+    repeated = [
+        (key[0], row["output"] == rows.get((key[0], 2, key[2], key[3]), {}).get("output"))
+        for key, row in rows.items()
+        if key[1] == 1
+    ]
+    for model in result["models"]:
+        name = model["model"]
+        same = [equal for config, equal in repeated if json.loads(config)["model"] == name]
+        line = f"{name:12} | {sum(same)} de {len(same)} |\n"
+        yield f"T06: {name}, same answer when measured again", line in text
+    records = read_lines(root / "releases/local-01/records.jsonl")
+    moved = sum(len({m["error"] for m in record["measurements"]}) > 1 for record in records)
+    yield (
+        "T06: configurations whose error changed between repetitions",
+        f"O erro mudou entre as repeticoes em {moved} das {len(records)} configuracoes" in text,
+    )
+
+
 def screening(root: Path) -> Iterator[tuple[str, bool]]:
     evidence = root / "docs/evidence"
     first = {
@@ -391,6 +450,7 @@ CHECKS = (
     official_score,
     calibration,
     kept_attempts,
+    local_collection,
     screening,
 )
 
@@ -435,7 +495,7 @@ def main() -> int:
     checking = commands.add_parser("check", help="compare hashes and recompute published numbers")
     checking.add_argument("--root", type=Path, default=ROOT)
     preparing = commands.add_parser("prepare", help="rebuild the package of one experiment")
-    preparing.add_argument("name", choices=("T01", "T02", "T03", "T04", "T05"))
+    preparing.add_argument("name", choices=("T01", "T02", "T03", "T04", "T05", "T06"))
     preparing.add_argument("--dataset", type=Path, required=True)
     preparing.add_argument("--to", type=Path, required=True)
     arguments = parser.parse_args()

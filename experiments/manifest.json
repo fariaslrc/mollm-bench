@@ -51,6 +51,14 @@
         "suite-0.6.0.zip": "252c053ed6d45435aad26315d612be1c9dc4208d"
       }
     },
+    "T06": {
+      "question": "A coleta guarda todas as respostas, mesmo interrompida?",
+      "rule": "docs/adr/0036-cada-tentativa-fica-no-release.md",
+      "status": "concluído em 2026-12-24",
+      "suites": {
+        "suite-0.8.0.zip": "ce270e40967784b1102fe5ed1c56a2acbc63e28b"
+      }
+    },
     "piloto": {
       "question": "Recuperação e raciocínio mudam erro, custo e latência em dois modelos?",
       "rule": "docs/piloto.md",
@@ -62,7 +70,7 @@
   },
   "files": {
     "experiments/piloto/piloto_gratis.py": "5015382a6e5542016ce148f40db78bed6ac63a9d5faf25c4e4b9efc4dcee4b26",
-    "experiments/README.md": "11f794aee25851b2a2aa0b60464935f5d6ddfc6e5e482e528b63058c4ea01eba",
+    "experiments/README.md": "95a8b811a341f526a068a6c7da680881e0e6125f8e54040421e9615fd5502b76",
     "experiments/T01/README_START_HERE.md": "27c9443882a1d82e9a9b5ad47a4eeb58c4802ac3f91988f5c7daedaa878dcf88",
     "experiments/T01/saida/FILA_CONCLUIDA.txt": "a2b472dee91c80c1325637d745c7de04196d2e72553b9843aa1efaf643c5d520",
     "experiments/T01/saida/T01_log.txt": "31800cc8fb3f252eb513950b05c051566b6c586da205cdc0169b41167bdad921",
@@ -94,6 +102,10 @@
     "experiments/T05/README_START_HERE.md": "fdd08258103e23894b18c49d229b6918a37f0d9d1d04f98901f7950cafded72e",
     "experiments/T05/saida/FILA_CONCLUIDA.txt": "063d1457c7777eb0fbd7a688351e70fd4643200c4109e9afc87ba7850d9af00b",
     "experiments/T05/saida/T05_log.txt": "cd303a95d8cee69f4c960c35e408e7e9aaf1b83683925344d094338434374eec",
-    "experiments/T05/saida/T05_resultado.json": "5690ce38976de8412f708a321294f5585a5bc1d2de6265e64cf37dca4389021e"
+    "experiments/T05/saida/T05_resultado.json": "5690ce38976de8412f708a321294f5585a5bc1d2de6265e64cf37dca4389021e",
+    "experiments/T06/coletar.py": "2b253d94baebc41c5b9f13847fd4b6b620669a7b3578fef5347c58705e057fc7",
+    "experiments/T06/README_START_HERE.md": "f520fb4a93d858f1bfaad54ee8ca7464c4840caebe0f520681ec6af20fdf9cf3",
+    "experiments/T06/saida/T06_log.txt": "a0f51a41fe54f192020917f0f8ce42a62bed34281fa9f41835926aa636c20c9a",
+    "experiments/T06/saida/T06_resultado.json": "4ef0c6c84da80dc64459bc04d7a7d13f4bd182fa6b41ef1c1d77ebe5b9ea6c12"
   }
 }

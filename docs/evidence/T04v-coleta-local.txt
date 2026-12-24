@@ -1,0 +1,33 @@
+T06, 24/12/2026: a coleta guarda todas as respostas, com modelos reais?
+Suite 0.8.0 (ce270e4), RTX 2060, Ollama 0.40.25. 480 tentativas mais 8, das 15h03 as 15h21.
+12 configuracoes, 10 perguntas, 2 sementes, 2 repeticoes, temperatura 0, limite de 1.024 tokens.
+A regra da ADR 0036 foi gravada no git antes do inicio (e7b7d02).
+
+Conferencia feita por fora do programa da T06 e da suite, a partir dos arquivos dos releases:
+
+1. Retomada: o processo foi morto com 60 tentativas gravadas. Os mesmos bytes abrem o arquivo final.
+2. 480 linhas, 480 tentativas distintas, sem falta nem repeticao. Tres arquivos em cada release.
+3. As medias das 28 medicoes (24 + 4) saem das tentativas: erro, falha, latencia p95 e instabilidade.
+4. As 568 chamadas (559 + 9) trazem texto, motivo do fim e tokens.
+5. Com limite de 20 tokens, 5 das 8 tentativas foram cortadas. Todas sao falha, com o texto guardado.
+6. A nota refeita pelo calculo oficial do HotpotQA e igual nas 488 tentativas.
+7. Retomar com outro limite foi recusado. Aqui a prova e o registro do programa, nao os arquivos.
+
+ADR 0036: cumprida
+
+Descrito, sem decidir: nenhuma falha e nenhum corte na coleta principal; 768 bytes por tentativa.
+
+Mesma pergunta, mesma semente, temperatura 0, medida duas vezes. Respostas iguais:
+
+modelo       | iguais |
+qwen2.5:3b   | 75 de 80 |
+qwen2.5:7b   | 78 de 80 |
+llama3.1:8b  | 77 de 80 |
+
+O erro mudou entre as repeticoes em 1 das 12 configuracoes.
+
+OBSERVADO: nesta maquina, em temperatura 0, a repeticao quase nao traz ruido no erro. A latencia varia.
+CONSEQUENCIA: um estudo sobre ruido no erro precisa de outra fonte de variacao, como temperatura maior que
+zero, e isso tem de ser decidido antes da coleta.
+NAO MEDIDO: quanto o erro varia com temperatura maior que zero, e em outro dia.
+As 10 perguntas nao servem para comparar modelos, e o custo e zero porque nada foi cobrado.

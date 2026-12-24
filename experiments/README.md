@@ -10,6 +10,7 @@ brutas, sem edição posterior.
 | [T03](T03) | O `cot` volta a raciocinar quando o prompt pede o raciocínio antes? | [ADR 0030](../docs/adr/0030-cot-escreve-o-raciocinio-antes.md) | concluído em 24/12/2026 |
 | [T04](T04) | Por que chamadas do `llama3.1:8b` passaram de 300 s na T03? | [ADR 0032](../docs/adr/0032-limite-de-tokens-por-resposta.md), escrita depois dos dados | concluído em 24/12/2026 |
 | [T05](T05) | A redação do `cot` faz o modelo se repetir sem fim? | [ADR 0033](../docs/adr/0033-cot-e-a-repeticao-sem-fim.md) | concluído em 24/12/2026 |
+| [T06](T06) | A coleta guarda todas as respostas, mesmo interrompida? | [ADR 0036](../docs/adr/0036-cada-tentativa-fica-no-release.md) | concluído em 24/12/2026 |
 | [piloto](piloto) | Recuperação e raciocínio mudam erro, custo e latência em dois modelos? | [Plano do piloto](../docs/piloto.md) | em andamento, **sem resultado** |
 
 O [`manifest.json`](manifest.json) registra o commit exato de cada versão da suíte, o SHA-256 do
@@ -33,6 +34,9 @@ conjunto de dados e o de cada arquivo daqui. Como conferir e repetir está em
   sim ou não e em apóstrofos. Muda 12 tentativas em 240 na T01, 19 em 1.440 na T02, 14 em 1.800 na T03 e 1
   em 2.520 na T05. Os arquivos guardam a nota da época; os valores corrigidos estão na
   [evidência](../docs/evidence/T04t-f1-oficial.txt).
+- **T06, onde estão as respostas:** em [`releases/local-01`](../releases/local-01) e
+  [`releases/local-01-corte`](../releases/local-01-corte), e não na pasta `saida`. O teste é do processo: 10
+  perguntas não servem para comparar modelos.
 - **Caminhos:** os programas e as instruções citam as pastas dos computadores em que rodaram. Os
   programas aceitam `--results` e `--work`; o do piloto precisa de ajuste no início do arquivo.
 

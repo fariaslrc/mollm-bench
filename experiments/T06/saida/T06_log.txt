@@ -1,0 +1,72 @@
+{'gpu': 'NVIDIA GeForce RTX 2060, 6144 MiB, 621.47', 'os': 'Windows-11-10.0.26300-SP0', 'python': '3.12.10', 'ollama': 'ollama version is 0.40.25'}
+[{"model": "qwen2.5:3b", "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b", "gpu_share": 1.0, "context_length": 4096}, {"model": "qwen2.5:7b", "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e", "gpu_share": 0.814, "context_length": 4096}, {"model": "llama3.1:8b", "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e", "gpu_share": 0.751, "context_length": 4096}]
+
+== collecting 480 attempts, to be interrupted
+killed on purpose: {"attempts": 60, "records": 1, "kept_repetitions": 3, "bytes": 36432, "sha256": "8f278be13b95b1ccacee85fce91fc2eb75603ecc5e493d1744bbf60c0a71b2a6"}
+
+== the same command again
+  140 of 480 attempts
+  200 of 480 attempts
+  240 of 480 attempts
+  260 of 480 attempts
+  280 of 480 attempts
+  280 of 480 attempts
+  300 of 480 attempts
+  320 of 480 attempts
+  400 of 480 attempts
+  400 of 480 attempts
+  420 of 480 attempts
+  440 of 480 attempts
+  440 of 480 attempts
+  440 of 480 attempts
+  460 of 480 attempts
+  460 of 480 attempts
+  460 of 480 attempts
+12 configurations, 480 attempts, about USD 0.00
+qwen2.5:3b / zero_shot / bm25: 1 of 2 repetitions already measured
+collected qwen2.5:3b / zero_shot / bm25
+collected qwen2.5:3b / cot / none
+collected qwen2.5:3b / cot / bm25
+collected qwen2.5:7b / zero_shot / none
+collected qwen2.5:7b / zero_shot / bm25
+collected qwen2.5:7b / cot / none
+collected qwen2.5:7b / cot / bm25
+collected llama3.1:8b / zero_shot / none
+collected llama3.1:8b / zero_shot / bm25
+collected llama3.1:8b / cot / none
+collected llama3.1:8b / cot / bm25
+planned 480 attempts (about USD 0.00); collected 11, skipped 1, spent USD 0.0000
+scenario realtime: 7/12 feasible, 0 borderline
+scenario batch: 12/12 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+scenario low_budget: 12/12 feasible, 0 borderline
+  warning: no limit excludes any configuration, so the scenario constrains nothing and its results are those of an unconstrained study
+
+
+== a tiny collection cut at 20 tokens
+
+asked to go on under another limit: code 2, 4 configurations, 8 attempts, about USD 0.00
+refused: ~\mollm-exec\T06\local-01-corte was measured under other conditions: max_output_tokens was 20, now 1024. Use another release directory, or repeat the original conditions
+local-01: no problem found by the suite
+local-01-corte: no problem found by the suite
+
+described, not judged: {"failures": {"qwen2.5:3b": 0, "qwen2.5:7b": 0, "llama3.1:8b": 0}, "cut": 0, "calls": 559, "errors": [], "bytes_per_attempt": 768}
+yes killed inside a repetition, with one record and work kept
+yes the second run reused what was kept
+yes what was kept did not change
+yes 480 attempts, none missing or repeated
+yes a cut reply is a failure, and its text is kept
+yes another limit is refused, and nothing is touched
+yes local-01: the suite finds its numbers in its attempts
+yes local-01: so does this program, on its own
+yes local-01: every reply says its text, its end and its tokens
+yes local-01: the kept answers give the same score again
+yes local-01: only the release is left
+yes local-01-corte: the suite finds its numbers in its attempts
+yes local-01-corte: so does this program, on its own
+yes local-01-corte: every reply says its text, its end and its tokens
+yes local-01-corte: the kept answers give the same score again
+yes local-01-corte: only the release is left
+decision: rule met
+
+OK: 16 checks, 0 problem(s)
