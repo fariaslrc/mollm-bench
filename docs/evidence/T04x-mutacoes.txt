@@ -1,0 +1,43 @@
+T04x: cada mutacao aplicada a uma copia temporaria, e os testes que a reprovam
+
+reprovada: sem correcao: a variancia volta a ser a de um bloco sem empate (4)
+    test_ties_between_two_algorithms_give_the_mcnemar_statistic
+    test_a_table_of_successes_gives_the_cochran_statistic
+    test_a_partial_tie_is_corrected_by_hand
+    test_a_block_where_everything_ties_adds_no_evidence_and_is_counted
+reprovada: o numerador esquece de centrar (7)
+    test_a_perfectly_consistent_table_gives_the_statistic_computed_by_hand
+    test_ties_between_two_algorithms_give_the_mcnemar_statistic
+    test_a_table_of_successes_gives_the_cochran_statistic
+    test_a_partial_tie_is_corrected_by_hand
+    test_a_block_where_everything_ties_adds_no_evidence_and_is_counted
+    test_the_p_value_of_the_consistent_case_is_the_closed_form
+    test_the_tables_carry_the_numbers_and_not_a_promise_of_them
+reprovada: k no lugar de k - 1 (6)
+    test_a_perfectly_consistent_table_gives_the_statistic_computed_by_hand
+    test_ties_between_two_algorithms_give_the_mcnemar_statistic
+    test_a_table_of_successes_gives_the_cochran_statistic
+    test_a_partial_tie_is_corrected_by_hand
+    test_the_p_value_of_the_consistent_case_is_the_closed_form
+    test_the_tables_carry_the_numbers_and_not_a_promise_of_them
+reprovada: tudo empatado vira divisao por zero (13)
+    test_a_table_where_nothing_differs_has_no_evidence_against_the_null
+    test_a_consistent_winner_takes_the_first_mean_rank
+    test_the_p_value_of_the_consistent_case_is_the_closed_form
+    test_the_effect_size_of_the_winner_against_the_loser_is_total
+    test_the_belief_error_is_reported_with_its_sign
+    test_the_tables_carry_the_numbers_and_not_a_promise_of_them
+    test_the_report_draws_one_diagram_per_metric_that_can_be_ranked
+    test_writing_the_report_leaves_files_a_reviewer_can_open
+    test_the_command_reads_a_results_file_and_writes_the_report
+    test_a_report_is_a_report_whatever_else_it_holds
+    test_the_belief_error_is_never_ranked_because_its_sign_has_no_order
+    test_the_effect_size_is_oriented_so_that_above_a_half_always_favours_the_first
+    test_the_report_says_how_many_blocks_could_not_tell_the_algorithms_apart
+reprovada: os blocos empatados nao sao contados (2)
+    test_a_block_where_everything_ties_adds_no_evidence_and_is_counted
+    test_the_report_says_how_many_blocks_could_not_tell_the_algorithms_apart
+reprovada: um empate parcial conta como bloco empatado (1)
+    test_a_block_where_everything_ties_adds_no_evidence_and_is_counted
+reprovada: o relatorio nao diz quantos blocos empataram (1)
+    test_the_report_says_how_many_blocks_could_not_tell_the_algorithms_apart

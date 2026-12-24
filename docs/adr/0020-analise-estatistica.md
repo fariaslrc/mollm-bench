@@ -1,7 +1,9 @@
 # ADR 0020: a análise estatística é calculada aqui, com a biblioteca padrão
 
 - **Data:** 22/12/2026
-- **Status:** aceita. Implementada em `src/mollm_bench/analysis.py`.
+- **Status:** aceita. Implementada em `src/mollm_bench/analysis.py`. O ponto 4 está
+  incompleto: repartir os postos não basta, e a [ADR 0038](0038-friedman-com-correcao-de-empates.md)
+  acrescenta a correção de empates.
 
 ## Contexto
 

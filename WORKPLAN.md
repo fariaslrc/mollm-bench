@@ -54,6 +54,7 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T04u | Cada tentativa guardada no release, e médias refeitas a partir delas; versão 0.8.0 | concluída |
 | T04v | Coleta da 0.8.0 com modelos locais, interrompida de propósito | concluída; a regra da [ADR 0036](docs/adr/0036-cada-tentativa-fica-no-release.md) foi cumprida no experimento T06 |
 | T04w | Estudo ranqueia a frente anunciada, lida pela referência, com o limite aplicado à média; versão 0.9.0 | concluída; [ADR 0037](docs/adr/0037-vale-a-frente-anunciada.md), de uma revisão do desenho feita antes de qualquer comparação |
+| T04x | Friedman corrigido para empates, com o número de blocos empatados no relatório | concluída; [ADR 0038](docs/adr/0038-friedman-com-correcao-de-empates.md) |
 | T04e | Execução do piloto e release 0.1 | roteiro pronto em [docs/ensaio.md](docs/ensaio.md); a execução depende da chave |
 | T05 | Cenários nomeados e verificação automática de restrições | concluída |
 | T06a | Execução reprodutível do estudo, oráculo e baselines sem dependência | concluída |

@@ -93,7 +93,8 @@ ausência, não o orçamento total.
 
 As quatro estão implementadas em `src/mollm_bench/analysis.py`, só com a biblioteca padrão, com as
 convenções fixadas na [ADR 0020](adr/0020-analise-estatistica.md): o bloco é o par cenário e
-semente, o posto é tomado dentro do bloco, empate reparte os postos que ocupa, a cauda qui-quadrado
+semente, o posto é tomado dentro do bloco, empate reparte os postos que ocupa e a
+estatística é corrigida para eles ([ADR 0038](adr/0038-friedman-com-correcao-de-empates.md)), a cauda qui-quadrado
 é a gama incompleta regularizada presa às formas fechadas de um, dois e quatro graus de liberdade,
 as constantes de Nemenyi são a tabela publicada de dois a dez tratamentos, e um desenho
 desbalanceado é recusado em vez de remendado por média.

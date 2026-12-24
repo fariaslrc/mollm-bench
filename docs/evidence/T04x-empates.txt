@@ -1,0 +1,41 @@
+T04x, 24/12/2026: o que a correcao de empates muda no teste de Friedman
+Simulacao com sementes fixas. Nenhum dado do estudo entra aqui, porque ele ainda nao rodou.
+
+2000 tabelas sorteadas, 3 a 10 algoritmos: maior diferenca para o scipy 2.5e-13
+5 algoritmos, 93 blocos, viavel ou nao, 4.000 estudos simulados, alfa 0,05
+todos viaveis em 90%           | acusa sem correcao 0.000 | com correcao 0.054
+todos viaveis em 50%           | acusa sem correcao 0.004 | com correcao 0.051
+um em 80%, os outros em 95%    | acusa sem correcao 0.050 | com correcao 0.949
+um em 85%, os outros em 95%    | acusa sem correcao 0.003 | com correcao 0.713
+
+Sem correcao, o teste quase nunca acusa, nem quando a diferenca existe. Com ela, o alarme falso fica
+perto dos 5% prometidos.
+
+Limites: os blocos simulados sao independentes, e os do estudo podem nao ser. O p-valor vem da
+aproximacao qui-quadrado, que piora com poucos blocos sem empate.
+A comparacao com o SciPy 1.18.1 foi feita fora do portao, que nao o instala.
+
+Programa que gerou este arquivo, executado na raiz do repositorio:
+
+import random,sys
+sys.path.insert(0,'src')
+from mollm_bench.analysis import friedman,chi_square_sf
+from scipy.stats import friedmanchisquare
+def old(t):
+    r=friedman(t); n,k=r.blocks,r.treatments
+    s=max(0,12*n/(k*(k+1))*sum(x*x for x in r.mean_ranks)-3*n*(k+1)); return chi_square_sf(s,k-1)
+g=random.Random(7); worst=0;n=0
+while n<2000:
+    k=g.randint(3,10); t=[[g.randint(0,g.choice([1,3,50])) for _ in range(k)] for _ in range(g.randint(4,60))]
+    m=friedman(t)
+    if m.tied_blocks==m.blocks: continue
+    s,p=friedmanchisquare(*zip(*t)); worst=max(worst,abs(s-m.statistic),abs(p-m.p_value)); n+=1
+print(f'2000 tabelas sorteadas, 3 a 10 algoritmos: maior diferenca para o scipy {worst:.1e}')
+def rate(ps,f,N=93,T=4000):
+    g=random.Random(11);c=0
+    for _ in range(T): c+= f([[float(g.random()<p) for p in ps] for _ in range(N)])<.05
+    return c/T
+new=lambda t:friedman(t).p_value
+print('5 algoritmos, 93 blocos, viavel ou nao, 4.000 estudos simulados, alfa 0,05')
+for label,ps in (('todos viaveis em 90%',[.9]*5),('todos viaveis em 50%',[.5]*5),('um em 80%, os outros em 95%',[.8]+[.95]*4),('um em 85%, os outros em 95%',[.85]+[.95]*4)):
+    print(f'{label:30} | acusa sem correcao {rate(ps,old):.3f} | com correcao {rate(ps,new):.3f}')
