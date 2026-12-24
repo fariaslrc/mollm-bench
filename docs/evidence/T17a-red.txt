@@ -1,0 +1,67 @@
+T17a, vermelho: os testes do porte contra um esqueleto que tem os nomes e não tem o método.
+Comando: python -B -m pytest tests/test_imcmoead.py tests/test_external.py -q --tb=line
+
+E   AssertionError: the port asks for a uniform where the original drew a index
+E   AssertionError: the port asks for a uniform where the original drew a index
+E   AssertionError: the port asks for a uniform where the original drew a index
+E   AssertionError: the port asks for a uniform where the original drew a index
+E   AssertionError: the port asks for a uniform where the original drew a index
+E   AssertionError: the port asks for a uniform where the original drew a index
+E   AssertionError: the port asks for a uniform where the original drew a index
+E   AssertionError: the port asks for a uniform where the original drew a index
+E   AssertionError: the port asks for a uniform where the original drew a index
+E   AssertionError: the port asks for a uniform where the original drew a index
+E   AssertionError: the port asks for a uniform where the original drew a index
+E   AssertionError: the port asks for a uniform where the original drew a index
+E   AssertionError: the port asks for a uniform where the original drew a index
+E   AssertionError: the port asks for a uniform where the original drew a index
+E   AssertionError: the port asks for a uniform where the original drew a index
+E   assert False
+E   assert False
+E   assert False
+E   assert False
+E   assert 100 == 84
+E   assert 0.0 == 0.03846088101047229 ± 3.8e-08
+E   assert 0 != 0
+E   assert {0} == {0, 1, 2, 3}
+E   assert [(1.0, 4.0), ...), (0.0, 0.0)] == [(1.0, 4.0), ...), (3.5, 4.5)]
+E   Failed: DID NOT RAISE ValueError
+E   AssertionError: assert 'PlatEMO d0427d9' in '0'
+E   assert 2 >= (2 * 4)
+E   TypeError: AskTellAdapter.__init__() got an unexpected keyword argument 'measured_vectors'
+FAILED tests/test_imcmoead.py::test_the_port_proposes_every_point_the_original_proposed[catalogue]
+FAILED tests/test_imcmoead.py::test_the_port_proposes_every_point_the_original_proposed[defaults]
+FAILED tests/test_imcmoead.py::test_the_port_proposes_every_point_the_original_proposed[model]
+FAILED tests/test_imcmoead.py::test_the_port_proposes_every_point_the_original_proposed[study]
+FAILED tests/test_imcmoead.py::test_the_port_proposes_every_point_the_original_proposed[two_layers]
+FAILED tests/test_imcmoead.py::test_the_port_draws_exactly_what_the_original_drew[catalogue]
+FAILED tests/test_imcmoead.py::test_the_port_draws_exactly_what_the_original_drew[defaults]
+FAILED tests/test_imcmoead.py::test_the_port_draws_exactly_what_the_original_drew[model]
+FAILED tests/test_imcmoead.py::test_the_port_draws_exactly_what_the_original_drew[study]
+FAILED tests/test_imcmoead.py::test_the_port_draws_exactly_what_the_original_drew[two_layers]
+FAILED tests/test_imcmoead.py::test_the_port_ends_with_the_population_of_the_original[catalogue]
+FAILED tests/test_imcmoead.py::test_the_port_ends_with_the_population_of_the_original[defaults]
+FAILED tests/test_imcmoead.py::test_the_port_ends_with_the_population_of_the_original[model]
+FAILED tests/test_imcmoead.py::test_the_port_ends_with_the_population_of_the_original[study]
+FAILED tests/test_imcmoead.py::test_the_port_ends_with_the_population_of_the_original[two_layers]
+FAILED tests/test_imcmoead.py::test_the_weights_are_as_many_as_the_lattice_allows[20-20]
+FAILED tests/test_imcmoead.py::test_the_weights_are_as_many_as_the_lattice_allows[24-24]
+FAILED tests/test_imcmoead.py::test_the_weights_are_as_many_as_the_lattice_allows[30-30]
+FAILED tests/test_imcmoead.py::test_the_weights_are_as_many_as_the_lattice_allows[35-35]
+FAILED tests/test_imcmoead.py::test_the_weights_are_as_many_as_the_lattice_allows[100-84]
+FAILED tests/test_imcmoead.py::test_the_closed_form_is_the_gaussian_process_it_replaces
+FAILED tests/test_imcmoead.py::test_two_clouds_are_two_groups - assert 0 != 0
+FAILED tests/test_imcmoead.py::test_every_group_has_a_member_even_when_the_points_repeat
+FAILED tests/test_imcmoead.py::test_a_point_that_breaks_a_limit_is_pushed_behind_the_worst_one
+FAILED tests/test_imcmoead.py::test_more_groups_than_points_is_refused - Fail...
+FAILED tests/test_imcmoead.py::test_the_method_spends_the_budget_of_the_study_and_says_which_code_it_follows
+FAILED tests/test_imcmoead.py::test_the_groups_of_the_study_always_leave_one_large_enough_for_the_inverse_model
+FAILED tests/test_external.py::test_an_adapter_can_tell_the_solver_the_point_that_was_really_measured
+
+Segundo vermelho: 60 execuções extras do original mostraram 12 divergências, todas com população de 84 ou 120.
+Causa: a ordem da soma das distâncias muda o desempate entre vizinhos. Teste das vizinhanças antes da correção:
+
+E   assert [[1, 2, 8, 29...33, ...], ...] == [[1, 2, 8, 29...33, ...], ...]
+E   assert [[1, 2, 9, 37... 7, ...], ...] == [[1, 2, 9, 37... 7, ...], ...]
+FAILED tests/test_imcmoead.py::test_the_neighbours_are_the_ones_the_original_picks_among_ties[84]
+FAILED tests/test_imcmoead.py::test_the_neighbours_are_the_ones_the_original_picks_among_ties[120]

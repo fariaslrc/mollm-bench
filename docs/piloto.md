@@ -113,7 +113,7 @@ O mesmo comando, com `--release releases/piloto --items 30 --seeds 1 2 3 --repet
 próprias e `--budget` 25% acima do projetado.
 
 - **O teto vale por execução.** Ao retomar, a contagem recomeça do zero: desconte o que já gastou.
-- **Retome com o código do commit `f8f77c6`, suíte 0.3.0.** O repositório já está na 0.10.0, que
+- **Retome com o código do commit `f8f77c6`, suíte 0.3.0.** O repositório já está na 0.11.0, que
   muda o prompt ([ADR 0029](adr/0029-resposta-curta-pedida-no-prompt.md) e
   [ADR 0030](adr/0030-cot-escreve-o-raciocinio-antes.md)), limita a resposta
   ([ADR 0032](adr/0032-limite-de-tokens-por-resposta.md)), corrige o F1

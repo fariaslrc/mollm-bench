@@ -1,0 +1,26 @@
+T17a: cada mutação aplicada a uma cópia temporária de src e tests, e quantos testes a reprovam
+Comando em cada cópia: python -B -m pytest tests/test_imcmoead.py -q
+
+Na primeira rodada, 14 e 15 sobreviveram: a fita não tinha empates no agrupamento nem grupos que se esvaziam.
+Os dois casos foram gravados do MATLAB e entraram nos testes. Rodada final:
+
+ 1. o filho atualiza a nota do lugar que ocupou: 10 testes falham; primeiro: test_the_port_proposes_every_point_the_original_proposed[defaults]
+ 2. a substituição ignora a violação: 16 testes falham; primeiro: test_the_port_proposes_every_point_the_original_proposed[catalogue]
+ 3. o ponto ideal esquece as gerações anteriores: 18 testes falham; primeiro: test_the_port_proposes_every_point_the_original_proposed[catalogue]
+ 4. cada modelo treina com um ponto a mais: 15 testes falham; primeiro: test_the_port_proposes_every_point_the_original_proposed[catalogue]
+ 5. o modelo move duas variáveis, e não três: 15 testes falham; primeiro: test_the_port_proposes_every_point_the_original_proposed[catalogue]
+ 6. o ruído do processo gaussiano dobra: 6 testes falham; primeiro: test_the_port_proposes_every_point_the_original_proposed[catalogue]
+ 7. a variância perde o ruído: 6 testes falham; primeiro: test_the_port_proposes_every_point_the_original_proposed[catalogue]
+ 8. a mutação atinge todas as variáveis: 6 testes falham; primeiro: test_the_port_proposes_every_point_the_original_proposed[catalogue]
+ 9. valor fora do cubo vai para a borda, sem novo sorteio: 5 testes falham; primeiro: test_the_port_proposes_every_point_the_original_proposed[catalogue]
+10. empate no torneio vai para o segundo: 4 testes falham; primeiro: test_the_port_proposes_every_point_the_original_proposed[defaults]
+11. o modelo entra com um ponto a menos no grupo: 10 testes falham; primeiro: test_the_port_proposes_every_point_the_original_proposed[catalogue]
+12. a distância não tira a raiz: 2 testes falham; primeiro: test_the_neighbours_are_the_ones_the_original_picks_among_ties[84]
+13. a distância usa sum(): 1 testes falham; primeiro: test_the_neighbours_are_the_ones_the_original_picks_among_ties[120]
+14. empate no agrupamento muda o ponto de grupo: 1 testes falham; primeiro: test_the_groups_are_the_ones_of_the_toolbox_when_points_repeat
+15. o grupo vazio não recebe o ponto mais distante: 1 testes falham; primeiro: test_a_group_that_empties_on_the_way_is_refilled_as_the_toolbox_does
+16. ponto inviável não é penalizado: 18 testes falham; primeiro: test_the_port_proposes_every_point_the_original_proposed[catalogue]
+17. a segunda camada de pesos some: 5 testes falham; primeiro: test_the_port_proposes_every_point_the_original_proposed[two_layers]
+18. objetivo constante divide por zero: 4 testes falham; primeiro: test_a_generation_with_a_single_value_in_every_objective_is_survived
+19. o método aprende com o vetor proposto, e não com o medido: 1 testes falham; primeiro: test_the_method_learns_from_the_configurations_that_were_measured
+20. dez grupos, como no padrão do original: 1 testes falham; primeiro: test_the_groups_of_the_study_always_leave_one_large_enough_for_the_inverse_model

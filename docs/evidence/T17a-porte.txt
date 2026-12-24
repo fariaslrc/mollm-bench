@@ -1,0 +1,73 @@
+T17a: o porte do IM-C-MOEA/D contra o código publicado (24/12/2026)
+
+Original: PlatEMO, commit d0427d9f294ab40aef3860ff89ac1a255405636f. Os nove arquivos usados (o método, as duas
+funções utilitárias e as três classes de base) têm o mesmo hash dos publicados. MATLAB R2026b.
+Os sorteios foram arredondados em seis casas, para a fita ficar curta. O código do método não foi alterado.
+
+1. A fórmula direta contra gp() do GPML 3.4 (meanZero, covLIN, likGauss, ruído 0,01)
+   1.000 casos, com 2, 3, 5, 14 e 25 pontos e escalas de 0,01 a 100
+   maior diferença relativa: média 7,37e-10, variância 9,89e-10
+
+2. Execuções inteiras, ponto a ponto (PROVADO para as execuções gravadas)
+   fita do repositório         6 execuções,    719 pontos, maior diferença 3,51e-11, divergentes 0
+   extras, antes da correção  60 execuções,  12 divergentes, todas com população de 84 ou 120
+   extras, depois             60 execuções, 13.360 pontos, maior diferença 1,80e-10, divergentes 0
+   inéditas                   60 execuções, 14.199 pontos, maior diferença 2,34e-10, divergentes 0
+   As 120 usam 200 avaliações, de 1 a 10 grupos e populações de 20 a 165; metade em um catálogo de 12 pontos.
+
+3. Agrupamentos isolados contra kmeans da Statistics Toolbox
+   3.000 em grade grossa, com pontos repetidos: 0 diferentes
+   4 em que um grupo se esvazia no caminho (menos de 1 em 10 mil sorteios): 0 diferentes
+
+4. Quem gera os pontos, na tabela da T06 (3 cenários x 31 sementes, 200 avaliações, 93 execuções por linha)
+   população 20,  2 grupos: modelos inversos geram 87% (mediana; de 66% a 100%), 9,0 gerações
+   população 20, 10 grupos:  0% (de 0% a 40%), 9,0 gerações
+   população 56,  6 grupos: 78% (de 65% a 93%), 2,6 gerações
+   população 56, 10 grupos: 47% (de 29% a 73%), 2,6 gerações
+   população 100, 10 grupos (padrão do original; 84 pesos): 72% (de 54% a 88%), 1,4 geração
+   Nenhum hipervolume foi lido e nenhum método foi comparado.
+
+5. A troca descrita na decisão 3 da ADR 0041, na mesma tabela, com 20 e 2
+   7.367 trocas; em 1.425 (19%), o filho que entra é pior que um irmão que já ocupava o lugar
+
+Casos gravados fora do repositório (record_tape com o quarto argumento)
+
+  rng(4242);  sizes = [20 24 30 35 56 84 120];      extras:   {nome, sizes(randi(7)), randi(10), 200, mod(i,2)==0, 1000+i}
+  rng(90210); sizes = [20 24 30 35 56 84 120 165];  inéditas: {nome, sizes(randi(8)), randi(10), 200, mod(i,2)==0, 5000+i}
+  agrupamentos: quinto argumento 1:3000
+
+Script do item 4 (PYTHONPATH com src e a raiz)
+
+"""Share of the children that come from the inverse models, on the measured table of T06.
+
+It reads no hypervolume and compares no method: only who generated each proposal.
+"""
+import statistics, sys
+from mollm_bench import imcmoead as m
+from mollm_bench.release import load_release, read_manifest, space_of
+from mollm_bench.scenarios import SCENARIOS_V1
+from mollm_bench.study import run
+
+count = {}
+model, reproduce = m.InverseModelSolver._from_inverse_models, m.InverseModelSolver._reproduce
+def from_models(self, *a):
+    children = model(self, *a); count["model"] += len(children); return children
+def all_children(self, parents):
+    children = reproduce(self, parents); count["all"] += len(children); return children
+m.InverseModelSolver._from_inverse_models = from_models
+m.InverseModelSolver._reproduce = all_children
+
+path = "releases/local-01"
+space = space_of(read_manifest(path))
+problems = {name: load_release(path, space, limits) for name, limits in SCENARIOS_V1.items()}
+for population, clusters in ((20, 2), (20, 10), (56, 6), (56, 10), (100, 10)):
+    shares, spent = [], set()
+    for name in sorted(problems):
+        for seed in range(1, 32):
+            count.update(model=0, all=0)
+            spent.add(run(m.IMCMOEAD(population, clusters), problems[name], 200, seed).evaluations)
+            shares.append(count["model"] / count["all"])
+    size = len(m.weight_vectors(population, 4))
+    print(f"population {population} (weights {size}), groups {clusters}: runs {len(shares)}, evaluations {spent}, "
+          f"children from the inverse models: median {statistics.median(shares):.0%}, "
+          f"min {min(shares):.0%}, max {max(shares):.0%}; generations about {(200-size)/size:.1f}")
