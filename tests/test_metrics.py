@@ -4,6 +4,8 @@
 the comment says how.
 """
 
+import random
+
 import pytest
 
 from mollm_bench.metrics import (
@@ -167,17 +169,16 @@ def _inclusion_exclusion(points, reference):
     return total
 
 
-@pytest.mark.parametrize("objectives", [2, 3, 4])
+@pytest.mark.parametrize("objectives", [1, 2, 3, 4, 5])
 def test_the_shipped_hypervolume_agrees_with_an_independent_implementation(objectives):
     """Slicing is fast but subtle; inclusion and exclusion is slow but obvious. They must agree."""
-    import random
-
     rng = random.Random(20261220 + objectives)
     reference = tuple(1.0 for _ in range(objectives))
 
-    for _ in range(25):
+    for number in range(50):
+        digits = 1 if number % 2 else 3  # one digit makes ties, duplicates and points on the edge
         points = tuple(
-            tuple(round(rng.random(), 3) for _ in range(objectives))
+            tuple(round(rng.random(), digits) for _ in range(objectives))
             for _ in range(rng.randint(1, 7))
         )
         assert hypervolume(points, reference) == pytest.approx(

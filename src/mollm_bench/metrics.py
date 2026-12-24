@@ -10,6 +10,7 @@ The reasoning behind the choices is in ``docs/adr/0010-metricas-do-estudo.md``.
 from __future__ import annotations
 
 import math
+import operator
 from collections.abc import Sequence
 
 Point = Sequence[float]
@@ -39,12 +40,12 @@ def nondominated(points: Sequence[Point]) -> tuple[tuple[float, ...], ...]:
     if not points:
         return ()
     _check_width(points)
-    unique: list[tuple[float, ...]] = []
-    for point in points:
-        candidate = tuple(float(value) for value in point)
-        if candidate not in unique:
-            unique.append(candidate)
-    return tuple(point for point in unique if not any(dominates(other, point) for other in unique))
+    unique = list(dict.fromkeys(tuple(map(float, point)) for point in points))
+    return tuple(
+        point
+        for point in unique
+        if not any(_covers(other, point) and other != point for other in unique)
+    )
 
 
 def nadir(points: Sequence[Point]) -> tuple[float, ...]:
@@ -74,25 +75,44 @@ def hypervolume(points: Sequence[Point], reference: Point) -> float:
         for point in points
         if all(value < limit for value, limit in zip(point, reference, strict=False))
     ]
-    return _hypervolume(nondominated(inside), tuple(float(value) for value in reference))
+    return _hypervolume(inside, tuple(float(value) for value in reference))
 
 
-def _hypervolume(points: tuple[tuple[float, ...], ...], reference: tuple[float, ...]) -> float:
+def _hypervolume(points: Sequence[tuple[float, ...]], reference: tuple[float, ...]) -> float:
+    """The volume of points already inside the box. A dominated one adds nothing."""
     if not points:
         return 0.0
     if len(reference) == 1:
         return reference[0] - min(point[0] for point in points)
+    if len(reference) == 2:
+        return _area(points, reference)
 
     total = 0.0
+    front: list[tuple[float, ...]] = []
     ordered = sorted(points, key=lambda point: point[-1])
     for index, point in enumerate(ordered):
+        projected = point[:-1]
+        if not any(_covers(other, projected) for other in front):
+            front = [other for other in front if not _covers(projected, other)]
+            front.append(projected)
         upper = ordered[index + 1][-1] if index + 1 < len(ordered) else reference[-1]
-        depth = upper - point[-1]
-        if depth <= 0:
-            continue
-        projection = nondominated([candidate[:-1] for candidate in ordered[: index + 1]])
-        total += _hypervolume(projection, reference[:-1]) * depth
+        if upper > point[-1]:
+            total += _hypervolume(front, reference[:-1]) * (upper - point[-1])
     return total
+
+
+def _area(points: Sequence[tuple[float, ...]], reference: tuple[float, ...]) -> float:
+    """Two objectives need no slices: one pass from the left, keeping the lowest edge so far."""
+    total, edge = 0.0, reference[1]
+    for x, y in sorted(points):
+        if y < edge:
+            total += (reference[0] - x) * (edge - y)
+            edge = y
+    return total
+
+
+def _covers(a: Point, b: Point) -> bool:
+    return all(map(operator.le, a, b))
 
 
 def igd_plus(front: Sequence[Point], reference_set: Sequence[Point]) -> float:
