@@ -42,6 +42,7 @@ on the Pareto front; hollow marks are feasible but dominated.*
 | `python examples/explorer_demo.py` | Builds the interactive explorer |
 | `python examples/offline_collection.py` | Runs a full collection, from measurement to a release on disk |
 | `python examples/study_report.py` | Runs a full study, from the algorithms to the tables, figures and statistical tests |
+| `python scripts/experiments.py check` | Recomputes the published numbers from the raw data |
 | `bash scripts/gate.sh` | Checks style, tests and minimum coverage, as CI does. First: `pip install -e ".[dev]"` |
 
 The examples run offline on made-up numbers, through the same code as a real collection. To measure a
@@ -158,6 +159,7 @@ half. Whether that holds on real data is one of the questions the study asks.
 | Metrics, statistical tests, tables and figures | done, checked against known values |
 | Proposed method and its ablation | implemented, **no measured result yet** |
 | Calibration on HotpotQA | done on 2026-12-23: 8 configurations, 5 questions each |
+| Effect of asking for a short answer | measured on three local models: F1 from 0.279 to 0.459 over 60 questions ([experiment T02](experiments/README.md)) |
 | Pilot collection on HotpotQA | under way: 8 configurations, 30 questions, 3 seeds, 3 repetitions |
 | Comparative study and paper | to do |
 
@@ -187,7 +189,8 @@ Numbers, costs and the decision rule are in the [pilot plan](docs/piloto.md) (in
 | [`src/mollm_bench/`](src/mollm_bench) | The suite, on the Python standard library alone |
 | [`examples/`](examples) | Offline demonstrations with made-up data |
 | [`tests/`](tests) | One test file per module, plus the tests of the structure and of this README |
-| [`releases/`](releases) | Recorded measurements. Today, only a small trial |
+| [`releases/`](releases) | Measurements recorded against a provider. Today, only trials and calibrations |
+| [`experiments/`](experiments/README.md) | Experiments as they ran, with script, instructions and raw outputs |
 | [`docs/adr/`](docs/adr) | Every decision, with the alternatives rejected and why |
 | [`docs/evidence/`](docs/evidence) | Saved outputs that back the claims |
 | [`paper/`](paper) | The paper in preparation |
@@ -200,6 +203,7 @@ These documents are in Portuguese.
 | [docs/protocolo.md](docs/protocolo.md) | How the study will be run: questions, algorithms, metrics and statistics |
 | [docs/coleta.md](docs/coleta.md) | What the collection guarantees, and the release format |
 | [docs/piloto.md](docs/piloto.md) | The plan of the pilot collection, with calibration and costs |
+| [docs/reproducibilidade.md](docs/reproducibilidade.md) | Where each number comes from, how to check it and how to repeat it |
 | [docs/ensaio.md](docs/ensaio.md) | The script for the first run against a provider |
 | [WORKPLAN.md](WORKPLAN.md) | Tasks, schedule and target journals |
 

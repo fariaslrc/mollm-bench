@@ -42,6 +42,7 @@ vazia é viável, mas dominada.*
 | `python examples/explorer_demo.py` | Gera o explorador interativo |
 | `python examples/offline_collection.py` | Faz uma coleta inteira, da medição ao release em disco |
 | `python examples/study_report.py` | Roda um estudo inteiro, dos algoritmos às tabelas, figuras e testes estatísticos |
+| `python scripts/experiments.py check` | Refaz os números publicados a partir dos dados brutos |
 | `bash scripts/gate.sh` | Confere estilo, testes e cobertura mínima, como o CI. Antes: `pip install -e ".[dev]"` |
 
 Os exemplos rodam sem rede e com números inventados, pelo mesmo código da coleta real. Para medir um
@@ -155,6 +156,7 @@ pela metade. Se isso vale com dados reais é uma das perguntas do estudo.
 | Métricas, testes estatísticos, tabelas e figuras | prontos, conferidos contra valores conhecidos |
 | Método proposto e a sua ablação | implementados, **sem resultado medido** |
 | Calibração com o HotpotQA | feita em 23/12/2026: 8 configurações, 5 perguntas cada |
+| Efeito do prompt de resposta curta | medido em três modelos locais: F1 de 0,279 para 0,459 em 60 perguntas ([experimento T02](experiments/README.md)) |
 | Coleta piloto com o HotpotQA | em andamento: 8 configurações, 30 perguntas, 3 sementes, 3 repetições |
 | Estudo comparativo e artigo | a fazer |
 
@@ -184,7 +186,8 @@ Números, custos e regra de decisão estão no [plano do piloto](docs/piloto.md)
 | [`src/mollm_bench/`](src/mollm_bench) | A suíte, só com a biblioteca padrão do Python |
 | [`examples/`](examples) | Demonstrações sem rede, com dados fictícios |
 | [`tests/`](tests) | Um arquivo de teste por módulo, mais os testes da estrutura e deste README |
-| [`releases/`](releases) | Medições gravadas. Hoje, só um ensaio pequeno |
+| [`releases/`](releases) | Medições gravadas em um provedor. Hoje, só ensaios e calibrações |
+| [`experiments/`](experiments/README.md) | Experimentos como rodaram, com programa, instruções e saídas brutas |
 | [`docs/adr/`](docs/adr) | Cada decisão, com as alternativas rejeitadas e o motivo |
 | [`docs/evidence/`](docs/evidence) | Saídas guardadas que sustentam as alegações |
 | [`paper/`](paper) | O artigo em preparação |
@@ -195,6 +198,7 @@ Números, custos e regra de decisão estão no [plano do piloto](docs/piloto.md)
 | [docs/protocolo.md](docs/protocolo.md) | Como o estudo será feito: perguntas, algoritmos, métricas e estatística |
 | [docs/coleta.md](docs/coleta.md) | O que a coleta garante, e o formato do release |
 | [docs/piloto.md](docs/piloto.md) | O plano da coleta piloto, com calibração e custos |
+| [docs/reproducibilidade.md](docs/reproducibilidade.md) | De onde vem cada número, como conferir e como repetir |
 | [docs/ensaio.md](docs/ensaio.md) | O roteiro da primeira execução contra um provedor |
 | [WORKPLAN.md](WORKPLAN.md) | Tarefas, prazos e periódicos alvo |
 

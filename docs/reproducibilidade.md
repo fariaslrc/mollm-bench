@@ -1,0 +1,85 @@
+# Reprodutibilidade e rastreabilidade
+
+Este documento diz o que dá para repetir a partir deste repositório, com que comando, e de onde vem
+cada número publicado. Também diz o que **não** dá.
+
+## Conferir sem gastar nada
+
+Basta Python 3.11 ou mais novo, sem rede, chave ou placa de vídeo.
+
+```sh
+python scripts/experiments.py check
+```
+
+O comando compara cada arquivo de [`experiments/`](../experiments) com o SHA-256 gravado e recalcula, a
+partir dos dados brutos, os números listados abaixo. Ele faz parte do portão: se um número do texto
+deixar de bater com os dados, o CI reprova.
+
+## De onde vem cada número
+
+| Afirmação | Onde está escrita | Dados brutos | Recalculada pelo comando |
+| --- | --- | --- | --- |
+| T01: 240 tentativas, nenhuma falha | registro da T01 | [`T01_resultado.json`](../experiments/T01/saida/T01_resultado.json) | sim |
+| T02: F1 de 0,279 para 0,459, e a tabela por modelo | [evidência](evidence/T04n-resposta-curta-medida.txt), [ADR 0029](adr/0029-resposta-curta-pedida-no-prompt.md) | [`T02_resultado.json`](../experiments/T02/saida/T02_resultado.json) | sim, exceto os intervalos de 95% |
+| Calibração: erro, falha, custo e latência | [plano do piloto](piloto.md) | [`calibracao-03`](../releases/calibracao-03) | sim |
+| Triagem: 100 incluídos em 323, concordância e kappa | [ADR 0024](adr/0024-o-artigo-mora-aqui-e-sai-do-papernization.md), [log](../paper/prisma.md) | `T12-triagem-*.jsonl` em [`docs/evidence/`](evidence) | sim |
+
+Os intervalos da T02 foram calculados pelo programa do experimento e estão no arquivo de resultado. Para
+refazê-los, repita o experimento.
+
+O comando prova que o texto corresponde aos dados. Não prova que os dados foram bem medidos: para isso,
+leia as ressalvas de cada experimento e repita a medição.
+
+## Repetir um experimento
+
+T01, T02 e T03 rodam em modelos locais, sem custo de API. A máquina original tem uma RTX 2060 de 6 GB,
+32 GB de memória, Windows 11, Python 3.12.10 e Ollama 0.40.25.
+
+1. Baixe o `hotpot_dev_distractor_v1.json` do [site do HotpotQA](https://hotpotqa.github.io/). São cerca
+   de 46 MB, sob CC BY-SA 4.0.
+2. Monte o pacote em um clone completo, porque as versões da suíte saem do histórico do git:
+
+   ```sh
+   python scripts/experiments.py prepare T02 --dataset CAMINHO/hotpot_dev_distractor_v1.json --to ../t02
+   ```
+
+   O comando recusa um conjunto de dados diferente do que foi medido.
+3. Rode o programa, dizendo onde gravar:
+
+   ```sh
+   python ../t02/comparar_prompts.py --results ../t02/saida --work ../t02/trabalho
+   ```
+
+   Na T01, o programa se chama `teste_maquina.py`.
+
+**Não espere números idênticos.** OBSERVADO na T01: mesmo em temperatura 0, repetir a pergunta mudou o
+texto da resposta em 18, 9 e 3 de 40 casos, conforme o modelo. Latência e energia dependem da máquina.
+Compare a direção e o tamanho do efeito.
+
+Os identificadores dos modelos usados estão no campo `digest` dos resultados. O programa baixa o modelo
+pelo nome; se o Ollama tiver trocado o arquivo por trás do nome, o `digest` mostra.
+
+## Repetir uma coleta em um provedor
+
+O [guia da coleta](coleta.md) e o [plano do piloto](piloto.md) trazem os comandos. Aqui a repetição é
+**mais fraca**: o provedor pode mudar ou retirar um modelo sem aviso, e a camada gratuita distorce a
+latência. O que se preserva são as medições gravadas em [`releases/`](../releases).
+
+## Da decisão ao código
+
+| Para saber | Procure |
+| --- | --- |
+| Por que algo é assim | [`docs/adr/`](adr): cada decisão cita os arquivos que a sustentam |
+| Que tarefa gerou uma mudança | o código da tarefa no commit, como `(T04n)`, e a linha dela no [WORKPLAN](../WORKPLAN.md) |
+| Que o teste falhou antes da correção | os arquivos `*-red.txt` em [`docs/evidence/`](evidence) |
+| Com que código um experimento rodou | [`experiments/manifest.json`](../experiments/manifest.json) |
+
+## O que não está aqui, e por quê
+
+| Fora do repositório | Motivo |
+| --- | --- |
+| O HotpotQA | tem distribuição própria; o SHA-256 identifica o arquivo |
+| Os resumos dos trabalhos triados | são de terceiros; os DOIs levam a eles |
+| O piloto em andamento | uma coleta pela metade não é resultado; entra quando terminar |
+| Os resultados da T03 | o experimento ainda não rodou |
+| Chaves de API | nunca entram no repositório |

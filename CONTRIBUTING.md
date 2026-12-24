@@ -15,7 +15,8 @@ Ele roda, nesta ordem:
 3. **As verificações estruturais**, que fazem parte da suíte: todo módulo tem o seu arquivo de
    teste, todo caminho citado por uma ADR existe, a numeração das ADRs não tem buraco, as regras
    do próprio portão estão declaradas onde deveriam, e os dois READMEs têm links válidos, as mesmas
-   seções e um exemplo que imprime o que dizem.
+   seções e um exemplo que imprime o que dizem. Os números dos experimentos publicados são refeitos a
+   partir dos dados brutos ([ADR 0031](docs/adr/0031-experimentos-publicados-como-rodaram.md)).
 4. **O piso de cobertura**, total e por módulo, com ramos contados.
 
 Os pisos estão em `pyproject.toml` e em `scripts/check_coverage.py`, com a justificativa na
