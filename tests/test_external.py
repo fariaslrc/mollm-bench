@@ -281,3 +281,23 @@ def test_the_pymoo_adapter_refuses_when_the_library_is_absent(monkeypatch):
 
     with pytest.raises(MissingSolver):
         pymoo_adapter(object(), name="nsga2")
+
+
+def test_an_adapter_can_tell_the_solver_the_point_that_was_really_measured():
+    """A solver that learns from positions has to learn from where the answer came from."""
+    problem = build_problem()
+    catalogue = problem.catalogue()
+    proposal = [value * 0.9 for value in encode(catalogue[0], SEARCH_SPACE_V1)]
+    measured = nearest(proposal, catalogue, SEARCH_SPACE_V1)
+
+    told = {}
+    for measured_vectors in (False, True):
+        solver = Scripted([proposal])
+        adapter = AskTellAdapter(
+            solver, name="scripted", version="test", measured_vectors=measured_vectors
+        )
+        run(adapter, problem, budget=1, seed=1)
+        told[measured_vectors] = solver.told[0][0][0]
+
+    assert told[False] == tuple(proposal)
+    assert told[True] == encode(measured, SEARCH_SPACE_V1) != tuple(proposal)

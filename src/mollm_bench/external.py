@@ -119,12 +119,18 @@ class AskTellAdapter:
     The budget belongs to the oracle, not to the solver: whatever it asks for, the run stops when
     the budget is gone. A solver that asks for nothing stops the run early, and the budget it did
     not spend stays unspent rather than being handed to someone else.
+
+    With ``measured_vectors`` the solver is told the encoding of the configuration that answered,
+    not the vector it proposed. A solver that learns where a value comes from needs it.
     """
 
-    def __init__(self, solver: AskTell, name: str, version: str) -> None:
+    def __init__(
+        self, solver: AskTell, name: str, version: str, measured_vectors: bool = False
+    ) -> None:
         self.solver = solver
         self.name = name
         self.version = version
+        self.measured_vectors = measured_vectors
 
     def search(self, oracle: Oracle) -> Sequence[Mapping[str, Any]]:
         believed: list[Mapping[str, Any]] = []
@@ -140,7 +146,8 @@ class AskTellAdapter:
                     break
                 config = nearest(proposal, oracle.candidates, space)
                 evaluation = oracle.evaluate(config)
-                vectors.append(tuple(float(value) for value in proposal))
+                told = encode(config, space) if self.measured_vectors else proposal
+                vectors.append(tuple(float(value) for value in told))
                 objectives.append(evaluation.objectives)
                 constraints.append(evaluation.margins)
                 key = space.canonical_key(config)
