@@ -83,6 +83,57 @@ def test_the_request_carries_the_model_the_temperature_and_the_seed(monkeypatch)
     assert payload["messages"][0]["content"] == "the prompt"
 
 
+def cut(message, prompt_tokens=100, completion_tokens=1024):
+    return {
+        "choices": [{"message": message, "finish_reason": "length"}],
+        "usage": {"prompt_tokens": prompt_tokens, "completion_tokens": completion_tokens},
+    }
+
+
+def test_every_request_limits_the_length_of_the_reply(monkeypatch):
+    transport = FakeTransport([reply(), reply()])
+
+    build(transport, monkeypatch).generate("p", temperature=0.0, seed=1)
+    build(transport, monkeypatch, max_output_tokens=300).generate("p", temperature=0.0, seed=1)
+
+    assert [request["payload"].get("max_tokens") for request in transport.requests] == [1024, 300]
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        {"content": "Answer: x\nAnswer: x\nAnswer: x"},
+        {"content": None},
+        {},  # a model that spent the whole limit thinking has no text to send
+    ],
+)
+def test_a_reply_cut_by_the_limit_is_a_failed_attempt_that_was_paid_for(monkeypatch, message):
+    """The model did not finish. It is its own failure, and trying again would only pay twice."""
+    transport = FakeTransport([cut(message), reply()])
+
+    attempt = Retrying(build(transport, monkeypatch), sleeper=lambda seconds: None).generate(
+        "p", temperature=0.0, seed=1
+    )
+
+    assert attempt.failed
+    assert attempt.output is None
+    assert attempt.cost_usd == pytest.approx(PRICING.cost(100, 1024))
+    assert len(transport.requests) == 1
+
+
+def test_a_cut_reply_counts_against_the_budget(monkeypatch):
+    capped = BudgetCap(build(FakeTransport([cut({"content": "x"})]), monkeypatch), limit_usd=1.0)
+
+    capped.generate("p", temperature=0.0, seed=1)
+
+    assert capped.spent == pytest.approx(PRICING.cost(100, 1024))
+
+
+def test_a_limit_that_allows_no_reply_is_refused(monkeypatch):
+    with pytest.raises(ValueError, match="max_output_tokens"):
+        build(FakeTransport([]), monkeypatch, max_output_tokens=0)
+
+
 def test_a_missing_credential_is_named_without_being_guessed(monkeypatch):
     monkeypatch.delenv(KEY_VAR, raising=False)
     generator = HTTPGenerator(

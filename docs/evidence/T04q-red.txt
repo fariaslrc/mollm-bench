@@ -1,0 +1,25 @@
+T04q, 24/12/2026: testes escritos antes do limite de tokens por resposta (suite 0.5.0).
+O pedido sai sem max_tokens, e a resposta cortada pelo provedor (finish_reason: length) vira resposta valida ou nova tentativa.
+
+E       TypeError: HTTPGenerator.__init__() got an unexpected keyword argument 'max_output_tokens'
+_ test_a_reply_cut_by_the_limit_is_a_failed_attempt_that_was_paid_for[message0] _
+E       AssertionError: assert False
+E        +  where False = Attempt(output='Answer: x\nAnswer: x\nAnswer: x', cost_usd=0.01566, latency_s=7.499998901039362e-06, failed=False).failed
+_ test_a_reply_cut_by_the_limit_is_a_failed_attempt_that_was_paid_for[message1] _
+E       assert False
+E        +  where False = Attempt(output=None, cost_usd=0.01566, latency_s=4.499997885432094e-06, failed=False).failed
+_ test_a_reply_cut_by_the_limit_is_a_failed_attempt_that_was_paid_for[message2] _
+E       assert False
+E        +  where False = Attempt(output="Answer: Arthur's Magazine", cost_usd=0.006, latency_s=3.1000017770566046e-06, failed=False).failed
+E       TypeError: HTTPGenerator.__init__() got an unexpected keyword argument 'max_output_tokens'
+FAILED tests/test_providers.py::test_every_request_limits_the_length_of_the_reply
+FAILED tests/test_providers.py::test_a_reply_cut_by_the_limit_is_a_failed_attempt_that_was_paid_for[message0]
+FAILED tests/test_providers.py::test_a_reply_cut_by_the_limit_is_a_failed_attempt_that_was_paid_for[message1]
+FAILED tests/test_providers.py::test_a_reply_cut_by_the_limit_is_a_failed_attempt_that_was_paid_for[message2]
+FAILED tests/test_providers.py::test_a_limit_that_allows_no_reply_is_refused
+E       ImportError: cannot import name 'DEFAULT_MAX_OUTPUT_TOKENS' from 'mollm_bench.providers' 
+E       TypeError: Plan.__init__() got an unexpected keyword argument 'max_output_tokens'
+E       TypeError: Plan.__init__() got an unexpected keyword argument 'max_output_tokens'
+FAILED tests/test_cli.py::test_the_limit_of_the_reply_goes_from_the_command_line_to_the_generator
+FAILED tests/test_cli.py::test_the_manifest_records_the_limit_of_the_reply - ...
+FAILED tests/test_cli.py::test_a_release_measured_under_other_conditions_is_not_resumed[changed9-max_output_tokens]

@@ -22,10 +22,12 @@ from mollm_bench.space import InactiveValue, SearchSpace, search_space
 #: Bumped whenever the files on disk change shape. A reader refuses what it does not know.
 #: Version 2 added ``price_basis``, because a free tier bills nothing and a price there is a list
 #: price, not an amount charged. Version 3 added ``item_ids`` and ``output_prices_usd``.
-SCHEMA_VERSION = 3
+#: Version 4 added ``max_output_tokens``.
+SCHEMA_VERSION = 4
 
-#: Version 2 is still read: version 3 only adds fields, and their absence is reported on resume.
-READABLE_SCHEMAS = (2, 3)
+#: Older versions are still read: each one only added fields, and their absence is reported on
+#: resume.
+READABLE_SCHEMAS = (2, 3, 4)
 
 #: What decides a measured number. A release is resumed only when all of it matches; the date, the
 #: notes, the budget and the pace may change from one day to the next.
@@ -40,6 +42,7 @@ CONDITIONS = (
     "prices_usd",
     "output_prices_usd",
     "price_basis",
+    "max_output_tokens",
 )
 #: Conditions whose order carries no meaning.
 _UNORDERED = ("item_ids", "seeds", "models")
@@ -76,6 +79,8 @@ class Manifest:
     item_ids: Sequence[str] | None = None
     #: Price per 1k output tokens; ``prices_usd`` is the input price.
     output_prices_usd: Mapping[str, float] | None = None
+    #: The longest reply allowed. ``None`` when no limit was sent or nobody recorded it.
+    max_output_tokens: int | None = None
     notes: str = ""
     schema_version: int = field(default=SCHEMA_VERSION)
 

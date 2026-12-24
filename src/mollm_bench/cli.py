@@ -24,6 +24,7 @@ from mollm_bench.collect import estimate_cost, measure
 from mollm_bench.hotpotqa import HotpotQA, load_hotpot
 from mollm_bench.pipeline import PipelineRunner
 from mollm_bench.providers import (
+    DEFAULT_MAX_OUTPUT_TOKENS,
     DEFAULT_TIMEOUT_S,
     BudgetCap,
     BudgetExhausted,
@@ -84,6 +85,7 @@ class Plan:
     price_basis: str = "billed"
     daily_quota: int | None = None
     timeout_s: float = DEFAULT_TIMEOUT_S
+    max_output_tokens: int = DEFAULT_MAX_OUTPUT_TOKENS
 
 
 @dataclass(frozen=True)
@@ -192,6 +194,7 @@ def run_collection(
         item_ids=tuple(item.id for item in items),
         collected_at=_datetime.date.today().isoformat(),
         price_basis=plan.price_basis,
+        max_output_tokens=plan.max_output_tokens,
         notes=plan.notes,
     )
     if has_records(release):
@@ -305,6 +308,7 @@ def generator_from(plan: Plan, model: str) -> HTTPGenerator:
         pricing=Pricing(*plan.prices[model]),
         send_seed=plan.send_seed,
         timeout=plan.timeout_s,
+        max_output_tokens=plan.max_output_tokens,
     )
 
 
@@ -355,6 +359,12 @@ def _parser() -> argparse.ArgumentParser:
         default=DEFAULT_TIMEOUT_S,
         help="seconds to wait for one reply, above the slowest model you mean to measure",
     )
+    parser.add_argument(
+        "--max-output-tokens",
+        type=int,
+        default=DEFAULT_MAX_OUTPUT_TOKENS,
+        help="longest reply allowed; a longer one is cut and counts as a failure of the model",
+    )
     parser.add_argument("--yes", action="store_true", help="really call the provider and spend")
     return parser
 
@@ -379,6 +389,7 @@ def plan_from(arguments: argparse.Namespace) -> Plan:
         price_basis=arguments.price_basis,
         daily_quota=arguments.daily_quota,
         timeout_s=arguments.timeout,
+        max_output_tokens=arguments.max_output_tokens,
     )
 
 

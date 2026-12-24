@@ -470,6 +470,29 @@ def test_the_generator_the_command_builds_carries_the_patience_of_the_plan(tmp_p
     assert generator.model == "model-a-small"
 
 
+def test_the_limit_of_the_reply_goes_from_the_command_line_to_the_generator():
+    from mollm_bench.cli import _parser, generator_from, plan_from
+    from mollm_bench.providers import DEFAULT_MAX_OUTPUT_TOKENS
+
+    base = ["--dataset", "d.json", "--release", "r", "--models", "m"]
+    base += ["--price", "m=0.0,0.0", "--budget", "1.0"]
+
+    for extra, limit in (
+        ([], DEFAULT_MAX_OUTPUT_TOKENS),
+        (["--max-output-tokens", "4096"], 4096),
+    ):
+        plan = plan_from(_parser().parse_args([*base, *extra]))
+        assert generator_from(plan, "m").max_output_tokens == limit
+
+
+def test_the_manifest_records_the_limit_of_the_reply(tmp_path):
+    plan = collected_release(tmp_path, max_output_tokens=2048)
+
+    stored = json.loads((plan.release / "manifest.json").read_text(encoding="utf-8"))
+
+    assert stored["max_output_tokens"] == 2048
+
+
 def collected_release(tmp_path, **overrides):
     """A release with every configuration of a one-model plan already measured."""
     plan = build_plan(tmp_path, models=("model-a-small",), **overrides)
@@ -489,6 +512,7 @@ def collected_release(tmp_path, **overrides):
         ({"prices": {"model-a-small": (0.0010, 0.0015)}}, "prices_usd"),
         ({"prices": {"model-a-small": (0.0005, 0.0030)}}, "output_prices_usd"),
         ({"price_basis": "list"}, "price_basis"),
+        ({"max_output_tokens": 2048}, "max_output_tokens"),
         ({"models": ("model-a-small", "model-a-medium")}, "models"),
     ],
 )

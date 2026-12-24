@@ -35,6 +35,15 @@ reasoning model spends most of its time before the first token. A ceiling below 
 does not measure the model, it measures our patience.
 """
 
+DEFAULT_MAX_OUTPUT_TOKENS = 1024
+"""How long a reply may be, in tokens.
+
+A model can fall into repeating itself and never stop. In experiment T04 every such reply was
+already repeating before 470 pieces, and all normal replies but one of 640 had at most 520. A
+provider that counts hidden reasoning inside this limit needs a higher one. See
+``docs/adr/0032-limite-de-tokens-por-resposta.md``.
+"""
+
 
 class ProviderError(RuntimeError):
     """A call that failed in a way a retry might fix, or a reply that cannot be read.
@@ -202,7 +211,10 @@ class HTTPGenerator:
         transport: Callable[..., dict] | None = None,
         timeout: float = DEFAULT_TIMEOUT_S,
         send_seed: bool = True,
+        max_output_tokens: int = DEFAULT_MAX_OUTPUT_TOKENS,
     ) -> None:
+        if max_output_tokens < 1:
+            raise ValueError(f"max_output_tokens must be at least 1, got {max_output_tokens!r}")
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.api_key_env = api_key_env
@@ -210,6 +222,7 @@ class HTTPGenerator:
         self._transport = transport or _urllib_transport
         self.timeout = timeout
         self._send_seed = send_seed
+        self.max_output_tokens = max_output_tokens
 
     def __repr__(self) -> str:
         """Names the variable that holds the credential, never its value."""
@@ -229,6 +242,7 @@ class HTTPGenerator:
             "model": self.model,
             "messages": [{"role": "user", "content": prompt}],
             "temperature": temperature,
+            "max_tokens": self.max_output_tokens,
         }
         if self._send_seed:
             # Not every endpoint accepts it, and one that rejects an unknown field would fail
@@ -250,8 +264,11 @@ class HTTPGenerator:
         latency = time.perf_counter() - started
 
         try:
-            content = response["choices"][0]["message"]["content"]
-        except (KeyError, IndexError, TypeError) as error:
+            choice = response["choices"][0]
+            # Read first: a reply cut before its first visible word may carry no content at all.
+            cut = choice.get("finish_reason") == "length"
+            content = None if cut else choice["message"]["content"]
+        except (AttributeError, KeyError, IndexError, TypeError) as error:
             raise ProviderError(f"reply has no readable content: {error}") from error
 
         usage = response.get("usage")
@@ -265,6 +282,8 @@ class HTTPGenerator:
             output=content,
             cost_usd=self.pricing.cost(prompt_tokens, output_tokens),
             latency_s=latency,
+            # The model never finished: its own failure, already paid for, so nobody retries it.
+            failed=cut,
         )
 
 
