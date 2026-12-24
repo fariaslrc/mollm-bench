@@ -32,18 +32,22 @@ PROMPT_VARIANTS = ("zero_shot", "few_shot_3", "cot", "cot_self_consistency")
 _ANSWER_MARKER = re.compile(r"answer\s*:\s*(.+)", flags=re.IGNORECASE)
 _SEARCH_MARKER = re.compile(r"search\s*:\s*(.+)", flags=re.IGNORECASE)
 
-#: The brevity belongs to the answer line, never to the reasoning before it: see ADR 0029.
-_FORMAT = (
-    "Reply with a line of the form 'Answer: <your answer>', where the answer is only the name, "
+_ANSWER_LINE = (
+    "a line of the form 'Answer: <your answer>', where the answer is only the name, "
     "date, number, short phrase, or yes or no that was asked for, never a full sentence."
 )
-_FROM_PASSAGES = f"Answer the question using the passages above. {_FORMAT}"
-_WITH_SEARCH = (
-    f"{_FROM_PASSAGES} "
+#: The brevity belongs to the answer line, never to the reasoning before it: see ADR 0029.
+_FORMAT = f"Reply with {_ANSWER_LINE}"
+#: The reasoning gets a line of its own because a bare "think step by step" was ignored: ADR 0030.
+_REASONED_FORMAT = (
+    "First write a line that starts with 'Reasoning:' and works through the question step by "
+    f"step, in two to four sentences. Then finish with {_ANSWER_LINE}"
+)
+_FROM_PASSAGES = "Answer the question using the passages above."
+_FROM_MEMORY = "Answer the question from what you already know."
+_OFFER_SEARCH = (
     "If a passage you still need is missing, reply instead with 'SEARCH: <what to look up>'."
 )
-_FROM_MEMORY = f"Answer the question from what you already know. {_FORMAT}"
-_THINK = "Think step by step before answering."
 
 #: Fixed, versioned examples. They are part of what a release measured, so they never vary by run.
 FEW_SHOT_EXAMPLES: tuple[tuple[str, str], ...] = (
@@ -124,12 +128,14 @@ def build_prompt(
     else:
         blocks.append("Passages: no passages were retrieved for this question.")
 
+    reasons = variant in ("cot", "cot_self_consistency")
+    instruction = [
+        _FROM_PASSAGES if passages or can_search else _FROM_MEMORY,
+        _REASONED_FORMAT if reasons else _FORMAT,
+    ]
     if can_search:
-        blocks.append(_WITH_SEARCH)
-    else:
-        blocks.append(_FROM_PASSAGES if passages else _FROM_MEMORY)
-    if variant in ("cot", "cot_self_consistency"):
-        blocks.append(_THINK)
+        instruction.append(_OFFER_SEARCH)
+    blocks.append(" ".join(instruction))
     blocks.append(f"Question: {question}")
     return "\n\n".join(blocks)
 

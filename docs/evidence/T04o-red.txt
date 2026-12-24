@@ -1,0 +1,19 @@
+.........................F.........                                      [100%]
+================================== FAILURES ===================================
+__ test_a_chain_of_thought_prompt_asks_for_the_reasoning_to_be_written_first __
+
+    def test_a_chain_of_thought_prompt_asks_for_the_reasoning_to_be_written_first():
+        # Told only to "think step by step" beside a request for a short answer, a 7B model wrote the
+        # short answer and nothing else: about 200 output tokens became about 11.
+        for variant in ("cot", "cot_self_consistency"):
+            for passages in (PASSAGES, ()):
+                for can_search in (True, False):
+                    prompt = build_prompt(QUESTION, passages, variant=variant, can_search=can_search)
+>                   assert "'Reasoning:'" in prompt, (variant, bool(passages), can_search)
+E                   AssertionError: ('cot', True, True)
+E                   assert "'Reasoning:'" in "Passages:\n[Arthur] Arthur's Magazine began in 1844.\n\nAnswer the question using the passages above. Reply with a li...th 'SEARCH: <what to look up>'.\n\nThink step by step before answering.\n\nQuestion: Which magazine was started first?"
+
+tests\test_pipeline.py:258: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_pipeline.py::test_a_chain_of_thought_prompt_asks_for_the_reasoning_to_be_written_first
+1 failed, 34 passed in 0.80s

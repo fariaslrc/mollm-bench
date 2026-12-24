@@ -248,6 +248,30 @@ def test_the_brevity_is_asked_of_the_answer_line_and_not_of_the_reasoning():
     assert "step by step" not in sentence
 
 
+def test_a_chain_of_thought_prompt_asks_for_the_reasoning_to_be_written_first():
+    # Told only to "think step by step" beside a request for a short answer, a 7B model wrote the
+    # short answer and nothing else: about 200 output tokens became about 11.
+    for variant in ("cot", "cot_self_consistency"):
+        for passages in (PASSAGES, ()):
+            for can_search in (True, False):
+                prompt = build_prompt(QUESTION, passages, variant=variant, can_search=can_search)
+                assert "'Reasoning:'" in prompt, (variant, bool(passages), can_search)
+                assert prompt.index("'Reasoning:'") < prompt.index("'Answer: <your answer>'")
+
+
+def test_only_the_chain_of_thought_variants_are_asked_for_reasoning():
+    for variant in ("zero_shot", "few_shot_3"):
+        prompt = build_prompt(QUESTION, PASSAGES, variant=variant)
+        assert "reasoning" not in prompt.lower()
+        assert "step by step" not in prompt.lower()
+
+
+def test_the_reasoning_is_not_scored_as_part_of_the_answer():
+    reply = "Reasoning: Arthur's Magazine began in 1844, before 1989.\nAnswer: Arthur's Magazine"
+
+    assert extract_answer(reply) == "Arthur's Magazine"
+
+
 def test_a_search_written_after_the_answer_marker_is_followed_not_scored():
     """A real model wrote this, and the request itself earned partial credit as an answer."""
     generator = ScriptedGenerator(["Answer: SEARCH: First for Women", "Answer: Arthur's Magazine"])
