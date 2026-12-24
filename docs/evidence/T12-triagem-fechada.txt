@@ -1,4 +1,4 @@
 PYTHONPATH=../paper/src python -m papernization.triage paper (Papernization em b0a6344)
 triagem fechada: ver prisma.md
-323 triados, 99 incluidos, 224 excluidos
+323 triados, 100 incluidos, 223 excluidos
 saida: 0

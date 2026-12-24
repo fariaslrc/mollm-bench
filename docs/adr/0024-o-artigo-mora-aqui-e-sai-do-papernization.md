@@ -43,7 +43,7 @@ artigo de exemplo, e um artigo de verdade morando lá seria produto dentro da f�
 ## Como a triagem foi feita
 
 Dois modelos de linguagem avaliaram os 323 trabalhos, e o autor decidiu onde eles discordaram. O
-resultado são **99 incluídos e 224 excluídos**.
+resultado são **100 incluídos e 223 excluídos**.
 
 1. **Primeira avaliação (Claude).** Recomendou incluir 106 e excluir 217, com motivo e confiança. O
    autor aceitou o conjunto em bloco.
@@ -52,7 +52,9 @@ resultado são **99 incluídos e 224 excluídos**.
    proibia consultar este repositório, onde a primeira avaliação já era pública; nada impedia o acesso
    tecnicamente.
 3. **Desempate (autor).** Os dois concordaram em 229 trabalhos: 97 inclusões e 132 exclusões. Das 94
-   divergências, o autor incluiu 2 e excluiu 92.
+   divergências, o autor incluiu 3 e excluiu 91. Uma das inclusões, o trabalho sobre roteamento entre
+   modelos em nuvem híbrida, foi uma revisão: ele a tinha excluído e mudou a decisão depois que o
+   primeiro avaliador apontou que ela trata de acurácia, latência e uso de API.
 
 | Concordância | Valor |
 |---|---|
@@ -70,7 +72,7 @@ resultado são **99 incluídos e 224 excluídos**.
   e entre os excluídos. O corpus não serve para afirmar cobertura completa dessas famílias.
 - **O autor viu, junto de cada divergência, uma sugestão do primeiro avaliador**, feita depois de
   conhecer as duas opiniões. Das 58 sugestões de incluir, ele
-  recusou 57.
+  recusou 57 no primeiro desempate e reviu uma delas em seguida.
 - **A leitura foi de título e resumo, nunca do texto completo.** Em 80 trabalhos a primeira avaliação
   não tinha resumo; na segunda, esse número foi 74.
 
