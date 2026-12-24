@@ -29,6 +29,8 @@ def _run(algorithm, scenario, seed, believed, truth=None, feasible=1):
         feasible_believed=feasible,
         infeasible_believed=0,
         history=(),
+        announced=(("point",),) if believed else (),
+        false_feasible=0,
     )
 
 
@@ -42,7 +44,14 @@ def _two_algorithms(blocks=4):
 
 
 def test_the_report_names_every_metric_the_protocol_asks_for():
-    assert set(METRICS) == {"hypervolume", "igd_plus", "belief_error", "feasibility"}
+    assert set(METRICS) == {
+        "hypervolume",
+        "igd_plus",
+        "belief_error",
+        "feasibility",
+        "believed_hypervolume",
+        "false_feasible",
+    }
 
 
 def test_a_consistent_winner_takes_the_first_mean_rank():
@@ -90,7 +99,8 @@ def test_the_belief_error_is_reported_with_its_sign():
 def test_a_run_with_no_feasible_solution_counts_as_zero_not_as_a_missing_run():
     results = []
     for seed in (1, 2, 3):
-        results.append(_run("sometimes", "batch", seed, [(0.1, 0.1, 0.1, 0.1)], feasible=seed % 2))
+        delivered = None if seed % 2 else []
+        results.append(_run("sometimes", "batch", seed, [(0.1, 0.1, 0.1, 0.1)], truth=delivered))
         results.append(_run("always", "batch", seed, [(0.2, 0.2, 0.2, 0.2)]))
 
     report = build_report(results, reference=REFERENCE)

@@ -46,7 +46,7 @@ def test_the_report_example_goes_from_runs_to_tables_and_figures():
     assert result.returncode == 0, result.stderr
     assert "execucoes: 30" in result.stdout
     assert "friedman hypervolume" in result.stdout
-    assert "arquivos escritos: 10" in result.stdout
+    assert "arquivos escritos: 12" in result.stdout
 
 
 def test_the_explorer_example_writes_one_self_contained_page():

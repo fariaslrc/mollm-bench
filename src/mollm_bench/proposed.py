@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from mollm_bench.external import encode, nearest
+from mollm_bench.problem import excesses, mean_margins
 from mollm_bench.study import Oracle
 
 WEIGHT_FLOOR = 1e-6
@@ -166,17 +167,26 @@ class _Belief:
 
     config: Mapping[str, Any]
     objectives: tuple[float, ...]
-    violation: float
-    draws: int
+    margins: tuple[tuple[float, ...], ...]
 
-    def updated(self, objectives: Sequence[float], constraints: Sequence[float]) -> _Belief:
+    @property
+    def draws(self) -> int:
+        return len(self.margins)
+
+    @property
+    def violation(self) -> float:
+        """How far the mean of the draws breaks the limits (ADR 0037), as the runner reads it."""
+        return sum(excesses(mean_margins(self.margins)))
+
+    def updated(self, objectives: Sequence[float], margins: Sequence[float]) -> _Belief:
         count = self.draws + 1
         merged = tuple(
             (old * self.draws + new) / count
             for old, new in zip(self.objectives, objectives, strict=True)
         )
-        violation = (self.violation * self.draws + sum(constraints)) / count
-        return _Belief(config=self.config, objectives=merged, violation=violation, draws=count)
+        return _Belief(
+            config=self.config, objectives=merged, margins=(*self.margins, tuple(margins))
+        )
 
 
 class ProposedMethod:
@@ -220,11 +230,10 @@ class ProposedMethod:
                 beliefs[key] = _Belief(
                     config=config,
                     objectives=tuple(evaluation.objectives),
-                    violation=sum(evaluation.constraints),
-                    draws=1,
+                    margins=(evaluation.margins,),
                 )
             else:
-                beliefs[key] = known.updated(evaluation.objectives, evaluation.constraints)
+                beliefs[key] = known.updated(evaluation.objectives, evaluation.margins)
             return key
 
         weights = simplex_lattice(objectives=4, divisions=self.divisions)

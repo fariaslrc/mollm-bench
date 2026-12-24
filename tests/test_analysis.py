@@ -219,6 +219,8 @@ def _result(algorithm, scenario, seed, believed):
         feasible_believed=len(believed),
         infeasible_believed=0,
         history=(),
+        announced=(),
+        false_feasible=0,
     )
 
 

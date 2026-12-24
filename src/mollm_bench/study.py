@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from mollm_bench.metrics import hypervolume, nondominated
-from mollm_bench.problem import Evaluation, TabularProblem
+from mollm_bench.problem import Evaluation, TabularProblem, excesses, mean_margins
 from mollm_bench.release import decode_value, encode_value
 
 ALGORITHM_STREAM_OFFSET = 10_000_019
@@ -48,11 +48,11 @@ class Observation:
 
     key: tuple[Any, ...]
     objectives: tuple[float, float, float, float]
-    constraints: tuple[float, float, float]
+    margins: tuple[float, float, float]
 
     @property
     def feasible(self) -> bool:
-        return sum(self.constraints) == 0
+        return sum(excesses(self.margins)) == 0
 
 
 class Algorithm(Protocol):
@@ -131,7 +131,7 @@ class Oracle:
             Observation(
                 key=self._problem.space.canonical_key(config),
                 objectives=evaluation.objectives,
-                constraints=evaluation.constraints,
+                margins=evaluation.margins,
             )
         )
         return evaluation
@@ -139,7 +139,13 @@ class Oracle:
 
 @dataclass(frozen=True)
 class RunResult:
-    """One algorithm, one scenario, one seed: everything needed to redo and to analyse it."""
+    """One algorithm, one scenario, one seed: everything needed to redo and to analyse it.
+
+    ``believed`` is the front the algorithm announced: of the configurations it handed back, those
+    that look feasible and nondominated in its own draws. ``announced`` names them. ``truth`` is
+    what that announcement delivers: the same configurations, and no others, read against the
+    reference, without the ones that break a limit there (ADR 0037).
+    """
 
     algorithm: str
     version: str
@@ -152,6 +158,8 @@ class RunResult:
     feasible_believed: int
     infeasible_believed: int
     history: tuple[Observation, ...]
+    announced: tuple[tuple[Any, ...], ...]
+    false_feasible: int
 
     def belief_error(self, reference: Sequence[float]) -> float:
         """Believed hypervolume minus true hypervolume. Positive is optimism."""
@@ -172,9 +180,8 @@ def run(algorithm: Algorithm, problem: TabularProblem, budget: int, seed: int) -
     for observed in oracle.history:
         seen.setdefault(observed.key, []).append(observed)
 
-    believed_points: list[tuple[float, ...]] = []
-    truth_points: list[tuple[float, ...]] = []
-    infeasible = 0
+    beliefs: dict[tuple[Any, ...], tuple[Mapping[str, Any], Observation]] = {}
+    infeasible: set[tuple[Any, ...]] = set()
     for config in believed_configs:
         key = problem.space.canonical_key(config)
         draws = seen.get(key)
@@ -184,13 +191,19 @@ def run(algorithm: Algorithm, problem: TabularProblem, budget: int, seed: int) -
                 "believing costs budget"
             )
         belief = _believed(draws)
-        if sum(belief.constraints) > 0:
-            infeasible += 1
-            continue
-        reference = problem.reference(config)
-        believed_points.append(belief.objectives)
-        if sum(reference.constraints) == 0:
-            truth_points.append(reference.objectives)
+        if belief.feasible:
+            beliefs[key] = (config, belief)
+        else:
+            infeasible.add(key)
+
+    # The announcement is closed here, before the reference is opened. A dominated point that
+    # turned out to be good was not announced, and gets no credit for it.
+    believed = nondominated([belief.objectives for _, belief in beliefs.values()])
+    announced = {
+        key: config for key, (config, belief) in beliefs.items() if belief.objectives in believed
+    }
+    references = [problem.reference(config) for config in announced.values()]
+    delivered = [reference.objectives for reference in references if reference.feasible]
 
     return RunResult(
         algorithm=algorithm.name,
@@ -199,11 +212,13 @@ def run(algorithm: Algorithm, problem: TabularProblem, budget: int, seed: int) -
         seed=int(seed),
         budget=int(budget),
         evaluations=oracle.spent,
-        believed=tuple(nondominated(believed_points)),
-        truth=tuple(nondominated(truth_points)),
-        feasible_believed=len(believed_points),
-        infeasible_believed=infeasible,
+        believed=believed,
+        truth=nondominated(delivered),
+        feasible_believed=len(beliefs),
+        infeasible_believed=len(infeasible),
         history=oracle.history,
+        announced=tuple(announced),
+        false_feasible=len(references) - len(delivered),
     )
 
 
@@ -217,10 +232,8 @@ def _believed(draws: Sequence[Observation]) -> Observation:
     objectives = tuple(
         sum(draw.objectives[index] for draw in draws) / len(draws) for index in range(width)
     )
-    constraints = tuple(
-        sum(draw.constraints[index] for draw in draws) / len(draws) for index in range(3)
-    )
-    return Observation(key=draws[0].key, objectives=objectives, constraints=constraints)
+    margins = mean_margins([draw.margins for draw in draws])
+    return Observation(key=draws[0].key, objectives=objectives, margins=margins)
 
 
 def run_study(
@@ -311,14 +324,21 @@ def _as_record(result: RunResult) -> dict[str, Any]:
             {
                 "key": [encode_value(value) for value in observed.key],
                 "objectives": list(observed.objectives),
-                "constraints": list(observed.constraints),
+                "margins": list(observed.margins),
             }
             for observed in result.history
         ],
+        "announced": [[encode_value(value) for value in key] for key in result.announced],
+        "false_feasible": result.false_feasible,
     }
 
 
 def _from_record(record: Mapping[str, Any]) -> RunResult:
+    if "announced" not in record:
+        raise ValueError(
+            "this run was recorded before ADR 0037: it does not say which configurations it "
+            "announced, and its fronts follow the old rule. Run the study again"
+        )
     return RunResult(
         algorithm=record["algorithm"],
         version=record["version"],
@@ -334,8 +354,10 @@ def _from_record(record: Mapping[str, Any]) -> RunResult:
             Observation(
                 key=tuple(decode_value(value) for value in observed["key"]),
                 objectives=tuple(observed["objectives"]),
-                constraints=tuple(observed["constraints"]),
+                margins=tuple(observed["margins"]),
             )
             for observed in record["history"]
         ),
+        announced=tuple(tuple(decode_value(value) for value in key) for key in record["announced"]),
+        false_feasible=record["false_feasible"],
     )

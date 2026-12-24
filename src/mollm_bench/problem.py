@@ -72,31 +72,65 @@ class Scenario:
     max_failure_rate: float | None = None
     max_cost_per_1k: float | None = None
 
-    def violations(self, measurement: Measurement) -> tuple[float, float, float]:
-        """Per-constraint violation, zero when satisfied, in the order ``g1``, ``g2``, ``g3``."""
+    def margins(self, measurement: Measurement) -> tuple[float, float, float]:
+        """Value minus limit, in the order ``g1``, ``g2``, ``g3``. Positive breaks the limit.
+
+        The sign is kept because the limit applies to the mean (ADR 0037). Cutting a margin at
+        zero before averaging would call a configuration infeasible as soon as one draw broke the
+        limit, however far below it the others were. A limit that does not apply is always zero.
+        """
         return (
-            _excess(measurement.latency_p95, self.max_latency_p95),
-            _excess(measurement.failure_rate, self.max_failure_rate),
-            _excess(measurement.cost_per_1k, self.max_cost_per_1k),
+            _margin(measurement.latency_p95, self.max_latency_p95),
+            _margin(measurement.failure_rate, self.max_failure_rate),
+            _margin(measurement.cost_per_1k, self.max_cost_per_1k),
         )
 
+    def violations(self, measurements: Sequence[Measurement]) -> tuple[float, float, float]:
+        """How far the mean of ``measurements`` breaks each limit, zero when it does not."""
+        return excesses(mean_margins([self.margins(one) for one in measurements]))
 
-def _excess(value: float, limit: float | None) -> float:
+
+def _margin(value: float, limit: float | None) -> float:
     if limit is None:
         return 0.0
-    return max(0.0, float(value) - float(limit))
+    return float(value) - float(limit)
+
+
+def mean_margins(margins: Sequence[Sequence[float]]) -> tuple[float, float, float]:
+    """The mean of signed margins, limit by limit.
+
+    Whoever judges feasibility goes through here: the reference, the scenario check, the runner
+    and the proposed method. The sum is exact, so the order of the draws cannot move a point that
+    sits on the limit.
+    """
+    if not margins:
+        raise ValueError("a mean needs at least one repetition")
+    first, second, third = (
+        math.fsum(column) / len(margins) for column in zip(*margins, strict=True)
+    )
+    return (first, second, third)
+
+
+def excesses(margins: Sequence[float]) -> tuple[float, float, float]:
+    """What is left of each margin above its limit. To be applied after the mean, never before."""
+    first, second, third = (max(0.0, float(margin)) for margin in margins)
+    return (first, second, third)
 
 
 @dataclass(frozen=True)
 class Evaluation:
-    """What an algorithm sees. It carries no reference value, by design."""
+    """What an algorithm sees. It carries no reference value, by design.
+
+    ``margins`` are signed (see :meth:`Scenario.margins`): an algorithm that draws a configuration
+    again has to average them before asking whether it is feasible.
+    """
 
     objectives: tuple[float, float, float, float]
-    constraints: tuple[float, float, float]
+    margins: tuple[float, float, float]
 
     @property
     def constraint_violation(self) -> float:
-        return sum(self.constraints)
+        return sum(excesses(self.margins))
 
     @property
     def feasible(self) -> bool:
@@ -187,7 +221,7 @@ class TabularProblem:
         self._evaluations += 1
         return Evaluation(
             objectives=measurement.objectives,
-            constraints=self._scenario.violations(measurement),
+            margins=self._scenario.margins(measurement),
         )
 
     def reference(self, config: Mapping[str, Any]) -> Evaluation:
@@ -195,18 +229,17 @@ class TabularProblem:
 
         Using it inside an algorithm would answer RQ2 by assuming its conclusion.
         """
-        mean = mean_measurement(self.repetitions(config))
+        measurements = self.repetitions(config)
         return Evaluation(
-            objectives=mean.objectives,
-            constraints=self._scenario.violations(mean),
+            objectives=mean_measurement(measurements).objectives,
+            margins=mean_margins([self._scenario.margins(one) for one in measurements]),
         )
 
 
 def mean_measurement(measurements: Sequence[Measurement]) -> Measurement:
     """The reference truth of one configuration: the mean, objective by objective.
 
-    It is public because feasibility is a property of the configuration, not of a draw, so the
-    scenario check in ``mollm_bench.scenarios`` reads it off the same value ``reference`` returns.
+    Feasibility is a property of the configuration too, and is read off :func:`mean_margins`.
     """
     values = tuple(measurements)
     if not values:

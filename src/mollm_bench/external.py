@@ -38,7 +38,10 @@ class MissingSolver(ImportError):
 
 
 class AskTell(Protocol):
-    """The shape pymoo already speaks, and the only one an adapter needs."""
+    """The shape pymoo already speaks, and the only one an adapter needs.
+
+    ``constraints`` are signed margins, as pymoo writes them: a value above zero breaks the limit.
+    """
 
     def ask(self) -> Sequence[Sequence[float]]: ...
 
@@ -139,7 +142,7 @@ class AskTellAdapter:
                 evaluation = oracle.evaluate(config)
                 vectors.append(tuple(float(value) for value in proposal))
                 objectives.append(evaluation.objectives)
-                constraints.append(evaluation.constraints)
+                constraints.append(evaluation.margins)
                 key = space.canonical_key(config)
                 if key not in seen:
                     seen.add(key)

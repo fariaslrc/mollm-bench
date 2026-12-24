@@ -100,6 +100,7 @@ explains it.
 | **Saved per repetition** | Lose little to a crash | Each repetition is saved as it finishes. Only the one in progress is lost. | [code](src/mollm_bench/release.py) · [test](tests/test_cli.py) · [ADR 0028](docs/adr/0028-cada-repeticao-e-gravada-ao-terminar.md) |
 | **A refusal is not a failure** | Do not blame the model for the provider | An exhausted quota, an overload, a timeout or a dropped connection stops the collection and is never recorded as a model error. | [code](src/mollm_bench/providers.py) · [test](tests/test_providers.py) · [ADR 0017](docs/adr/0017-recusa-do-provedor-nao-e-falha-do-modelo.md) |
 | **Hidden truth** | Evaluate without leakage | The algorithm only receives repetitions drawn at random. The reference mean is out of the oracle's reach. | [code](src/mollm_bench/study.py) · [test](tests/test_study.py) · [ADR 0012](docs/adr/0012-execucao-do-estudo.md) |
+| **Delivery counts** | Do not reward a promise | An algorithm is ranked by the front it announced, read against the reference mean and under the same limits. | [code](src/mollm_bench/study.py) · [test](tests/test_delivered.py) · [ADR 0037](docs/adr/0037-vale-a-frente-anunciada.md) |
 | **Same noise for everyone** | Compare in pairs | Under the same seed, two algorithms that measure the same point meet the same noise. | [code](src/mollm_bench/study.py) · [test](tests/test_study.py) · [ADR 0012](docs/adr/0012-execucao-do-estudo.md) |
 | **Checked scenarios** | Constraints that constrain | After a collection, the suite warns if a scenario accepts or rejects every configuration. | [code](src/mollm_bench/scenarios.py) · [test](tests/test_scenarios.py) · [ADR 0011](docs/adr/0011-cenarios-nomeados.md) |
 | **Checked statistics** | Get the arithmetic right | Friedman, Nemenyi and effect size are tested against known values. | [code](src/mollm_bench/analysis.py) · [test](tests/test_analysis.py) · [ADR 0020](docs/adr/0020-analise-estatistica.md) |
@@ -142,8 +143,8 @@ for algorithm in (RandomSearch(), LookTwice()):
 ```
 
 ```text
-random_search 7.23
-look_twice 3.28
+random_search 8.57
+look_twice 3.82
 ```
 
 The number is the mean absolute **belief error**: the gap between the front a method believes it

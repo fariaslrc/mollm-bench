@@ -46,7 +46,8 @@ class Metric:
 
     ``ranked`` is false where "better" is not defined. The belief error is signed: positive is
     optimism and negative is an unlucky draw, and ordering the two would invent a preference the
-    study does not have.
+    study does not have. What a method believes, and the share of its promises that a limit
+    breaks, describe the method; only what it delivers ranks it (ADR 0037).
     """
 
     label: str
@@ -55,9 +56,11 @@ class Metric:
 
 
 METRICS: Mapping[str, Metric] = {
-    "hypervolume": Metric("Hipervolume acreditado", lower_is_better=False),
+    "hypervolume": Metric("Hipervolume entregue", lower_is_better=False),
     "igd_plus": Metric("IGD+ contra a melhor frente conhecida", lower_is_better=True),
-    "feasibility": Metric("Taxa de viabilidade", lower_is_better=False),
+    "feasibility": Metric("Taxa de entrega viavel", lower_is_better=False),
+    "believed_hypervolume": Metric("Hipervolume acreditado", lower_is_better=False, ranked=False),
+    "false_feasible": Metric("Parcela de falsos viaveis", lower_is_better=True, ranked=False),
     "belief_error": Metric("Erro de crenca", lower_is_better=False, ranked=False),
 }
 
@@ -99,16 +102,22 @@ def _values(
     """Every metric of every run, keyed by scenario, seed and algorithm.
 
     ``None`` is a metric that run does not define. IGD+ needs a front and a reference set; a run
-    that believed in nothing feasible has neither, and writing a zero there would reward it.
+    that delivered nothing feasible has neither, and writing a zero there would reward it. The
+    share of false feasible points needs an announcement, for the same reason.
     """
     best_known = _best_known_fronts(results)
     values: dict[str, dict[tuple[str, int, str], float | None]] = {name: {} for name in METRICS}
     for result in results:
         key = (result.scenario, result.seed, result.algorithm)
         believed = hypervolume(result.believed, reference)
-        values["hypervolume"][key] = believed
-        values["belief_error"][key] = believed - hypervolume(result.truth, reference)
-        values["feasibility"][key] = 1.0 if result.feasible_believed > 0 else 0.0
+        delivered = hypervolume(result.truth, reference)
+        values["hypervolume"][key] = delivered
+        values["believed_hypervolume"][key] = believed
+        values["belief_error"][key] = believed - delivered
+        values["feasibility"][key] = 1.0 if result.truth else 0.0
+        values["false_feasible"][key] = (
+            result.false_feasible / len(result.announced) if result.announced else None
+        )
         target = best_known.get(result.scenario, ())
         values["igd_plus"][key] = (
             igd_plus(result.truth, target) if result.truth and target else None
@@ -163,6 +172,8 @@ def build_report(results: Sequence[RunResult], reference: Sequence[float]) -> Re
                 continue
             pair: dict[str, float] = {}
             for name, metric in METRICS.items():
+                if not metric.ranked:
+                    continue
                 left = [v for (_, _, who), v in sorted(values[name].items()) if who == first]
                 right = [v for (_, _, who), v in sorted(values[name].items()) if who == second]
                 left = [v for v in left if v is not None]
@@ -297,6 +308,7 @@ def _tables(
                 "",
             ]
 
+    ranked = [name for name, metric in METRICS.items() if metric.ranked]
     if effect_sizes:
         lines += [
             "## Tamanho de efeito A12 de Vargha-Delaney",
@@ -304,11 +316,11 @@ def _tables(
             "Valor acima de 0,5 favorece o primeiro algoritmo do par, ja orientado para que "
             "maior seja melhor em toda metrica.",
             "",
-            "| Par | " + " | ".join(METRICS[name].label for name in METRICS) + " |",
-            "| --- |" + " --- |" * len(METRICS),
+            "| Par | " + " | ".join(METRICS[name].label for name in ranked) + " |",
+            "| --- |" + " --- |" * len(ranked),
         ]
         for (first, second), pair in sorted(effect_sizes.items()):
-            cells = [_number(pair[name]) if name in pair else "-" for name in METRICS]
+            cells = [_number(pair[name]) if name in pair else "-" for name in ranked]
             lines.append(f"| {first} vs {second} | " + " | ".join(cells) + " |")
         lines.append("")
     return "\n".join(lines) + "\n"

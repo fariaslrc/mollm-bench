@@ -98,6 +98,7 @@ Cada garantia aponta para o código que a cumpre, o teste que a protege e a deci
 | **Gravação por repetição** | Perder pouco em uma queda | Cada repetição é salva ao terminar. Só a que estava em andamento se perde. | [código](src/mollm_bench/release.py) · [teste](tests/test_cli.py) · [ADR 0028](docs/adr/0028-cada-repeticao-e-gravada-ao-terminar.md) |
 | **Recusa não é falha** | Não culpar o modelo pelo provedor | Cota esgotada, sobrecarga, espera estourada e conexão derrubada param a coleta e não entram como erro do modelo. | [código](src/mollm_bench/providers.py) · [teste](tests/test_providers.py) · [ADR 0017](docs/adr/0017-recusa-do-provedor-nao-e-falha-do-modelo.md) |
 | **Verdade escondida** | Avaliar sem vazamento | O algoritmo só recebe repetições sorteadas. A média de referência fica fora do alcance do oráculo. | [código](src/mollm_bench/study.py) · [teste](tests/test_study.py) · [ADR 0012](docs/adr/0012-execucao-do-estudo.md) |
+| **Vale o que foi entregue** | Não premiar promessa | O algoritmo é ranqueado pela frente que anunciou, lida pela média de referência e sob os mesmos limites. | [código](src/mollm_bench/study.py) · [teste](tests/test_delivered.py) · [ADR 0037](docs/adr/0037-vale-a-frente-anunciada.md) |
 | **Mesmo ruído para todos** | Comparar em pares | Na mesma semente, dois algoritmos que medem o mesmo ponto encontram o mesmo ruído. | [código](src/mollm_bench/study.py) · [teste](tests/test_study.py) · [ADR 0012](docs/adr/0012-execucao-do-estudo.md) |
 | **Cenário conferido** | Restrição que restringe | Ao fim da coleta, a suíte avisa se um cenário aceita ou recusa todas as configurações. | [código](src/mollm_bench/scenarios.py) · [teste](tests/test_scenarios.py) · [ADR 0011](docs/adr/0011-cenarios-nomeados.md) |
 | **Estatística conferida** | Não errar na conta | Friedman, Nemenyi e tamanho de efeito são testados contra valores conhecidos. | [código](src/mollm_bench/analysis.py) · [teste](tests/test_analysis.py) · [ADR 0020](docs/adr/0020-analise-estatistica.md) |
@@ -139,8 +140,8 @@ for algorithm in (RandomSearch(), LookTwice()):
 ```
 
 ```text
-random_search 7.23
-look_twice 3.28
+random_search 8.57
+look_twice 3.82
 ```
 
 O número é o **erro de crença** médio, em módulo: a distância entre a frente que o método acredita

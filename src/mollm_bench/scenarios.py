@@ -19,7 +19,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
-from mollm_bench.problem import Measurement, Scenario, mean_measurement
+from mollm_bench.problem import Measurement, Scenario
 
 SCENARIOS_VERSION = "v1"
 
@@ -134,13 +134,13 @@ def check_scenario(limits: Scenario, repetitions: Iterable[Sequence[Measurement]
     borderline = 0
     excluded = [False, False, False]
     for group in groups:
-        violations = limits.violations(mean_measurement(group))
+        violations = limits.violations(group)
         if sum(violations) == 0:
             feasible += 1
         for index, excess in enumerate(violations):
             if excess > 0:
                 excluded[index] = True
-        sides = {sum(limits.violations(one)) == 0 for one in group}
+        sides = {sum(limits.violations([one])) == 0 for one in group}
         if len(sides) > 1:
             borderline += 1
 
