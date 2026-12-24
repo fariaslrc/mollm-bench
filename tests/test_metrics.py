@@ -16,6 +16,7 @@ from mollm_bench.metrics import (
     igd_plus,
     nadir,
     nondominated,
+    same_points,
 )
 
 # The classic two-objective front, with reference point (4, 4).
@@ -157,6 +158,13 @@ def test_the_budget_to_target_agrees_with_a_search_step_by_step():
         assert budget_to_target(delivered, target, (1.0, 1.0)) == expected
         found.add(expected)
     assert {None, 1, 8} <= found, "the cases must cover never, at once and only at the end"
+
+
+def test_the_same_points_are_the_same_in_any_order_and_up_to_rounding():
+    assert same_points(FRONT, FRONT[::-1])
+    assert same_points([(0.3,)], [(0.1 + 0.2,)])
+    assert not same_points([(0.3,)], [(0.300001,)])
+    assert not same_points(FRONT, FRONT[:2])
 
 
 def test_the_belief_error_is_positive_when_the_algorithm_was_optimistic():

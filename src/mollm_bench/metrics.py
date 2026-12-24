@@ -181,3 +181,15 @@ def belief_error(believed: Sequence[Point], truth: Sequence[Point], reference: P
             "believed and true fronts must describe the same configurations, in the same order"
         )
     return hypervolume(believed, reference) - hypervolume(truth, reference)
+
+
+def same_points(one: Sequence[Point], other: Sequence[Point]) -> bool:
+    """The same points in any order, up to the last digits.
+
+    A mean may differ there between versions of Python, whose ``sum`` rounds differently.
+    """
+    return len(one) == len(other) and all(
+        math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12)
+        for left, right in zip(sorted(one), sorted(other), strict=True)
+        for a, b in zip(left, right, strict=True)
+    )
