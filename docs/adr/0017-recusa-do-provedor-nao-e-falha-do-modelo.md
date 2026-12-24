@@ -2,7 +2,8 @@
 
 - **Data:** 21/12/2026
 - **Status:** aceita. Implementada em `src/mollm_bench/providers.py`,
-  `src/mollm_bench/pipeline.py` e `src/mollm_bench/cli.py`.
+  `src/mollm_bench/pipeline.py` e `src/mollm_bench/cli.py`. A
+  [ADR 0034](0034-conexao-derrubada-nao-e-falha-do-modelo.md) inclui a conexão derrubada.
 
 ## Contexto
 
