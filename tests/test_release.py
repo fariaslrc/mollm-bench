@@ -11,6 +11,7 @@ from mollm_bench.release import (
     Manifest,
     already_collected,
     append_record,
+    check_resume,
     load_release,
     load_repetitions,
     write_manifest,
@@ -144,3 +145,12 @@ def test_loading_the_repetitions_refuses_another_search_space(tmp_path):
 
     with pytest.raises(IncompatibleRelease):
         load_repetitions(tmp_path, SEARCH_SPACE_V1)
+
+
+def test_a_release_with_shared_seeds_is_not_resumed_with_own_seeds(tmp_path):
+    """Half of the repetitions would carry noise and the other half would not."""
+    write_manifest(tmp_path, manifest())
+    append_record(tmp_path, base_config(), [LOW, HIGH])
+
+    with pytest.raises(IncompatibleRelease, match="seed_step was 0, now 100000"):
+        check_resume(tmp_path, manifest(seed_step=100_000))

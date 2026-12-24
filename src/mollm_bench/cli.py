@@ -20,9 +20,9 @@ from pathlib import Path
 from typing import Any
 
 from mollm_bench import __version__
-from mollm_bench.collect import attempt_all, estimate_cost, summarise
+from mollm_bench.collect import SEED_STEP, attempt_all, estimate_cost, seeds_of, summarise
 from mollm_bench.hotpotqa import HotpotQA, load_hotpot
-from mollm_bench.pipeline import PipelineRunner
+from mollm_bench.pipeline import SAMPLE_SEED_STEP, PipelineRunner
 from mollm_bench.providers import (
     DEFAULT_MAX_OUTPUT_TOKENS,
     DEFAULT_TIMEOUT_S,
@@ -139,6 +139,14 @@ def _mean_price(prices: Mapping[str, tuple[float, float]]) -> float:
     return sum((inputs + outputs) / 2 for inputs, outputs in prices.values()) / len(prices)
 
 
+def _check_seeds(seeds: Sequence[int]) -> None:
+    """Refuse seeds that would hand one draw to two samples or to two repetitions."""
+    if len(set(seeds)) < len(seeds) or not all(0 <= seed < SAMPLE_SEED_STEP for seed in seeds):
+        raise ValueError(
+            f"seeds must be distinct and from 0 to {SAMPLE_SEED_STEP - 1}, got {list(seeds)}"
+        )
+
+
 def run_collection(
     plan: Plan,
     generator_for: Callable[[str], Any],
@@ -157,6 +165,7 @@ def run_collection(
                 "configurations apart; a local model takes --model-size"
             )
 
+    _check_seeds(plan.seeds)
     configurations = pilot_configurations(plan.models)
     estimate = estimate_cost(
         configurations=len(configurations),
@@ -196,6 +205,7 @@ def run_collection(
         space_version=space.version,
         repetitions=plan.repetitions,
         seeds=tuple(plan.seeds),
+        seed_step=SEED_STEP,
         models=tuple(plan.models),
         prices_usd={model: plan.prices[model][0] for model in plan.models},
         output_prices_usd={model: plan.prices[model][1] for model in plan.models},
@@ -241,8 +251,10 @@ def run_collection(
             )
         try:
             while len(measurements) < plan.repetitions:
-                attempts = attempt_all(config, task, runners[config["model"]], plan.seeds)
-                append_attempts(release, config, len(measurements) + 1, attempts)
+                repetition = len(measurements) + 1
+                seeds = seeds_of(plan.seeds, SEED_STEP, repetition)
+                attempts = attempt_all(config, task, runners[config["model"]], seeds)
+                append_attempts(release, config, repetition, attempts)
                 measurement = summarise(attempts)
                 append_repetition(release, config, measurement)
                 measurements.append(measurement)

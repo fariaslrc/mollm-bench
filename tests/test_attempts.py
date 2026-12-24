@@ -290,3 +290,30 @@ def test_the_gate_refuses_a_release_whose_attempts_were_edited(tmp_path, monkeyp
 
     assert done.returncode == 1
     assert "DIFFERS release novo" in done.stdout
+
+
+def test_a_repetition_that_reused_the_seeds_of_another_is_noticed(tmp_path, monkeypatch):
+    """The manifest says how far apart the seeds of two repetitions are, and the check reads it."""
+    plan = collect(tmp_path, monkeypatch)
+    rows = lines(plan)
+    assert {row["seed"] for row in rows if row["repetition"] == 2} == {100_001, 100_002}
+    for row in rows:
+        row["seed"] %= 100_000
+    rewrite(plan, rows)
+
+    assert len(problems(plan)) == 4, "the second repetition of every configuration"
+
+
+def test_a_release_from_before_the_own_seeds_is_still_checked(tmp_path, monkeypatch):
+    """Schema 5 kept no step, because every repetition used the seeds of the first."""
+    plan = collect(tmp_path, monkeypatch)
+    rows = lines(plan)
+    for row in rows:
+        row["seed"] %= 100_000
+    rewrite(plan, rows)
+    path = plan.release / "manifest.json"
+    stored = dict(json.loads(path.read_text(encoding="utf-8")), schema_version=5)
+    del stored["seed_step"]
+    path.write_text(json.dumps(stored), encoding="utf-8")
+
+    assert problems(plan) == ()

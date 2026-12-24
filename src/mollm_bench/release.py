@@ -19,7 +19,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from mollm_bench.collect import ScoredAttempt, summarise
+from mollm_bench.collect import ScoredAttempt, seeds_of, summarise
 from mollm_bench.problem import Measurement, Scenario, TabularProblem
 from mollm_bench.space import InactiveValue, SearchSpace, search_space
 from mollm_bench.task import Attempt, ProviderCall
@@ -27,15 +27,19 @@ from mollm_bench.task import Attempt, ProviderCall
 #: Bumped whenever the files on disk change shape. A reader refuses what it does not know.
 #: Version 2 added ``price_basis``, because a free tier bills nothing and a price there is a list
 #: price, not an amount charged. Version 3 added ``item_ids`` and ``output_prices_usd``.
-#: Version 4 added ``max_output_tokens``. Version 5 added the attempts file.
-SCHEMA_VERSION = 5
+#: Version 4 added ``max_output_tokens``. Version 5 added the attempts file. Version 6 added
+#: ``seed_step``.
+SCHEMA_VERSION = 6
 
 #: Older versions are still read: each one only added fields, and their absence is reported on
 #: resume.
-READABLE_SCHEMAS = (2, 3, 4, 5)
+READABLE_SCHEMAS = (2, 3, 4, 5, 6)
 
 #: The first version that keeps the attempts.
 ATTEMPTS_SINCE = 5
+
+#: The first version whose repetitions may have seeds of their own.
+SEED_STEP_SINCE = 6
 
 #: What decides a measured number. A release is resumed only when all of it matches; the date, the
 #: notes, the budget and the pace may change from one day to the next.
@@ -45,6 +49,7 @@ CONDITIONS = (
     "task",
     "item_ids",
     "seeds",
+    "seed_step",
     "repetitions",
     "models",
     "prices_usd",
@@ -95,6 +100,9 @@ class Manifest:
     output_prices_usd: Mapping[str, float] | None = None
     #: The longest reply allowed. ``None`` when no limit was sent or nobody recorded it.
     max_output_tokens: int | None = None
+    #: Repetition ``r`` asked with ``seeds`` plus ``(r - 1) * seed_step``. Zero when every
+    #: repetition asked with the same seeds, as all of them did before schema 6.
+    seed_step: int = 0
     notes: str = ""
     schema_version: int = field(default=SCHEMA_VERSION)
 
@@ -132,6 +140,9 @@ def read_manifest(path: Path) -> Mapping[str, Any]:
             f"release uses schema {stored.get('schema_version')!r}, this reader knows "
             f"{', '.join(str(version) for version in READABLE_SCHEMAS)}"
         )
+    if stored["schema_version"] < SEED_STEP_SINCE:
+        # Known, not guessed: no collection before this schema could do anything else.
+        stored["seed_step"] = 0
     return stored
 
 
@@ -286,15 +297,18 @@ def check_attempts(path: Path, space: SearchSpace) -> tuple[str, ...]:
             f"{path} uses schema {manifest['schema_version']}, which kept no attempts"
         )
     attempts = load_attempts(path, space)
-    expected = {(seed, item) for seed in manifest["seeds"] for item in manifest["item_ids"] or ()}
     problems = []
     for config, measurements in _iter_records(path, space):
         label = f"{config['model']} / {config['prompt_variant']} / {config['retriever']}"
         for repetition, recorded in enumerate(measurements, start=1):
             found = attempts.pop((space.canonical_key(config), repetition), ())
             name = f"{label}, repetition {repetition}"
+            seeds = seeds_of(manifest["seeds"], manifest["seed_step"], repetition)
+            expected = {(seed, item) for seed in seeds for item in manifest["item_ids"] or ()}
             if {(one.seed, one.item) for one in found} != expected:
-                problems.append(f"{name}: {len(found)} attempts, expected {len(expected)}")
+                problems.append(
+                    f"{name}: {len(found)} attempts, and its seeds and items ask {len(expected)}"
+                )
                 continue
             again = asdict(summarise(found))
             wrong = [field for field, value in asdict(recorded).items() if again[field] != value]

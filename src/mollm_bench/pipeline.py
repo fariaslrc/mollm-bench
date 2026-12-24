@@ -27,6 +27,9 @@ from mollm_bench.providers import BudgetExhausted, ProviderUnavailable
 from mollm_bench.retrieval import Chunk, retrieve
 from mollm_bench.task import Attempt, Item, ProviderCall
 
+#: Distance between the seeds of two samples of one attempt.
+SAMPLE_SEED_STEP = 1000
+
 PROMPT_VARIANTS = ("zero_shot", "few_shot_3", "cot", "cot_self_consistency")
 
 _ANSWER_MARKER = re.compile(r"answer\s*:\s*(.+)", flags=re.IGNORECASE)
@@ -197,7 +200,7 @@ class PipelineRunner:
         cost = 0.0
         latency = 0.0
         for sample in range(samples):
-            outcome = self._one_pass(config, item, seed=seed + sample * 1000)
+            outcome = self._one_pass(config, item, seed=seed + sample * SAMPLE_SEED_STEP)
             cost += outcome.cost_usd
             latency += outcome.latency_s
             calls.extend(outcome.calls)

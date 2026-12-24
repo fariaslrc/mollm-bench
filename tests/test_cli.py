@@ -564,12 +564,26 @@ def test_the_order_of_the_models_does_not_block_the_resume(tmp_path):
     assert summary.configurations_skipped == 8
 
 
-def test_an_older_release_resumes_and_says_what_it_could_not_check(tmp_path):
-    """Schema 2 never wrote which items it measured, so a difference there is only announced."""
+def test_an_older_release_is_not_resumed_with_seeds_of_its_own(tmp_path):
+    """Its repetitions share their seeds, and the new ones would not."""
+    plan = collected_release(tmp_path)
+    path = plan.release / "manifest.json"
+    stored = dict(json.loads(path.read_text(encoding="utf-8")), schema_version=5)
+    del stored["seed_step"]
+    path.write_text(json.dumps(stored), encoding="utf-8")
+    provider = AlwaysAnswers()
+
+    with pytest.raises(IncompatibleRelease, match="seed_step"):
+        run_collection(plan, generator_for=lambda model: provider, confirmed=True)
+
+    assert provider.calls == 0
+
+
+def test_a_release_resumes_and_says_what_it_could_not_check(tmp_path):
+    """Whoever wrote it left out which items it measured: a difference there is only announced."""
     plan = collected_release(tmp_path)
     path = plan.release / "manifest.json"
     stored = json.loads(path.read_text(encoding="utf-8"))
-    stored["schema_version"] = 2
     del stored["item_ids"], stored["output_prices_usd"]
     path.write_text(json.dumps(stored), encoding="utf-8")
     said = []
@@ -696,3 +710,53 @@ def test_a_model_that_costs_nothing_is_announced_before_the_collection(tmp_path,
 
     assert "warning: model-a-small costs nothing" in warned
     assert "costs nothing" not in capsys.readouterr().out
+
+
+class RemembersSeeds:
+    """Answers always, and keeps the seed and the temperature of every call."""
+
+    def __init__(self, stop_after=None):
+        self.seeds = []
+        self._stop_after = stop_after
+
+    def generate(self, prompt, temperature, seed):
+        if self._stop_after is not None and len(self.seeds) >= self._stop_after:
+            raise BudgetExhausted("enough")
+        self.seeds.append(seed)
+        return Attempt(output="Answer: Arthur's Magazine", cost_usd=0.001, latency_s=0.1)
+
+
+def test_every_repetition_asks_with_seeds_of_its_own(tmp_path):
+    """With shared seeds, a repetition is the same draw again, and shows no noise at all."""
+    plan = build_plan(tmp_path, models=("model-a-small",), repetitions=3)
+    provider = RemembersSeeds()
+
+    run_collection(plan, generator_for=lambda model: provider, confirmed=True)
+
+    first = provider.seeds[:12]
+    assert (
+        first == [1, 1, 2, 2, 100_001, 100_001, 100_002, 100_002, 200_001, 200_001] + [200_002] * 2
+    )
+
+
+def test_a_resumed_repetition_asks_with_the_seeds_it_would_have_had(tmp_path):
+    plan = build_plan(tmp_path, models=("model-a-small",))
+    run_collection(plan, generator_for=lambda model: RemembersSeeds(stop_after=5), confirmed=True)
+    second = RemembersSeeds()
+
+    run_collection(plan, generator_for=lambda model: second, confirmed=True)
+
+    assert second.seeds[:4] == [100_001, 100_001, 100_002, 100_002]
+
+
+@pytest.mark.parametrize("seeds", [(1, 1), (1, 1001), (-1, 2)])
+def test_seeds_that_would_meet_are_refused(tmp_path, seeds):
+    """Sample n adds 1000n to the seed, so 1 and 1001 would be the same draw."""
+    provider = RemembersSeeds()
+
+    with pytest.raises(ValueError, match="seeds"):
+        run_collection(
+            build_plan(tmp_path, seeds=seeds), generator_for=lambda model: provider, confirmed=True
+        )
+
+    assert provider.seeds == []

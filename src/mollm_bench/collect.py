@@ -42,6 +42,20 @@ class ScoredAttempt:
     attempt: Attempt
 
 
+#: Distance between the seeds of two repetitions of one configuration. It is far above what the
+#: samples of an attempt add, so no two calls of a configuration ask one question with one seed.
+SEED_STEP = 100_000
+
+
+def seeds_of(seeds: Sequence[int], step: int, repetition: int) -> tuple[int, ...]:
+    """The seeds one repetition asks with, counted from 1.
+
+    With a step of zero every repetition repeats the draws of the first, and what they show is the
+    machine and not the model: see ``docs/adr/0042-catalogo-e-ruido.md``.
+    """
+    return tuple(seed + (repetition - 1) * step for seed in seeds)
+
+
 def attempt_all(
     config: Mapping[str, Any],
     task: Task,
