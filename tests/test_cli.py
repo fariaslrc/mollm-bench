@@ -726,6 +726,11 @@ class RemembersSeeds:
         return Attempt(output="Answer: Arthur's Magazine", cost_usd=0.001, latency_s=0.1)
 
 
+def sampled(**overrides):
+    point = dict(pilot_configurations(("model-a-small",))[0], temperature=0.7, samples=5)
+    return dict(point, **overrides)
+
+
 def test_every_repetition_asks_with_seeds_of_its_own(tmp_path):
     """With shared seeds, a repetition is the same draw again, and shows no noise at all."""
     plan = build_plan(tmp_path, models=("model-a-small",), repetitions=3)
@@ -749,6 +754,18 @@ def test_a_resumed_repetition_asks_with_the_seeds_it_would_have_had(tmp_path):
     assert second.seeds[:4] == [100_001, 100_001, 100_002, 100_002]
 
 
+def test_no_two_samples_of_a_configuration_share_a_seed(tmp_path):
+    plan = build_plan(
+        tmp_path, models=("model-a-small",), items=1, repetitions=3, configurations=(sampled(),)
+    )
+    provider = RemembersSeeds()
+
+    run_collection(plan, generator_for=lambda model: provider, confirmed=True)
+
+    assert len(provider.seeds) == 3 * 2 * 5
+    assert len(set(provider.seeds)) == len(provider.seeds)
+
+
 @pytest.mark.parametrize("seeds", [(1, 1), (1, 1001), (-1, 2)])
 def test_seeds_that_would_meet_are_refused(tmp_path, seeds):
     """Sample n adds 1000n to the seed, so 1 and 1001 would be the same draw."""
@@ -760,3 +777,71 @@ def test_seeds_that_would_meet_are_refused(tmp_path, seeds):
         )
 
     assert provider.seeds == []
+
+
+def test_the_configurations_given_are_the_ones_collected(tmp_path):
+    given = (sampled(), sampled(retriever="bm25", samples=3))
+    plan = build_plan(tmp_path, models=("model-a-small",), configurations=given)
+
+    summary = run_collection(plan, generator_for=lambda model: RemembersSeeds(), confirmed=True)
+
+    text = (plan.release / "records.jsonl").read_text(encoding="utf-8")
+    assert summary.configurations_collected == 2
+    assert [json.loads(line)["config"] for line in text.splitlines()] == list(given)
+
+
+def test_the_estimate_counts_every_sample(tmp_path):
+    """Five samples are five replies, and a bill that ignores them is wrong by a factor of five."""
+    said = []
+    one = build_plan(tmp_path, configurations=(sampled(samples=1),), models=("model-a-small",))
+    five = replace(one, configurations=(sampled(samples=5),), daily_quota=20)
+
+    cheap = run_collection(one, generator_for=None, confirmed=False, printer=said.append)
+    dear = run_collection(five, generator_for=None, confirmed=False, printer=said.append)
+
+    assert dear.attempts_planned == cheap.attempts_planned == 8
+    assert dear.estimated_usd == pytest.approx(5 * cheap.estimated_usd)
+    assert any("at least 40 replies" in line for line in said)
+    assert any("needs 2 day(s)" in line for line in said), "40 replies at 20 a day"
+
+
+def test_progress_tells_two_sampled_configurations_apart(tmp_path):
+    said = []
+    plan = build_plan(
+        tmp_path, models=("model-a-small",), configurations=(sampled(), sampled(samples=3))
+    )
+
+    run_collection(
+        plan, generator_for=lambda model: RemembersSeeds(), confirmed=True, printer=said.append
+    )
+
+    collected = [line for line in said if line.startswith("collected model")]
+    assert len(set(collected)) == 2
+    assert "temperature=0.7" in collected[0] and "samples=5" in collected[0]
+
+
+def test_the_command_reads_the_configurations_from_a_file(tmp_path, capsys):
+    plan = build_plan(tmp_path)
+    path = tmp_path / "points.json"
+    path.write_text(json.dumps([sampled()]), encoding="utf-8")
+
+    code = main(
+        ["--dataset", str(plan.dataset), "--release", str(plan.release), "--budget", "1"]
+        + ["--models", "model-a-small", "--price", "model-a-small=0.0005,0.0015"]
+        + ["--configurations", str(path), "--items", "2"]
+    )
+
+    assert code == 0
+    assert "1 configurations, 12 attempts" in capsys.readouterr().out
+
+
+def test_samples_at_temperature_zero_are_one_reply_in_the_estimate(tmp_path):
+    """Nothing is drawn there, so the pipeline asks once whatever ``samples`` says."""
+    said = []
+    plan = build_plan(
+        tmp_path, models=("model-a-small",), configurations=(sampled(temperature=0.0),)
+    )
+
+    run_collection(plan, generator_for=None, confirmed=False, printer=said.append)
+
+    assert any("at least 8 replies" in line for line in said)

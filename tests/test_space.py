@@ -148,3 +148,23 @@ def test_the_default_space_is_the_one_built_from_the_placeholder_models():
         search_space(MODELS_V1).parameter("model").domain
         == SEARCH_SPACE_V1.parameter("model").domain
     )
+
+
+def test_a_description_names_what_acts_and_leaves_out_what_does_not():
+    config = base_config(temperature=0.0, retriever="none")
+
+    line = SEARCH_SPACE_V1.describe(config)
+
+    assert line.startswith(f"{config['model']} / {config['prompt_variant']} / temperature=0.0")
+    assert "none" in line and "max_steps=" in line
+    assert not any(name in line for name in ("samples", "top_k", "chunk_size", "reranker"))
+
+
+def test_two_points_never_share_a_description():
+    points = [
+        base_config(temperature=0.7, samples=samples, retriever="bm25", top_k=top_k)
+        for samples in (1, 3, 5)
+        for top_k in (1, 20)
+    ]
+
+    assert len({SEARCH_SPACE_V1.describe(point) for point in points}) == 6

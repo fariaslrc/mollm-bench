@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from mollm_bench import __version__
+from mollm_bench.catalogue import read_configurations
 from mollm_bench.collect import SEED_STEP, attempt_all, estimate_cost, seeds_of, summarise
 from mollm_bench.hotpotqa import HotpotQA, load_hotpot
 from mollm_bench.pipeline import SAMPLE_SEED_STEP, PipelineRunner
@@ -87,6 +88,8 @@ class Plan:
     daily_quota: int | None = None
     timeout_s: float = DEFAULT_TIMEOUT_S
     max_output_tokens: int = DEFAULT_MAX_OUTPUT_TOKENS
+    #: What to measure; the pilot grid when nothing is given.
+    configurations: Sequence[Mapping[str, Any]] | None = None
 
 
 @dataclass(frozen=True)
@@ -132,11 +135,17 @@ def pilot_configurations(models: Sequence[str]) -> tuple[dict[str, Any], ...]:
     return tuple(configurations)
 
 
-def _mean_price(prices: Mapping[str, tuple[float, float]]) -> float:
-    """A crude per-call figure for the estimate: the mean of the token prices, over a 1k call."""
-    if not prices:
-        return 0.0
-    return sum((inputs + outputs) / 2 for inputs, outputs in prices.values()) / len(prices)
+def _least_replies(config: Mapping[str, Any]) -> int:
+    """Replies one attempt cannot do without: one per sample. Searching again only adds to it."""
+    return int(config["samples"]) if config["temperature"] > 0 else 1
+
+
+def _mean_price(plan: Plan, configurations: Sequence[Mapping[str, Any]]) -> float:
+    """A crude figure per attempt: every reply at the mean of its token prices, over a 1k call."""
+    prices = [
+        _least_replies(config) * sum(plan.prices[config["model"]]) / 2 for config in configurations
+    ]
+    return sum(prices) / len(prices)
 
 
 def _check_seeds(seeds: Sequence[int]) -> None:
@@ -166,17 +175,19 @@ def run_collection(
             )
 
     _check_seeds(plan.seeds)
-    configurations = pilot_configurations(plan.models)
+    configurations = tuple(plan.configurations or pilot_configurations(plan.models))
     estimate = estimate_cost(
         configurations=len(configurations),
         items=plan.items,
         seeds=len(plan.seeds),
         repetitions=plan.repetitions,
-        cost_per_attempt=_mean_price(plan.prices),
+        cost_per_attempt=_mean_price(plan, configurations),
     )
-    printer(f"{len(configurations)} configurations, {estimate}")
+    per_configuration = estimate.attempts // len(configurations)
+    replies = per_configuration * sum(map(_least_replies, configurations))
+    printer(f"{len(configurations)} configurations, {estimate}, at least {replies} replies")
     if plan.daily_quota:
-        days = math.ceil(estimate.attempts / plan.daily_quota)
+        days = math.ceil(replies / plan.daily_quota)
         printer(
             f"at {plan.daily_quota} calls a day, this plan needs {days} day(s); "
             f"shrink --items, --seeds or --repetitions to fit one day"
@@ -246,7 +257,7 @@ def run_collection(
         measurements = list(kept_repetitions(release, config, space))
         if measurements:
             printer(
-                f"{config['model']} / {config['prompt_variant']} / {config['retriever']}: "
+                f"{space.describe(config)}: "
                 f"{len(measurements)} of {plan.repetitions} repetitions already measured"
             )
         try:
@@ -270,7 +281,7 @@ def run_collection(
             break
         append_record(release, config, measurements, space=space)
         collected += 1
-        printer(f"collected {config['model']} / {config['prompt_variant']} / {config['retriever']}")
+        printer(f"collected {space.describe(config)}")
 
     discard_partial(release, space)
 
@@ -362,6 +373,13 @@ def _parser() -> argparse.ArgumentParser:
         help="MODEL=BILLIONS of parameters, once per model, for models that run locally: the "
         "price is the published one for that size, and replaces --price",
     )
+    parser.add_argument(
+        "--configurations",
+        type=Path,
+        default=None,
+        help="JSON list of what to measure, as mollm_bench.catalogue writes it; four points per "
+        "model if omitted",
+    )
     parser.add_argument("--items", type=int, default=50)
     parser.add_argument("--seeds", type=int, nargs="+", default=(1, 2, 3))
     parser.add_argument("--repetitions", type=int, default=2)
@@ -432,6 +450,8 @@ def plan_from(arguments: argparse.Namespace) -> Plan:
         daily_quota=arguments.daily_quota,
         timeout_s=arguments.timeout,
         max_output_tokens=arguments.max_output_tokens,
+        configurations=arguments.configurations
+        and read_configurations(arguments.configurations, arguments.models),
     )
 
 

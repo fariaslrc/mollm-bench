@@ -178,6 +178,17 @@ class SearchSpace:
         canonical = self.canonical(config)
         return tuple(canonical[parameter.name] for parameter in self._parameters)
 
+    def describe(self, config: Mapping[str, Any]) -> str:
+        """One line that tells this point from every other, without what cannot act in it."""
+        canonical = self.canonical(config)
+        return " / ".join(
+            str(canonical[parameter.name])
+            if parameter.kind == "categorical"
+            else f"{parameter.name}={canonical[parameter.name]}"
+            for parameter in self._parameters
+            if canonical[parameter.name] is not InactiveValue
+        )
+
 
 def search_space(models: Sequence[str], version: str = "v1") -> SearchSpace:
     """The space of version ``version``, over the model names a release really measured.

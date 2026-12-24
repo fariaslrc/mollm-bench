@@ -299,7 +299,7 @@ def check_attempts(path: Path, space: SearchSpace) -> tuple[str, ...]:
     attempts = load_attempts(path, space)
     problems = []
     for config, measurements in _iter_records(path, space):
-        label = f"{config['model']} / {config['prompt_variant']} / {config['retriever']}"
+        label = space.describe(config)
         for repetition, recorded in enumerate(measurements, start=1):
             found = attempts.pop((space.canonical_key(config), repetition), ())
             name = f"{label}, repetition {repetition}"
