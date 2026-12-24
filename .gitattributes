@@ -1,1 +1,4 @@
 * text=auto eol=lf
+
+# Experiments are kept byte for byte as they ran: their hashes are checked by the gate.
+experiments/** -text

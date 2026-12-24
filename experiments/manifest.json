@@ -1,0 +1,64 @@
+{
+  "dataset": {
+    "file": "hotpot_dev_distractor_v1.json",
+    "source": "https://hotpotqa.github.io/",
+    "license": "CC BY-SA 4.0",
+    "sha256": "58bda41b62a200a411b8694571b187c7ac895b7a43a551428624efa20fe4aef7"
+  },
+  "experiments": {
+    "T01": {
+      "question": "A RTX 2060 roda a coleta com modelos abertos, e em quanto tempo?",
+      "rule": "docs/reproducibilidade.md",
+      "status": "concluído em 2026-12-23",
+      "suites": {
+        "mollm-bench-b00cd6d.zip": "b00cd6dce6df833d63bf3c9d1d30eed6c54b4e6b"
+      }
+    },
+    "T02": {
+      "question": "Pedir resposta curta reduz o erro, ou só encurta o texto?",
+      "rule": "docs/adr/0029-resposta-curta-pedida-no-prompt.md",
+      "status": "concluído em 2026-12-23",
+      "suites": {
+        "suite-0.3.0.zip": "b00cd6dce6df833d63bf3c9d1d30eed6c54b4e6b",
+        "suite-0.4.0.zip": "a7c7630e6926031c7d652e23f9232828d85d8e12"
+      }
+    },
+    "T03": {
+      "question": "O cot volta a raciocinar quando o prompt pede o raciocínio antes da resposta?",
+      "rule": "docs/adr/0030-cot-escreve-o-raciocinio-antes.md",
+      "status": "preparado, sem resultado",
+      "suites": {
+        "suite-0.3.0.zip": "b00cd6dce6df833d63bf3c9d1d30eed6c54b4e6b",
+        "suite-0.4.0.zip": "a7c7630e6926031c7d652e23f9232828d85d8e12",
+        "suite-0.5.0.zip": "a9a2d5f86d2d60cc3c97b1cd3fea368a47cf0460"
+      }
+    },
+    "piloto": {
+      "question": "Recuperação e raciocínio mudam erro, custo e latência em dois modelos?",
+      "rule": "docs/piloto.md",
+      "status": "em andamento, sem resultado",
+      "suites": {
+        "0.3.0": "f8f77c6cf01eb8aa14b1821ed5a9192d1e8ce07e"
+      }
+    }
+  },
+  "files": {
+    "experiments/piloto/piloto_gratis.py": "5015382a6e5542016ce148f40db78bed6ac63a9d5faf25c4e4b9efc4dcee4b26",
+    "experiments/README.md": "d5c141b9a996fe29ca48d45376e74bd700f6f20e2876c10090762480d6056095",
+    "experiments/T01/README_START_HERE.md": "27c9443882a1d82e9a9b5ad47a4eeb58c4802ac3f91988f5c7daedaa878dcf88",
+    "experiments/T01/saida/FILA_CONCLUIDA.txt": "a2b472dee91c80c1325637d745c7de04196d2e72553b9843aa1efaf643c5d520",
+    "experiments/T01/saida/T01_log.txt": "31800cc8fb3f252eb513950b05c051566b6c586da205cdc0169b41167bdad921",
+    "experiments/T01/saida/T01_resultado.json": "8cbf53ef17c64f2fe245caeae32a3109e7e4d5ba71ddbbef328f0cfd66f1a85e",
+    "experiments/T01/teste_maquina.py": "a11bc6d9598883f294079a21690f4199d475454454be17cbd811c3480e2db15e",
+    "experiments/T02/comparar_prompts.py": "eadb77e3563de17f962fcfc32fa867f84b4b3d8ad630cb941bd381c71e76f356",
+    "experiments/T02/perguntas_ja_usadas.json": "eaf4f0e82080bd7793d68feb66abf04315f8fe8cd96215722b8127c4389dc86f",
+    "experiments/T02/README_START_HERE.md": "e5f3b0c47be0d6fc769f7fd95906a4c096f796eb114d49cb44a989e0b42f6f2a",
+    "experiments/T02/saida/FILA_CONCLUIDA.txt": "ccf1fe12fd0b53d6866aa1fb1af3b97c95753b94fc5690f9bef3e249fbf14df3",
+    "experiments/T02/saida/T02_log.txt": "12c0f1e601d0e472e6716395e4b8af32a056c5c9b18e28d243784b7ebbd2c099",
+    "experiments/T02/saida/T02_PARCIAL.json": "773c5c9215ab7e2105b5574db84443b1b29f8f01eda4ac7771ab5c136039502d",
+    "experiments/T02/saida/T02_resultado.json": "566edcd66edc1aa4222759dd666cb299ec98da925fe5931c04ed2ca86613649f",
+    "experiments/T03/comparar_prompts.py": "4c6194c80c4373b54729f4a58bd538e3be00a58afe6c23e9e43e0cb810d44b82",
+    "experiments/T03/perguntas_ja_usadas.json": "9cb90100d01f4f9129fa988dfccc2c59256f5c542178658b5e328a65e054f010",
+    "experiments/T03/README_START_HERE.md": "d6b7dec5dd001a15d055bb9b04d7d320438b97295144a2bb039326886c674a72"
+  }
+}

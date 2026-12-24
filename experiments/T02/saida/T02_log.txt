@@ -1,0 +1,35 @@
+resuming: 1299 attempts already saved
+{'gpu': 'NVIDIA GeForce RTX 2060, 6144 MiB, 621.47', 'os': 'Windows-11-10.0.26300-SP0', 'python': '3.12.10', 'ollama': 'ollama version is 0.40.25'}
+60 questions, none used before
+
+== qwen2.5:3b
+  finished zero_shot none
+  finished zero_shot bm25
+  finished cot none
+  finished cot bm25
+  idle 15.9 W, busy 148.0 W, None J per attempt
+
+== qwen2.5:7b
+  finished zero_shot none
+  finished zero_shot bm25
+  finished cot none
+  finished cot bm25
+  idle 15.3 W, busy 119.8 W, 491.3 J per attempt
+
+== llama3.1:8b
+  finished zero_shot none
+  finished zero_shot bm25
+  finished cot none
+  finished cot bm25
+  idle 16.1 W, busy 92.6 W, None J per attempt
+
+qwen2.5:3b: F1 {'0.3.0': 0.187, '0.4.0': 0.422, 'difference': 0.235, 'difference_95': [0.17, 0.304]}  contains {'0.3.0': 0.417, '0.4.0': 0.388, 'difference': -0.029, 'difference_95': [-0.104, 0.046]}  words {'0.3.0': 17.171, '0.4.0': 3.05}  failed {'0.3.0': 0.0, '0.4.0': 0.0}
+
+qwen2.5:7b: F1 {'0.3.0': 0.266, '0.4.0': 0.476, 'difference': 0.21, 'difference_95': [0.139, 0.283]}  contains {'0.3.0': 0.471, '0.4.0': 0.425, 'difference': -0.046, 'difference_95': [-0.104, 0.008]}  words {'0.3.0': 16.158, '0.4.0': 2.013}  failed {'0.3.0': 0.0, '0.4.0': 0.0}
+
+llama3.1:8b: F1 {'0.3.0': 0.383, '0.4.0': 0.479, 'difference': 0.096, 'difference_95': [0.034, 0.166]}  contains {'0.3.0': 0.425, '0.4.0': 0.433, 'difference': 0.008, 'difference_95': [-0.029, 0.046]}  words {'0.3.0': 5.904, '0.4.0': 2.158}  failed {'0.3.0': 0.0, '0.4.0': 0.0}
+
+all models: {"pairs": 720, "f1": {"0.3.0": 0.279, "0.4.0": 0.459, "difference": 0.18, "difference_95": [0.129, 0.235]}, "em": {"0.3.0": 0.169, "0.4.0": 0.376}, "contains": {"0.3.0": 0.438, "0.4.0": 0.415, "difference": -0.023, "difference_95": [-0.06, 0.017]}, "failed": {"0.3.0": 0.0, "0.4.0": 0.0}, "words": {"0.3.0": 13.078, "0.4.0": 2.407}, "completion_tokens": {"0.3.0": 69.651, "0.4.0": 11.278}}
+rule of ADR 0029: {'f1_rises': True, 'contains_falls_at_most_0.05': True, 'failures_rise_at_most_2_points': True}
+
+OK: 1440 attempts, 0 problem(s)

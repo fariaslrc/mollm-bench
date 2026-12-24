@@ -1,0 +1,2 @@
+﻿Fila concluida em 2026-12-23 22:11:06 (PC de execucao, RTX 2060). Tarefas: T01 OK, T02 OK.
+T02: OK na 2a execucao; a 1a parou no qwen2.5:7b por timeout de 300 s. A energia por tentativa do 3b e do 8b esta so em T02_PARCIAL.json.

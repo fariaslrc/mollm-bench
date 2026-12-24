@@ -1,0 +1,18 @@
+# Medições gravadas
+
+Cada pasta é uma coleta feita em um provedor real, com o manifesto e uma linha por configuração. O
+formato está no [guia da coleta](../docs/coleta.md).
+
+**Nada aqui é resultado para comparar modelos.** São coletas pequenas, feitas para achar defeitos e
+estimar custo.
+
+| Coleta | Suíte | Métrica | Para que serviu |
+| --- | --- | --- | --- |
+| [`ensaio`](ensaio) | 0.1.0 | acerto exato | primeira execução contra um provedor |
+| [`ensaio-02`](ensaio-02) | 0.1.0 | acerto exato | repetição do ensaio, depois de corrigir o tempo limite e o custo |
+| [`calibracao`](calibracao) | 0.1.0 | acerto exato | primeira estimativa de custo |
+| [`calibracao-02`](calibracao-02) | 0.3.0 | F1 | estimativa refeita com os prompts corrigidos |
+| [`calibracao-03`](calibracao-03) | 0.3.0 | F1 | dois modelos econômicos, base do [plano do piloto](../docs/piloto.md) |
+
+Coletas de versões diferentes da suíte não se comparam. O custo é calculado a preço de tabela, porque a
+camada gratuita não cobra.

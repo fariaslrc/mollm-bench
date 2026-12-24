@@ -1,0 +1,2441 @@
+{
+  "task": "T01",
+  "code_commit": "b00cd6d",
+  "started": "2026-12-23T21:05:52",
+  "models": [
+    {
+      "model": "qwen2.5:3b",
+      "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+      "quantization": "Q4_K_M",
+      "first_call_s": 100.3,
+      "tokens_per_s": 11.9,
+      "size_gb": 2.16,
+      "gpu_share": 1.0,
+      "context_length": 4096,
+      "configurations": [
+        {
+          "prompt_variant": "zero_shot",
+          "retriever": "none",
+          "attempts": 20,
+          "calls": 20,
+          "failures": 0,
+          "error_1_minus_f1": 0.9,
+          "latency_mean_s": 0.36,
+          "latency_max_s": 0.85,
+          "items_with_identical_answers": "4/10",
+          "prompt_tokens_mean": 84,
+          "completion_tokens_mean": 37.2,
+          "longest_call_tokens": 179,
+          "near_context_limit": false,
+          "raw": [
+            {
+              "item": "5abe953b5542993f32c2a170",
+              "output": "One of the stars of \"The Newcomers\" known for is Kristen Bell, who is best known for her role as Princess Annabell in the animated series \"Frozen.\"",
+              "reference": "superhero roles as the Marvel Comics",
+              "f1": 0.06896551724137931,
+              "latency_s": 0.40025690011680126,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abe953b5542993f32c2a170",
+              "output": "One of the stars of \"The Newcomers\" known for is Kristen Bell, who is best known for her role as Lisa Kudrow's on-screen daughter in the TV series \"Jane the Virgin.\"",
+              "reference": "superhero roles as the Marvel Comics",
+              "f1": 0.0625,
+              "latency_s": 0.42098059970885515,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab69f9a554299710c8d1ef8",
+              "output": "\"The Adventure of the Seven Clocks\" is written by Arthur Conan Doyle, the creator of Sherlock Holmes.",
+              "reference": "Sir Arthur Conan Doyle",
+              "f1": 0.3333333333333333,
+              "latency_s": 0.2674157000146806,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab69f9a554299710c8d1ef8",
+              "output": "\"The Adventure of the Seven Clocks\" is written by Arthur Conan Doyle, the creator of Sherlock Holmes.",
+              "reference": "Sir Arthur Conan Doyle",
+              "f1": 0.3333333333333333,
+              "latency_s": 0.23181130038574338,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abc030e554299642a094bdc",
+              "output": "The Distribution of Industry Act was passed during the tenure of Winston Churchill as Prime Minister of the United Kingdom. Churchill served as Prime Minister from 1940 to 1945 and again from 1951 to 1955.",
+              "reference": "1945 to 1951",
+              "f1": 0.17142857142857143,
+              "latency_s": 0.5174688999541104,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abc030e554299642a094bdc",
+              "output": "The Distribution of Industry Act was passed during the tenure of Harold Wilson as Prime Minister of the United Kingdom. Wilson served as Prime Minister from 1964 to 1970.",
+              "reference": "1945 to 1951",
+              "f1": 0.06896551724137931,
+              "latency_s": 0.4070666003972292,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae6c2285542995703ce8b9a",
+              "output": "The Duke of Norfolk helped the recently abdicated Queen Mary to escape her imprisonment during the Marian civil war.",
+              "reference": "the Queen's gaoler",
+              "f1": 0.0,
+              "latency_s": 0.26014669984579086,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae6c2285542995703ce8b9a",
+              "output": "The Duke of Norfolk helped the recently abdicated Queen Mary I to escape her imprisonment.",
+              "reference": "the Queen's gaoler",
+              "f1": 0.0,
+              "latency_s": 0.21528599970042706,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab57fc4554299488d4d99c0",
+              "output": "I do not have enough information to determine in which county Raymond Robertsen was born, as I do not have details about his birthplace or county.",
+              "reference": "Finnmark county,",
+              "f1": 0.07142857142857144,
+              "latency_s": 0.3149331999011338,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab57fc4554299488d4d99c0",
+              "output": "I do not have enough information to determine which county Raymond Robertsen was born in, as I do not have details about his birthplace or county.",
+              "reference": "Finnmark county,",
+              "f1": 0.07142857142857144,
+              "latency_s": 0.3158213999122381,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ade9c9c5542997c77adee8c",
+              "output": "Edward Carfagno and Miklos Rozsa worked on the screenplay for \"Ben-Hur.\"",
+              "reference": "Julius Caesar",
+              "f1": 0.0,
+              "latency_s": 0.2291337000206113,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ade9c9c5542997c77adee8c",
+              "output": "Edward Carfagno and Miklos Rozsa both worked on the screenplay for the film \"Ben-Hur.\"",
+              "reference": "Julius Caesar",
+              "f1": 0.0,
+              "latency_s": 0.26072509959340096,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a749af055429979e28829b7",
+              "output": "To determine which Walt Disney film was produced first between \"The Apple Dumpling Gang\" and \"Something Wicked This Way Comes,\" we need to look at the release dates of these films. \"The Apple Dumpling Gang\" is a 1942 animated short film, while \"Something Wicked This Way Comes\" is a 1962 live-action film. Therefore, \"The Apple Dumpling Gang\" was produced first.",
+              "reference": "The Apple Dumpling Gang",
+              "f1": 0.10526315789473684,
+              "latency_s": 0.8466686001047492,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a749af055429979e28829b7",
+              "output": "To determine which Walt Disney film was produced first between \"The Apple Dumpling Gang\" and \"Something Wicked This Way Comes,\" we need to look at the release dates of these films. \"The Apple Dumpling Gang\" is a 1941 animated short film, while \"Something Wicked This Way Comes\" is a 1962 live-action film. Therefore, \"The Apple Dumpling Gang\" was produced first.",
+              "reference": "The Apple Dumpling Gang",
+              "f1": 0.10526315789473684,
+              "latency_s": 0.8366450998000801,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae1389655429901ffe4ae05",
+              "output": "Bethpage State Parkway begins with an interchange at the Northern State Parkway (also known as State Parkway North) in Long Island.",
+              "reference": "Southern State Parkway",
+              "f1": 0.18181818181818182,
+              "latency_s": 0.2754934001713991,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae1389655429901ffe4ae05",
+              "output": "Bethpage State Parkway begins with an interchange at the Northern State Parkway (also known as State Parkway North) in Long Island.",
+              "reference": "Southern State Parkway",
+              "f1": 0.18181818181818182,
+              "latency_s": 0.2883527996018529,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5adcd4325542994d58a2f6ed",
+              "output": "No, Colocasia is a monocot flowering plant, while Coronilla is a dicot flowering plant.",
+              "reference": "yes",
+              "f1": 0.0,
+              "latency_s": 0.25220780028030276,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5adcd4325542994d58a2f6ed",
+              "output": "No, Colocasia is a monocot flowering plant, while Coronilla is a dicot flowering plant.",
+              "reference": "yes",
+              "f1": 0.0,
+              "latency_s": 0.23290899954736233,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a85c3225542992a431d1b95",
+              "output": "The 2000 ICC KnockOut Trophy was the debut of a Jamaican cricketer who is a right-handed batsman.",
+              "reference": "middle order batsman",
+              "f1": 0.125,
+              "latency_s": 0.3136734999716282,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a85c3225542992a431d1b95",
+              "output": "The 2000 ICC KnockOut Trophy was the debut of a Jamaican cricketer who is a right-handed batsman.",
+              "reference": "middle order batsman",
+              "f1": 0.125,
+              "latency_s": 0.30460150027647614,
+              "failed": false,
+              "error": null
+            }
+          ]
+        },
+        {
+          "prompt_variant": "zero_shot",
+          "retriever": "bm25",
+          "attempts": 20,
+          "calls": 36,
+          "failures": 0,
+          "error_1_minus_f1": 0.865,
+          "latency_mean_s": 0.7,
+          "latency_max_s": 1.39,
+          "items_with_identical_answers": "8/10",
+          "prompt_tokens_mean": 652.6,
+          "completion_tokens_mean": 29.0,
+          "longest_call_tokens": 963,
+          "near_context_limit": false,
+          "raw": [
+            {
+              "item": "5abe953b5542993f32c2a170",
+              "output": "One of the stars of The Newcomers, Nanda, happens to be one of the strong contenders of a popular television series \"Yaar Adutha Prabhu Deva\" aired on Vijay TV.",
+              "reference": "superhero roles as the Marvel Comics",
+              "f1": 0.0,
+              "latency_s": 1.3877940000966191,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abe953b5542993f32c2a170",
+              "output": "One of the stars of The Newcomers, Nanda, happens to be one of the strong contenders of a popular television series \"Yaar Adutha Prabhu Deva\" aired on Vijay TV.",
+              "reference": "superhero roles as the Marvel Comics",
+              "f1": 0.0,
+              "latency_s": 0.6702519999817014,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab69f9a554299710c8d1ef8",
+              "output": "The fictional private detective that appears in \"The Adventure of the Seven Clocks\" was written by Adrian Conan Doyle and John Dickson Carr.",
+              "reference": "Sir Arthur Conan Doyle",
+              "f1": 0.16666666666666669,
+              "latency_s": 0.46196640003472567,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab69f9a554299710c8d1ef8",
+              "output": "The fictional private detective that appears in \"The Adventure of the Seven Clocks\" is written by Adrian Conan Doyle and John Dickson Carr.",
+              "reference": "Sir Arthur Conan Doyle",
+              "f1": 0.16666666666666669,
+              "latency_s": 0.2946068998426199,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abc030e554299642a094bdc",
+              "output": "The Distribution of Industry Act 1950 was passed when Clement Attlee was the Prime Minister of the United Kingdom. Since Clement Attlee was the Prime Minister from 1945 to 1951, the act was passed when he was prime minister.",
+              "reference": "1945 to 1951",
+              "f1": 0.1621621621621622,
+              "latency_s": 0.8299623997882009,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abc030e554299642a094bdc",
+              "output": "The Distribution of Industry Act 1950 was passed when Clement Attlee was the Prime Minister of the United Kingdom. Since Clement Attlee was the Prime Minister from 1945 to 1951, the act was passed when he was prime minister.",
+              "reference": "1945 to 1951",
+              "f1": 0.1621621621621622,
+              "latency_s": 0.6466759000904858,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae6c2285542995703ce8b9a",
+              "output": "Mary, Queen of Scots, escaped her imprisonment in Loch Leven Castle with the help of her supporters who continued a civil war in Scotland. Her supporters were fighting against those who ruled in the name of her infant son James VI.",
+              "reference": "the Queen's gaoler",
+              "f1": 0.0,
+              "latency_s": 0.7510409001260996,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae6c2285542995703ce8b9a",
+              "output": "Mary, Queen of Scots, escaped her imprisonment in Loch Leven Castle with the help of her supporters who continued a civil war in Scotland. Her supporters were fighting against those who ruled in the name of her infant son James VI.",
+              "reference": "the Queen's gaoler",
+              "f1": 0.0,
+              "latency_s": 0.6040943996049464,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab57fc4554299488d4d99c0",
+              "output": "Hammerfest is a municipality in Finnmark county, Norway. The town of Hammerfest is the administrative centre of the municipality. Raymond Robertsen was born in Hammerfest, which is in Finnmark county, Norway. Therefore, the town in which Raymond Robertsen was born is in Finnmark county.",
+              "reference": "Finnmark county,",
+              "f1": 0.09756097560975609,
+              "latency_s": 0.9439658997580409,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab57fc4554299488d4d99c0",
+              "output": "Hammerfest is a municipality in Finnmark county, Norway. The town of Hammerfest is the administrative centre of the municipality. Raymond Robertsen was born in Hammerfest, which is in Finnmark county, Norway. Therefore, the town in which Raymond Robertsen was born is in Finnmark county.",
+              "reference": "Finnmark county,",
+              "f1": 0.09756097560975609,
+              "latency_s": 0.7703279000706971,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ade9c9c5542997c77adee8c",
+              "output": "There is no information provided in the given passages about a screenplay worked on by both Edward Carfagno and Miklos Rozsa.",
+              "reference": "Julius Caesar",
+              "f1": 0.0,
+              "latency_s": 0.8031415999867022,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ade9c9c5542997c77adee8c",
+              "output": "There is no information provided in the given passages about a screenplay worked on by both Edward Carfagno and Miklos Rozsa.",
+              "reference": "Julius Caesar",
+              "f1": 0.0,
+              "latency_s": 0.5788928000256419,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a749af055429979e28829b7",
+              "output": "The Apple Dumpling Gang was produced first, in 1975, while Something Wicked This Way Comes was released in 1983.",
+              "reference": "The Apple Dumpling Gang",
+              "f1": 0.2857142857142857,
+              "latency_s": 0.8012531003914773,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a749af055429979e28829b7",
+              "output": "The Apple Dumpling Gang was produced first, in 1975, while Something Wicked This Way Comes was released in 1983.",
+              "reference": "The Apple Dumpling Gang",
+              "f1": 0.2857142857142857,
+              "latency_s": 0.6179199004545808,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae1389655429901ffe4ae05",
+              "output": "Bethpage State Parkway begins with an interchange at the Southern State Parkway.",
+              "reference": "Southern State Parkway",
+              "f1": 0.4615384615384615,
+              "latency_s": 0.5958316000178456,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae1389655429901ffe4ae05",
+              "output": "Bethpage State Parkway begins with an interchange at the Southern State Parkway.",
+              "reference": "Southern State Parkway",
+              "f1": 0.4615384615384615,
+              "latency_s": 0.3966532996855676,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5adcd4325542994d58a2f6ed",
+              "output": "No, Colocasia is not mentioned as a flowering plant in the passages, only as a genus of flowering plants in the family Araceae. Coronilla is explicitly stated to contain about 20 species of flowering plants.",
+              "reference": "yes",
+              "f1": 0.0,
+              "latency_s": 0.8305461006239057,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5adcd4325542994d58a2f6ed",
+              "output": "No, Colocasia is not mentioned as a flowering plant in the passages, only as a genus of flowering plants in the family Araceae. Coronilla is explicitly stated to contain about 20 species of flowering plants.",
+              "reference": "yes",
+              "f1": 0.0,
+              "latency_s": 0.6345826997421682,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a85c3225542992a431d1b95",
+              "output": "The 2000 ICC KnockOut Trophy was the debut of a Jamaican cricketer who is a right-handed middle order batsman. This can be inferred from the passage mentioning Marlon Samuels, who is described as a right-handed middle order batsman.",
+              "reference": "middle order batsman",
+              "f1": 0.17142857142857143,
+              "latency_s": 0.7546471999958158,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a85c3225542992a431d1b95",
+              "output": "The 2000 ICC KnockOut Trophy was the debut of a Jamaican cricketer who is a right-handed middle order batsman. Marlon Samuels, a Jamaican cricketer who played for the West Indies, made his ODI debut during the competition.",
+              "reference": "middle order batsman",
+              "f1": 0.18181818181818182,
+              "latency_s": 0.5560511997900903,
+              "failed": false,
+              "error": null
+            }
+          ]
+        },
+        {
+          "prompt_variant": "cot",
+          "retriever": "none",
+          "attempts": 20,
+          "calls": 20,
+          "failures": 0,
+          "error_1_minus_f1": 0.855,
+          "latency_mean_s": 1.01,
+          "latency_max_s": 2.17,
+          "items_with_identical_answers": "4/10",
+          "prompt_tokens_mean": 91,
+          "completion_tokens_mean": 108.2,
+          "longest_call_tokens": 326,
+          "near_context_limit": false,
+          "raw": [
+            {
+              "item": "5abe953b5542993f32c2a170",
+              "output": "Insufficient information provided to determine the answer.",
+              "reference": "superhero roles as the Marvel Comics",
+              "f1": 0.0,
+              "latency_s": 0.921614000108093,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abe953b5542993f32c2a170",
+              "output": "Without more information about the show \"The Newcomers\" and its cast, I cannot determine what one of the stars is known for.",
+              "reference": "superhero roles as the Marvel Comics",
+              "f1": 0.0,
+              "latency_s": 0.7677512001246214,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab69f9a554299710c8d1ef8",
+              "output": "\"The Adventure of the Seven Clocks\" is a Sherlock Holmes story written by Arthur Conan Doyle.",
+              "reference": "Sir Arthur Conan Doyle",
+              "f1": 0.3529411764705882,
+              "latency_s": 0.2617735997773707,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab69f9a554299710c8d1ef8",
+              "output": "\"The Adventure of the Seven Clocks\" is a Sherlock Holmes story written by Arthur Conan Doyle.",
+              "reference": "Sir Arthur Conan Doyle",
+              "f1": 0.3529411764705882,
+              "latency_s": 0.2197054997086525,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abc030e554299642a094bdc",
+              "output": "The Distribution of Industry Act was passed in 1947, and it was during the prime ministership of Clement Attlee, who led the Labour Party in the United Kingdom.",
+              "reference": "1945 to 1951",
+              "f1": 0.0,
+              "latency_s": 0.38408750016242266,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abc030e554299642a094bdc",
+              "output": "The Distribution of Industry Act was passed in 1947, and it was passed during the tenure of Clement Attlee as Prime Minister of the United Kingdom.",
+              "reference": "1945 to 1951",
+              "f1": 0.0,
+              "latency_s": 0.35235660010948777,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae6c2285542995703ce8b9a",
+              "output": "The question seems to be referring to a historical event that did not occur, as there is no known historical record of a Marian civil war or a queen escaping imprisonment through the help of someone named Sparking. It is possible that this is a fictional or hypothetical scenario. Without additional context, it's not possible to provide a specific answer based on known historical facts.",
+              "reference": "the Queen's gaoler",
+              "f1": 0.0,
+              "latency_s": 0.7147121001034975,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae6c2285542995703ce8b9a",
+              "output": "The question seems to be based on a historical event that does not align with known historical facts. There is no widely recognized historical event where a Marian civil war was sparked, and there is no known instance of a recently abdicated queen escaping imprisonment with the help of someone named Sparking. It is possible that this is a fictional or hypothetical scenario. Without more context, it's not possible to provide a specific answer to this question.",
+              "reference": "the Queen's gaoler",
+              "f1": 0.0,
+              "latency_s": 0.8235965999774635,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab57fc4554299488d4d99c0",
+              "output": "Not enough information provided.",
+              "reference": "Finnmark county,",
+              "f1": 0.0,
+              "latency_s": 0.5620352998375893,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab57fc4554299488d4d99c0",
+              "output": "Not enough information provided.",
+              "reference": "Finnmark county,",
+              "f1": 0.0,
+              "latency_s": 0.6094943000935018,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ade9c9c5542997c77adee8c",
+              "output": "The Man with the Golden Arm",
+              "reference": "Julius Caesar",
+              "f1": 0.0,
+              "latency_s": 1.9444687999784946,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ade9c9c5542997c77adee8c",
+              "output": "The screenplay for \"The Ghost and Mrs. Muir\" was worked on by both Edward Carfagno and Miklos Rozsa.",
+              "reference": "Julius Caesar",
+              "f1": 0.0,
+              "latency_s": 2.169395999982953,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a749af055429979e28829b7",
+              "output": "The Apple Dumpling Gang",
+              "reference": "The Apple Dumpling Gang",
+              "f1": 1.0,
+              "latency_s": 1.621314899995923,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a749af055429979e28829b7",
+              "output": "\"The Apple Dumpling Gang\" was produced first.",
+              "reference": "The Apple Dumpling Gang",
+              "f1": 0.6666666666666666,
+              "latency_s": 1.732332999818027,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae1389655429901ffe4ae05",
+              "output": "Bethpage State Parkway begins with an interchange at the Long Island Expressway (I-495).",
+              "reference": "Southern State Parkway",
+              "f1": 0.28571428571428575,
+              "latency_s": 1.664838599972427,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae1389655429901ffe4ae05",
+              "output": "Long Island Expressway (I-495)",
+              "reference": "Southern State Parkway",
+              "f1": 0.0,
+              "latency_s": 1.5831383997574449,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5adcd4325542994d58a2f6ed",
+              "output": "No, Colocasia and Coronilla are not both flowering plants.",
+              "reference": "yes",
+              "f1": 0.0,
+              "latency_s": 1.6171113001182675,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5adcd4325542994d58a2f6ed",
+              "output": "No, Colocasia and Coronilla are not both flowering plants.",
+              "reference": "yes",
+              "f1": 0.0,
+              "latency_s": 1.623443900141865,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a85c3225542992a431d1b95",
+              "output": "The 2000 ICC KnockOut Trophy was the debut of a Jamaican cricketer who is a right-handed batsman.",
+              "reference": "middle order batsman",
+              "f1": 0.125,
+              "latency_s": 0.32248689979314804,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a85c3225542992a431d1b95",
+              "output": "The 2000 ICC KnockOut Trophy was the debut of a Jamaican cricketer who is a right-handed batsman.",
+              "reference": "middle order batsman",
+              "f1": 0.125,
+              "latency_s": 0.3008889998309314,
+              "failed": false,
+              "error": null
+            }
+          ]
+        },
+        {
+          "prompt_variant": "cot",
+          "retriever": "bm25",
+          "attempts": 20,
+          "calls": 26,
+          "failures": 0,
+          "error_1_minus_f1": 0.824,
+          "latency_mean_s": 1.79,
+          "latency_max_s": 3.84,
+          "items_with_identical_answers": "6/10",
+          "prompt_tokens_mean": 637.4,
+          "completion_tokens_mean": 145.8,
+          "longest_call_tokens": 1051,
+          "near_context_limit": false,
+          "raw": [
+            {
+              "item": "5abe953b5542993f32c2a170",
+              "output": "Nanda",
+              "reference": "superhero roles as the Marvel Comics",
+              "f1": 0.0,
+              "latency_s": 2.466897699981928,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abe953b5542993f32c2a170",
+              "output": "One of the stars of \"The Newcomers\" (likely referring to the 2011 Indian Tamil-language romantic comedy film \"Vaada Poda Nanbargal\") is Nanda, who happens to be one of the strong contenders for a popular television series \"Yaar Adutha Prabhu Deva\" aired on Vijay TV. However, the passage does not explicitly state that Nanda is known for being a \"The Newcomers\" star. Therefore, based on the given information, Nanda is one of the lead actors in the film \"Vaada Poda Nanbargal\" and is a newcomer in the film industry.",
+              "reference": "superhero roles as the Marvel Comics",
+              "f1": 0.0,
+              "latency_s": 3.7287333994172513,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab69f9a554299710c8d1ef8",
+              "output": "The fictional private detective that appears in \"The Adventure of the Seven Clocks\" was written by Adrian Conan Doyle and John Dickson Carr.",
+              "reference": "Sir Arthur Conan Doyle",
+              "f1": 0.16666666666666669,
+              "latency_s": 1.2871715002693236,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab69f9a554299710c8d1ef8",
+              "output": "The fictional private detective that appears in \"The Adventure of the Seven Clocks\" was written by Adrian Conan Doyle and John Dickson Carr.",
+              "reference": "Sir Arthur Conan Doyle",
+              "f1": 0.16666666666666669,
+              "latency_s": 1.2417362001724541,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abc030e554299642a094bdc",
+              "output": "The Distribution of Industry Act was passed when Clement Attlee, who was the Prime Minister, was in office.",
+              "reference": "1945 to 1951",
+              "f1": 0.0,
+              "latency_s": 1.1144617004320025,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abc030e554299642a094bdc",
+              "output": "Clement Attlee was the Prime Minister when the Distribution of Industry Act 1950 was passed.",
+              "reference": "1945 to 1951",
+              "f1": 0.0,
+              "latency_s": 1.089793300256133,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae6c2285542995703ce8b9a",
+              "output": "Mary, Queen of Scots was imprisoned at Loch Leven Castle in 1567-1568. She escaped with the help of her gaoler's family. The passage does not mention anyone specifically helping her escape after she was abdicated. However, it is clear that her escape from Loch Leven Castle in May 1568, following her abdication, was facilitated by her gaoler's family.",
+              "reference": "the Queen's gaoler",
+              "f1": 0.0,
+              "latency_s": 2.7286728997714818,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae6c2285542995703ce8b9a",
+              "output": "The Earl of Morrist Stewart",
+              "reference": "the Queen's gaoler",
+              "f1": 0.0,
+              "latency_s": 2.966262399684638,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab57fc4554299488d4d99c0",
+              "output": "Raymond Robertsen was born in Hammerfest, which is in Troms county, Norway. Therefore, he was not born in a town within a county of Maine, Washington, or Wisconsin. The question cannot be answered based on the given passages, as they do not provide information about the county where Raymond Robertsen was born.",
+              "reference": "Finnmark county,",
+              "f1": 0.04081632653061224,
+              "latency_s": 1.98889600019902,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab57fc4554299488d4d99c0",
+              "output": "Raymond Robertsen was born in Hammerfest, which is in Troms county, Norway. Therefore, he was not born in a town within a county of Maine, Washington, or Wisconsin. The question cannot be answered based on the given passages, as they do not provide information about the county where Raymond Robertsen was born.",
+              "reference": "Finnmark county,",
+              "f1": 0.04081632653061224,
+              "latency_s": 2.0040189996361732,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ade9c9c5542997c77adee8c",
+              "output": "Edward Carfagno worked on the screenplay for \"The Wings of the Dove\" which was adapted from the novel by James Sallis, and Miklos Rozsa composed the music for the film. However, there is no direct mention of both Edward Carfagno and Miklos Rozsa working on the same screenplay. Therefore, based on the given passages, we cannot definitively state that they worked on the same screenplay.",
+              "reference": "Julius Caesar",
+              "f1": 0.0,
+              "latency_s": 3.8442067997530103,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ade9c9c5542997c77adee8c",
+              "output": "Edward Carfagno worked on the screenplay for \"Shakespeare in Love\" with Donna Gigliotti, and Miklos Rozsa composed the music for the film. However, there is no explicit mention of a screenplay collaboration between Edward Carfagno and Miklos Rozsa in the given passages.",
+              "reference": "Julius Caesar",
+              "f1": 0.0,
+              "latency_s": 2.8395389998331666,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a749af055429979e28829b7",
+              "output": "\"The Apple Dumpling Gang\" was produced first.",
+              "reference": "The Apple Dumpling Gang",
+              "f1": 0.6666666666666666,
+              "latency_s": 1.3872324996627867,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a749af055429979e28829b7",
+              "output": "\"The Apple Dumpling Gang\" was produced first.",
+              "reference": "The Apple Dumpling Gang",
+              "f1": 0.6666666666666666,
+              "latency_s": 1.5443730000406504,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae1389655429901ffe4ae05",
+              "output": "The Bethpage State Parkway begins with an interchange at the Southern State Parkway.",
+              "reference": "Southern State Parkway",
+              "f1": 0.4615384615384615,
+              "latency_s": 1.3189549003727734,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae1389655429901ffe4ae05",
+              "output": "The Bethpage State Parkway begins with an interchange at the Southern State Parkway.",
+              "reference": "Southern State Parkway",
+              "f1": 0.4615384615384615,
+              "latency_s": 1.277851200196892,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5adcd4325542994d58a2f6ed",
+              "output": "Yes, both Colocasia and Coronilla are flowering plants.",
+              "reference": "yes",
+              "f1": 0.2222222222222222,
+              "latency_s": 0.9976904997602105,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5adcd4325542994d58a2f6ed",
+              "output": "Yes, both Colocasia and Coronilla are flowering plants.",
+              "reference": "yes",
+              "f1": 0.2222222222222222,
+              "latency_s": 0.9644752000458539,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a85c3225542992a431d1b95",
+              "output": "The 2000 ICC KnockOut Trophy was the debut of a Jamaican cricketer who is a right-handed batsman, as Marlon Samuels, a right-handed middle order batsman, made his ODI debut during the competition.",
+              "reference": "middle order batsman",
+              "f1": 0.20689655172413793,
+              "latency_s": 0.5400106003507972,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a85c3225542992a431d1b95",
+              "output": "The 2000 ICC KnockOut Trophy was the debut of a Jamaican cricketer who is a right-handed batsman, as Marlon Samuels, a right-handed middle order batsman, made his ODI debut during the competition.",
+              "reference": "middle order batsman",
+              "f1": 0.20689655172413793,
+              "latency_s": 0.5197809999808669,
+              "failed": false,
+              "error": null
+            }
+          ]
+        }
+      ],
+      "pilot_hours": 0.29,
+      "gpu_during": {
+        "samples": 107,
+        "power_w_mean": 69.1,
+        "power_w_max": 174.04,
+        "load_pct_mean": 34.8,
+        "memory_mib_max": 2591.0
+      }
+    },
+    {
+      "model": "qwen2.5:7b",
+      "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "quantization": "Q4_K_M",
+      "first_call_s": 11.6,
+      "tokens_per_s": 27.8,
+      "size_gb": 5.16,
+      "gpu_share": 0.814,
+      "context_length": 4096,
+      "configurations": [
+        {
+          "prompt_variant": "zero_shot",
+          "retriever": "none",
+          "attempts": 20,
+          "calls": 20,
+          "failures": 0,
+          "error_1_minus_f1": 0.892,
+          "latency_mean_s": 1.79,
+          "latency_max_s": 4.19,
+          "items_with_identical_answers": "6/10",
+          "prompt_tokens_mean": 84,
+          "completion_tokens_mean": 48.3,
+          "longest_call_tokens": 200,
+          "near_context_limit": false,
+          "raw": [
+            {
+              "item": "5abe953b5542993f32c2a170",
+              "output": "One of the stars of \"The Newcomers\" known for is Steven Yeun, who has appeared in various films and television shows, including \"The Walking Dead.\"",
+              "reference": "superhero roles as the Marvel Comics",
+              "f1": 0.0,
+              "latency_s": 1.4078671000897884,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abe953b5542993f32c2a170",
+              "output": "One of the stars of \"The Newcomers\" known for is Steven Yeun, who has gained recognition for his role in \"The Walking Dead.\"",
+              "reference": "superhero roles as the Marvel Comics",
+              "f1": 0.0,
+              "latency_s": 1.2212024996988475,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab69f9a554299710c8d1ef8",
+              "output": "The fictional private detective Sherlock Holmes, who appears in \"The Adventure of the Seven Clocks,\" was written by Sir Arthur Conan Doyle.",
+              "reference": "Sir Arthur Conan Doyle",
+              "f1": 0.34782608695652173,
+              "latency_s": 1.178337600082159,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab69f9a554299710c8d1ef8",
+              "output": "The fictional private detective Sherlock Holmes, who appears in \"The Adventure of the Seven Clocks,\" was written by Sir Arthur Conan Doyle.",
+              "reference": "Sir Arthur Conan Doyle",
+              "f1": 0.34782608695652173,
+              "latency_s": 1.0809733998030424,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abc030e554299642a094bdc",
+              "output": "I don't have enough information to determine which specific act you are referring to or the prime minister who passed it. Could you provide more details about the act?",
+              "reference": "1945 to 1951",
+              "f1": 0.06666666666666667,
+              "latency_s": 1.351911900099367,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abc030e554299642a094bdc",
+              "output": "I don't have enough information to determine which specific act you are referring to or the prime minister who passed it. Could you provide more details about the act?",
+              "reference": "1945 to 1951",
+              "f1": 0.06666666666666667,
+              "latency_s": 1.2594143999740481,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae6c2285542995703ce8b9a",
+              "output": "The recently abdicated queen in the context of the Marian civil war is likely referring to Queen Mary I of England, and she was helped by Anthony Babington to escape her imprisonment. However, it was ultimately her sister Elizabeth I who was aided by Babington in a plot to assassinate Mary and place her on the throne of Spain, not for escape. Mary I was already dead by the time of the Babington Plot.",
+              "reference": "the Queen's gaoler",
+              "f1": 0.0,
+              "latency_s": 3.279351499862969,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae6c2285542995703ce8b9a",
+              "output": "Sparking the Marian civil war, Anthony Babington helped the recently abdicated queen, Mary, Queen of Scots, to escape her imprisonment.",
+              "reference": "the Queen's gaoler",
+              "f1": 0.0,
+              "latency_s": 1.1521884999237955,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab57fc4554299488d4d99c0",
+              "output": "I don't have enough information to determine the specific county where Raymond Robertson was born.",
+              "reference": "Finnmark county,",
+              "f1": 0.125,
+              "latency_s": 0.8210596996359527,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab57fc4554299488d4d99c0",
+              "output": "I don't have enough information to determine the specific county where Raymond Robertson was born.",
+              "reference": "Finnmark county,",
+              "f1": 0.125,
+              "latency_s": 0.7239607996307313,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ade9c9c5542997c77adee8c",
+              "output": "Without specific information linking Edward Carfagno and Miklos Rozsa to a particular screenplay, I cannot provide a definitive answer. However, based on known facts, Edward Carfagno and Miklos Rozsa collaborated on the 1940 film \"Kings Row,\" where Carfagno wrote the screenplay and Rozsa composed the music.",
+              "reference": "Julius Caesar",
+              "f1": 0.0,
+              "latency_s": 2.8264541998505592,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ade9c9c5542997c77adee8c",
+              "output": "Without specific information linking Edward Carfagno and Miklos Rozsa to a particular screenplay, I cannot provide a definitive answer. However, based on known facts, Edward Carfagno and Miklos Rozsa collaborated on the 1940 film \"Kings Row,\" where Carfagno wrote the screenplay and Rozsa composed the music.",
+              "reference": "Julius Caesar",
+              "f1": 0.0,
+              "latency_s": 2.6949304002337158,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a749af055429979e28829b7",
+              "output": "Neither \"The Apple Dumpling Gang\" nor \"Something Wicked This Way Comes\" are Walt Disney films. \"The Apple Dumpling Gang\" was a series of books by William Steig, and \"Something Wicked This Way Comes\" was adapted into a film by Disney, but it was released in 1983, long after any of Steig's books were published. Therefore, there seems to be a misunderstanding in the question as presented. If you meant to ask about a different Walt Disney film, please provide the correct title.",
+              "reference": "The Apple Dumpling Gang",
+              "f1": 0.07792207792207792,
+              "latency_s": 4.189728199969977,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a749af055429979e28829b7",
+              "output": "Neither \"The Apple Dumpling Gang\" nor \"Something Wicked This Way Comes\" are Walt Disney films. \"The Apple Dumpling Gang\" was a series of live-action comedy films produced by 20th Century Fox from 1951 to 1955. \"Something Wicked This Way Comes\" was adapted into a Disney film in 2016, based on the 1962 novel by Ray Bradbury.",
+              "reference": "The Apple Dumpling Gang",
+              "f1": 0.1111111111111111,
+              "latency_s": 3.424450300168246,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae1389655429901ffe4ae05",
+              "output": "Bethpage State Parkway begins with an interchange at the Long Island Expressway.",
+              "reference": "Southern State Parkway",
+              "f1": 0.30769230769230765,
+              "latency_s": 0.7760061998851597,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae1389655429901ffe4ae05",
+              "output": "Bethpage State Parkway begins with an interchange at the Northern State Parkway.",
+              "reference": "Southern State Parkway",
+              "f1": 0.30769230769230765,
+              "latency_s": 0.6438703997991979,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5adcd4325542994d58a2f6ed",
+              "output": "Yes, both Colocasia and Coronilla are flowering plants. Colocasia belongs to the Araceae family and Coronilla belongs to the Fabaceae family.",
+              "reference": "yes",
+              "f1": 0.1,
+              "latency_s": 1.4132281001657248,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5adcd4325542994d58a2f6ed",
+              "output": "Yes, both Colocasia and Coronilla are flowering plants. Colocasia belongs to the Araceae family and Coronilla belongs to the Fabaceae family.",
+              "reference": "yes",
+              "f1": 0.1,
+              "latency_s": 1.332040499895811,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a85c3225542992a431d1b95",
+              "output": "The question does not provide enough information to determine what the cricketer is a right-handed of, as it does not specify the position or role. However, based on the context, it is likely referring to a batsman or a bowler. Without more specific details from the passage, I cannot give a definitive answer.",
+              "reference": "middle order batsman",
+              "f1": 0.04255319148936171,
+              "latency_s": 2.507661399897188,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a85c3225542992a431d1b95",
+              "output": "The question does not provide enough information to determine what the cricketer is a right-handed of, as it does not specify the position or role. However, based on the context, it is likely referring to a batsman or a bowler. Without more specific details from the passage, I cannot give a definitive answer.",
+              "reference": "middle order batsman",
+              "f1": 0.04255319148936171,
+              "latency_s": 2.471605799626559,
+              "failed": false,
+              "error": null
+            }
+          ]
+        },
+        {
+          "prompt_variant": "zero_shot",
+          "retriever": "bm25",
+          "attempts": 20,
+          "calls": 28,
+          "failures": 0,
+          "error_1_minus_f1": 0.838,
+          "latency_mean_s": 2.25,
+          "latency_max_s": 5.04,
+          "items_with_identical_answers": "9/10",
+          "prompt_tokens_mean": 658,
+          "completion_tokens_mean": 36.5,
+          "longest_call_tokens": 938,
+          "near_context_limit": false,
+          "raw": [
+            {
+              "item": "5abe953b5542993f32c2a170",
+              "output": "Sandra Dee is best known for her portrayal of ingénues, earning a Golden Globe Award as one of the year's most promising newcomers for her performance in \"Until They Sail\" (1958).",
+              "reference": "superhero roles as the Marvel Comics",
+              "f1": 0.0588235294117647,
+              "latency_s": 2.1223165998235345,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abe953b5542993f32c2a170",
+              "output": "Sandra Dee is best known for her portrayal of ingénues, earning a Golden Globe Award as one of the year's most promising newcomers for her performance in \"Until They Sail\" (1958).",
+              "reference": "superhero roles as the Marvel Comics",
+              "f1": 0.0588235294117647,
+              "latency_s": 1.6562614999711514,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab69f9a554299710c8d1ef8",
+              "output": "The fictional private detective that appears in \"The Adventure of the Seven Clocks\" is Sherlock Holmes, created by British author Sir Arthur Conan Doyle.",
+              "reference": "Sir Arthur Conan Doyle",
+              "f1": 0.32,
+              "latency_s": 2.3379604001529515,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab69f9a554299710c8d1ef8",
+              "output": "The fictional private detective that appears in \"The Adventure of the Seven Clocks\" is Sherlock Holmes, created by British author Sir Arthur Conan Doyle.",
+              "reference": "Sir Arthur Conan Doyle",
+              "f1": 0.32,
+              "latency_s": 2.0623216996900737,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abc030e554299642a094bdc",
+              "output": "The Distribution of Industry Act 1950 was passed by a Labour government of Clement Attlee, who was the prime minister at the time.",
+              "reference": "1945 to 1951",
+              "f1": 0.0,
+              "latency_s": 1.690334899816662,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abc030e554299642a094bdc",
+              "output": "The Distribution of Industry Act 1950 was passed by a Labour government, but the specific prime minister is not mentioned in the given passage. SEARCH: Clement Attlee's term as prime minister.",
+              "reference": "1945 to 1951",
+              "f1": 0.0,
+              "latency_s": 1.6329652001149952,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae6c2285542995703ce8b9a",
+              "output": "The passage does not explicitly state who helped the recently abdicated queen, Mary, Queen of Scots, to escape her imprisonment, but it mentions that she escaped with the help of her gaoler's family.",
+              "reference": "the Queen's gaoler",
+              "f1": 0.0,
+              "latency_s": 3.124928600154817,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae6c2285542995703ce8b9a",
+              "output": "The passage does not explicitly state who helped the recently abdicated queen, Mary, Queen of Scots, to escape her imprisonment, but it mentions that she escaped with the help of her gaoler's family.",
+              "reference": "the Queen's gaoler",
+              "f1": 0.0,
+              "latency_s": 2.7668304997496307,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab57fc4554299488d4d99c0",
+              "output": "Hammerfest is in Finnmark county, Norway. Therefore, the town in which Raymond Robertsen was born is in Finnmark county.",
+              "reference": "Finnmark county,",
+              "f1": 0.19999999999999998,
+              "latency_s": 2.0471553998067975,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab57fc4554299488d4d99c0",
+              "output": "Hammerfest is in Finnmark county, Norway. Therefore, the town in which Raymond Robertsen was born is in Finnmark county.",
+              "reference": "Finnmark county,",
+              "f1": 0.19999999999999998,
+              "latency_s": 1.6789321000687778,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ade9c9c5542997c77adee8c",
+              "output": "The information provided does not indicate that Edward Carfagno and Miklos Rozsa worked on the same screenplay together. Carfagno was an art director known for his work in films like \"The Bad and the Beautiful,\" \"Julius Caesar,\" and \"Ben-Hur,\" while Miklos Rozsa was a composer who created music for films, including the 1955 \"Storm Over the Nile.\" There is no direct mention of their collaboration on a screenplay.",
+              "reference": "Julius Caesar",
+              "f1": 0.06557377049180328,
+              "latency_s": 5.042903800029308,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ade9c9c5542997c77adee8c",
+              "output": "The information provided does not indicate that Edward Carfagno and Miklos Rozsa worked on the same screenplay together. Carfagno was an art director known for his work in films like \"The Bad and the Beautiful,\" \"Julius Caesar,\" and \"Ben-Hur,\" while Miklos Rozsa was a composer who created music for films, including the 1955 \"Storm Over the Nile.\" There is no direct mention of their collaboration on a screenplay.",
+              "reference": "Julius Caesar",
+              "f1": 0.06557377049180328,
+              "latency_s": 4.567577799782157,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a749af055429979e28829b7",
+              "output": "The Apple Dumpling Gang, which was produced in 1975, was produced first compared to Something Wicked This Way Comes, a 1983 film.",
+              "reference": "The Apple Dumpling Gang",
+              "f1": 0.2608695652173913,
+              "latency_s": 1.9084181999787688,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a749af055429979e28829b7",
+              "output": "The Apple Dumpling Gang, which was produced in 1975, was produced first compared to Something Wicked This Way Comes, a 1983 film.",
+              "reference": "The Apple Dumpling Gang",
+              "f1": 0.2608695652173913,
+              "latency_s": 1.46788559993729,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae1389655429901ffe4ae05",
+              "output": "Bethpage State Parkway begins with an interchange at the Southern State Parkway.",
+              "reference": "Southern State Parkway",
+              "f1": 0.4615384615384615,
+              "latency_s": 1.1709652999415994,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae1389655429901ffe4ae05",
+              "output": "Bethpage State Parkway begins with an interchange at the Southern State Parkway.",
+              "reference": "Southern State Parkway",
+              "f1": 0.4615384615384615,
+              "latency_s": 0.6373379002325237,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5adcd4325542994d58a2f6ed",
+              "output": "Yes, both Colocasia and Coronilla are flowering plants. Coronilla is a genus of flowering plants native to Europe and North Africa, and Colocasia is also a genus of flowering plants in the family Araceae.",
+              "reference": "yes",
+              "f1": 0.0625,
+              "latency_s": 2.2652358999475837,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5adcd4325542994d58a2f6ed",
+              "output": "Yes, both Colocasia and Coronilla are flowering plants. Coronilla is a genus of flowering plants native to Europe and North Africa, and Colocasia is also a genus of flowering plants in the family Araceae.",
+              "reference": "yes",
+              "f1": 0.0625,
+              "latency_s": 1.806560100056231,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a85c3225542992a431d1b95",
+              "output": "The 2000 ICC KnockOut Trophy was the debut of a Jamaican cricketer who is a right-handed middle order batsman. Marlon Samuels, a right-handed middle order batsman and an off-spinner, made his ODI debut during the competition.",
+              "reference": "middle order batsman",
+              "f1": 0.1875,
+              "latency_s": 2.7259426000528038,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a85c3225542992a431d1b95",
+              "output": "The 2000 ICC KnockOut Trophy was the debut of a Jamaican cricketer who is a right-handed middle order batsman. Marlon Samuels, a right-handed middle order batsman and an off-spinner, made his ODI debut during the competition.",
+              "reference": "middle order batsman",
+              "f1": 0.1875,
+              "latency_s": 2.1937796999700367,
+              "failed": false,
+              "error": null
+            }
+          ]
+        },
+        {
+          "prompt_variant": "cot",
+          "retriever": "none",
+          "attempts": 20,
+          "calls": 20,
+          "failures": 0,
+          "error_1_minus_f1": 0.802,
+          "latency_mean_s": 5.45,
+          "latency_max_s": 8.15,
+          "items_with_identical_answers": "7/10",
+          "prompt_tokens_mean": 91,
+          "completion_tokens_mean": 148.1,
+          "longest_call_tokens": 307,
+          "near_context_limit": false,
+          "raw": [
+            {
+              "item": "5abe953b5542993f32c2a170",
+              "output": "David Hong, one of the stars of \"The Newcomers,\" is known for his work in documentaries and his advocacy for Hmong-American issues.",
+              "reference": "superhero roles as the Marvel Comics",
+              "f1": 0.0,
+              "latency_s": 5.518560700118542,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abe953b5542993f32c2a170",
+              "output": "One of the stars of \"The Newcomers\" is David Joua, known for his role in the documentary and his work in Hmong theater.",
+              "reference": "superhero roles as the Marvel Comics",
+              "f1": 0.0,
+              "latency_s": 4.927922199945897,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab69f9a554299710c8d1ef8",
+              "output": "The fictional private detective Sherlock Holmes, who appears in \"The Adventure of the Seven Clocks,\" was written by Sir Arthur Conan Doyle.",
+              "reference": "Sir Arthur Conan Doyle",
+              "f1": 0.34782608695652173,
+              "latency_s": 1.2122945999726653,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab69f9a554299710c8d1ef8",
+              "output": "The fictional private detective Sherlock Holmes, who appears in \"The Adventure of the Seven Clocks,\" was written by Sir Arthur Conan Doyle.",
+              "reference": "Sir Arthur Conan Doyle",
+              "f1": 0.34782608695652173,
+              "latency_s": 1.081402000039816,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abc030e554299642a094bdc",
+              "output": "The Distribution of Industry act was passed by a man who was prime minister when Clement Attlee was prime minister.",
+              "reference": "1945 to 1951",
+              "f1": 0.0,
+              "latency_s": 6.704380900133401,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abc030e554299642a094bdc",
+              "output": "The Distribution of Industry act was passed by a man who was prime minister when Clement Attlee was prime minister.",
+              "reference": "1945 to 1951",
+              "f1": 0.0,
+              "latency_s": 6.576158400159329,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae6c2285542995703ce8b9a",
+              "output": "To accurately answer this question, I would need to recall the historical context of the Marian civil war, which took place during the reign of Queen Mary I of England in the 16th century. However, based on my knowledge, it was Sir Thomas Wyatt who helped Queen Mary I's half-sister, Elizabeth I, to escape her imprisonment. This occurred in 1554 when Wyatt led a rebellion against Queen Mary I, and Elizabeth was moved to safety to protect her from potential harm. Therefore, the answer to the question is Sir Thomas Wyatt.",
+              "reference": "the Queen's gaoler",
+              "f1": 0.0,
+              "latency_s": 4.246377200353891,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae6c2285542995703ce8b9a",
+              "output": "To accurately answer this question, I would need to recall the historical context of the Marian civil war, which took place during the reign of Queen Mary I of England in the late 16th century. However, based on my knowledge, it was Sir Thomas Wyatt who helped Queen Mary I's half-sister, Elizabeth I, to escape her imprisonment. This occurred in 1554 when Wyatt led a rebellion against Queen Mary I, and Elizabeth was moved to safety to protect her from potential harm. Therefore, the answer to the question is Sir Thomas Wyatt.",
+              "reference": "the Queen's gaoler",
+              "f1": 0.0,
+              "latency_s": 4.1935570002533495,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab57fc4554299488d4d99c0",
+              "output": "I do not have enough information to determine the county where Raymond Robertson was born.",
+              "reference": "Finnmark county,",
+              "f1": 0.125,
+              "latency_s": 2.124640999827534,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab57fc4554299488d4d99c0",
+              "output": "I do not have enough information to determine the county where Raymond Robertson was born.",
+              "reference": "Finnmark county,",
+              "f1": 0.125,
+              "latency_s": 2.010800899937749,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ade9c9c5542997c77adee8c",
+              "output": "The screenplay \"The Thief of Baghdad\" was worked on by both Edward Carfagno and Miklos Rozsa.",
+              "reference": "Julius Caesar",
+              "f1": 0.0,
+              "latency_s": 7.859145299997181,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ade9c9c5542997c77adee8c",
+              "output": "The screenplay they both worked on is \"Ben-Hur.\"",
+              "reference": "Julius Caesar",
+              "f1": 0.0,
+              "latency_s": 7.484167099930346,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a749af055429979e28829b7",
+              "output": "The Apple Dumpling Gang",
+              "reference": "The Apple Dumpling Gang",
+              "f1": 1.0,
+              "latency_s": 4.648002900183201,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a749af055429979e28829b7",
+              "output": "The Apple Dumpling Gang",
+              "reference": "The Apple Dumpling Gang",
+              "f1": 1.0,
+              "latency_s": 4.615844700019807,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae1389655429901ffe4ae05",
+              "output": "The Bethpage State Parkway begins with an interchange at the Long Island Expressway (I-495).",
+              "reference": "Southern State Parkway",
+              "f1": 0.28571428571428575,
+              "latency_s": 8.148931799922138,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae1389655429901ffe4ae05",
+              "output": "The Bethpage State Parkway begins with an interchange at the Long Island Expressway (I-495).",
+              "reference": "Southern State Parkway",
+              "f1": 0.28571428571428575,
+              "latency_s": 8.13876219978556,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5adcd4325542994d58a2f6ed",
+              "output": "Yes, both Colocasia and Coronilla are flowering plants.",
+              "reference": "yes",
+              "f1": 0.2222222222222222,
+              "latency_s": 7.545041699893773,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5adcd4325542994d58a2f6ed",
+              "output": "Yes, both Colocasia and Coronilla are flowering plants.",
+              "reference": "yes",
+              "f1": 0.2222222222222222,
+              "latency_s": 7.447522399947047,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a85c3225542992a431d1b95",
+              "output": "The Jamaican cricketer who debuted in the 2000 ICC KnockOut Trophy is right-handed at batting.",
+              "reference": "middle order batsman",
+              "f1": 0.0,
+              "latency_s": 7.230223899707198,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a85c3225542992a431d1b95",
+              "output": "The Jamaican cricketer who debuted in the 2000 ICC KnockOut Trophy is right-handed at batting.",
+              "reference": "middle order batsman",
+              "f1": 0.0,
+              "latency_s": 7.259114699903876,
+              "failed": false,
+              "error": null
+            }
+          ]
+        },
+        {
+          "prompt_variant": "cot",
+          "retriever": "bm25",
+          "attempts": 20,
+          "calls": 28,
+          "failures": 0,
+          "error_1_minus_f1": 0.715,
+          "latency_mean_s": 7.77,
+          "latency_max_s": 12.91,
+          "items_with_identical_answers": "9/10",
+          "prompt_tokens_mean": 672.4,
+          "completion_tokens_mean": 145.9,
+          "longest_call_tokens": 1155,
+          "near_context_limit": false,
+          "raw": [
+            {
+              "item": "5abe953b5542993f32c2a170",
+              "output": "Nanda is known for being a strong contender for the popular television series \"Yaar Adutha Prabhu Deva\" on Vijay TV.",
+              "reference": "superhero roles as the Marvel Comics",
+              "f1": 0.0,
+              "latency_s": 7.583587400149554,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abe953b5542993f32c2a170",
+              "output": "Nanda is known for being a strong contender for the popular television series \"Yaar Adutha Prabhu Deva\" on Vijay TV.",
+              "reference": "superhero roles as the Marvel Comics",
+              "f1": 0.0,
+              "latency_s": 7.684977499768138,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab69f9a554299710c8d1ef8",
+              "output": "The fictional private detective that appears in \"The Adventure of the Seven Clocks\" was written by Adrian Conan Doyle and John Dickson Carr.",
+              "reference": "Sir Arthur Conan Doyle",
+              "f1": 0.16666666666666669,
+              "latency_s": 6.666596900206059,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab69f9a554299710c8d1ef8",
+              "output": "The fictional private detective that appears in \"The Adventure of the Seven Clocks\" was written by Adrian Conan Doyle and John Dickson Carr.",
+              "reference": "Sir Arthur Conan Doyle",
+              "f1": 0.16666666666666669,
+              "latency_s": 6.339646399952471,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abc030e554299642a094bdc",
+              "output": "The Distribution of Industry Act was passed by a man who was prime minister when Clement Attlee was prime minister (from 1945 to 1951).",
+              "reference": "1945 to 1951",
+              "f1": 0.24000000000000002,
+              "latency_s": 12.910133500117809,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abc030e554299642a094bdc",
+              "output": "The Distribution of Industry Act was passed by a man who was prime minister when Clement Attlee was prime minister (from 1945 to 1951).",
+              "reference": "1945 to 1951",
+              "f1": 0.24000000000000002,
+              "latency_s": 12.798437299672514,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae6c2285542995703ce8b9a",
+              "output": "Mary's escape from imprisonment was likely helped by her supporters, including the Hamiltons.",
+              "reference": "the Queen's gaoler",
+              "f1": 0.0,
+              "latency_s": 12.728086800314486,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae6c2285542995703ce8b9a",
+              "output": "Her gaoler's family helped the recently abdicated queen to escape her imprisonment.",
+              "reference": "the Queen's gaoler",
+              "f1": 0.0,
+              "latency_s": 11.91240860009566,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab57fc4554299488d4d99c0",
+              "output": "Finnmark",
+              "reference": "Finnmark county,",
+              "f1": 0.6666666666666666,
+              "latency_s": 10.147952700033784,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab57fc4554299488d4d99c0",
+              "output": "Finnmark",
+              "reference": "Finnmark county,",
+              "f1": 0.6666666666666666,
+              "latency_s": 10.125642100349069,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ade9c9c5542997c77adee8c",
+              "output": "The screenplay worked on by both Edward Carfagno and Miklos Rozsa was \"Julius Caesar\" (1953).",
+              "reference": "Julius Caesar",
+              "f1": 0.25,
+              "latency_s": 9.98764850012958,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ade9c9c5542997c77adee8c",
+              "output": "The screenplay worked on by both Edward Carfagno and Miklos Rozsa was \"Julius Caesar\" (1953).",
+              "reference": "Julius Caesar",
+              "f1": 0.25,
+              "latency_s": 9.972747700288892,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a749af055429979e28829b7",
+              "output": "The Apple Dumpling Gang was produced first.",
+              "reference": "The Apple Dumpling Gang",
+              "f1": 0.6666666666666666,
+              "latency_s": 3.5071566998958588,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a749af055429979e28829b7",
+              "output": "The Apple Dumpling Gang was produced first.",
+              "reference": "The Apple Dumpling Gang",
+              "f1": 0.6666666666666666,
+              "latency_s": 3.4150299998000264,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae1389655429901ffe4ae05",
+              "output": "The Bethpage State Parkway begins with an interchange at the Southern State Parkway.",
+              "reference": "Southern State Parkway",
+              "f1": 0.4615384615384615,
+              "latency_s": 5.242552699986845,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae1389655429901ffe4ae05",
+              "output": "The Bethpage State Parkway begins with an interchange at the Southern State Parkway.",
+              "reference": "Southern State Parkway",
+              "f1": 0.4615384615384615,
+              "latency_s": 5.0740104001015425,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5adcd4325542994d58a2f6ed",
+              "output": "Both Colocasia and Coronilla are flowering plants.",
+              "reference": "yes",
+              "f1": 0.0,
+              "latency_s": 5.191550999879837,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5adcd4325542994d58a2f6ed",
+              "output": "Both Colocasia and Coronilla are flowering plants.",
+              "reference": "yes",
+              "f1": 0.0,
+              "latency_s": 5.019828399643302,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a85c3225542992a431d1b95",
+              "output": "right-handed batsman",
+              "reference": "middle order batsman",
+              "f1": 0.4,
+              "latency_s": 4.616067700088024,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a85c3225542992a431d1b95",
+              "output": "right-handed batsman",
+              "reference": "middle order batsman",
+              "f1": 0.4,
+              "latency_s": 4.403862700331956,
+              "failed": false,
+              "error": null
+            }
+          ]
+        }
+      ],
+      "pilot_hours": 1.29,
+      "gpu_during": {
+        "samples": 209,
+        "power_w_mean": 99.1,
+        "power_w_max": 159.35,
+        "load_pct_mean": 33.3,
+        "memory_mib_max": 4538.0
+      }
+    },
+    {
+      "model": "llama3.1:8b",
+      "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+      "quantization": "Q4_K_M",
+      "first_call_s": 50.9,
+      "tokens_per_s": 18.9,
+      "size_gb": 5.63,
+      "gpu_share": 0.751,
+      "context_length": 4096,
+      "configurations": [
+        {
+          "prompt_variant": "zero_shot",
+          "retriever": "none",
+          "attempts": 20,
+          "calls": 20,
+          "failures": 0,
+          "error_1_minus_f1": 0.718,
+          "latency_mean_s": 0.8,
+          "latency_max_s": 1.64,
+          "items_with_identical_answers": "10/10",
+          "prompt_tokens_mean": 64.8,
+          "completion_tokens_mean": 13.2,
+          "longest_call_tokens": 94,
+          "near_context_limit": false,
+          "raw": [
+            {
+              "item": "5abe953b5542993f32c2a170",
+              "output": "Elizabeth Debicki.",
+              "reference": "superhero roles as the Marvel Comics",
+              "f1": 0.0,
+              "latency_s": 0.5197383998893201,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abe953b5542993f32c2a170",
+              "output": "Elizabeth Debicki.",
+              "reference": "superhero roles as the Marvel Comics",
+              "f1": 0.0,
+              "latency_s": 0.40395940002053976,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab69f9a554299710c8d1ef8",
+              "output": "The fictional private detective that appears in \"The Adventure of the Seven Clocks\" was written by John Bude.",
+              "reference": "Sir Arthur Conan Doyle",
+              "f1": 0.0,
+              "latency_s": 1.4381756000220776,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab69f9a554299710c8d1ef8",
+              "output": "The fictional private detective that appears in \"The Adventure of the Seven Clocks\" was written by John Bude.",
+              "reference": "Sir Arthur Conan Doyle",
+              "f1": 0.0,
+              "latency_s": 1.318924699909985,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abc030e554299642a094bdc",
+              "output": "The Distribution of Industry Act was passed by Robert Walpole, who was Prime Minister from 1721 to 1742.",
+              "reference": "1945 to 1951",
+              "f1": 0.1,
+              "latency_s": 1.6357185002416372,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abc030e554299642a094bdc",
+              "output": "The Distribution of Industry Act was passed by Robert Walpole, who was Prime Minister from 1721 to 1742.",
+              "reference": "1945 to 1951",
+              "f1": 0.1,
+              "latency_s": 1.5356055996380746,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae6c2285542995703ce8b9a",
+              "output": "The Earl of Tyrone.",
+              "reference": "the Queen's gaoler",
+              "f1": 0.0,
+              "latency_s": 0.6881344998255372,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae6c2285542995703ce8b9a",
+              "output": "The Earl of Tyrone.",
+              "reference": "the Queen's gaoler",
+              "f1": 0.0,
+              "latency_s": 0.5261973002925515,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab57fc4554299488d4d99c0",
+              "output": "I don't have enough information to answer this question.",
+              "reference": "Finnmark county,",
+              "f1": 0.0,
+              "latency_s": 0.9711850001476705,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab57fc4554299488d4d99c0",
+              "output": "I don't have enough information to answer this question.",
+              "reference": "Finnmark county,",
+              "f1": 0.0,
+              "latency_s": 0.7798053002916276,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ade9c9c5542997c77adee8c",
+              "output": "The Ten Commandments.",
+              "reference": "Julius Caesar",
+              "f1": 0.0,
+              "latency_s": 0.6356383003294468,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ade9c9c5542997c77adee8c",
+              "output": "The Ten Commandments.",
+              "reference": "Julius Caesar",
+              "f1": 0.0,
+              "latency_s": 0.4541019997559488,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a749af055429979e28829b7",
+              "output": "The Apple Dumpling Gang.",
+              "reference": "The Apple Dumpling Gang",
+              "f1": 1.0,
+              "latency_s": 0.6932392995804548,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a749af055429979e28829b7",
+              "output": "The Apple Dumpling Gang.",
+              "reference": "The Apple Dumpling Gang",
+              "f1": 1.0,
+              "latency_s": 0.5186681002378464,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae1389655429901ffe4ae05",
+              "output": "The Southern State Parkway.",
+              "reference": "Southern State Parkway",
+              "f1": 1.0,
+              "latency_s": 0.6455278000794351,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae1389655429901ffe4ae05",
+              "output": "The Southern State Parkway.",
+              "reference": "Southern State Parkway",
+              "f1": 1.0,
+              "latency_s": 0.4315665001049638,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5adcd4325542994d58a2f6ed",
+              "output": "Yes, both Colocasia and Coronilla are flowering plants.",
+              "reference": "yes",
+              "f1": 0.2222222222222222,
+              "latency_s": 0.9560467000119388,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5adcd4325542994d58a2f6ed",
+              "output": "Yes, both Colocasia and Coronilla are flowering plants.",
+              "reference": "yes",
+              "f1": 0.2222222222222222,
+              "latency_s": 0.9059621999040246,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a85c3225542992a431d1b95",
+              "output": "batsman.",
+              "reference": "middle order batsman",
+              "f1": 0.5,
+              "latency_s": 0.5382686001248658,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a85c3225542992a431d1b95",
+              "output": "batsman.",
+              "reference": "middle order batsman",
+              "f1": 0.5,
+              "latency_s": 0.36016769986599684,
+              "failed": false,
+              "error": null
+            }
+          ]
+        },
+        {
+          "prompt_variant": "zero_shot",
+          "retriever": "bm25",
+          "attempts": 20,
+          "calls": 24,
+          "failures": 0,
+          "error_1_minus_f1": 0.659,
+          "latency_mean_s": 2.08,
+          "latency_max_s": 13.88,
+          "items_with_identical_answers": "10/10",
+          "prompt_tokens_mean": 574.4,
+          "completion_tokens_mean": 17.9,
+          "longest_call_tokens": 777,
+          "near_context_limit": false,
+          "raw": [
+            {
+              "item": "5abe953b5542993f32c2a170",
+              "output": "Sandra Dee was known for her portrayal of ingénues.",
+              "reference": "superhero roles as the Marvel Comics",
+              "f1": 0.0,
+              "latency_s": 1.3777227001264691,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abe953b5542993f32c2a170",
+              "output": "Sandra Dee was known for her portrayal of ingénues.",
+              "reference": "superhero roles as the Marvel Comics",
+              "f1": 0.0,
+              "latency_s": 0.7722455998882651,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab69f9a554299710c8d1ef8",
+              "output": "Written by Adrian Conan Doyle and John Dickson Carr.",
+              "reference": "Sir Arthur Conan Doyle",
+              "f1": 0.30769230769230765,
+              "latency_s": 1.1289774999022484,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab69f9a554299710c8d1ef8",
+              "output": "Written by Adrian Conan Doyle and John Dickson Carr.",
+              "reference": "Sir Arthur Conan Doyle",
+              "f1": 0.30769230769230765,
+              "latency_s": 0.7092237998731434,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abc030e554299642a094bdc",
+              "output": "The Labour government of Clement Attlee.",
+              "reference": "1945 to 1951",
+              "f1": 0.0,
+              "latency_s": 0.991221200209111,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abc030e554299642a094bdc",
+              "output": "The Labour government of Clement Attlee.",
+              "reference": "1945 to 1951",
+              "f1": 0.0,
+              "latency_s": 0.5784342000260949,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae6c2285542995703ce8b9a",
+              "output": "Her Protestant half-brother, James Stewart, Earl of Moray, was appointed Regent, but it was Mary herself who escaped from prison.",
+              "reference": "the Queen's gaoler",
+              "f1": 0.0,
+              "latency_s": 2.247670799959451,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae6c2285542995703ce8b9a",
+              "output": "Her Protestant half-brother, James Stewart, Earl of Moray, was appointed Regent, but it was Mary herself who escaped from prison.",
+              "reference": "the Queen's gaoler",
+              "f1": 0.0,
+              "latency_s": 1.7793068001046777,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab57fc4554299488d4d99c0",
+              "output": "Hammerfest is not mentioned as being in a specific county in the passage, but it is located in the county of Finnmark in Norway.",
+              "reference": "Finnmark county,",
+              "f1": 0.17391304347826084,
+              "latency_s": 2.022342999931425,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab57fc4554299488d4d99c0",
+              "output": "Hammerfest is not mentioned as being in a specific county in the passage, but it is located in the county of Finnmark in Norway.",
+              "reference": "Finnmark county,",
+              "f1": 0.17391304347826084,
+              "latency_s": 1.6160570997744799,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ade9c9c5542997c77adee8c",
+              "output": "There is no information in the passages that indicates Edward Carfagno and Miklos Rozsa worked on the same screenplay.",
+              "reference": "Julius Caesar",
+              "f1": 0.0,
+              "latency_s": 3.2392901997081935,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ade9c9c5542997c77adee8c",
+              "output": "There is no information in the passages that indicates Edward Carfagno and Miklos Rozsa worked on the same screenplay.",
+              "reference": "Julius Caesar",
+              "f1": 0.0,
+              "latency_s": 2.6435458003543317,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a749af055429979e28829b7",
+              "output": "The Apple Dumpling Gang (1975) was produced first.",
+              "reference": "The Apple Dumpling Gang",
+              "f1": 0.6,
+              "latency_s": 1.395435799844563,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a749af055429979e28829b7",
+              "output": "The Apple Dumpling Gang (1975) was produced first.",
+              "reference": "The Apple Dumpling Gang",
+              "f1": 0.6,
+              "latency_s": 0.8242102996446192,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae1389655429901ffe4ae05",
+              "output": "The Bethpage State Parkway begins with an interchange with the Southern State Parkway in the village of North Massapequa.",
+              "reference": "Southern State Parkway",
+              "f1": 0.33333333333333337,
+              "latency_s": 1.969196000136435,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae1389655429901ffe4ae05",
+              "output": "The Bethpage State Parkway begins with an interchange with the Southern State Parkway in the village of North Massapequa.",
+              "reference": "Southern State Parkway",
+              "f1": 0.33333333333333337,
+              "latency_s": 1.385356499813497,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5adcd4325542994d58a2f6ed",
+              "output": "Yes.",
+              "reference": "yes",
+              "f1": 1.0,
+              "latency_s": 13.882640700321645,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5adcd4325542994d58a2f6ed",
+              "output": "Yes.",
+              "reference": "yes",
+              "f1": 1.0,
+              "latency_s": 0.2836811998859048,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a85c3225542992a431d1b95",
+              "output": "middle order batsman.",
+              "reference": "middle order batsman",
+              "f1": 1.0,
+              "latency_s": 1.6212565004825592,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a85c3225542992a431d1b95",
+              "output": "middle order batsman.",
+              "reference": "middle order batsman",
+              "f1": 1.0,
+              "latency_s": 1.1276736999861896,
+              "failed": false,
+              "error": null
+            }
+          ]
+        },
+        {
+          "prompt_variant": "cot",
+          "retriever": "none",
+          "attempts": 20,
+          "calls": 20,
+          "failures": 0,
+          "error_1_minus_f1": 0.728,
+          "latency_mean_s": 0.86,
+          "latency_max_s": 1.78,
+          "items_with_identical_answers": "8/10",
+          "prompt_tokens_mean": 71.8,
+          "completion_tokens_mean": 14,
+          "longest_call_tokens": 104,
+          "near_context_limit": false,
+          "raw": [
+            {
+              "item": "5abe953b5542993f32c2a170",
+              "output": "Ashley Judd.",
+              "reference": "superhero roles as the Marvel Comics",
+              "f1": 0.0,
+              "latency_s": 0.544187500141561,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abe953b5542993f32c2a170",
+              "output": "The Newcomers is a 2016 French drama film directed by Denis Imbert, and one of the stars of the film is Rachida Brakni.",
+              "reference": "superhero roles as the Marvel Comics",
+              "f1": 0.0,
+              "latency_s": 1.775464199949056,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab69f9a554299710c8d1ef8",
+              "output": "The fictional private detective that appears in \"The Adventure of the Seven Clocks\" was written by John Bude.",
+              "reference": "Sir Arthur Conan Doyle",
+              "f1": 0.0,
+              "latency_s": 1.5301894000731409,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab69f9a554299710c8d1ef8",
+              "output": "The fictional private detective that appears in \"The Adventure of the Seven Clocks\" was written by John le Carré.",
+              "reference": "Sir Arthur Conan Doyle",
+              "f1": 0.0,
+              "latency_s": 1.4651576997712255,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abc030e554299642a094bdc",
+              "output": "The Distribution of Industry act was passed by a man who was prime minister when Robert Walpole.",
+              "reference": "1945 to 1951",
+              "f1": 0.0,
+              "latency_s": 1.4096455997787416,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abc030e554299642a094bdc",
+              "output": "The Distribution of Industry act was passed by a man who was prime minister when Robert Walpole.",
+              "reference": "1945 to 1951",
+              "f1": 0.0,
+              "latency_s": 1.20324319973588,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae6c2285542995703ce8b9a",
+              "output": "The Earl of Tyrone.",
+              "reference": "the Queen's gaoler",
+              "f1": 0.0,
+              "latency_s": 0.6822858997620642,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae6c2285542995703ce8b9a",
+              "output": "The Earl of Tyrone.",
+              "reference": "the Queen's gaoler",
+              "f1": 0.0,
+              "latency_s": 0.5103644002228975,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab57fc4554299488d4d99c0",
+              "output": "I don't have enough information to answer this question.",
+              "reference": "Finnmark county,",
+              "f1": 0.0,
+              "latency_s": 0.9857338001020253,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab57fc4554299488d4d99c0",
+              "output": "I don't have enough information to answer this question.",
+              "reference": "Finnmark county,",
+              "f1": 0.0,
+              "latency_s": 0.8039835998788476,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ade9c9c5542997c77adee8c",
+              "output": "The Ten Commandments.",
+              "reference": "Julius Caesar",
+              "f1": 0.0,
+              "latency_s": 0.6410844996571541,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ade9c9c5542997c77adee8c",
+              "output": "The Ten Commandments.",
+              "reference": "Julius Caesar",
+              "f1": 0.0,
+              "latency_s": 0.44968600012362003,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a749af055429979e28829b7",
+              "output": "The Apple Dumpling Gang.",
+              "reference": "The Apple Dumpling Gang",
+              "f1": 1.0,
+              "latency_s": 0.7129603000357747,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a749af055429979e28829b7",
+              "output": "The Apple Dumpling Gang.",
+              "reference": "The Apple Dumpling Gang",
+              "f1": 1.0,
+              "latency_s": 0.4988069999963045,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae1389655429901ffe4ae05",
+              "output": "The Southern State Parkway.",
+              "reference": "Southern State Parkway",
+              "f1": 1.0,
+              "latency_s": 0.6282697999849916,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae1389655429901ffe4ae05",
+              "output": "The Southern State Parkway.",
+              "reference": "Southern State Parkway",
+              "f1": 1.0,
+              "latency_s": 0.44373130006715655,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5adcd4325542994d58a2f6ed",
+              "output": "Yes, both Colocasia and Coronilla are flowering plants.",
+              "reference": "yes",
+              "f1": 0.2222222222222222,
+              "latency_s": 1.041287800297141,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5adcd4325542994d58a2f6ed",
+              "output": "Yes, both Colocasia and Coronilla are flowering plants.",
+              "reference": "yes",
+              "f1": 0.2222222222222222,
+              "latency_s": 0.8998483000323176,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a85c3225542992a431d1b95",
+              "output": "batsman.",
+              "reference": "middle order batsman",
+              "f1": 0.5,
+              "latency_s": 0.5598132996819913,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a85c3225542992a431d1b95",
+              "output": "batsman.",
+              "reference": "middle order batsman",
+              "f1": 0.5,
+              "latency_s": 0.33720399998128414,
+              "failed": false,
+              "error": null
+            }
+          ]
+        },
+        {
+          "prompt_variant": "cot",
+          "retriever": "bm25",
+          "attempts": 20,
+          "calls": 24,
+          "failures": 0,
+          "error_1_minus_f1": 0.596,
+          "latency_mean_s": 1.24,
+          "latency_max_s": 2.7,
+          "items_with_identical_answers": "9/10",
+          "prompt_tokens_mean": 581.4,
+          "completion_tokens_mean": 17.1,
+          "longest_call_tokens": 783,
+          "near_context_limit": false,
+          "raw": [
+            {
+              "item": "5abe953b5542993f32c2a170",
+              "output": "Sandra Dee is known for her portrayal of ingénues.",
+              "reference": "superhero roles as the Marvel Comics",
+              "f1": 0.0,
+              "latency_s": 1.0836669998243451,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abe953b5542993f32c2a170",
+              "output": "Sandra Dee was known for her portrayal of ingénues.",
+              "reference": "superhero roles as the Marvel Comics",
+              "f1": 0.0,
+              "latency_s": 0.875119199976325,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab69f9a554299710c8d1ef8",
+              "output": "The story was written by Adrian Conan Doyle and John Dickson Carr.",
+              "reference": "Sir Arthur Conan Doyle",
+              "f1": 0.26666666666666666,
+              "latency_s": 0.9976626001298428,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab69f9a554299710c8d1ef8",
+              "output": "The story was written by Adrian Conan Doyle and John Dickson Carr.",
+              "reference": "Sir Arthur Conan Doyle",
+              "f1": 0.26666666666666666,
+              "latency_s": 0.8836121996864676,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abc030e554299642a094bdc",
+              "output": "The Labour government of Clement Attlee.",
+              "reference": "1945 to 1951",
+              "f1": 0.0,
+              "latency_s": 0.8414953998290002,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5abc030e554299642a094bdc",
+              "output": "The Labour government of Clement Attlee.",
+              "reference": "1945 to 1951",
+              "f1": 0.0,
+              "latency_s": 0.6139003001153469,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae6c2285542995703ce8b9a",
+              "output": "Her Protestant half-brother, James Stewart, Earl of Moray, was appointed Regent on behalf of his nephew, but it was actually Mary herself who escaped from prison.",
+              "reference": "the Queen's gaoler",
+              "f1": 0.0,
+              "latency_s": 2.1375008998438716,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae6c2285542995703ce8b9a",
+              "output": "Her Protestant half-brother, James Stewart, Earl of Moray, was appointed Regent on behalf of his nephew, but it was actually Mary herself who escaped from prison.",
+              "reference": "the Queen's gaoler",
+              "f1": 0.0,
+              "latency_s": 2.1077705998905003,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab57fc4554299488d4d99c0",
+              "output": "Hammerfest is not mentioned as being in a specific county in the passage, but it is located in the county of Finnmark in Norway.",
+              "reference": "Finnmark county,",
+              "f1": 0.17391304347826084,
+              "latency_s": 1.9618955999612808,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ab57fc4554299488d4d99c0",
+              "output": "Hammerfest is not mentioned as being in a specific county in the passage, but it is located in the county of Finnmark in Norway.",
+              "reference": "Finnmark county,",
+              "f1": 0.17391304347826084,
+              "latency_s": 1.7497037001885474,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ade9c9c5542997c77adee8c",
+              "output": "There is no information in the passages that Edward Carfagno and Miklos Rozsa worked on the same screenplay.",
+              "reference": "Julius Caesar",
+              "f1": 0.0,
+              "latency_s": 2.7042078003287315,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ade9c9c5542997c77adee8c",
+              "output": "There is no information in the passages that Edward Carfagno and Miklos Rozsa worked on the same screenplay.",
+              "reference": "Julius Caesar",
+              "f1": 0.0,
+              "latency_s": 2.6403458998538554,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a749af055429979e28829b7",
+              "output": "The Apple Dumpling Gang (1975) was produced first.",
+              "reference": "The Apple Dumpling Gang",
+              "f1": 0.6,
+              "latency_s": 0.9516181000508368,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a749af055429979e28829b7",
+              "output": "The Apple Dumpling Gang (1975) was produced first.",
+              "reference": "The Apple Dumpling Gang",
+              "f1": 0.6,
+              "latency_s": 0.8262935001403093,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae1389655429901ffe4ae05",
+              "output": "The Southern State Parkway.",
+              "reference": "Southern State Parkway",
+              "f1": 1.0,
+              "latency_s": 0.7565803998149931,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5ae1389655429901ffe4ae05",
+              "output": "The Southern State Parkway.",
+              "reference": "Southern State Parkway",
+              "f1": 1.0,
+              "latency_s": 0.4785907003097236,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5adcd4325542994d58a2f6ed",
+              "output": "Yes.",
+              "reference": "yes",
+              "f1": 1.0,
+              "latency_s": 0.5437596002593637,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5adcd4325542994d58a2f6ed",
+              "output": "Yes.",
+              "reference": "yes",
+              "f1": 1.0,
+              "latency_s": 0.2983619999140501,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a85c3225542992a431d1b95",
+              "output": "middle order batsman.",
+              "reference": "middle order batsman",
+              "f1": 1.0,
+              "latency_s": 1.1810428998433053,
+              "failed": false,
+              "error": null
+            },
+            {
+              "item": "5a85c3225542992a431d1b95",
+              "output": "middle order batsman.",
+              "reference": "middle order batsman",
+              "f1": 1.0,
+              "latency_s": 1.1142379003576934,
+              "failed": false,
+              "error": null
+            }
+          ]
+        }
+      ],
+      "pilot_hours": 0.37,
+      "gpu_during": {
+        "samples": 123,
+        "power_w_mean": 38.9,
+        "power_w_max": 164.39,
+        "load_pct_mean": 14.2,
+        "memory_mib_max": 4572.0
+      }
+    }
+  ],
+  "machine": {
+    "gpu": "NVIDIA GeForce RTX 2060, 6144 MiB, 222 MiB, 621.47",
+    "cpu": "Intel64 Family 6 Model 158 Stepping 12, GenuineIntel",
+    "cores": 16,
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "ollama": "ollama version is 0.40.25"
+  },
+  "finished": "2026-12-23T21:21:00",
+  "problems": []
+}

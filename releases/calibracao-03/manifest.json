@@ -1,0 +1,32 @@
+{
+  "collected_at": "2026-12-23",
+  "item_ids": [
+    "5abe953b5542993f32c2a170",
+    "5ab69f9a554299710c8d1ef8",
+    "5abc030e554299642a094bdc",
+    "5ae6c2285542995703ce8b9a",
+    "5ab57fc4554299488d4d99c0"
+  ],
+  "models": [
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash-lite"
+  ],
+  "notes": "calibracao de custo com dois Flash-Lite, preco de tabela, suite 0.3.0; nao e resultado",
+  "output_prices_usd": {
+    "gemini-3.1-flash-lite": 0.0015,
+    "gemini-3.5-flash-lite": 0.0025
+  },
+  "price_basis": "list",
+  "prices_usd": {
+    "gemini-3.1-flash-lite": 0.00025,
+    "gemini-3.5-flash-lite": 0.0003
+  },
+  "repetitions": 1,
+  "schema_version": 3,
+  "seeds": [
+    1
+  ],
+  "space_version": "v1",
+  "suite_version": "0.3.0",
+  "task": "hotpotqa-distractor-f1"
+}

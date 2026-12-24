@@ -1,0 +1,38 @@
+gpu: NVIDIA GeForce RTX 2060, 6144 MiB, 222 MiB, 621.47
+cpu: Intel64 Family 6 Model 158 Stepping 12, GenuineIntel
+cores: 16
+os: Windows-11-10.0.26300-SP0
+python: 3.12.10
+ollama: ollama version is 0.40.25
+
+== qwen2.5:3b
+  downloading qwen2.5:3b ...
+  11.9 tokens/s, 2.16 GB, share on the GPU 1.0, context 4096
+  zero_shot none  error 0.900  failures 0/20  mean 0.36 s  max 0.85 s  identical 4/10
+  zero_shot bm25  error 0.865  failures 0/20  mean 0.7 s  max 1.39 s  identical 8/10
+  cot       none  error 0.855  failures 0/20  mean 1.01 s  max 2.17 s  identical 4/10
+  cot       bm25  error 0.824  failures 0/20  mean 1.79 s  max 3.84 s  identical 6/10
+  the pilot design (30 items, 3 seeds, 3 repetitions) would take about 0.29 h
+  gpu: {'samples': 107, 'power_w_mean': 69.1, 'power_w_max': 174.04, 'load_pct_mean': 34.8, 'memory_mib_max': 2591.0}
+
+== qwen2.5:7b
+  downloading qwen2.5:7b ...
+  27.8 tokens/s, 5.16 GB, share on the GPU 0.814, context 4096
+  zero_shot none  error 0.892  failures 0/20  mean 1.79 s  max 4.19 s  identical 6/10
+  zero_shot bm25  error 0.838  failures 0/20  mean 2.25 s  max 5.04 s  identical 9/10
+  cot       none  error 0.802  failures 0/20  mean 5.45 s  max 8.15 s  identical 7/10
+  cot       bm25  error 0.715  failures 0/20  mean 7.77 s  max 12.91 s  identical 9/10
+  the pilot design (30 items, 3 seeds, 3 repetitions) would take about 1.29 h
+  gpu: {'samples': 209, 'power_w_mean': 99.1, 'power_w_max': 159.35, 'load_pct_mean': 33.3, 'memory_mib_max': 4538.0}
+
+== llama3.1:8b
+  downloading llama3.1:8b ...
+  18.9 tokens/s, 5.63 GB, share on the GPU 0.751, context 4096
+  zero_shot none  error 0.718  failures 0/20  mean 0.8 s  max 1.64 s  identical 10/10
+  zero_shot bm25  error 0.659  failures 0/20  mean 2.08 s  max 13.88 s  identical 10/10
+  cot       none  error 0.728  failures 0/20  mean 0.86 s  max 1.78 s  identical 8/10
+  cot       bm25  error 0.596  failures 0/20  mean 1.24 s  max 2.7 s  identical 9/10
+  the pilot design (30 items, 3 seeds, 3 repetitions) would take about 0.37 h
+  gpu: {'samples': 123, 'power_w_mean': 38.9, 'power_w_max': 164.39, 'load_pct_mean': 14.2, 'memory_mib_max': 4572.0}
+
+OK: 3 of 3 models measured, 0 problem(s)

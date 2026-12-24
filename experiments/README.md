@@ -1,0 +1,27 @@
+# Experimentos
+
+Cada pasta guarda um experimento **como ele rodou**: programa, instruções, perguntas já usadas e saídas
+brutas, sem edição posterior.
+
+| Experimento | Pergunta | Regra ou plano | Estado |
+| --- | --- | --- | --- |
+| [T01](T01) | A RTX 2060 roda a coleta com modelos abertos, e em quanto tempo? | [Instruções](T01/README_START_HERE.md) | concluído em 23/12/2026 |
+| [T02](T02) | Pedir resposta curta reduz o erro, ou só encurta o texto? | [ADR 0029](../docs/adr/0029-resposta-curta-pedida-no-prompt.md) | concluído em 23/12/2026 |
+| [T03](T03) | O `cot` volta a raciocinar quando o prompt pede o raciocínio antes? | [ADR 0030](../docs/adr/0030-cot-escreve-o-raciocinio-antes.md) | preparado, **sem resultado** |
+| [piloto](piloto) | Recuperação e raciocínio mudam erro, custo e latência em dois modelos? | [Plano do piloto](../docs/piloto.md) | em andamento, **sem resultado** |
+
+O [`manifest.json`](manifest.json) registra o commit exato de cada versão da suíte, o SHA-256 do
+conjunto de dados e o de cada arquivo daqui. Como conferir e repetir está em
+[docs/reproducibilidade.md](../docs/reproducibilidade.md).
+
+## O que saber antes de usar os dados
+
+- **T01, energia e velocidade:** a medição de energia incluiu o tempo de baixar os modelos e não vale. A
+  velocidade do `qwen2.5:3b` no registro (11,9 tokens/s) também saiu errada.
+- **T02, energia:** a execução parou em uma chamada que passou de 300 s e foi retomada. A energia por
+  tentativa do `qwen2.5:3b` e do `llama3.1:8b` precisa ser lida em `T02_PARCIAL.json`. As tentativas
+  desse arquivo já estão no resultado final: não some os dois.
+- **Caminhos:** os programas e as instruções citam as pastas dos computadores em que rodaram. Os
+  programas aceitam `--results` e `--work`; o do piloto precisa de ajuste no início do arquivo.
+
+As respostas de referência vêm do [HotpotQA](https://hotpotqa.github.io/), sob CC BY-SA 4.0.
