@@ -1,0 +1,41 @@
+T03, 24/12/2026: a redacao de cot da suite 0.5.0 (commit a9a2d5f) contra a 0.3.0, a 0.4.0, uma reserva e zero_shot.
+Modelos locais em uma RTX 2060. 60 perguntas do HotpotQA fora do piloto, da T01 e da T02, com e sem bm25,
+1 repeticao, 1.800 tentativas, 8 falhas, todas por duas chamadas seguidas acima de 300 s no llama3.1:8b com bm25.
+
+raciocinou: fracao com 10 palavras ou mais antes da ultima linha Answer:. palavras: tamanho medio da resposta extraida.
+
+modelo       braco       |    F1 | raciocinou | palavras | falhas | tokens de saida
+qwen2.5:3b   cot-0.3.0   | 0.273 |      0.733 |    17.57 |      0 | 161.8
+qwen2.5:3b   cot-0.4.0   | 0.419 |      0.108 |     2.72 |      0 | 28.8
+qwen2.5:3b   cot-0.5.0   | 0.453 |      1.000 |     2.85 |      0 | 91.0
+qwen2.5:3b   cot-reserve | 0.416 |      0.900 |     3.01 |      0 | 160.1
+qwen2.5:3b   zero_shot   | 0.406 |      0.000 |     2.56 |      0 | 10.9
+qwen2.5:7b   cot-0.3.0   | 0.276 |      0.908 |    15.28 |      0 | 186.1
+qwen2.5:7b   cot-0.4.0   | 0.488 |      0.000 |     2.21 |      0 | 8.6
+qwen2.5:7b   cot-0.5.0   | 0.486 |      1.000 |     2.52 |      0 | 90.8
+qwen2.5:7b   cot-reserve | 0.534 |      1.000 |     2.40 |      0 | 160.0
+qwen2.5:7b   zero_shot   | 0.472 |      0.000 |     2.16 |      0 | 7.3
+llama3.1:8b  cot-0.3.0   | 0.380 |      0.008 |    10.50 |      0 | 20.7
+llama3.1:8b  cot-0.4.0   | 0.460 |      0.000 |     2.48 |      0 | 7.8
+llama3.1:8b  cot-0.5.0   | 0.526 |      0.992 |     2.42 |      1 | 79.4
+llama3.1:8b  cot-reserve | 0.513 |      0.933 |     2.42 |      7 | 162.7
+llama3.1:8b  zero_shot   | 0.464 |      0.000 |     2.34 |      0 | 7.4
+conjunto     cot-0.3.0   | 0.310 |      0.550 |    14.45 |      0 | 122.9
+conjunto     cot-0.4.0   | 0.456 |      0.036 |     2.47 |      0 | 15.1
+conjunto     cot-0.5.0   | 0.488 |      0.997 |     2.60 |      1 | 87.1
+conjunto     cot-reserve | 0.487 |      0.944 |     2.61 |      7 | 160.9
+conjunto     zero_shot   | 0.448 |      0.000 |     2.35 |      0 | 8.5
+
+regra da ADR 0030, cot-0.5.0: cumprida
+regra da ADR 0030, cot-reserve: nao cumprida
+
+F1, relatado e nao julgado (diferenca media e IC 95%, calculados pelo programa do experimento):
+  cot-0.5.0 minus cot-0.4.0: 0.033 [-0.001, 0.066]
+  cot-0.5.0 minus zero_shot: 0.041 [0.008, 0.074]
+  cot-0.5.0 minus cot-reserve: 0.001 [-0.03, 0.032]
+
+Ressalvas:
+- 22 chamadas do llama3.1:8b passaram de 300 s, em 14 tentativas: 11 da reserva, 2 de cot-0.5.0, 1 de cot-0.3.0.
+  Causa INDETERMINADA. As falhas da reserva podem ser do servidor local, e nao da redacao.
+- Contando como falha as 2 tentativas de cot-0.5.0 em que isso ocorreu (1,7 ponto), a regra continua cumprida.
+- A energia por tentativa do llama3.1:8b (719,4 J) inclui essas esperas e nao vale.

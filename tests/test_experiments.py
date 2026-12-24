@@ -66,6 +66,13 @@ def test_a_file_the_manifest_does_not_list_is_noticed(copy_of_the_inputs):
     ("document", "old", "new", "claim"),
     [
         ("docs/evidence/T04n-resposta-curta-medida.txt", "0.459", "0.460", "T02"),
+        ("docs/evidence/T04o-cot-medido.txt", "| 0.526 |", "| 0.527 |", "T03"),
+        (
+            "docs/evidence/T04o-cot-medido.txt",
+            "cot-reserve: nao cumprida",
+            "cot-reserve: cumprida",
+            "T03",
+        ),
         ("docs/piloto.md", "| 0,578 |", "| 0,579 |", "calibration"),
         ("paper/prisma.md", "incluídos: 100", "incluídos: 101", "screening"),
     ],

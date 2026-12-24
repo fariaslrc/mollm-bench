@@ -1,0 +1,9 @@
+T04p, 24/12/2026: testes escritos antes da conferencia da T03 em scripts/experiments.py.
+Um numero adulterado na tabela da T03 passa despercebido: check devolve 0 (51 checks, 0 differ) onde o teste exige 1.
+
+E       AssertionError: assert 0 == 1
+E       AssertionError: assert 0 == 1
+....FF...                                                                [100%]
+=========================== short test summary info ===========================
+FAILED tests/test_experiments.py::test_a_number_that_the_data_does_not_give_is_noticed[docs/evidence/T04o-cot-medido.txt-| 0.526 |-| 0.527 |-T03]
+FAILED tests/test_experiments.py::test_a_number_that_the_data_does_not_give_is_noticed[docs/evidence/T04o-cot-medido.txt-cot-reserve: nao cumprida-cot-reserve: cumprida-T03]

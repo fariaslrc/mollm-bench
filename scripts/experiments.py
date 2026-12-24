@@ -85,6 +85,66 @@ def short_answer(root: Path) -> Iterator[tuple[str, bool]]:
         yield f"T02: pooled {field}", f"{label} {old:.3f} -> {new:.3f}" in text
 
 
+def reasoning(root: Path) -> Iterator[tuple[str, bool]]:
+    """T03: the published table, and the rule of ADR 0030 applied to the raw replies."""
+    rows = read_json(root / "experiments/T03/saida/T03_resultado.json")["attempts"]
+    text = (root / "docs/evidence/T04o-cot-medido.txt").read_text(encoding="utf-8")
+    pairs = {(row["arm"], row["model"], row["retriever"], row["item"]) for row in rows}
+    failed = [row for row in rows if row["failed"]]
+    yield (
+        "T03: 1800 attempts, 8 failures, every one a timeout",
+        (
+            len(rows) == len(pairs) == 1800
+            and len(failed) == 8
+            and all("longer than" in (row["error"] or "") for row in failed)
+        ),
+    )
+
+    def reasoned(row: dict) -> bool:
+        """Ten words or more before the last answer line of the last reply."""
+        reply = row["texts"][-1] if row["texts"] else ""
+        marks = list(re.finditer(r"answer\s*:", reply, flags=re.IGNORECASE))
+        return bool(marks) and len(reply[: marks[-1].start()].split()) >= 10
+
+    def measure(mine: list[dict]) -> dict[str, float]:
+        return {
+            "f1": statistics.fmean(row["f1"] for row in mine),
+            "reasoned": statistics.fmean(float(reasoned(row)) for row in mine),
+            "words": statistics.fmean(
+                len(row["output"].split()) for row in mine if row["output"] is not None
+            ),
+            "failed": sum(row["failed"] for row in mine),
+            "tokens": statistics.fmean(float(row["completion_tokens"]) for row in mine),
+            "attempts": len(mine),
+        }
+
+    arms = list(dict.fromkeys(row["arm"] for row in rows))
+    models = list(dict.fromkeys(row["model"] for row in rows))
+    measured = {}
+    for model in (*models, "conjunto"):
+        for arm in arms:
+            found = measured[model, arm] = measure(
+                [r for r in rows if r["arm"] == arm and model in (r["model"], "conjunto")]
+            )
+            line = (
+                f"{model:12} {arm:11} | {found['f1']:.3f} |      {found['reasoned']:.3f} |"
+                f"   {found['words']:6.2f} | {found['failed']:6d} | {found['tokens']:.1f}\n"
+            )
+            yield f"T03: {model} {arm}", line in text
+
+    for arm in ("cot-0.5.0", "cot-reserve"):
+        met = all(
+            measured[model, arm]["reasoned"] >= 0.90
+            and measured[model, arm]["words"] <= 5
+            and measured[model, arm]["failed"] / measured[model, arm]["attempts"]
+            <= measured[model, "cot-0.4.0"]["failed"] / measured[model, "cot-0.4.0"]["attempts"]
+            + 0.02
+            for model in models
+        )
+        verdict = "cumprida" if met else "nao cumprida"
+        yield f"T03: rule of ADR 0030, {arm}", f"ADR 0030, {arm}: {verdict}\n" in text
+
+
 def calibration(root: Path) -> Iterator[tuple[str, bool]]:
     """The calibration table of the pilot plan, against the release it came from."""
     text = (root / "docs/piloto.md").read_text(encoding="utf-8")
@@ -155,7 +215,7 @@ def screening(root: Path) -> Iterator[tuple[str, bool]]:
         )
 
 
-CHECKS = (files_match, machine_test, short_answer, calibration, screening)
+CHECKS = (files_match, machine_test, short_answer, reasoning, calibration, screening)
 
 
 def check(root: Path) -> int:
