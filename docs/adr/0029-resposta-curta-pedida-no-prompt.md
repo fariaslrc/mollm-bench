@@ -47,6 +47,9 @@ Se alguma falhar, a redação é revista antes do estudo completo.
 
 ## O que foi medido
 
+Pelo F1 oficial, adotado depois, os 0,279 abaixo são 0,274
+([ADR 0035](0035-f1-igual-ao-do-avaliador-oficial.md)).
+
 OBSERVADO em 1.440 tentativas pareadas, com 60 perguntas e nenhuma falha: o F1 médio foi de 0,279 para
 0,459 (intervalo de 95% da diferença: 0,129 a 0,235), a presença do gabarito foi de 0,438 para 0,415
 (-0,060 a 0,017) e a resposta média caiu de 13 para 2,4 palavras. Os três critérios foram cumpridos.

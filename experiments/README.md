@@ -29,9 +29,10 @@ conjunto de dados e o de cada arquivo daqui. Como conferir e repetir está em
   desse modelo inclui as esperas e não vale.
 - **T04, contagem:** o tamanho é contado em pedaços recebidos, cerca de 1 token cada. O registro do
   servidor guarda só as últimas 400 linhas, e não a execução inteira.
-- **T05, F1:** a suíte difere do avaliador oficial do HotpotQA em respostas de sim ou não. Muda 1 tentativa
-  em 2.520 na T05, 12 em 240 na T01, 19 em 1.440 na T02 e 14 em 1.800 na T03. A correção é a T04t, no
-  [WORKPLAN](../WORKPLAN.md).
+- **F1 gravado, da T01 à T05:** até a suíte 0.6.1, a nota diferia da oficial do HotpotQA em respostas de
+  sim ou não e em apóstrofos. Muda 12 tentativas em 240 na T01, 19 em 1.440 na T02, 14 em 1.800 na T03 e 1
+  em 2.520 na T05. Os arquivos guardam a nota da época; os valores corrigidos estão na
+  [evidência](../docs/evidence/T04t-f1-oficial.txt).
 - **Caminhos:** os programas e as instruções citam as pastas dos computadores em que rodaram. Os
   programas aceitam `--results` e `--work`; o do piloto precisa de ajuste no início do arquivo.
 
