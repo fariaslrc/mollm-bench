@@ -145,6 +145,50 @@ def reasoning(root: Path) -> Iterator[tuple[str, bool]]:
         yield f"T03: rule of ADR 0030, {arm}", f"ADR 0030, {arm}: {verdict}\n" in text
 
 
+def endless(root: Path) -> Iterator[tuple[str, bool]]:
+    """T04: how many calls never ended, that they repeat themselves, and since when."""
+    result = read_json(root / "experiments/T04/saida/T04_resultado.json")
+    text = (root / "docs/evidence/T04q-repeticao-sem-fim.txt").read_text(encoding="utf-8")
+    rows = result["attempts"]
+    calls = [(row, call) for row in rows for calls in row["tries"] for call in calls]
+    cut = [(row, call) for row, call in calls if call["kind"] == "runaway"]
+    normal = sorted((c["chunks"] for _, c in calls if c["kind"] == "answered"), reverse=True)
+    yield (
+        "T04: 600 attempts, 665 calls, 25 without end, none silent or dropped",
+        (
+            len({(row["arm"], row["retriever"], row["item"]) for row in rows}) == len(rows) == 600
+            and len(cut) == 25
+            and len(normal) == 640
+            and len(calls) == 665
+        ),
+    )
+    for arm in dict.fromkeys(row["arm"] for row in rows):
+        mine = [row for row in rows if row["arm"] == arm]
+        hit = sum(any(c["kind"] == "runaway" for t in row["tries"] for c in t) for row in mine)
+        endless_calls = sum(row["arm"] == arm for row, _ in cut)
+        failed = sum(row["failed"] for row in mine)
+        line = f"{arm:11} | {endless_calls} | {hit} | {failed} |\n"
+        yield f"T04: {arm}", line in text
+
+    # The last 40 characters of a reply that repeats itself were already written once before.
+    onsets = []
+    for _, call in cut:
+        reply = call["text"]
+        first = reply.find(reply[-40:])
+        repeats = first < len(reply) - 40
+        onsets.append(round((first + 40) / len(reply) * call["chunks"]) if repeats else None)
+    yield "T04: every endless reply repeats itself", None not in onsets
+    yield (
+        "T04: where the repetition starts",
+        (
+            None not in onsets
+            and f"termina em {max(onsets)}" in text
+            and f"mediana {statistics.median(onsets)}" in text
+        ),
+    )
+    yield "T04: the longest normal replies", f"{normal[0]}, {normal[1]} e {normal[2]}" in text
+
+
 def calibration(root: Path) -> Iterator[tuple[str, bool]]:
     """The calibration table of the pilot plan, against the release it came from."""
     text = (root / "docs/piloto.md").read_text(encoding="utf-8")
@@ -215,7 +259,7 @@ def screening(root: Path) -> Iterator[tuple[str, bool]]:
         )
 
 
-CHECKS = (files_match, machine_test, short_answer, reasoning, calibration, screening)
+CHECKS = (files_match, machine_test, short_answer, reasoning, endless, calibration, screening)
 
 
 def check(root: Path) -> int:
@@ -258,7 +302,7 @@ def main() -> int:
     checking = commands.add_parser("check", help="compare hashes and recompute published numbers")
     checking.add_argument("--root", type=Path, default=ROOT)
     preparing = commands.add_parser("prepare", help="rebuild the package of one experiment")
-    preparing.add_argument("name", choices=("T01", "T02", "T03"))
+    preparing.add_argument("name", choices=("T01", "T02", "T03", "T04"))
     preparing.add_argument("--dataset", type=Path, required=True)
     preparing.add_argument("--to", type=Path, required=True)
     arguments = parser.parse_args()

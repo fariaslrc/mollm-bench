@@ -1,7 +1,8 @@
 # ADR 0018: a paciência do cliente não é falha do modelo
 
 - **Data:** 22/12/2026
-- **Status:** aceita. Implementada em `src/mollm_bench/providers.py` e `src/mollm_bench/cli.py`.
+- **Status:** aceita. Implementada em `src/mollm_bench/providers.py` e `src/mollm_bench/cli.py`. A
+  [ADR 0032](0032-limite-de-tokens-por-resposta.md) separa o caso da resposta que não termina.
 
 ## Contexto
 

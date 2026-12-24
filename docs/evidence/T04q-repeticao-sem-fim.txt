@@ -1,0 +1,27 @@
+T04, 24/12/2026: por que chamadas do llama3.1:8b passaram de 300 s na T03.
+As mesmas 600 tentativas da T03 com esse modelo, na mesma ordem e na mesma maquina, com a resposta recebida aos poucos.
+665 chamadas: 640 terminaram; 25 foram cortadas pelo teste em 2.000 pedacos (cerca de 1 token cada).
+Nenhuma ficou 90 s muda, e nenhuma conexao caiu.
+
+chamadas sem fim: cortadas em 2.000 pedacos. tentativas atingidas: com pelo menos uma chamada sem fim, em 120.
+falhas: tentativas em que as duas chamadas nao tiveram fim.
+
+braco       | chamadas sem fim | tentativas atingidas | falhas |
+cot-0.3.0   | 1 | 1 | 0 |
+cot-0.4.0   | 0 | 0 | 0 |
+cot-0.5.0   | 4 | 3 | 1 |
+cot-reserve | 20 | 12 | 8 |
+zero_shot   | 0 | 0 | 0 |
+
+OBSERVADO:
+- As 25 respostas repetem trechos: os ultimos 40 caracteres ja tinham aparecido antes em todas elas.
+- Posicao aproximada, em pedacos, em que esse trecho final termina em sua primeira aparicao: mediana 168.
+  A mais tardia termina em 462.
+- As tres maiores respostas que terminaram tiveram 1629, 520 e 413 pedacos.
+- 25% do modelo ficou fora da placa de video. As chamadas sem fim escreveram cerca de 13 pedacos por segundo,
+  entao os 300 s da T03 correspondem a cerca de 3.900.
+
+SUSPEITO, e nao provado: as chamadas da T03 acima de 300 s tiveram a mesma causa. Das 8 tentativas que falharam la,
+6 voltaram a ter chamada sem fim aqui, mas a T03 nao guardou o texto das chamadas interrompidas.
+
+Ressalva: o server_log do resultado guarda so as ultimas 400 linhas filtradas, e nao a execucao inteira.

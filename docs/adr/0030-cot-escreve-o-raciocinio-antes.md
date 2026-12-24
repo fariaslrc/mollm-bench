@@ -58,8 +58,9 @@ Os três critérios foram cumpridos em cada modelo. A reserva não cumpriu o das
 0,008 a 0,074), com cerca de 10 vezes mais tokens de saída. Contra o `cot` da 0.4.0, a diferença foi de
 0,033, e o intervalo inclui zero (-0,001 a 0,066).
 
-**Ressalva:** as 8 falhas são chamadas do `llama3.1:8b` que passaram de 300 s duas vezes seguidas, por
-causa INDETERMINADA. Podem ser do servidor local, e não da redação. Contando também a tentativa de
+**Ressalva:** as 8 falhas são chamadas do `llama3.1:8b` que passaram de 300 s duas vezes seguidas.
+A T04 aponta repetição sem fim como causa provável, com mais casos na T04 do que a margem desta regra
+admite: ver a [ADR 0032](0032-limite-de-tokens-por-resposta.md). Contando também a tentativa de
 `cot` da 0.5.0 que só respondeu na segunda chamada, seriam 2 em 120 (1,7 ponto), ainda dentro da regra.
 
 ## Consequências

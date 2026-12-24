@@ -1,0 +1,2 @@
+﻿Fila concluida em 2026-12-24 03:45:17 (PC de execucao, RTX 2060). Tarefas: T01 OK, T02 OK, T03 OK, T04 OK.
+T04: 25 chamadas runaway, 0 stalled, 0 broke. O server_log do resultado guarda so as ultimas 400 linhas filtradas, nao a execucao inteira.

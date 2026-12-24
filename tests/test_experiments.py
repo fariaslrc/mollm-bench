@@ -73,6 +73,8 @@ def test_a_file_the_manifest_does_not_list_is_noticed(copy_of_the_inputs):
             "cot-reserve: cumprida",
             "T03",
         ),
+        ("docs/evidence/T04q-repeticao-sem-fim.txt", "| 20 |", "| 19 |", "T04"),
+        ("docs/evidence/T04q-repeticao-sem-fim.txt", "termina em 462", "termina em 461", "T04"),
         ("docs/piloto.md", "| 0,578 |", "| 0,579 |", "calibration"),
         ("paper/prisma.md", "incluídos: 100", "incluídos: 101", "screening"),
     ],
@@ -94,7 +96,7 @@ def test_a_number_that_the_data_does_not_give_is_noticed(
 def test_every_experiment_says_which_code_and_which_rule_it_used():
     manifest = json.loads((ROOT / "experiments/manifest.json").read_text(encoding="utf-8"))
 
-    assert set(manifest["experiments"]) == {"T01", "T02", "T03", "piloto"}
+    assert set(manifest["experiments"]) == {"T01", "T02", "T03", "T04", "piloto"}
     for name, entry in manifest["experiments"].items():
         assert entry["question"] and entry["status"], name
         assert entry["suites"] and all(len(c) == 40 for c in entry["suites"].values()), name
