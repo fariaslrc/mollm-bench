@@ -11,7 +11,7 @@ com o repositório público como artefato citável.
    otimização cara, restrita e ruidosa a um problema real com custo zero de reprodução.
 2. **O algoritmo.** IM-C-MOEA/D adaptado a espaço misto, com reavaliação consciente de ruído.
 3. **O estudo.** Comparação de dez métodos em três tarefas e três cenários, com ablações e análise
-   estatística, respondendo às três perguntas de [`docs/protocolo.md`](docs/protocolo.md).
+   estatística, respondendo às duas perguntas de [`docs/protocolo.md`](docs/protocolo.md).
 
 A contribuição 1 é a que gera citação de longo prazo e não depende do resultado das demais.
 
@@ -70,6 +70,11 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T11d | README em inglês | concluída |
 | T11e | READMEs com arquitetura, garantias ligadas ao código e testes próprios | concluída |
 | T13 | Experimentos publicados como rodaram, com números refeitos pelo portão | concluída |
+| T14 | Desenho do estudo fixado antes dos dados | concluída; [ADR 0039](docs/adr/0039-desenho-do-estudo.md) |
+| T15 | Custo do modelo local, catálogo ampliado e teste curto de ruído, com sementes próprias por repetição | a fazer |
+| T16 | Análise por tarefa e cenário, com Holm, ponto de referência no release e orçamento até o alvo | a fazer |
+| T17 | Métodos externos rodando com a biblioteca real | a fazer; exige instalar as bibliotecas |
+| T18 | Segunda e terceira tarefas | a fazer; exige escolher e baixar os dados |
 | T12 | Preprint, DOI no Zenodo e submissão | em andamento: briefing, corpus e triagem feitos (100 de 323 incluídos); extração a fazer |
 
 ## Caminho de seis meses
@@ -89,4 +94,4 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | Custo da coleta maior que o previsto | T04 começa por uma tarefa e mede o custo real antes de escalar |
 | Suíte envelhecer antes da publicação | release versionado e segunda coleta em geração mais nova antes da submissão |
 | Método proposto não vencer os baselines | a suíte é contribuição independente; resultado negativo bem medido entra no artigo |
-| Tema de benchmark ser visto como pouco metodológico | RQ2 e RQ3 carregam a novidade metodológica; a suíte é o meio, não o fim |
+| Tema de benchmark ser visto como pouco metodológico | a RQ2 carrega a novidade metodológica; a suíte é o meio, não o fim |

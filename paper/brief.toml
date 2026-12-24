@@ -9,7 +9,7 @@ titulo = "MOLLM-Bench: configuração de pipelines de LLM como otimização mult
 autor = "Lucas Farias"
 
 # A pergunta de pesquisa, em uma frase. Esta parte não se automatiza.
-pergunta = "Algoritmos evolucionários multiobjetivo assistidos por modelo substituto encontram frentes melhores que busca aleatória e que otimização bayesiana multiobjetivo, sob orçamento fixo de avaliações, num problema real de configuração de pipeline de LLM?"
+pergunta = "Ao configurar pipelines reais de LLM sob orçamento fixo de avaliações, quanto cada método de otimização multiobjetivo promete além do que entrega, por causa do ruído da medição?"
 
 # O MVP entrega pacote para o arXiv. Ver D-13 em docs/workplan-mvp.md.
 veiculo = "arxiv"

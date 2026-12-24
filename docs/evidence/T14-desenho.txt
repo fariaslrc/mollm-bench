@@ -1,0 +1,49 @@
+T14, 24/12/2026: o que foi conferido antes de fixar o desenho do estudo
+
+1. Cenarios com a mesma semente sao blocos independentes?
+
+Tabela de releases/local-01 (12 configuracoes, 2 repeticoes), orcamento de 50 avaliacoes, sementes 1 a 31.
+
+RandomSearch   | batch e low_budget | mesmos sorteios 31 de 31 | mesma frente entregue 31 de 31
+RandomSearch   | batch e realtime   | mesmos sorteios 31 de 31 | mesma frente entregue 31 de 31
+ReducedGrid    | batch e low_budget | mesmos sorteios 31 de 31 | mesma frente entregue 31 de 31
+ReducedGrid    | batch e realtime   | mesmos sorteios 31 de 31 | mesma frente entregue 31 de 31
+ProposedMethod | batch e low_budget | mesmos sorteios 31 de 31 | mesma frente entregue 31 de 31
+ProposedMethod | batch e realtime   | mesmos sorteios 11 de 31 | mesma frente entregue 31 de 31
+
+PROVADO para esta tabela: nao sao. A semente fixa os sorteios, e o cenario so muda quem e viavel.
+Contar cada cenario como outro bloco contaria a mesma evidencia ate tres vezes.
+Limite: a tabela e pequena, e com ela a frente entregue coincide em todos os casos. Em uma tabela maior, um
+metodo que reage a viabilidade tende a divergir mais entre cenarios, sem que os blocos fiquem independentes.
+
+2. As repeticoes da coleta usam sementes proprias?
+
+Em releases/local-01/attempts.jsonl: repeticao 1 com sementes 1 e 2, repeticao 2 com sementes 1 e 2, e 120
+tentativas em cada combinacao. OBSERVADO: as repeticoes compartilham as sementes.
+SUSPEITO: num provedor que respeita a semente, aumentar a temperatura muda a resposta entre sementes, e nao
+entre repeticoes. NAO MEDIDO com temperatura maior que zero.
+
+Programa do item 1, executado na raiz do repositorio:
+
+import sys
+from pathlib import Path
+sys.path.insert(0, "src")
+from mollm_bench.proposed import ProposedMethod
+from mollm_bench.release import load_release, read_manifest, space_of
+from mollm_bench.scenarios import scenario
+from mollm_bench.study import RandomSearch, ReducedGrid, run
+
+release = Path("releases/local-01")
+space = space_of(read_manifest(release))
+problems = {n: load_release(release, space, scenario(n)) for n in ("batch", "low_budget", "realtime")}
+def seen(result):
+    return [(o.key, o.objectives) for o in result.history]
+
+
+for method in (RandomSearch, ReducedGrid, ProposedMethod):
+    runs = {n: [run(method(), p, budget=50, seed=s) for s in range(1, 32)] for n, p in problems.items()}
+    for other in ("low_budget", "realtime"):
+        pairs = list(zip(runs["batch"], runs[other], strict=True))
+        draws = sum(seen(a) == seen(b) for a, b in pairs)
+        front = sum(a.truth == b.truth for a, b in pairs)
+        print(f"{method.__name__:14} | batch e {other:10} | mesmos sorteios {draws:2} de 31 | mesma frente entregue {front:2} de 31")

@@ -6,33 +6,35 @@ produzir um artigo que não se sustenta, e a mais difícil de detectar na revis�
 Rótulo de evidência desta versão: **NÃO MEDIDO**. Nada abaixo foi executado ainda; o que existe é a
 definição contra a qual os resultados serão produzidos.
 
-## 1. Pergunta de pesquisa
+## 1. Perguntas de pesquisa
 
-**RQ1.** Algoritmos evolucionários multiobjetivo assistidos por modelo substituto encontram frentes
-melhores do que busca aleatória e do que otimização bayesiana multiobjetivo, sob orçamento fixo de
-avaliações, em um problema real, caro, restrito e ruidoso?
+O desenho abaixo foi fixado em 24/12/2026, antes de qualquer comparação, na
+[ADR 0039](adr/0039-desenho-do-estudo.md).
 
-**RQ2.** Quanto o ruído degrada cada método, medido como a distância entre a frente que o algoritmo
-*acredita* ter encontrado e a frente avaliada contra a verdade de referência?
+**RQ2, a pergunta central.** Quanto cada método promete além do que entrega, por causa do ruído? É a diferença
+entre a frente que o algoritmo *acredita* ter encontrado e a mesma frente lida pela média de referência.
 
-**RQ3.** A modelagem inversa com preservação topológica transfere conhecimento entre tarefas da
-suíte, reduzindo o orçamento necessário em uma tarefa nunca vista?
+**RQ1, em apoio.** Métodos evolucionários, bayesianos e baseados em modelo inverso entregam frentes melhores
+do que busca aleatória, sob orçamento fixo de avaliações, em um problema real, caro, restrito e ruidoso?
 
-RQ2 e RQ3 são o que distingue este trabalho de uma comparação de algoritmos a mais. RQ2 só é
-respondível porque a suíte guarda as repetições; RQ3 é a ponte direta com a tese e com o pós-doc.
+**RQ3, fora deste artigo.** A transferência de conhecimento entre tarefas fica para um trabalho próprio.
+
+A RQ2 é o que distingue este trabalho de uma comparação de algoritmos a mais, e só é respondível porque a
+suíte guarda as repetições.
 
 ## 2. Algoritmos comparados
 
-| Grupo | Métodos |
-| --- | --- |
-| Referência trivial | busca aleatória, busca em grade reduzida |
-| Evolucionário clássico | NSGA-II, NSGA-III, MOEA/D, SMS-EMOA |
-| Bayesiano | ParEGO, qEHVI |
-| Assistido por substituto | SO-SA-NSDE |
-| Baseado em modelo inverso | IM-MOEA/D, IM-C-MOEA/D |
-| Adaptação de pesos | MOEA/D-UR |
-| Proposto | IM-C-MOEA/D adaptado a espaço misto, com reavaliação consciente de ruído |
-| Ablação | o proposto com a reavaliação desligada |
+| Grupo | Métodos | Situação em 24/12/2026 |
+| --- | --- | --- |
+| Referência trivial | busca aleatória, grade reduzida | implementados |
+| Evolucionário clássico | NSGA-II, NSGA-III, SMS-EMOA | falta rodar com a biblioteca real |
+| Bayesiano | ParEGO, qNEHVI | falta rodar com a biblioteca real |
+| Baseado em modelo inverso | IM-C-MOEA/D | falta localizar implementação utilizável |
+| Proposto | IM-C-MOEA/D adaptado a espaço misto, com reavaliação consciente de ruído | implementado |
+| Ablação | o proposto com a reavaliação desligada | implementada |
+
+São dez, o limite do pós-teste. Um método só entra depois de completar uma execução real com as restrições e o
+orçamento do estudo.
 
 Implementações de terceiros entram pela versão publicada da biblioteca, com a versão registrada no
 resultado. Reimplementar baseline é fonte conhecida de viés a favor do método proposto.
@@ -54,6 +56,9 @@ implementadas. O método proposto e a sua ablação estão em `src/mollm_bench/p
 - **Execuções independentes:** 31 por par algoritmo e cenário, com sementes 1 a 31 fixadas. Numa
   semente, todos os métodos encontram o mesmo ruído, o que torna legítima a comparação pareada
   entre eles.
+- **Ruído:** a coleta usa temperatura maior que zero, com sementes próprias em cada repetição. Um teste curto,
+  com regra escrita antes, mede se isso produz ruído no erro.
+- **Modelos:** locais como base, e Gemini como verificação externa, em tabelas separadas.
 - **Cenários:** `realtime`, `batch` e `low_budget`, com os limiares e a justificativa em
   [`problema.md`](problema.md) e na [ADR 0011](adr/0011-cenarios-nomeados.md). Um cenário que
   não exclui ninguém, ou exclui todo mundo, invalida qualquer conclusão sobre restrições, e a
@@ -65,7 +70,7 @@ implementadas. O método proposto e a sua ablação estão em `src/mollm_bench/p
 
 | Métrica | Para que serve | Observação |
 | --- | --- | --- |
-| Hipervolume entregue, RQ1 | qualidade global da frente anunciada, lida pela referência | ponto de referência fixado pelo nadir da união de todas as frentes, documentado no release |
+| Hipervolume entregue, RQ1, **métrica principal** | qualidade global da frente anunciada, lida pela referência | ponto de referência fixado pelo nadir da união de todas as frentes, documentado no release |
 | IGD+ | proximidade e cobertura | referência é a melhor frente conhecida, união dos não dominados de todos os métodos |
 | Taxa de entrega viável | respeito às restrições | fração das execuções que anuncia ao menos uma solução viável na referência |
 | Parcela de falsos viáveis | promessa que estoura um limite | fração das configurações anunciadas que a referência reprova; sem anúncio, fica indefinida |
@@ -86,12 +91,17 @@ ausência, não o orçamento total.
 
 ## 5. Análise estatística
 
-- Friedman sobre os postos médios por execução, com α = 0,05.
-- Pós-teste de Nemenyi, com diagrama de diferença crítica.
+- **Métrica principal:** hipervolume entregue com 200 avaliações. As demais são secundárias.
+- Friedman em cada tarefa e em cada cenário, com as 31 sementes como blocos. Os nove testes principais são
+  corrigidos por Holm, com α = 0,05.
+- Pós-teste de Nemenyi, com diagrama de diferença crítica, só onde o teste corrigido rejeita.
+- O erro de crença é descrito com a sua dispersão, sem ranking.
+- Cada conclusão vale para a tabela medida. Entre tarefas, o artigo descreve se o resultado se repete.
 - Tamanho de efeito Â12 de Vargha-Delaney para todo par destacado no texto.
 - Nenhuma conclusão apoiada apenas em média; a dispersão entre as 31 execuções entra em toda tabela.
 
-As quatro estão implementadas em `src/mollm_bench/analysis.py`, só com a biblioteca padrão, com as
+**Falta implementar** a separação por tarefa e cenário e a correção de Holm: o relatório atual ainda usa o par
+cenário e semente como bloco. O restante está em `src/mollm_bench/analysis.py`, só com a biblioteca padrão, com as
 convenções fixadas na [ADR 0020](adr/0020-analise-estatistica.md): o bloco é o par cenário e
 semente, o posto é tomado dentro do bloco, empate reparte os postos que ocupa e a
 estatística é corrigida para eles ([ADR 0038](adr/0038-friedman-com-correcao-de-empates.md)), a cauda qui-quadrado
@@ -154,6 +164,6 @@ o elemento não se justifica, e isso entra no artigo.
 
 ## 8. Critério de parada do estudo
 
-O estudo termina quando as três perguntas têm resposta sustentada por evidência rotulada, mesmo que
-a resposta seja negativa. Um resultado negativo bem medido em RQ3 continua sendo contribuição, e a
+O estudo termina quando as duas perguntas têm resposta sustentada por evidência rotulada, mesmo que
+a resposta seja negativa. Um resultado negativo bem medido continua sendo contribuição, e a
 suíte continua sendo contribuição independentemente de qual algoritmo vence.

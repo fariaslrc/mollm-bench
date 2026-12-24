@@ -36,7 +36,7 @@ de convenção, e a comparação perde valor. Três pontos exigem decisão expl�
 6. **O erro de crença é hipervolume acreditado menos hipervolume verdadeiro**, com sinal. Positivo
    é otimismo: o algoritmo parou acreditando numa frente melhor do que a verdade de referência diz.
    Negativo é azar na amostragem. O módulo do erro mediria confusão; o sinal mede viés, que é a
-   pergunta de RQ3.
+   pergunta da RQ2.
 7. **Todos os objetivos são de minimização**, e as funções não aceitam mistura. A conversão, se um
    dia houver objetivo de maximização, acontece antes, na preparação dos dados.
 
@@ -58,7 +58,7 @@ de convenção, e a comparação perde valor. Três pontos exigem decisão expl�
 3. **Hipervolume por Monte Carlo.** Rejeitada por ora: acrescenta variância de estimador a um
    estudo que já tem ruído de medição, sem ganho no tamanho de problema que temos.
 4. **Erro de crença em módulo.** Rejeitada: perde a distinção entre otimismo sistemático e azar,
-   que é exatamente o que RQ3 pergunta.
+   que é exatamente o que a RQ2 pergunta.
 
 ## Sustentado por
 
