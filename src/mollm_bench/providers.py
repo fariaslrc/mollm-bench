@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import http.client
 import json
+import math
 import os
 import time
 import urllib.error
@@ -139,6 +140,15 @@ class BudgetExhausted(RuntimeError):
     """
 
 
+#: What Fireworks AI charges for an open model by its size, in USD per million tokens, input and
+#: output alike. Read on 2026-12-24 at https://docs.fireworks.ai/serverless/pricing. Changing a
+#: number here changes the cost objective: it needs a new version of the suite. The reasoning is in
+#: docs/adr/0040-custo-do-modelo-local.md.
+UNDER_4B_USD = 0.10
+FROM_4B_TO_16B_USD = 0.20
+OVER_16B_USD = 0.90
+
+
 @dataclass(frozen=True)
 class Pricing:
     """Prices in USD per thousand tokens, as published on the day of the collection."""
@@ -150,6 +160,23 @@ class Pricing:
         return (
             prompt_tokens / 1000 * self.input_per_1k + completion_tokens / 1000 * self.output_per_1k
         )
+
+    @classmethod
+    def for_size(cls, billions: float) -> Pricing:
+        """The price of a dense open model that runs locally, from its billions of parameters.
+
+        Nothing is charged for it, and a cost of zero would erase an objective. This is what the
+        same number of tokens would cost from a provider that prices by size.
+        """
+        if not (math.isfinite(billions) and billions > 0):
+            raise ValueError(f"a model has a positive count of parameters, got {billions!r}")
+        if billions < 4:
+            per_million = UNDER_4B_USD
+        elif billions <= 16:
+            per_million = FROM_4B_TO_16B_USD
+        else:
+            per_million = OVER_16B_USD
+        return cls(input_per_1k=per_million / 1000, output_per_1k=per_million / 1000)
 
 
 def billable_tokens(usage: Mapping[str, Any]) -> tuple[int, int]:

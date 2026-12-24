@@ -1,0 +1,26 @@
+T15a: os testes do preco por tamanho antes da implementacao (38d1045)
+
+      2         # passed the last option string
+      4 E           AttributeError: type object 'Pricing' has no attribute 'for_size'
+      1 E           ValueError: price_basis must be 'billed' or 'list', got 'size'
+      2 E           argparse.ArgumentError: the following arguments are required: --price
+      1 E       AssertionError: assert 'warning: model-a-small costs nothing' in '8 configurations, 64 attempts, about USD 3.20\ndry run: nothing was called a
+      6 E       AttributeError: type object 'Pricing' has no attribute 'for_size'
+      3 E       SystemExit: 2
+      1 FAILED tests/test_cli.py::test_a_model_that_costs_nothing_is_announced_before_the_collection
+      1 FAILED tests/test_cli.py::test_a_price_by_size_is_not_mixed_with_another_kind[extra0]
+      1 FAILED tests/test_cli.py::test_a_price_by_size_is_not_mixed_with_another_kind[extra1]
+      1 FAILED tests/test_cli.py::test_a_size_that_is_not_a_size_is_refused[-3.0] - A...
+      1 FAILED tests/test_cli.py::test_a_size_that_is_not_a_size_is_refused[0.0] - At...
+      1 FAILED tests/test_cli.py::test_a_size_that_is_not_a_size_is_refused[inf] - At...
+      1 FAILED tests/test_cli.py::test_a_size_that_is_not_a_size_is_refused[nan] - At...
+      1 FAILED tests/test_cli.py::test_the_command_prices_a_local_model_by_its_size
+      1 FAILED tests/test_cli.py::test_the_manifest_says_that_the_price_came_from_the_size
+      1 FAILED tests/test_cli.py::test_the_price_of_a_model_follows_the_published_tier_of_its_size[0.5-0.1]
+      1 FAILED tests/test_cli.py::test_the_price_of_a_model_follows_the_published_tier_of_its_size[16.0-0.2]
+      1 FAILED tests/test_cli.py::test_the_price_of_a_model_follows_the_published_tier_of_its_size[16.1-0.9]
+      1 FAILED tests/test_cli.py::test_the_price_of_a_model_follows_the_published_tier_of_its_size[3.99-0.1]
+      1 FAILED tests/test_cli.py::test_the_price_of_a_model_follows_the_published_tier_of_its_size[4.0-0.2]
+      1 FAILED tests/test_cli.py::test_the_price_of_a_model_follows_the_published_tier_of_its_size[8.0-0.2]
+      1 message = 'python.exe -m pytest: error: unrecognized arguments: --model-size small:3b=3.09\n'
+      1 python.exe -m pytest: error: unrecognized arguments: --model-size small:3b=3.09

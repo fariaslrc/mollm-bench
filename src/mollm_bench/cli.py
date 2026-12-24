@@ -150,6 +150,13 @@ def run_collection(
     if missing:
         raise ValueError(f"no price given for {', '.join(missing)}; the manifest would be unusable")
 
+    for model in plan.models:
+        if not any(plan.prices[model]):
+            printer(
+                f"warning: {model} costs nothing, so the cost objective will not tell its "
+                "configurations apart; a local model takes --model-size"
+            )
+
     configurations = pilot_configurations(plan.models)
     estimate = estimate_cost(
         configurations=len(configurations),
@@ -302,6 +309,14 @@ def _parse_price(value: str) -> tuple[str, tuple[float, float]]:
         ) from None
 
 
+def _parse_size(value: str) -> tuple[str, float]:
+    model, _, billions = value.partition("=")
+    try:
+        return model, float(billions)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"expected MODEL=BILLIONS, got {value!r}") from None
+
+
 def generator_from(plan: Plan, model: str) -> HTTPGenerator:
     """The generator the command builds for one model of the plan."""
     return HTTPGenerator(
@@ -322,10 +337,18 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--models", required=True, nargs="+")
     parser.add_argument(
         "--price",
-        required=True,
+        default=[],
         action="append",
         type=_parse_price,
         help="MODEL=input_per_1k,output_per_1k, once per model",
+    )
+    parser.add_argument(
+        "--model-size",
+        default=[],
+        action="append",
+        type=_parse_size,
+        help="MODEL=BILLIONS of parameters, once per model, for models that run locally: the "
+        "price is the published one for that size, and replaces --price",
     )
     parser.add_argument("--items", type=int, default=50)
     parser.add_argument("--seeds", type=int, nargs="+", default=(1, 2, 3))
@@ -352,9 +375,9 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--price-basis",
-        default="billed",
+        default=None,
         choices=("billed", "list"),
-        help="'list' when nothing is charged, as on a free tier",
+        help="'list' when nothing is charged, as on a free tier; 'billed' if omitted",
     )
     parser.add_argument(
         "--timeout",
@@ -374,11 +397,15 @@ def _parser() -> argparse.ArgumentParser:
 
 def plan_from(arguments: argparse.Namespace) -> Plan:
     """The plan the command line describes."""
+    if arguments.model_size and (arguments.price or arguments.price_basis):
+        raise ValueError("--model-size sets every price of a release: drop --price and its basis")
+    by_size = {model: Pricing.for_size(billions) for model, billions in arguments.model_size}
+    prices = {model: (p.input_per_1k, p.output_per_1k) for model, p in by_size.items()}
     return Plan(
         dataset=arguments.dataset,
         release=arguments.release,
         models=tuple(arguments.models),
-        prices=dict(arguments.price),
+        prices=prices or dict(arguments.price),
         items=arguments.items,
         seeds=tuple(arguments.seeds),
         repetitions=arguments.repetitions,
@@ -389,7 +416,7 @@ def plan_from(arguments: argparse.Namespace) -> Plan:
         notes=arguments.notes,
         per_minute=arguments.per_minute,
         send_seed=not arguments.no_seed,
-        price_basis=arguments.price_basis,
+        price_basis="size" if by_size else arguments.price_basis or "billed",
         daily_quota=arguments.daily_quota,
         timeout_s=arguments.timeout,
         max_output_tokens=arguments.max_output_tokens,

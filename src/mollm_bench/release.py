@@ -65,6 +65,9 @@ ATTEMPTS_NAME = "attempts.jsonl"
 
 INACTIVE_TOKEN = "__inactive__"
 
+#: Where a price can come from. See :class:`Manifest`.
+PRICE_BASES = ("billed", "list", "size")
+
 
 class IncompatibleRelease(ValueError):
     """Raised for a release this version of the code must not interpret."""
@@ -83,7 +86,8 @@ class Manifest:
     prices_usd: Mapping[str, float]
     collected_at: str
     #: ``billed`` when the prices are what the provider charged, ``list`` when nothing was charged
-    #: (a free tier) and the prices come from the published table.
+    #: (a free tier) and the prices come from the published table, ``size`` when the model ran
+    #: locally and the price is the published one for its number of parameters.
     price_basis: str = "billed"
     #: The items measured, by id. ``None`` when the producer did not record them.
     item_ids: Sequence[str] | None = None
@@ -103,8 +107,10 @@ def write_manifest(path: Path, manifest: Manifest) -> None:
         raise ValueError("a release must name the models it measured")
     if manifest.repetitions < 1:
         raise ValueError("a release needs at least one repetition per configuration")
-    if manifest.price_basis not in ("billed", "list"):
-        raise ValueError(f"price_basis must be 'billed' or 'list', got {manifest.price_basis!r}")
+    if manifest.price_basis not in PRICE_BASES:
+        raise ValueError(
+            f"price_basis must be one of {', '.join(PRICE_BASES)}, got {manifest.price_basis!r}"
+        )
 
     path = Path(path)
     path.mkdir(parents=True, exist_ok=True)

@@ -6,8 +6,15 @@ from dataclasses import replace
 import pytest
 
 import mollm_bench
-from mollm_bench.cli import Plan, main, pilot_configurations, run_collection
-from mollm_bench.providers import BudgetExhausted
+from mollm_bench.cli import (
+    Plan,
+    _parser,
+    main,
+    pilot_configurations,
+    plan_from,
+    run_collection,
+)
+from mollm_bench.providers import BudgetExhausted, Pricing
 from mollm_bench.release import IncompatibleRelease, load_repetitions
 from mollm_bench.space import SEARCH_SPACE_V1, search_space
 from mollm_bench.task import Attempt
@@ -615,3 +622,77 @@ def test_the_command_reports_the_refusal_instead_of_a_traceback(tmp_path, capsys
 
     assert code == 2
     assert "task" in capsys.readouterr().err
+
+
+# --- the price of a model that runs on one's own machine -----------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("billions", "per_million"),
+    [(0.5, 0.10), (3.99, 0.10), (4.0, 0.20), (8.0, 0.20), (16.0, 0.20), (16.1, 0.90)],
+)
+def test_the_price_of_a_model_follows_the_published_tier_of_its_size(billions, per_million):
+    """A thousand runs of 900 tokens in and 100 out are a million tokens: the tier itself."""
+    price = Pricing.for_size(billions)
+
+    assert 1000 * price.cost(900, 100) == pytest.approx(per_million, rel=1e-12)
+
+
+@pytest.mark.parametrize("billions", [0.0, -3.0, float("nan"), float("inf")])
+def test_a_size_that_is_not_a_size_is_refused(billions):
+    with pytest.raises(ValueError, match="parameters"):
+        Pricing.for_size(billions)
+
+
+def local_arguments(*extra):
+    base = ["--dataset", "d.json", "--release", "r", "--models", "small:3b", "large:8b"]
+    return [*base, "--budget", "1.0", *extra]
+
+
+def test_the_command_prices_a_local_model_by_its_size():
+    sizes = ("--model-size", "small:3b=3.09", "--model-size", "large:8b=8.03")
+
+    plan = plan_from(_parser().parse_args(local_arguments(*sizes)))
+
+    assert plan.price_basis == "size"
+    assert plan.prices["small:3b"] == pytest.approx((0.0001, 0.0001))
+    assert plan.prices["large:8b"] == pytest.approx((0.0002, 0.0002))
+
+
+@pytest.mark.parametrize(
+    "extra", [("--price", "large:8b=0.001,0.001"), ("--price-basis", "billed")]
+)
+def test_a_price_by_size_is_not_mixed_with_another_kind(extra):
+    """The table would add dollars charged to dollars computed, and say only one of them."""
+    with pytest.raises(ValueError, match="--model-size"):
+        plan_from(_parser().parse_args(local_arguments("--model-size", "small:3b=3.09", *extra)))
+
+
+def test_a_price_without_a_size_keeps_its_basis():
+    prices = ("--price", "small:3b=0.001,0.002", "--price", "large:8b=0.001,0.002")
+
+    assert plan_from(_parser().parse_args(local_arguments(*prices))).price_basis == "billed"
+    listed = plan_from(_parser().parse_args(local_arguments(*prices, "--price-basis", "list")))
+    assert listed.price_basis == "list"
+
+
+def test_the_manifest_says_that_the_price_came_from_the_size(tmp_path):
+    plan = collected_release(tmp_path, price_basis="size")
+
+    stored = json.loads((plan.release / "manifest.json").read_text(encoding="utf-8"))
+
+    assert stored["price_basis"] == "size"
+
+
+def test_a_model_that_costs_nothing_is_announced_before_the_collection(tmp_path, capsys):
+    """Zero is a price nobody can trade against: the cost objective would say nothing."""
+    free = build_plan(tmp_path, prices={"model-a-small": (0.0, 0.0), "model-a-medium": (0.1, 0.1)})
+
+    run_collection(free, generator_for=lambda model: AlwaysAnswers(), confirmed=False)
+    warned = capsys.readouterr().out
+    run_collection(
+        build_plan(tmp_path), generator_for=lambda model: AlwaysAnswers(), confirmed=False
+    )
+
+    assert "warning: model-a-small costs nothing" in warned
+    assert "costs nothing" not in capsys.readouterr().out
