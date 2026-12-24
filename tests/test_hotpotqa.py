@@ -31,8 +31,35 @@ def write_dataset(tmp_path, records):
     return path
 
 
+# What the official scorer answers for each pair: F1, then exact match. Produced by running
+# hotpot_evaluate_v1.py from github.com/hotpotqa/hotpot at commit fa3a363.
+OFFICIAL = [
+    ("Yes, This Mortal Coil", "yes", 0.0, 0.0),
+    ("yes", "yes", 1.0, 1.0),
+    ("Yes.", "yes", 1.0, 1.0),
+    ("no", "yes", 0.0, 0.0),
+    ("yes", "yes sir", 0.0, 0.0),
+    ("noanswer", "no answer", 0.0, 0.0),
+    ("No, both are bands", "no", 0.0, 0.0),
+    ("Arthurs Magazine", "Arthur's Magazine", 1.0, 1.0),
+    ("The Arthur's Magazine!", "Arthur's Magazine", 1.0, 1.0),
+    ("Magazine", "Arthur's Magazine", 2 / 3, 0.0),
+    ("rock 'n' roll", "rock n roll", 1.0, 1.0),
+    ("O'Brien", "OBrien", 1.0, 1.0),
+    ("The A", "an", 0.0, 1.0),
+    ("", "yes", 0.0, 0.0),
+    ("Hernán Crespo’s team", "Hernán Crespo's team", 2 / 3, 0.0),
+]
+
+
+@pytest.mark.parametrize(("prediction", "reference", "f1", "em"), OFFICIAL)
+def test_both_metrics_agree_with_the_official_scorer(prediction, reference, f1, em):
+    assert token_f1(prediction, reference) == pytest.approx(f1)
+    assert exact_match(prediction, reference) == em
+
+
 def test_normalization_follows_the_published_convention():
-    assert normalize_answer("  The Arthur's Magazine! ") == "arthur's magazine"
+    assert normalize_answer("  The Arthur's Magazine! ") == "arthurs magazine"
     assert normalize_answer("A Dog") == "dog"
     assert normalize_answer("yes") == "yes"
 

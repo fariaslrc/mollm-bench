@@ -259,6 +259,41 @@ def firm_wording(root: Path) -> Iterator[tuple[str, bool]]:
     yield "T05: decision", f"decisao: {decision}" in text
 
 
+def official_score(root: Path) -> Iterator[tuple[str, bool]]:
+    """What the correction of T04t changes: the F1 recorded, and the F1 of the current suite."""
+    sys.path.insert(0, str(ROOT / "src"))
+    from mollm_bench.hotpotqa import exact_match, token_f1
+
+    text = (root / "docs/evidence/T04t-f1-oficial.txt").read_text(encoding="utf-8")
+    groups: dict[tuple[str, str], list[dict]] = {}
+    for name, arm in (("T01", None), ("T02", "suite"), ("T03", "arm"), ("T05", "arm")):
+        result = read_json(root / f"experiments/{name}/saida/{name}_resultado.json")
+        rows = (
+            result["attempts"]
+            if arm
+            else [row for m in result["models"] for c in m["configurations"] for row in c["raw"]]
+        )
+        for row in rows:
+            groups.setdefault((name, str(row[arm]) if arm else "0.3.0"), []).append(row)
+    exact = 0
+    for (name, label), rows in groups.items():
+        now = [0.0 if r["output"] is None else token_f1(r["output"], r["reference"]) for r in rows]
+        # The raw files keep the F1 with three or four decimals.
+        changed = sum(abs(new - row["f1"]) > 0.001 for new, row in zip(now, rows, strict=True))
+        exact += sum(
+            "em" in r
+            and r["output"] is not None
+            and exact_match(r["output"], r["reference"]) != r["em"]
+            for r in rows
+        )
+        line = (
+            f"{name} {label:11} | {len(rows)} | {statistics.fmean(r['f1'] for r in rows):.3f} |"
+            f" {statistics.fmean(now):.3f} | {changed} |\n"
+        )
+        yield f"T04t: {name} {label}", line in text
+    yield "T04t: no exact match changes", exact == 0
+
+
 def calibration(root: Path) -> Iterator[tuple[str, bool]]:
     """The calibration table of the pilot plan, against the release it came from."""
     text = (root / "docs/piloto.md").read_text(encoding="utf-8")
@@ -336,6 +371,7 @@ CHECKS = (
     reasoning,
     endless,
     firm_wording,
+    official_score,
     calibration,
     screening,
 )

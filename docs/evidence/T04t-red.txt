@@ -1,0 +1,44 @@
+T04t, 24/12/2026: testes escritos antes da correcao (suite 0.6.1). Os valores esperados sairam do avaliador oficial do HotpotQA.
+
+E       assert 0.4 == 0.0 ± 1.0e-12
+E         
+E         comparison failed
+E         Obtained: 0.4
+E         Expected: 0.0 ± 1.0e-12
+E       assert 0.6666666666666666 == 0.0 ± 1.0e-12
+E         
+E         comparison failed
+E         Obtained: 0.6666666666666666
+E         Expected: 0.0 ± 1.0e-12
+E       assert 0.4 == 0.0 ± 1.0e-12
+E         
+E         comparison failed
+E         Obtained: 0.4
+E         Expected: 0.0 ± 1.0e-12
+E       assert 0.5 == 1.0 ± 1.0e-06
+E         
+E         comparison failed
+E         Obtained: 0.5
+E         Expected: 1.0 ± 1.0e-06
+E       assert 0.6666666666666666 == 1.0 ± 1.0e-06
+E         
+E         comparison failed
+E         Obtained: 0.6666666666666666
+E         Expected: 1.0 ± 1.0e-06
+E       assert 0.0 == 1.0 ± 1.0e-06
+E         
+E         comparison failed
+E         Obtained: 0.0
+E         Expected: 1.0 ± 1.0e-06
+E       assert "arthur's magazine" == 'arthurs magazine'
+E         
+E         - arthurs magazine
+E         + arthur's magazine
+E         ?       +
+FAILED tests/test_hotpotqa.py::test_both_metrics_agree_with_the_official_scorer[Yes, This Mortal Coil-yes-0.0-0.0]
+FAILED tests/test_hotpotqa.py::test_both_metrics_agree_with_the_official_scorer[yes-yes sir-0.0-0.0]
+FAILED tests/test_hotpotqa.py::test_both_metrics_agree_with_the_official_scorer[No, both are bands-no-0.0-0.0]
+FAILED tests/test_hotpotqa.py::test_both_metrics_agree_with_the_official_scorer[Arthurs Magazine-Arthur's Magazine-1.0-1.0]
+FAILED tests/test_hotpotqa.py::test_both_metrics_agree_with_the_official_scorer[rock 'n' roll-rock n roll-1.0-1.0]
+FAILED tests/test_hotpotqa.py::test_both_metrics_agree_with_the_official_scorer[O'Brien-OBrien-1.0-1.0]
+FAILED tests/test_hotpotqa.py::test_normalization_follows_the_published_convention

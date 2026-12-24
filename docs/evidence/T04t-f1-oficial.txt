@@ -1,0 +1,27 @@
+T04t, 24/12/2026: o que muda quando a nota passa a ser a do avaliador oficial do HotpotQA.
+As respostas sao as gravadas em experiments/. Nada foi coletado de novo.
+
+publicado: F1 medio gravado pelo experimento. oficial: F1 medio da suite 0.7.0 sobre as mesmas respostas.
+mudam: tentativas cuja nota muda. Resposta ausente vale zero nos dois casos.
+
+experimento e redacao | tentativas | publicado | oficial | mudam |
+T01 0.3.0       | 240 | 0.218 | 0.209 | 12 |
+T02 0.3.0       | 720 | 0.279 | 0.274 | 19 |
+T02 0.4.0       | 720 | 0.459 | 0.459 | 0 |
+T03 cot-0.3.0   | 360 | 0.310 | 0.305 | 14 |
+T03 cot-0.4.0   | 360 | 0.456 | 0.456 | 0 |
+T03 cot-0.5.0   | 360 | 0.488 | 0.488 | 0 |
+T03 cot-reserve | 360 | 0.487 | 0.487 | 0 |
+T03 zero_shot   | 360 | 0.448 | 0.448 | 0 |
+T05 cot-atual   | 840 | 0.441 | 0.441 | 0 |
+T05 cot-firme   | 840 | 0.461 | 0.461 | 1 |
+T05 zero_shot   | 840 | 0.451 | 0.451 | 0 |
+
+OBSERVADO:
+- Nas 6.000 tentativas, a suite 0.7.0 e o hotpot_evaluate_v1.py (commit fa3a363) dao o mesmo F1 e o mesmo acerto
+  exato. Essa comparacao foi feita a parte: o arquivo oficial nao e distribuido aqui, e o portao confere a tabela.
+- Nenhum acerto exato muda.
+- 45 das 46 mudancas estao no prompt da suite 0.3.0, que nao pedia resposta curta.
+
+NAO MEDIDO: o efeito nas calibracoes e no piloto, cujos releases guardam so as medias, sem as respostas.
+A T04 nao entra: ela mediu o tamanho das respostas, sem nota.

@@ -83,6 +83,7 @@ def test_a_file_the_manifest_does_not_list_is_noticed(copy_of_the_inputs):
             "decisao: cot-firme",
             "T05",
         ),
+        ("docs/evidence/T04t-f1-oficial.txt", "| 0.274 | 19 |", "| 0.279 | 19 |", "T04t"),
         ("docs/piloto.md", "| 0,578 |", "| 0,579 |", "calibration"),
         ("paper/prisma.md", "incluídos: 100", "incluídos: 101", "screening"),
     ],

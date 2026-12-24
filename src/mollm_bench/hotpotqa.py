@@ -7,9 +7,9 @@ questions are multi-hop, which is what makes ``max_steps`` mean something.
 No dataset file is vendored here. Point :func:`load_hotpot` at the official distractor JSON you
 downloaded yourself; the loader only reads its shape.
 
-Scoring follows the published convention: answers are normalized, then compared by exact match or
-by token F1. The metric is a property of the task instance, because a suite measured under one
-metric cannot be compared against a suite measured under the other.
+Scoring gives the numbers of the official script, ``hotpot_evaluate_v1.py``: answers are normalized,
+then compared by exact match or by token F1. The metric is a property of the task instance, because
+a suite measured under one metric cannot be compared against a suite measured under the other.
 """
 
 from __future__ import annotations
@@ -26,14 +26,17 @@ from typing import Any
 from mollm_bench.task import Item
 
 _ARTICLES = re.compile(r"\b(a|an|the)\b", flags=re.UNICODE)
-_PUNCTUATION = str.maketrans("", "", string.punctuation.replace("'", ""))
+_PUNCTUATION = str.maketrans("", "", string.punctuation)
+
+#: Answers that are right or wrong as a whole: the official script gives them no partial F1.
+_WHOLE_ANSWERS = frozenset({"yes", "no", "noanswer"})
 
 
 def normalize_answer(text: str) -> str:
     """Lowercase, drop articles and punctuation, collapse whitespace.
 
-    The apostrophe is kept: dropping it would turn ``Arthur's`` into ``arthurs`` and make the
-    metric disagree with every published HotpotQA number.
+    The ASCII apostrophe is punctuation too, as in the official script: ``Arthur's`` becomes
+    ``arthurs``. The typographic one is not, there or here.
     """
     lowered = text.lower()
     without_punctuation = lowered.translate(_PUNCTUATION)
@@ -48,11 +51,16 @@ def exact_match(prediction: str, reference: str) -> float:
 def token_f1(prediction: str, reference: str) -> float:
     """Token overlap F1 over normalized answers.
 
+    When either side is just ``yes``, ``no`` or ``noanswer``, anything but the same answer scores
+    zero: "Yes, both are bands" earns nothing against "yes".
+
     An empty answer scores zero through the overlap check: with no tokens there is no overlap, so
     neither division below is ever reached with a zero denominator.
     """
-    predicted_tokens = normalize_answer(prediction).split()
-    reference_tokens = normalize_answer(reference).split()
+    predicted, expected = normalize_answer(prediction), normalize_answer(reference)
+    if predicted != expected and not _WHOLE_ANSWERS.isdisjoint((predicted, expected)):
+        return 0.0
+    predicted_tokens, reference_tokens = predicted.split(), expected.split()
     overlap = sum((Counter(predicted_tokens) & Counter(reference_tokens)).values())
     if overlap == 0:
         return 0.0
