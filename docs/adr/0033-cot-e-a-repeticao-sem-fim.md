@@ -1,7 +1,8 @@
 # ADR 0033: a redação de `cot` diante da repetição sem fim
 
 - **Data:** 24/12/2026
-- **Status:** proposta. A regra abaixo foi escrita antes dos dados, e o experimento T05 vai julgá-la.
+- **Status:** aceita. A regra abaixo foi escrita antes dos dados e medida em 24/12/2026, no experimento T05:
+  `cot-atual` cumpre e fica. A suíte não muda.
 
 ## Contexto
 
@@ -45,6 +46,28 @@ um modelo. Isso substitui, só para a repetição sem fim, a revisão prevista n
 
 **O F1 é relatado, mas não decide**, pelo motivo da ADR 0030.
 
+## Resultado
+
+As duas redações cumprem as três condições nos três modelos, então `cot-atual` fica. Os `qwen2.5` não
+tiveram nenhuma falha. No `llama3.1:8b`, com 600 tentativas por redação:
+
+| Redação | Falhas | Diferença de falhas para `zero_shot`, em pontos (IC 95%) | F1 | Diferença de F1, em pontos (IC 95%) |
+| --- | --- | --- | --- | --- |
+| `zero_shot` | 1 | referência | 0,479 | referência |
+| `cot-atual` | 4 | 0,5 (-0,2 a 1,3) | 0,447 | -3,2 (-6,1 a -0,3) |
+| `cot-firme` | 9 | 1,3 (0,3 a 2,3) | 0,464 | -1,5 (-4,2 a 1,2) |
+
+- **`cot-atual`:** o intervalo não chega aos 2 pontos.
+- **`cot-firme`:** o intervalo inclui os 2 pontos. A regra foi cumprida pela média, mas os dados não
+  resolvem a questão.
+- **A frase a mais não mostrou ganho.** A diferença de falhas entre as duas redações é inconclusiva.
+- **O F1 não decide, mas fica relatado:** no `llama3.1:8b`, `cot-atual` errou mais do que `zero_shot`. Nos
+  `qwen2.5` a média subiu, com intervalos que incluem zero. O efeito de `cot` parece depender do modelo,
+  e é isso que o estudo vai medir.
+
+As 14 falhas são respostas cortadas em 1.024 tokens que repetem trechos. A tabela completa e as ressalvas
+estão na [evidência](../evidence/T04r-cot-firme-medido.txt).
+
 ## Limite do que o teste pode dizer
 
 Com 600 tentativas e falha perto de 2,5%, o intervalo de 95% tem cerca de 1,3 ponto para cada lado, ou
@@ -64,3 +87,5 @@ achar um defeito grande, não para comparar taxas.
 - `src/mollm_bench/pipeline.py`
 - `src/mollm_bench/scenarios.py`
 - `docs/evidence/T04q-repeticao-sem-fim.txt`
+- `docs/evidence/T04r-cot-firme-medido.txt`
+- `experiments/T05/`

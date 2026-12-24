@@ -43,6 +43,14 @@
         "suite-0.5.0.zip": "a9a2d5f86d2d60cc3c97b1cd3fea368a47cf0460"
       }
     },
+    "T05": {
+      "question": "A redação do cot faz o modelo se repetir sem fim?",
+      "rule": "docs/adr/0033-cot-e-a-repeticao-sem-fim.md",
+      "status": "concluído em 2026-12-24",
+      "suites": {
+        "suite-0.6.0.zip": "252c053ed6d45435aad26315d612be1c9dc4208d"
+      }
+    },
     "piloto": {
       "question": "Recuperação e raciocínio mudam erro, custo e latência em dois modelos?",
       "rule": "docs/piloto.md",
@@ -54,7 +62,7 @@
   },
   "files": {
     "experiments/piloto/piloto_gratis.py": "5015382a6e5542016ce148f40db78bed6ac63a9d5faf25c4e4b9efc4dcee4b26",
-    "experiments/README.md": "b5f6adcc910f134c3ca2605e2efda37c3a31d7e875ae98b7e2c7e373bebcda83",
+    "experiments/README.md": "c54a77ba8b6bc5eb668fa370d4d007c5276b1f2167204f4e11f745ad42980a19",
     "experiments/T01/README_START_HERE.md": "27c9443882a1d82e9a9b5ad47a4eeb58c4802ac3f91988f5c7daedaa878dcf88",
     "experiments/T01/saida/FILA_CONCLUIDA.txt": "a2b472dee91c80c1325637d745c7de04196d2e72553b9843aa1efaf643c5d520",
     "experiments/T01/saida/T01_log.txt": "31800cc8fb3f252eb513950b05c051566b6c586da205cdc0169b41167bdad921",
@@ -79,6 +87,13 @@
     "experiments/T04/README_START_HERE.md": "38c09dd075e9c39fcfde589e10b10a58a12c62e064a57c29f4a516a53ec9561d",
     "experiments/T04/saida/FILA_CONCLUIDA.txt": "25f23817cf9f300c5df92b1f00567ab4379a1d7bb779198831c0e78e500cebaa",
     "experiments/T04/saida/T04_log.txt": "19f18b91009731833c4c6b53275466e30db0faba0eb5f23085dda180a266f8c5",
-    "experiments/T04/saida/T04_resultado.json": "7ced1c766d54c86d7a51f6f4ea08f56f134593c692ab310c8f8a056e47d870dc"
+    "experiments/T04/saida/T04_resultado.json": "7ced1c766d54c86d7a51f6f4ea08f56f134593c692ab310c8f8a056e47d870dc",
+    "experiments/T05/comparar_prompts.py": "4c6194c80c4373b54729f4a58bd538e3be00a58afe6c23e9e43e0cb810d44b82",
+    "experiments/T05/medir_cot.py": "6360cb5fcbd0ebe8181a6772e0a9b62a577ab14c88855958818e8c82620060aa",
+    "experiments/T05/perguntas_ja_usadas.json": "5aef2c983ac1417e32605df153d89c35c65a388a75823e2e33eb26dd82209bb7",
+    "experiments/T05/README_START_HERE.md": "fdd08258103e23894b18c49d229b6918a37f0d9d1d04f98901f7950cafded72e",
+    "experiments/T05/saida/FILA_CONCLUIDA.txt": "063d1457c7777eb0fbd7a688351e70fd4643200c4109e9afc87ba7850d9af00b",
+    "experiments/T05/saida/T05_log.txt": "cd303a95d8cee69f4c960c35e408e7e9aaf1b83683925344d094338434374eec",
+    "experiments/T05/saida/T05_resultado.json": "5690ce38976de8412f708a321294f5585a5bc1d2de6265e64cf37dca4389021e"
   }
 }

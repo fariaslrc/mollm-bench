@@ -45,7 +45,8 @@ modelo e não foi testado em dados novos.
 - **A margem da [ADR 0030](0030-cot-escreve-o-raciocinio-antes.md) fica apertada.** A regra foi julgada
   na T03 e cumprida. Na T04, porém, `cot` da 0.5.0 teve chamada sem fim em 3 de 120 tentativas do
   `llama3.1:8b` (2,5 pontos acima da 0.4.0). Sem nova chamada, as três seriam falhas, acima dos 2 pontos
-  que a regra admite. A redação fica por ora; revê-la é decisão em aberto.
+  que a regra admite. A redação ficou por ora, e a
+  [ADR 0033](0033-cot-e-a-repeticao-sem-fim.md) a confirmou com 600 tentativas novas.
 
 ## Alternativas consideradas
 

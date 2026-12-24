@@ -9,6 +9,7 @@ brutas, sem edição posterior.
 | [T02](T02) | Pedir resposta curta reduz o erro, ou só encurta o texto? | [ADR 0029](../docs/adr/0029-resposta-curta-pedida-no-prompt.md) | concluído em 23/12/2026 |
 | [T03](T03) | O `cot` volta a raciocinar quando o prompt pede o raciocínio antes? | [ADR 0030](../docs/adr/0030-cot-escreve-o-raciocinio-antes.md) | concluído em 24/12/2026 |
 | [T04](T04) | Por que chamadas do `llama3.1:8b` passaram de 300 s na T03? | [ADR 0032](../docs/adr/0032-limite-de-tokens-por-resposta.md), escrita depois dos dados | concluído em 24/12/2026 |
+| [T05](T05) | A redação do `cot` faz o modelo se repetir sem fim? | [ADR 0033](../docs/adr/0033-cot-e-a-repeticao-sem-fim.md) | concluído em 24/12/2026 |
 | [piloto](piloto) | Recuperação e raciocínio mudam erro, custo e latência em dois modelos? | [Plano do piloto](../docs/piloto.md) | em andamento, **sem resultado** |
 
 O [`manifest.json`](manifest.json) registra o commit exato de cada versão da suíte, o SHA-256 do
@@ -28,6 +29,9 @@ conjunto de dados e o de cada arquivo daqui. Como conferir e repetir está em
   desse modelo inclui as esperas e não vale.
 - **T04, contagem:** o tamanho é contado em pedaços recebidos, cerca de 1 token cada. O registro do
   servidor guarda só as últimas 400 linhas, e não a execução inteira.
+- **T05, F1:** a suíte difere do avaliador oficial do HotpotQA em respostas de sim ou não. Muda 1 tentativa
+  em 2.520 na T05, 12 em 240 na T01, 19 em 1.440 na T02 e 14 em 1.800 na T03. A correção é a T04t, no
+  [WORKPLAN](../WORKPLAN.md).
 - **Caminhos:** os programas e as instruções citam as pastas dos computadores em que rodaram. Os
   programas aceitam `--results` e `--work`; o do piloto precisa de ajuste no início do arquivo.
 

@@ -62,6 +62,8 @@ Os três critérios foram cumpridos em cada modelo. A reserva não cumpriu o das
 A T04 aponta repetição sem fim como causa provável, com mais casos na T04 do que a margem desta regra
 admite: ver a [ADR 0032](0032-limite-de-tokens-por-resposta.md). Contando também a tentativa de
 `cot` da 0.5.0 que só respondeu na segunda chamada, seriam 2 em 120 (1,7 ponto), ainda dentro da regra.
+A [ADR 0033](0033-cot-e-a-repeticao-sem-fim.md) mediu de novo, com 600 tentativas novas nesse modelo: a
+redação cumpre a regra, mas ali o F1 de `cot` foi menor que o de `zero_shot`.
 
 ## Consequências
 

@@ -1,0 +1,46 @@
+{'gpu': 'NVIDIA GeForce RTX 2060, 6144 MiB, 621.47', 'os': 'Windows-11-10.0.26300-SP0', 'python': '3.12.10', 'ollama': 'ollama version is 0.40.25'}
+
+== qwen2.5:3b: 60 questions
+  none: 50 of 60 questions
+  bm25: 50 of 60 questions
+
+== qwen2.5:7b: 60 questions
+  none: 50 of 60 questions
+  bm25: 50 of 60 questions
+
+== llama3.1:8b: 300 questions
+  none: 50 of 300 questions
+  none: 100 of 300 questions
+  none: 150 of 300 questions
+  none: 200 of 300 questions
+  none: 250 of 300 questions
+  none: 300 of 300 questions
+  bm25: 50 of 300 questions
+  bm25: 100 of 300 questions
+  bm25: 150 of 300 questions
+  bm25: 200 of 300 questions
+  bm25: 250 of 300 questions
+  bm25: 300 of 300 questions
+
+qwen2.5:3b
+  cot-atual  {"attempts": 120, "f1": 0.364, "em": 0.25, "contains": 0.275, "failed": 0.0, "completion_tokens": 92.108, "reasoning_words": 58.217, "reasoned": 1.0, "answer_words": 2.333, "latency_median_s": 0.93, "failures": 0, "cut": 0, "repeats": 0}
+  cot-firme  {"attempts": 120, "f1": 0.385, "em": 0.267, "contains": 0.3, "failed": 0.0, "completion_tokens": 103.208, "reasoning_words": 66.517, "reasoned": 1.0, "answer_words": 2.183, "latency_median_s": 1.04, "failures": 0, "cut": 0, "repeats": 0}
+  zero_shot  {"attempts": 120, "f1": 0.324, "em": 0.217, "contains": 0.258, "failed": 0.0, "completion_tokens": 13.267, "reasoning_words": 0.0, "reasoned": 0.0, "answer_words": 3.033, "latency_median_s": 0.21, "failures": 0, "cut": 0, "repeats": 0}
+  {"cot-atual minus zero_shot": {"failed": {"mean": 0.0, "interval_95": [0.0, 0.0]}, "f1": {"mean": 0.0398, "interval_95": [-0.031, 0.113]}}, "cot-firme minus zero_shot": {"failed": {"mean": 0.0, "interval_95": [0.0, 0.0]}, "f1": {"mean": 0.0605, "interval_95": [-0.006, 0.136]}}}
+
+qwen2.5:7b
+  cot-atual  {"attempts": 120, "f1": 0.489, "em": 0.358, "contains": 0.4, "failed": 0.0, "completion_tokens": 91.883, "reasoning_words": 52.9, "reasoned": 1.0, "answer_words": 2.375, "latency_median_s": 3.75, "failures": 0, "cut": 0, "repeats": 0}
+  cot-firme  {"attempts": 120, "f1": 0.523, "em": 0.392, "contains": 0.442, "failed": 0.0, "completion_tokens": 93.058, "reasoning_words": 53.425, "reasoned": 1.0, "answer_words": 2.417, "latency_median_s": 3.79, "failures": 0, "cut": 0, "repeats": 0}
+  zero_shot  {"attempts": 120, "f1": 0.442, "em": 0.342, "contains": 0.367, "failed": 0.0, "completion_tokens": 7.908, "reasoning_words": 0.0, "reasoned": 0.0, "answer_words": 1.992, "latency_median_s": 0.45, "failures": 0, "cut": 0, "repeats": 0}
+  {"cot-atual minus zero_shot": {"failed": {"mean": 0.0, "interval_95": [0.0, 0.0]}, "f1": {"mean": 0.0466, "interval_95": [-0.025, 0.118]}}, "cot-firme minus zero_shot": {"failed": {"mean": 0.0, "interval_95": [0.0, 0.0]}, "f1": {"mean": 0.0803, "interval_95": [-0.003, 0.167]}}}
+
+llama3.1:8b
+  cot-atual  {"attempts": 600, "f1": 0.447, "em": 0.33, "contains": 0.368, "failed": 0.007, "completion_tokens": 86.735, "reasoning_words": 55.51, "reasoned": 0.993, "answer_words": 2.143, "latency_median_s": 5.06, "failures": 4, "cut": 4, "repeats": 4}
+  cot-firme  {"attempts": 600, "f1": 0.464, "em": 0.337, "contains": 0.38, "failed": 0.015, "completion_tokens": 98.518, "reasoning_words": 58.007, "reasoned": 0.985, "answer_words": 2.257, "latency_median_s": 5.34, "failures": 9, "cut": 9, "repeats": 9}
+  zero_shot  {"attempts": 600, "f1": 0.479, "em": 0.362, "contains": 0.4, "failed": 0.002, "completion_tokens": 8.863, "reasoning_words": 0.005, "reasoned": 0.0, "answer_words": 2.189, "latency_median_s": 0.67, "failures": 1, "cut": 1, "repeats": 1}
+  {"cot-atual minus zero_shot": {"failed": {"mean": 0.005, "interval_95": [-0.002, 0.013]}, "f1": {"mean": -0.0319, "interval_95": [-0.061, -0.003]}}, "cot-firme minus zero_shot": {"failed": {"mean": 0.0133, "interval_95": [0.003, 0.023]}, "f1": {"mean": -0.0146, "interval_95": [-0.042, 0.012]}}}
+
+rule of ADR 0033: {"cot-atual": {"qwen2.5:3b": {"reasoned_at_least_0.90": true, "answer_at_most_5_words": true, "failures_rise_at_most_2_points": true}, "qwen2.5:7b": {"reasoned_at_least_0.90": true, "answer_at_most_5_words": true, "failures_rise_at_most_2_points": true}, "llama3.1:8b": {"reasoned_at_least_0.90": true, "answer_at_most_5_words": true, "failures_rise_at_most_2_points": true}}, "cot-firme": {"qwen2.5:3b": {"reasoned_at_least_0.90": true, "answer_at_most_5_words": true, "failures_rise_at_most_2_points": true}, "qwen2.5:7b": {"reasoned_at_least_0.90": true, "answer_at_most_5_words": true, "failures_rise_at_most_2_points": true}, "llama3.1:8b": {"reasoned_at_least_0.90": true, "answer_at_most_5_words": true, "failures_rise_at_most_2_points": true}}}
+decision: cot-atual stays
+
+OK: 2520 attempts, 0 problem(s)

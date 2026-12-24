@@ -189,6 +189,76 @@ def endless(root: Path) -> Iterator[tuple[str, bool]]:
     yield "T04: the longest normal replies", f"{normal[0]}, {normal[1]} e {normal[2]}" in text
 
 
+def firm_wording(root: Path) -> Iterator[tuple[str, bool]]:
+    """T05: the published table, the intervals of the result file, and the rule of ADR 0033."""
+    result = read_json(root / "experiments/T05/saida/T05_resultado.json")
+    text = (root / "docs/evidence/T04r-cot-firme-medido.txt").read_text(encoding="utf-8")
+    used = set(read_json(root / "experiments/T05/perguntas_ja_usadas.json"))
+    rows = result["attempts"]
+    pairs = {(row["arm"], row["model"], row["retriever"], row["item"]) for row in rows}
+    failed = [row for row in rows if row["failed"]]
+    yield "T05: 2520 attempts, none repeated", len(rows) == len(pairs) == 2520
+    yield "T05: no question of an earlier test", not used & {row["item"] for row in rows}
+
+    def repeats(reply: str) -> bool:
+        return reply.find(reply[-40:]) < len(reply) - 40
+
+    yield (
+        "T05: 14 failures, every one a cut reply that repeats itself",
+        (
+            len(failed) == 14
+            and all("length" in row["finishes"] and repeats(row["texts"][-1]) for row in failed)
+        ),
+    )
+
+    def reasoned(row: dict) -> bool:
+        reply = row["texts"][-1]
+        marks = list(re.finditer(r"answer\s*:", reply, flags=re.IGNORECASE))
+        return bool(marks) and len(reply[: marks[-1].start()].split()) >= 10
+
+    models = list(dict.fromkeys(row["model"] for row in rows))
+    met = {"cot-atual": True, "cot-firme": True}
+    for model in models:
+        failures = {}
+        for arm in ("zero_shot", "cot-atual", "cot-firme"):
+            mine = [row for row in rows if row["model"] == model and row["arm"] == arm]
+            failures[arm] = sum(row["failed"] for row in mine) / len(mine)
+            reasoning_rate = statistics.fmean(float(reasoned(row)) for row in mine)
+            words = statistics.fmean(
+                len(row["output"].split()) for row in mine if row["output"] is not None
+            )
+            line = (
+                f"{model:12} {arm:10} | {len(mine)} | {sum(r['failed'] for r in mine):3d} |"
+                f" {reasoning_rate:.3f} | {words:.2f} |"
+                f" {statistics.fmean(row['f1'] for row in mine):.3f} |"
+                f" {statistics.fmean(row['completion_tokens'] for row in mine):.1f} |\n"
+            )
+            yield f"T05: {model} {arm}", line in text
+            if arm in met:
+                met[arm] &= (
+                    reasoning_rate >= 0.90
+                    and words <= 5
+                    and failures[arm] <= failures["zero_shot"] + 0.02
+                )
+
+        for arm in met:
+            found = result["differences"][model][f"{arm} minus zero_shot"]
+            cells = (
+                f"{100 * found[k]['mean']:.1f} ({100 * found[k]['interval_95'][0]:.1f}"
+                f" a {100 * found[k]['interval_95'][1]:.1f})"
+                for k in ("failed", "f1")
+            )
+            line = f"{model:12} {arm:10} | {' | '.join(cells)} |\n"
+            yield f"T05: intervals of {model} {arm}", line in text
+
+    for arm, right in met.items():
+        verdict = "cumprida" if right else "nao cumprida"
+        yield f"T05: rule of ADR 0033, {arm}", f"ADR 0033, {arm}: {verdict}\n" in text
+    stays = met["cot-atual"] or not met["cot-firme"]
+    decision = "cot-atual" if stays else "cot-firme"
+    yield "T05: decision", f"decisao: {decision}" in text
+
+
 def calibration(root: Path) -> Iterator[tuple[str, bool]]:
     """The calibration table of the pilot plan, against the release it came from."""
     text = (root / "docs/piloto.md").read_text(encoding="utf-8")
@@ -259,7 +329,16 @@ def screening(root: Path) -> Iterator[tuple[str, bool]]:
         )
 
 
-CHECKS = (files_match, machine_test, short_answer, reasoning, endless, calibration, screening)
+CHECKS = (
+    files_match,
+    machine_test,
+    short_answer,
+    reasoning,
+    endless,
+    firm_wording,
+    calibration,
+    screening,
+)
 
 
 def check(root: Path) -> int:
@@ -302,7 +381,7 @@ def main() -> int:
     checking = commands.add_parser("check", help="compare hashes and recompute published numbers")
     checking.add_argument("--root", type=Path, default=ROOT)
     preparing = commands.add_parser("prepare", help="rebuild the package of one experiment")
-    preparing.add_argument("name", choices=("T01", "T02", "T03", "T04"))
+    preparing.add_argument("name", choices=("T01", "T02", "T03", "T04", "T05"))
     preparing.add_argument("--dataset", type=Path, required=True)
     preparing.add_argument("--to", type=Path, required=True)
     arguments = parser.parse_args()
