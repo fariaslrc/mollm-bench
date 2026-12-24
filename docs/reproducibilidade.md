@@ -23,10 +23,11 @@ deixar de bater com os dados, o CI reprova.
 | T02: F1 de 0,279 para 0,459, e a tabela por modelo | [evidência](evidence/T04n-resposta-curta-medida.txt), [ADR 0029](adr/0029-resposta-curta-pedida-no-prompt.md) | [`T02_resultado.json`](../experiments/T02/saida/T02_resultado.json) | sim, exceto os intervalos de 95% |
 | T03: raciocínio escrito, F1 e falhas por modelo, e a regra da redação | [evidência](evidence/T04o-cot-medido.txt), [ADR 0030](adr/0030-cot-escreve-o-raciocinio-antes.md) | [`T03_resultado.json`](../experiments/T03/saida/T03_resultado.json) | a tabela da evidência e a regra, sim; os intervalos de 95%, não |
 | T04: chamadas sem fim por redação, e onde a repetição começa | [evidência](evidence/T04q-repeticao-sem-fim.txt), [ADR 0032](adr/0032-limite-de-tokens-por-resposta.md) | [`T04_resultado.json`](../experiments/T04/saida/T04_resultado.json) | a tabela, a repetição e os tamanhos, sim; a velocidade, não |
+| T05: falhas, raciocínio e F1 por redação, e a regra da ADR 0033 | [evidência](evidence/T04r-cot-firme-medido.txt), [ADR 0033](adr/0033-cot-e-a-repeticao-sem-fim.md) | [`T05_resultado.json`](../experiments/T05/saida/T05_resultado.json) | a tabela, a regra e a decisão, sim; os intervalos de 95% são só comparados com o arquivo |
 | Calibração: erro, falha, custo e latência | [plano do piloto](piloto.md) | [`calibracao-03`](../releases/calibracao-03) | sim |
 | Triagem: 100 incluídos em 323, concordância e kappa | [ADR 0024](adr/0024-o-artigo-mora-aqui-e-sai-do-papernization.md), [log](../paper/prisma.md) | `T12-triagem-*.jsonl` em [`docs/evidence/`](evidence) | sim |
 
-Os intervalos da T02 e da T03 foram calculados pelo programa do experimento e estão no arquivo de
+Os intervalos da T02, da T03 e da T05 foram calculados pelo programa do experimento e estão no arquivo de
 resultado. Para refazê-los, repita o experimento.
 
 O comando prova que o texto corresponde aos dados. Não prova que os dados foram bem medidos: para isso,
@@ -34,7 +35,7 @@ leia as ressalvas de cada experimento e repita a medição.
 
 ## Repetir um experimento
 
-T01 a T04 rodam em modelos locais, sem custo de API. A máquina original tem uma RTX 2060 de 6 GB,
+T01 a T05 rodam em modelos locais, sem custo de API. A máquina original tem uma RTX 2060 de 6 GB,
 32 GB de memória, Windows 11, Python 3.12.10 e Ollama 0.40.25.
 
 1. Baixe o `hotpot_dev_distractor_v1.json` do [site do HotpotQA](https://hotpotqa.github.io/). São cerca
@@ -52,7 +53,7 @@ T01 a T04 rodam em modelos locais, sem custo de API. A máquina original tem uma
    python ../t02/comparar_prompts.py --results ../t02/saida --work ../t02/trabalho
    ```
 
-   Na T01, o programa se chama `teste_maquina.py`; na T04, `diagnosticar_timeouts.py`.
+   Na T01, o programa se chama `teste_maquina.py`; na T04, `diagnosticar_timeouts.py`; na T05, `medir_cot.py`.
 
 **Não espere números idênticos.** OBSERVADO na T01: mesmo em temperatura 0, repetir a pergunta mudou o
 texto da resposta em 18, 9 e 3 de 40 casos, conforme o modelo. Latência e energia dependem da máquina.

@@ -48,8 +48,9 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T04o | `cot` escreve o raciocínio antes da resposta; versão 0.5.0 | concluída; raciocínio escrito em 99% a 100% das tentativas, em três modelos locais |
 | T04p | Resultado da T03 publicado e refeito pelo portão | concluída |
 | T04q | Limite de tokens por resposta, depois da T04; versão 0.6.0 | concluída; as chamadas longas eram, provavelmente, repetição sem fim. A redação de `cot` no `llama3.1:8b` segue para a T04r |
-| T04r | Redação de `cot` diante da repetição sem fim | regra escrita na [ADR 0033](docs/adr/0033-cot-e-a-repeticao-sem-fim.md); aguarda o experimento T05 |
+| T04r | Redação de `cot` diante da repetição sem fim | concluída; a redação atual cumpre a regra da [ADR 0033](docs/adr/0033-cot-e-a-repeticao-sem-fim.md) e fica |
 | T04s | Conexão derrubada para a coleta em vez de virar falha do modelo; versão 0.6.1 | concluída |
+| T04t | F1 e normalização iguais aos do avaliador oficial do HotpotQA (sim ou não, e apóstrofo) | a fazer, antes do estudo completo |
 | T04e | Execução do piloto e release 0.1 | roteiro pronto em [docs/ensaio.md](docs/ensaio.md); a execução depende da chave |
 | T05 | Cenários nomeados e verificação automática de restrições | concluída |
 | T06a | Execução reprodutível do estudo, oráculo e baselines sem dependência | concluída |

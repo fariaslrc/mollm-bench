@@ -159,6 +159,7 @@ pela metade. Se isso vale com dados reais é uma das perguntas do estudo.
 | Efeito do prompt de resposta curta | medido em três modelos locais: F1 de 0,279 para 0,459 em 60 perguntas ([experimento T02](experiments/README.md)) |
 | Raciocínio escrito antes da resposta (`cot`) | medido em três modelos locais: presente em 99% a 100% das tentativas, contra 0% a 11% na versão anterior ([experimento T03](experiments/README.md)) |
 | Respostas que não terminam | observadas em um modelo local: 25 de 665 chamadas repetiam trechos sem fim; a suíte agora limita a resposta e conta o corte como falha ([experimento T04](experiments/README.md)) |
+| Redação do `cot` diante dessa repetição | mantida: no modelo que se repetia, 4 falhas em 600 tentativas, contra 1 em 600 do `zero_shot` ([experimento T05](experiments/README.md)) |
 | Coleta piloto com o HotpotQA | em andamento: 8 configurações, 30 perguntas, 3 sementes, 3 repetições |
 | Estudo comparativo e artigo | a fazer |
 

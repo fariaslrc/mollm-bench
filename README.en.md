@@ -162,6 +162,7 @@ half. Whether that holds on real data is one of the questions the study asks.
 | Effect of asking for a short answer | measured on three local models: F1 from 0.279 to 0.459 over 60 questions ([experiment T02](experiments/README.md)) |
 | Reasoning written before the answer (`cot`) | measured on three local models: present in 99% to 100% of attempts, against 0% to 11% in the previous version ([experiment T03](experiments/README.md)) |
 | Replies that never end | observed on one local model: 25 of 665 calls repeated themselves without end; the suite now limits the reply and counts a cut as a failure ([experiment T04](experiments/README.md)) |
+| `cot` wording in the face of that repetition | kept: on the model that repeated itself, 4 failures in 600 attempts, against 1 in 600 for `zero_shot` ([experiment T05](experiments/README.md)) |
 | Pilot collection on HotpotQA | under way: 8 configurations, 30 questions, 3 seeds, 3 repetitions |
 | Comparative study and paper | to do |
 
