@@ -46,3 +46,4 @@ conta. As calibrações citadas no plano do piloto também estavam só em um dis
 - `experiments/manifest.json`
 - `.gitattributes`
 - `docs/reproducibilidade.md`
+- `docs/evidence/T13-clone-limpo.txt`

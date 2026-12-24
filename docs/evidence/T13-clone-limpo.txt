@@ -1,0 +1,12 @@
+T13, 23/12/2026: conferencia em um clone novo, commit 30f3e99.
+
+python scripts/experiments.py check      -> 49 checks, 0 differ
+python -m pytest                         -> todos passaram
+prepare T01, T02, T03                    -> pacotes montados; o src de cada zip conferido e identico ao que rodou
+                                            (T03: ao que foi enviado para rodar)
+prepare com conjunto de dados diferente  -> recusado, saida 1
+T02 e T03 montados, contra um servidor simulado -> OK: 32 e 40 tentativas, 0 problemas
+                                            (prova que o pacote roda; nao mede modelo nenhum)
+
+Portao, arvore limpa: 540 testes, cobertura 96.19%, GATE: PASS
+NAO MEDIDO: repeticao da T01 ou da T02 com modelos reais em outra maquina.
