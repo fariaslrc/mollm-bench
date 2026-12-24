@@ -1,8 +1,9 @@
 # ADR 0029: o prompt pede só a resposta, sem frase em volta
 
 - **Data:** 23/12/2026
-- **Status:** aceita. Implementada em `src/mollm_bench/pipeline.py`. O efeito sobre o erro ainda é
-  NÃO MEDIDO; a regra para manter ou desfazer está abaixo, escrita antes dos dados.
+- **Status:** aceita. Implementada em `src/mollm_bench/pipeline.py`. Efeito
+  OBSERVADO em 23/12/2026, em três modelos locais: a regra abaixo, escrita antes dos dados, foi
+  cumprida. O mesmo teste mostrou um defeito em `cot`, descrito em "O que foi medido".
 
 ## Contexto
 
@@ -44,6 +45,16 @@ piloto nem as que motivaram a mudança. A 0.4.0 fica se, no conjunto dos modelos
 
 Se alguma falhar, a redação é revista antes do estudo completo.
 
+## O que foi medido
+
+OBSERVADO em 1.440 tentativas pareadas, com 60 perguntas e nenhuma falha: o F1 médio foi de 0,279 para
+0,459 (intervalo de 95% da diferença: 0,129 a 0,235), a presença do gabarito foi de 0,438 para 0,415
+(-0,060 a 0,017) e a resposta média caiu de 13 para 2,4 palavras. Os três critérios foram cumpridos.
+
+**Defeito que a regra não previa:** `cot` deixou de raciocinar. Com `bm25`, a saída média do
+`qwen2.5:7b` caiu de 201 para 11 tokens, e a do `qwen2.5:3b`, de 149 para 16. O item 2 da decisão não
+se cumpriu na prática: o pedido de brevidade venceu o de pensar passo a passo.
+
 ## Consequências
 
 - Os releases da 0.3.0 e anteriores não se comparam com os da 0.4.0.
@@ -66,3 +77,4 @@ Se alguma falhar, a redação é revista antes do estudo completo.
 - `src/mollm_bench/pipeline.py`
 - `tests/test_pipeline.py`
 - `docs/evidence/T04n-red.txt`
+- `docs/evidence/T04n-resposta-curta-medida.txt`

@@ -1,0 +1,23 @@
+T02, 23/12/2026: suite 0.3.0 contra 0.4.0 (commit a7c7630), modelos locais em uma RTX 2060.
+60 perguntas do HotpotQA fora do piloto e da T01, 4 configuracoes, 1 repeticao, 1.440 tentativas, 0 falhas.
+Uma chamada do qwen2.5:7b passou de 300 s; a execucao parou e foi retomada.
+
+modelo       variante  busca |  F1 0.3  F1 0.4 | contem 0.3  0.4 | tokens de saida 0.3  0.4
+qwen2.5:3b   zero_shot none  |  0.094   0.227  |   0.200   0.217 |    33.9     7.2
+qwen2.5:3b   zero_shot bm25  |  0.189   0.590  |   0.650   0.533 |    44.1    14.4
+qwen2.5:3b   cot       none  |  0.170   0.261  |   0.233   0.250 |   126.9    38.0
+qwen2.5:3b   cot       bm25  |  0.294   0.607  |   0.583   0.550 |   148.7    16.4
+qwen2.5:7b   zero_shot none  |  0.113   0.292  |   0.300   0.250 |    40.2     5.2
+qwen2.5:7b   zero_shot bm25  |  0.388   0.690  |   0.700   0.633 |    29.1     9.0
+qwen2.5:7b   cot       none  |  0.105   0.281  |   0.233   0.250 |   156.0     5.9
+qwen2.5:7b   cot       bm25  |  0.460   0.640  |   0.650   0.567 |   201.4    10.6
+llama3.1:8b  zero_shot none  |  0.210   0.305  |   0.250   0.267 |    13.0     6.0
+llama3.1:8b  zero_shot bm25  |  0.562   0.679  |   0.600   0.633 |    12.9     8.1
+llama3.1:8b  cot       none  |  0.218   0.286  |   0.250   0.250 |    15.2     6.0
+llama3.1:8b  cot       bm25  |  0.541   0.646  |   0.600   0.583 |    14.5     8.7
+
+conjunto: F1 0.279 -> 0.459 (IC 95% da diferenca [0.129, 0.235])
+          contem 0.438 -> 0.415 (IC 95% da diferenca [-0.06, 0.017])
+          palavras por resposta 13.078 -> 2.407; falhas 0 -> 0
+regra da ADR 0029: cumprida nos tres criterios.
+defeito que a regra nao previa: em cot, a saida do qwen2.5:7b com bm25 caiu de cerca de 200 para cerca de 11 tokens. O modelo deixou de raciocinar.
