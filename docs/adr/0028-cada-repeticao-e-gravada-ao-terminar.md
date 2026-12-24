@@ -38,7 +38,9 @@ entre configurações, e o manifesto deixaria de descrever o release.
 
 1. **Gravar repetições soltas em `records.jsonl`.** Rejeitada pelo motivo da ADR 0008.
 2. **Gravar cada tentativa.** Rejeitada por ora: perderia menos, mas exigiria guardar resposta e
-   pontuação por pergunta e mudar como a medição é montada.
+   pontuação por pergunta e mudar como a medição é montada. Desde a
+   [ADR 0036](0036-cada-tentativa-fica-no-release.md) elas são guardadas, mas a retomada continua por
+   repetição.
 
 ## Sustentado por
 

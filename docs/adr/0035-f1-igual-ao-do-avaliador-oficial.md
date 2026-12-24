@@ -47,7 +47,8 @@ maior.
   ([ADR 0027](0027-retomada-so-nas-mesmas-condicoes.md)).
 - **O piloto continua na 0.3.0, com a nota antiga**, e o release dele não guarda as respostas: não dá para
   corrigir depois. Das 30 perguntas, 3 têm gabarito "yes". Só por elas, o erro publicado pode ficar até
-  0,07 abaixo do oficial. O efeito real é NÃO MEDIDO.
+  0,07 abaixo do oficial. O efeito real é NÃO MEDIDO. Desde a
+  [ADR 0036](0036-cada-tentativa-fica-no-release.md), os releases novos guardam as respostas.
 - O voto entre amostras usa a mesma normalização e passa a juntar "Arthurs" e "Arthur's".
 - O apóstrofo tipográfico (’) continua contando como letra, como no oficial.
 

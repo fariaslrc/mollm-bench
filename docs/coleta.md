@@ -13,7 +13,7 @@ MEDIDOS**, porque nenhuma coleta contra provedor foi executada.
 | --- | --- |
 | `Task` | os itens e a regra de pontuação em [0, 1] |
 | `Runner` | executar uma configuração em um item, sob uma semente; o único lugar que fala com um provedor |
-| `measure` | reduzir uma passada completa aos quatro objetivos |
+| `measure` | reduzir uma passada completa aos quatro objetivos; `attempt_all` e `summarise` são as suas duas metades, para quem guarda as tentativas |
 
 A separação existe para que todo o arcabouço seja testável offline, com `ScriptedRunner`, sem uma
 chamada de rede nem um centavo gasto.
@@ -44,7 +44,7 @@ para prever a fatura ao centavo.
 
 ## O release
 
-Um diretório com `manifest.json` e `records.jsonl`. O manifesto congela versão do esquema, versão
+Um diretório com `manifest.json`, `records.jsonl` e `attempts.jsonl`. O manifesto congela versão do esquema, versão
 do espaço, tarefa, itens medidos, sementes, modelos, **preços do dia** (entrada e saída) e data. Os registros são acrescentados ao
 fim, uma linha por configuração, o que torna a coleta retomável e o arquivo auditável.
 
@@ -58,6 +58,11 @@ itens, as sementes, as repetições, os modelos ou os preços mudaram, o comando
 primeira chamada e diz o que mudou
 ([ADR 0027](adr/0027-retomada-so-nas-mesmas-condicoes.md)). `load_release` recusa, com `IncompatibleRelease`, um release de esquema
 desconhecido ou medido contra outra versão do espaço de busca.
+
+`attempts.jsonl` guarda **cada tentativa**: a resposta extraída, a nota, o custo, a latência e o texto
+inteiro de cada chamada ([ADR 0036](adr/0036-cada-tentativa-fica-no-release.md)). É dele que saem as médias
+de `records.jsonl`, e `check_attempts` confere que uma coisa segue da outra. Com ele e o arquivo do
+HotpotQA, dá para corrigir uma nota sem coletar de novo.
 
 ## A primeira tarefa
 

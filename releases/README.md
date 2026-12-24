@@ -14,5 +14,9 @@ estimar custo.
 | [`calibracao-02`](calibracao-02) | 0.3.0 | F1 | estimativa refeita com os prompts corrigidos |
 | [`calibracao-03`](calibracao-03) | 0.3.0 | F1 | dois modelos econômicos, base do [plano do piloto](../docs/piloto.md) |
 
+Estas coletas guardam só as médias. A partir da suíte 0.8.0, cada release traz também todas as respostas,
+em `attempts.jsonl` ([ADR 0036](../docs/adr/0036-cada-tentativa-fica-no-release.md)). As respostas são a
+perguntas do [HotpotQA](https://hotpotqa.github.io/), sob CC BY-SA 4.0.
+
 Coletas de versões diferentes da suíte não se comparam. O custo é calculado a preço de tabela, porque a
 camada gratuita não cobra.

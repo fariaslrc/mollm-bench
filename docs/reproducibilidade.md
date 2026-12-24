@@ -26,6 +26,7 @@ deixar de bater com os dados, o CI reprova.
 | T05: falhas, raciocínio e F1 por redação, e a regra da ADR 0033 | [evidência](evidence/T04r-cot-firme-medido.txt), [ADR 0033](adr/0033-cot-e-a-repeticao-sem-fim.md) | [`T05_resultado.json`](../experiments/T05/saida/T05_resultado.json) | a tabela, a regra e a decisão, sim; os intervalos de 95% são só comparados com o arquivo |
 | T04t: F1 publicado e F1 oficial das mesmas respostas | [evidência](evidence/T04t-f1-oficial.txt), [ADR 0035](adr/0035-f1-igual-ao-do-avaliador-oficial.md) | os resultados da T01, da T02, da T03 e da T05 | a tabela, sim; a comparação com o arquivo oficial, não |
 | Calibração: erro, falha, custo e latência | [plano do piloto](piloto.md) | [`calibracao-03`](../releases/calibracao-03) | sim |
+| Release da suíte 0.8.0 em diante: todas as médias | `records.jsonl` de cada release | `attempts.jsonl`, ao lado ([ADR 0036](adr/0036-cada-tentativa-fica-no-release.md)) | sim; ainda não há nenhum publicado |
 | Triagem: 100 incluídos em 323, concordância e kappa | [ADR 0024](adr/0024-o-artigo-mora-aqui-e-sai-do-papernization.md), [log](../paper/prisma.md) | `T12-triagem-*.jsonl` em [`docs/evidence/`](evidence) | sim |
 
 Os intervalos da T02, da T03 e da T05 foram calculados pelo programa do experimento e estão no arquivo de
