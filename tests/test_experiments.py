@@ -120,7 +120,8 @@ def test_an_attempt_lost_from_a_published_release_is_noticed(copy_of_the_inputs)
 def test_every_experiment_says_which_code_and_which_rule_it_used():
     manifest = json.loads((ROOT / "experiments/manifest.json").read_text(encoding="utf-8"))
 
-    assert set(manifest["experiments"]) == {"T01", "T02", "T03", "T04", "T05", "T06", "piloto"}
+    folders = {path.name for path in (ROOT / "experiments").iterdir() if path.is_dir()}
+    assert set(manifest["experiments"]) == folders
     for name, entry in manifest["experiments"].items():
         assert entry["question"] and entry["status"], name
         assert entry["suites"] and all(len(c) == 40 for c in entry["suites"].values()), name
