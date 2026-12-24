@@ -100,7 +100,8 @@ attempt = runner.run(config, item, seed=1)
 
 O comportamento de cada parâmetro está fixado na
 [ADR 0006](adr/0006-montagem-de-prompt-e-laco-de-agente.md). Em resumo: `cot` e
-`cot_self_consistency` usam o mesmo prompt e diferem só no voto; os exemplos de few-shot são fixos
+`cot_self_consistency` usam o mesmo prompt, que pede uma linha `Reasoning:` antes da
+resposta ([ADR 0030](adr/0030-cot-escreve-o-raciocinio-antes.md)), e diferem só no voto; os exemplos de few-shot são fixos
 e versionados; o modelo responde `Answer:` com a resposta curta, sem frase
 ([ADR 0029](adr/0029-resposta-curta-pedida-no-prompt.md)), ou, quando há recuperação e resta um
 passo, pede `SEARCH:` ([ADR 0025](adr/0025-busca-so-e-oferecida-com-recuperacao.md) e

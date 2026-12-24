@@ -113,8 +113,9 @@ O mesmo comando, com `--release releases/piloto --items 30 --seeds 1 2 3 --repet
 próprias e `--budget` 25% acima do projetado.
 
 - **O teto vale por execução.** Ao retomar, a contagem recomeça do zero: desconte o que já gastou.
-- **Retome com o código do commit `f8f77c6`, suíte 0.3.0.** O repositório já está na 0.4.0, que
-  muda o prompt ([ADR 0029](adr/0029-resposta-curta-pedida-no-prompt.md)) e recusa esta retomada.
+- **Retome com o código do commit `f8f77c6`, suíte 0.3.0.** O repositório já está na 0.5.0, que
+  muda o prompt ([ADR 0029](adr/0029-resposta-curta-pedida-no-prompt.md) e
+  [ADR 0030](adr/0030-cot-escreve-o-raciocinio-antes.md)) e recusa esta retomada.
 - **Interromper custa uma repetição.** Cada uma (90 tentativas) é guardada ao terminar, e só a que
   estava em andamento é perdida.
 - **Tempo:** as chamadas são uma por vez. A calibração levou 15 minutos para 40 tentativas; nesse

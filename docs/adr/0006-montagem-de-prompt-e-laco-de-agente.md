@@ -24,6 +24,8 @@ incomparáveis.
    ([ADR 0025](0025-busca-so-e-oferecida-com-recuperacao.md)) e, desde a 0.3.0, quando resta um
    passo para usá-la ([ADR 0026](0026-sem-busca-no-ultimo-passo.md)). Desde a 0.4.0, a linha da
    resposta pede só a resposta, sem frase ([ADR 0029](0029-resposta-curta-pedida-no-prompt.md)).
+   Desde a 0.5.0, `cot` escreve antes uma linha `Reasoning:`
+   ([ADR 0030](0030-cot-escreve-o-raciocinio-antes.md)).
 4. **O laço de agente acumula passagens.** Cada `SEARCH` recupera de novo e soma ao contexto, até
    `max_steps` gerações. Esgotar os passos é falha, e a tentativa continua pagando o que gastou.
 5. **O voto compara respostas normalizadas.** Votar em texto cru separaria `The Arthur's Magazine`

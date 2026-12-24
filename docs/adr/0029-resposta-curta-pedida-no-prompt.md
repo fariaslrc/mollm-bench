@@ -53,7 +53,8 @@ OBSERVADO em 1.440 tentativas pareadas, com 60 perguntas e nenhuma falha: o F1 m
 
 **Defeito que a regra não previa:** `cot` deixou de raciocinar. Com `bm25`, a saída média do
 `qwen2.5:7b` caiu de 201 para 11 tokens, e a do `qwen2.5:3b`, de 149 para 16. O item 2 da decisão não
-se cumpriu na prática: o pedido de brevidade venceu o de pensar passo a passo.
+se cumpriu na prática: o pedido de brevidade venceu o de pensar passo a passo. A correção está na
+[ADR 0030](0030-cot-escreve-o-raciocinio-antes.md).
 
 ## Consequências
 
