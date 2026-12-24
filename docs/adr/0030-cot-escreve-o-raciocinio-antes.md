@@ -1,8 +1,8 @@
 # ADR 0030: `cot` escreve o raciocínio antes da resposta
 
 - **Data:** 23/12/2026
-- **Status:** aceita. Implementada em `src/mollm_bench/pipeline.py`. O efeito é NÃO MEDIDO; a regra
-  para manter ou trocar a redação está abaixo, escrita antes dos dados.
+- **Status:** aceita. Implementada em `src/mollm_bench/pipeline.py` e medida em 24/12/2026: a regra
+  abaixo, escrita antes dos dados, foi cumprida e a redação fica.
 
 ## Contexto
 
@@ -41,6 +41,27 @@ principal falhar e ela cumprir a regra. Se as duas falharem, a redação é revi
 **O F1 é relatado, mas não decide.** Se raciocinar reduz o erro é pergunta do estudo. Escolher a
 redação pelo F1 seria ajustar o instrumento ao resultado.
 
+## O que foi medido
+
+OBSERVADO em 24/12/2026, em 120 tentativas por modelo e por redação:
+
+| Modelo | Raciocínio escrito, 0.4.0 → 0.5.0 | Palavras na resposta | Falhas, 0.4.0 → 0.5.0 |
+| --- | --- | --- | --- |
+| `qwen2.5:3b` | 10,8% → 100% | 2,9 | 0 → 0 |
+| `qwen2.5:7b` | 0% → 100% | 2,5 | 0 → 0 |
+| `llama3.1:8b` | 0% → 99,2% | 2,4 | 0 → 1 (+0,8 ponto) |
+
+Os três critérios foram cumpridos em cada modelo. A reserva não cumpriu o das falhas no `llama3.1:8b`
+(7 em 120) e não é necessária.
+
+**Relatado, sem decidir:** o F1 médio de `cot` foi 0,041 maior que o de `zero_shot` (intervalo de 95%:
+0,008 a 0,074), com cerca de 10 vezes mais tokens de saída. Contra o `cot` da 0.4.0, a diferença foi de
+0,033, e o intervalo inclui zero (-0,001 a 0,066).
+
+**Ressalva:** as 8 falhas são chamadas do `llama3.1:8b` que passaram de 300 s duas vezes seguidas, por
+causa INDETERMINADA. Podem ser do servidor local, e não da redação. Contando também a tentativa de
+`cot` da 0.5.0 que só respondeu na segunda chamada, seriam 2 em 120 (1,7 ponto), ainda dentro da regra.
+
 ## Consequências
 
 - Os releases da 0.4.0 não se comparam com os da 0.5.0.
@@ -65,3 +86,5 @@ redação pelo F1 seria ajustar o instrumento ao resultado.
 - `tests/test_pipeline.py`
 - `docs/evidence/T04o-red.txt`
 - `docs/evidence/T04n-resposta-curta-medida.txt`
+- `docs/evidence/T04o-cot-medido.txt`
+- `experiments/T03/`

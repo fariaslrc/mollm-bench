@@ -157,6 +157,7 @@ pela metade. Se isso vale com dados reais é uma das perguntas do estudo.
 | Método proposto e a sua ablação | implementados, **sem resultado medido** |
 | Calibração com o HotpotQA | feita em 23/12/2026: 8 configurações, 5 perguntas cada |
 | Efeito do prompt de resposta curta | medido em três modelos locais: F1 de 0,279 para 0,459 em 60 perguntas ([experimento T02](experiments/README.md)) |
+| Raciocínio escrito antes da resposta (`cot`) | medido em três modelos locais: presente em 99% a 100% das tentativas, contra 0% a 11% na versão anterior ([experimento T03](experiments/README.md)) |
 | Coleta piloto com o HotpotQA | em andamento: 8 configurações, 30 perguntas, 3 sementes, 3 repetições |
 | Estudo comparativo e artigo | a fazer |
 

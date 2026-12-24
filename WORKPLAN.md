@@ -45,7 +45,8 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T04j | Retomada recusada quando as condições da medição mudaram | concluída |
 | T04k | Repetições guardadas ao terminar, para a interrupção custar menos | concluída |
 | T04n | Prompt pede resposta curta; versão 0.4.0 | concluída; F1 de 0,279 para 0,459 em modelos locais, com defeito em `cot` |
-| T04o | `cot` escreve o raciocínio antes da resposta; versão 0.5.0 | implementada; efeito a medir em modelos locais |
+| T04o | `cot` escreve o raciocínio antes da resposta; versão 0.5.0 | concluída; raciocínio escrito em 99% a 100% das tentativas, em três modelos locais |
+| T04p | Resultado da T03 publicado e refeito pelo portão | concluída; causa das chamadas acima de 300 s no `llama3.1:8b` em investigação |
 | T04e | Execução do piloto e release 0.1 | roteiro pronto em [docs/ensaio.md](docs/ensaio.md); a execução depende da chave |
 | T05 | Cenários nomeados e verificação automática de restrições | concluída |
 | T06a | Execução reprodutível do estudo, oráculo e baselines sem dependência | concluída |

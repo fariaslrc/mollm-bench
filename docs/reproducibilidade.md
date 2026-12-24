@@ -21,10 +21,12 @@ deixar de bater com os dados, o CI reprova.
 | --- | --- | --- | --- |
 | T01: 240 tentativas, nenhuma falha | registro da T01 | [`T01_resultado.json`](../experiments/T01/saida/T01_resultado.json) | sim |
 | T02: F1 de 0,279 para 0,459, e a tabela por modelo | [evidência](evidence/T04n-resposta-curta-medida.txt), [ADR 0029](adr/0029-resposta-curta-pedida-no-prompt.md) | [`T02_resultado.json`](../experiments/T02/saida/T02_resultado.json) | sim, exceto os intervalos de 95% |
+| T03: raciocínio escrito, F1 e falhas por modelo, e a regra da redação | [evidência](evidence/T04o-cot-medido.txt), [ADR 0030](adr/0030-cot-escreve-o-raciocinio-antes.md) | [`T03_resultado.json`](../experiments/T03/saida/T03_resultado.json) | a tabela da evidência e a regra, sim; os intervalos de 95%, não |
 | Calibração: erro, falha, custo e latência | [plano do piloto](piloto.md) | [`calibracao-03`](../releases/calibracao-03) | sim |
 | Triagem: 100 incluídos em 323, concordância e kappa | [ADR 0024](adr/0024-o-artigo-mora-aqui-e-sai-do-papernization.md), [log](../paper/prisma.md) | `T12-triagem-*.jsonl` em [`docs/evidence/`](evidence) | sim |
 
-Os intervalos da T02 foram calculados pelo programa do experimento e estão no arquivo de resultado. Para
+Os intervalos da T02 e da T03 foram calculados pelo programa do experimento e estão no arquivo de
+resultado. Para
 refazê-los, repita o experimento.
 
 O comando prova que o texto corresponde aos dados. Não prova que os dados foram bem medidos: para isso,
@@ -81,5 +83,4 @@ latência. O que se preserva são as medições gravadas em [`releases/`](../rel
 | O HotpotQA | tem distribuição própria; o SHA-256 identifica o arquivo |
 | Os resumos dos trabalhos triados | são de terceiros; os DOIs levam a eles |
 | O piloto em andamento | uma coleta pela metade não é resultado; entra quando terminar |
-| Os resultados da T03 | o experimento ainda não rodou |
 | Chaves de API | nunca entram no repositório |

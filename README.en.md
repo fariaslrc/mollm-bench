@@ -160,6 +160,7 @@ half. Whether that holds on real data is one of the questions the study asks.
 | Proposed method and its ablation | implemented, **no measured result yet** |
 | Calibration on HotpotQA | done on 2026-12-23: 8 configurations, 5 questions each |
 | Effect of asking for a short answer | measured on three local models: F1 from 0.279 to 0.459 over 60 questions ([experiment T02](experiments/README.md)) |
+| Reasoning written before the answer (`cot`) | measured on three local models: present in 99% to 100% of attempts, against 0% to 11% in the previous version ([experiment T03](experiments/README.md)) |
 | Pilot collection on HotpotQA | under way: 8 configurations, 30 questions, 3 seeds, 3 repetitions |
 | Comparative study and paper | to do |
 
