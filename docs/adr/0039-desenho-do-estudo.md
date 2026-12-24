@@ -2,8 +2,8 @@
 
 - **Data:** 24/12/2026
 - **Status:** aceita pelo autor em 24/12/2026, antes de qualquer comparação entre algoritmos. Escrita no
-  [protocolo](../protocolo.md). **Ainda não implementada:** o relatório atual agrupa os cenários, a coleta
-  repete as sementes, e só quatro dos dez métodos rodam hoje.
+  [protocolo](../protocolo.md). **Ainda não implementada:** o relatório atual agrupa os cenários, só
+  quatro dos dez métodos rodam hoje, e as sementes próprias entraram na suíte 0.12.0.
 
 ## Contexto
 
@@ -55,9 +55,10 @@ para rodar, então é a última hora de escolher sem conhecer os resultados. Qua
 
 **Pendências que travam a coleta completa:**
 
-- ~~O custo do modelo local.~~ Resolvida na [ADR 0040](0040-custo-do-modelo-local.md). Falta saber se o
-  `low_budget` exclui alguém com o catálogo ampliado.
-- O catálogo de configurações, que hoje tem quatro por modelo, e o número de repetições.
+- ~~O custo do modelo local.~~ Resolvida na [ADR 0040](0040-custo-do-modelo-local.md). A
+  estimativa é que o `low_budget` passe a excluir alguém com o catálogo ampliado.
+- ~~O catálogo de configurações e as sementes de cada repetição.~~ Resolvidas na
+  [ADR 0042](0042-catalogo-e-ruido.md). Faltam o teste de ruído e o número de repetições.
 - As duas tarefas que faltam.
 
 ## Alternativas consideradas

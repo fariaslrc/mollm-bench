@@ -1,0 +1,38 @@
+T15b: mutações das sementes, do catálogo e da estimativa (24/12/2026)
+
+Cada linha é uma mudança errada feita em uma cópia, e o primeiro teste que a reprovou. Ficaram de fora os dois
+testes que copiam o repositório inteiro e, nas mutações do catálogo, o que fixa o seu resumo: cada regra é
+sustentada pelo seu próprio teste. Sem mutação, os dois grupos passam.
+
+Uma primeira rodada foi descartada: dois testes falhavam na cópia mesmo sem mutação, e uma reprovação era falsa.
+
+reprovada   sementes iguais em toda repetição: test_every_repetition_asks_with_seeds_of_its_own
+reprovada   a primeira repetição também se desloca: test_every_repetition_asks_with_seeds_of_its_own
+reprovada   passo entre repetições igual ao das amostras: test_every_repetition_asks_with_seeds_of_its_own
+reprovada   o manifesto não diz o passo: test_an_older_release_is_not_resumed_with_seeds_of_its_own
+reprovada   sementes repetidas são aceitas: test_seeds_that_would_meet_are_refused[seeds0]
+reprovada   sementes que encontram as amostras são aceitas: test_seeds_that_would_meet_are_refused[seeds1]
+reprovada   release antigo sem passo conhecido: test_an_older_release_is_not_resumed_with_seeds_of_its_own
+reprovada   todo release lido com passo zero: test_a_second_run_resumes_and_pays_for_nothing_already_measured
+reprovada   a retomada não compara o passo: test_an_older_release_is_not_resumed_with_seeds_of_its_own
+reprovada   a conferência espera as sementes da primeira repetição: test_a_reply_with_odd_characters_does_not_break_the_file
+reprovada   a estimativa ignora as amostras: test_the_estimate_counts_every_sample
+reprovada   a estimativa conta amostras em temperatura zero: test_samples_at_temperature_zero_are_one_reply_in_the_estimate
+reprovada   o prazo conta tentativas, e não respostas: test_the_estimate_counts_every_sample
+reprovada   as configurações dadas são ignoradas: test_no_two_samples_of_a_configuration_share_a_seed
+reprovada   a descrição mostra o que não age: test_a_description_names_what_acts_and_leaves_out_what_does_not
+reprovada   a descrição omite os nomes: test_progress_tells_two_sampled_configurations_apart
+reprovada   cot_self_consistency entra no catálogo: test_no_configuration_is_another_one_under_a_second_name
+reprovada   reordenar um único trecho vira outra linha: test_no_configuration_is_another_one_under_a_second_name
+reprovada   sem recuperador, com passos de busca: test_no_configuration_is_another_one_under_a_second_name
+reprovada   catálogo menor do que o dobro do orçamento: test_no_run_can_read_more_than_half_of_the_catalogue[temperatures0]
+reprovada   pipelines repetidos são aceitos: test_no_run_can_read_more_than_half_of_the_catalogue[temperatures0]
+reprovada   valores sorteados sem parcela igual: test_every_value_of_every_parameter_gets_its_share
+reprovada   a semente do catálogo não age: test_another_seed_draws_other_pipelines
+reprovada   temperatura zero pode ser pedida: test_a_temperature_that_adds_nothing_is_refused[temperatures1]
+reprovada   temperatura repetida é aceita: test_a_temperature_that_adds_nothing_is_refused[temperatures2]
+reprovada   arquivo com ponto repetido é aceito: test_a_file_with_the_same_point_twice_is_refused
+reprovada   arquivo com dense é aceito: test_a_file_the_command_cannot_run_is_refused_before_anything_is_paid[change0-embedder]
+reprovada   modelo sem configuração é aceito: test_a_model_nobody_measures_is_refused
+
+28 de 28 reprovadas

@@ -40,12 +40,32 @@ estimate_cost(configurations=200, items=100, seeds=3, repetitions=5, cost_per_at
 ```
 
 A estimativa é grosseira de propósito. Ela serve para abortar uma coleta por ordem de grandeza, não
-para prever a fatura ao centavo.
+para prever a fatura ao centavo. O comando conta uma resposta por amostra; buscas adicionais ficam de fora, e
+por isso ele diz "at least".
+
+## O que coletar
+
+Sem indicação, o comando mede uma grade de quatro configurações por modelo. Para um estudo, gere o catálogo e
+passe o arquivo:
+
+```
+python -m mollm_bench.catalogue --models qwen2.5:3b llama3.1:8b --temperatures 0.3 0.7 --out catalogo.json
+python -m mollm_bench.cli --configurations catalogo.json ...
+```
+
+O arquivo é uma lista de configurações completas. Se uma delas não puder ser medida, estiver repetida ou faltar
+para algum modelo, o comando recusa tudo antes da primeira chamada. A composição do catálogo está na
+[ADR 0042](adr/0042-catalogo-e-ruido.md).
+
+## As sementes de cada repetição
+
+A repetição `r` pergunta com as sementes de `--seeds` mais `(r - 1) × 100.000`. Sem isso, cada repetição
+repetiria os sorteios da primeira. O manifesto grava o passo em `seed_step`. As sementes vão de 0 a 999.
 
 ## O release
 
 Um diretório com `manifest.json`, `records.jsonl` e `attempts.jsonl`. O manifesto congela versão do esquema, versão
-do espaço, tarefa, itens medidos, sementes, modelos, **preços do dia** (entrada e saída) e data. Os registros são acrescentados ao
+do espaço, tarefa, itens medidos, sementes e o passo entre repetições, modelos, **preços do dia** (entrada e saída) e data. Os registros são acrescentados ao
 fim, uma linha por configuração, o que torna a coleta retomável e o arquivo auditável.
 
 ```python

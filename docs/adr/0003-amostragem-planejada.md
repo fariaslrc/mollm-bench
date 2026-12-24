@@ -1,13 +1,15 @@
 # ADR 0003: amostragem planejada em vez de grade completa
 
 - **Data:** 20/12/2026
-- **Status:** proposta. Nada implementado ainda; a coleta é T04.
+- **Status:** aceita e implementada na suíte 0.12.0, com a mudança descrita na
+  [ADR 0042](0042-catalogo-e-ruido.md): o núcleo são os pipelines sem recuperação. A contagem do contexto foi
+  corrigida em 24/12/2026.
 
 ## Contexto
 
-O produto dos domínios do espaço de busca, com `temperature` discretizada em onze pontos, passa de
-um milhão de configurações canônicas por tarefa. Com dez repetições, isso é dez milhões de chamadas
-por tarefa. Inviável.
+O espaço de busca, com `temperature` discretizada em onze pontos, tem 45.136 configurações canônicas por
+modelo. Com três modelos, dez repetições e 50 perguntas sob 2 sementes, seriam mais de 135 milhões de
+tentativas por tarefa. Inviável.
 
 ## Decisão
 

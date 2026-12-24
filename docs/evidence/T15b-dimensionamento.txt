@@ -1,0 +1,81 @@
+T15b: o que se sabe antes do teste de ruído e da coleta completa (24/12/2026)
+
+SUSPEITO: tudo aqui é estimativa ou simulação. Nada mede os modelos com temperatura maior que zero.
+
+1. CUSTO, TEMPO E QUEM O low_budget EXCLUI
+Prompts reais das 50 perguntas da coleta. Tamanho das respostas, segundos por resposta e buscas por amostra
+vêm das 480 tentativas da T06, em temperatura zero. O few_shot_3 usa os números do zero_shot, e o tempo não
+cresce com o tamanho do prompt: por isso o tempo tende a estar subestimado.
+
+$ python experiments/T07/dimensionar.py hotpot_dev_distractor_v1.json
+
+temperatures 0 and 1.0: 432 rows
+  cost per thousand, USD: 0.011 to 2.301
+  above the USD 1.00 of low_budget: 27 of 432
+    by model: {'llama3.1:8b': 11, 'qwen2.5:3b': 2, 'qwen2.5:7b': 14}
+    by samples: {3: 10, 5: 17}
+    by prompt_variant: {'cot': 9, 'few_shot_3': 11, 'zero_shot': 7}
+    by top_k: {10: 10, 20: 17}
+  seconds per attempt: mean 3.43, median 1.00
+  50 questions x 2 seeds x 3 repetitions: 129600 attempts, 123 h (5.1 days)
+  50 questions x 2 seeds x 5 repetitions: 216000 attempts, 206 h (8.6 days)
+
+temperatures 0 and 0.7, 1.0: 432 rows
+  cost per thousand, USD: 0.011 to 2.385
+  above the USD 1.00 of low_budget: 39 of 432
+    by model: {'llama3.1:8b': 15, 'qwen2.5:3b': 6, 'qwen2.5:7b': 18}
+    by samples: {3: 12, 5: 27}
+    by prompt_variant: {'cot': 10, 'few_shot_3': 11, 'zero_shot': 18}
+    by top_k: {10: 12, 20: 27}
+  seconds per attempt: mean 4.00, median 1.66
+  50 questions x 2 seeds x 3 repetitions: 129600 attempts, 144 h (6.0 days)
+  50 questions x 2 seeds x 5 repetitions: 216000 attempts, 240 h (10.0 days)
+
+temperatures 0 and 0.3, 0.7, 1.0: 432 rows
+  cost per thousand, USD: 0.011 to 2.398
+  above the USD 1.00 of low_budget: 37 of 432
+    by model: {'llama3.1:8b': 13, 'qwen2.5:3b': 6, 'qwen2.5:7b': 18}
+    by samples: {3: 12, 5: 25}
+    by prompt_variant: {'cot': 11, 'few_shot_3': 10, 'zero_shot': 16}
+    by top_k: {5: 1, 10: 11, 20: 25}
+  seconds per attempt: mean 4.27, median 1.69
+  50 questions x 2 seeds x 3 repetitions: 129600 attempts, 154 h (6.4 days)
+  50 questions x 2 seeds x 5 repetitions: 216000 attempts, 256 h (10.7 days)
+
+longest first prompt: about 2466 tokens, of a window of 4096
+
+2. DE ONDE VEM O OTIMISMO, E O QUE O TESTE CURTO CONSEGUE VER, EM UM MUNDO INVENTADO
+Tabela de 432 linhas com erro, custo e latência sorteados. Só o erro e a instabilidade variam entre repetições.
+A segunda tabela é a precisão do teste T07 para um modelo e uma temperatura: 100 pares de pergunta e prompt, 4
+sorteios cada, resposta certa ou errada, 4.000 simulações por linha.
+
+$ python experiments/T07/otimismo.py
+noise of the rows    sigma  seeds  repetitions  instability  optimism, % (deviation)
+the same in all       0.01      2            5     left out          0.2 (0.9)
+the same in all       0.02      2            5     left out          1.0 (1.9)
+the same in all       0.01      2            5    objective         18.6 (5.8)
+the same in all       0.02      2            5    objective         19.6 (5.9)
+the same in all       0.02      2            3    objective          9.9 (5.4)
+the same in all       0.02      5            5    objective         40.9 (10.0)
+none in a quarter     0.01      2            5     left out          0.3 (0.7)
+none in a quarter     0.02      2            5     left out          0.8 (1.5)
+none in a quarter     0.01      2            5    objective          0.4 (1.2)
+none in a quarter     0.02      2            5    objective          0.7 (1.9)
+none in a quarter     0.02      2            3    objective          0.8 (1.8)
+none in a quarter     0.02      5            5    objective          0.3 (1.3)
+
+8 tables x 3 runs of random search per line, 200 evaluations each
+
+questions that change  true sigma  90% of the estimates  passes the 0.01 of the rule
+                   2%      0.0058    0.0000 to 0.0096                            3%
+                   6%      0.0100    0.0050 to 0.0138                           50%
+                  12%      0.0141    0.0091 to 0.0180                           93%
+                  24%      0.0200    0.0155 to 0.0240                          100%
+                  40%      0.0258    0.0218 to 0.0294                          100%
+
+3. RÓTULOS QUE NÃO MUDAM O PROMPT (OBSERVADO, 200 perguntas do HotpotQA, zero_shot, sem oferta de busca)
+Fração das perguntas com prompt idêntico com e sem reordenação:
+
+chunk 256 reranker muda nada em k=1,3,5,10: ['1.00', '0.53', '0.18', '0.04']
+chunk 512 reranker muda nada em k=1,3,5,10: ['1.00', '0.49', '0.23', '0.04']
+chunk 1024 reranker muda nada em k=1,3,5,10: ['1.00', '0.43', '0.22', '0.07']

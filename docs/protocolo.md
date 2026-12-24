@@ -58,8 +58,10 @@ implementadas. O método proposto e a sua ablação estão em `src/mollm_bench/p
 - **Execuções independentes:** 31 por par algoritmo e cenário, com sementes 1 a 31 fixadas. Numa
   semente, todos os métodos encontram o mesmo ruído, o que torna legítima a comparação pareada
   entre eles.
-- **Ruído:** a coleta usa temperatura maior que zero, com sementes próprias em cada repetição. Um teste curto,
-  com regra escrita antes, mede se isso produz ruído no erro.
+- **Catálogo:** 144 pipelines, iguais para os três modelos, em um total de 432 configurações. É mais do que o
+  dobro do orçamento, para que nenhum método leia mais da metade da tabela.
+- **Ruído:** cada repetição usa sementes próprias. O catálogo inclui temperatura zero e as que passarem no teste
+  curto, cuja regra foi escrita antes dos dados ([ADR 0042](adr/0042-catalogo-e-ruido.md)).
 - **Modelos:** locais como base, e Gemini como verificação externa, em tabelas separadas.
 - **Cenários:** `realtime`, `batch` e `low_budget`, com os limiares e a justificativa em
   [`problema.md`](problema.md) e na [ADR 0011](adr/0011-cenarios-nomeados.md). Um cenário que

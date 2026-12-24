@@ -72,8 +72,9 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T13 | Experimentos publicados como rodaram, com números refeitos pelo portão | concluída |
 | T14 | Desenho do estudo fixado antes dos dados | concluída; [ADR 0039](docs/adr/0039-desenho-do-estudo.md) |
 | T15a | Custo do modelo local pelo tamanho; versão 0.10.0 | concluída; [ADR 0040](docs/adr/0040-custo-do-modelo-local.md) |
-| T15b | Catálogo ampliado e teste curto de ruído, com sementes próprias por repetição | a fazer |
-| T16 | Análise por tarefa e cenário, com Holm, ponto de referência no release e orçamento até o alvo | a fazer |
+| T15b | Sementes próprias, catálogo de 432 configurações e teste curto de ruído; versão 0.12.0 | suíte pronta; [ADR 0042](docs/adr/0042-catalogo-e-ruido.md), com a regra escrita antes; teste T07 a rodar |
+| T15c | Coleta completa da primeira tarefa | a fazer; espera o teste de ruído e o número de repetições |
+| T16 | Análise por tarefa e cenário, com Holm, ponto de referência no release, orçamento até o alvo e erro de crença também sem a instabilidade | a fazer |
 | T17a | IM-C-MOEA/D portado e conferido contra o original em MATLAB; versão 0.11.0 | concluída; [ADR 0041](docs/adr/0041-porte-do-im-c-moead.md) |
 | T17b | Os outros métodos externos rodando com a biblioteca real | a fazer; exige instalar as bibliotecas |
 | T18 | Segunda e terceira tarefas | a fazer; exige escolher e baixar os dados |

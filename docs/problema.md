@@ -125,7 +125,7 @@ O item 3 é o que um benchmark ao vivo não oferece e um benchmark sintético n�
 - **A média** elimina o ruído, que é metade da dificuldade do problema, e tornaria a suíte mais uma
   função determinística entre tantas.
 - **A grade completa** é inviável: o produto dos domínios acima, com `temperature` discretizada em
-  onze pontos, passa de um milhão de configurações por tarefa. A amostragem planejada está em
+  onze pontos, passa de 45 mil configurações por modelo em cada tarefa. A amostragem planejada está em
   [`docs/adr/0003-amostragem-planejada.md`](adr/0003-amostragem-planejada.md).
 - **A API ao vivo** inviabiliza comparação justa: preços mudam, modelos são substituídos e nenhum
   revisor consegue reproduzir o experimento um ano depois.

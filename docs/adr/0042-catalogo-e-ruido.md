@@ -1,0 +1,120 @@
+# ADR 0042: o catálogo, as sementes próprias e a regra do teste de ruído
+
+- **Data:** 24/12/2026
+- **Status:** aceita. As sementes e o catálogo estão implementados na suíte 0.12.0. A regra do teste foi
+  escrita antes dos dados, e o teste ainda não rodou.
+
+## Contexto
+
+A [ADR 0039](0039-desenho-do-estudo.md) deixou três pendências antes da coleta completa: o catálogo, as
+sementes de cada repetição e a temperatura. Quatro fatos pesam:
+
+1. Todas as repetições usavam as mesmas sementes. Com temperatura maior que zero, elas repetiriam o mesmo
+   sorteio, e o ruído medido seria o da máquina, não o do modelo.
+2. O comando só sabia coletar quatro configurações por modelo. Uma execução tem 200 avaliações: em uma tabela
+   desse tamanho, qualquer método lê tudo e não há o que comparar.
+3. Em temperatura zero, a instabilidade foi zero em 11 das 12 configurações da T06. Sem ruído, ela também
+   deixa de ser um objetivo.
+4. Alguns rótulos do espaço são o mesmo pipeline com outro nome. `cot_self_consistency` tem o prompt do `cot`,
+   e o voto depende só de `samples`. Reordenar um único trecho não muda nada: em 200 perguntas, os prompts
+   foram idênticos. Sem recuperador, o comando não oferece busca, e `max_steps` não tem o que fazer.
+
+## Decisão
+
+### Sementes
+
+**A repetição `r` pergunta com as sementes declaradas mais `(r - 1) × 100.000`.** O manifesto grava esse passo
+em `seed_step` (esquema 6), e a conferência do release o usa. As sementes declaradas vão de 0 a 999, porque
+cada amostra soma 1.000: assim, nenhuma chamada de uma configuração repete a semente de outra.
+
+Releases dos esquemas 2 a 5 continuam legíveis e conferíveis, com passo zero. Não podem ser retomados nesta
+versão, porque misturariam repetições com e sem sorteio próprio.
+
+### Catálogo
+
+**São 144 pipelines, iguais para os três modelos: 432 configurações, mais do que o dobro do orçamento.**
+Nenhuma execução consegue ler mais da metade da tabela.
+
+- **Sem recuperador:** entram todos os pipelines, porque são poucos.
+- **Com `bm25`:** um sorteio com semente fixa dá a mesma parcela a cada valor de cada parâmetro.
+- **Fora:** `dense` e `hybrid`, que o comando não roda, e os rótulos repetidos do contexto.
+- **Temperaturas:** zero, sempre, e as que o teste abaixo aprovar.
+
+O comando recebe a lista por `--configurations` e a recusa inteira, antes de gastar, se alguma configuração
+não puder ser medida. A estimativa passa a contar uma resposta por amostra.
+
+### O teste de ruído e a sua regra
+
+O experimento T07 roda na suíte 0.12.0, com o comando publicado: três modelos, `zero_shot` e `cot` com `bm25`,
+temperaturas 0, 0,3, 0,7 e 1,0, uma amostra, as 50 perguntas da coleta, 2 sementes e 2 repetições. São 4 sorteios
+independentes por pergunta e 4.800 tentativas.
+
+Para cada modelo e temperatura, **σ** é o desvio esperado do erro entre duas repetições da coleta (50 perguntas
+e 2 sementes): a raiz de `v / 100`, em que `v` é a variância do F1 entre os 4 sorteios de uma pergunta, em média
+sobre as 50 perguntas e os dois prompts.
+
+**Uma temperatura entra no catálogo se σ for de pelo menos 0,01 em cada um dos três modelos.** É o efeito de
+trocar uma resposta inteira em cem.
+
+| Resultado | Decisão |
+| --- | --- |
+| uma ou mais temperaturas cumprem | o catálogo usa zero e todas as que cumpriram |
+| nenhuma cumpre | não há coleta completa: a RQ2 perde a base no erro, e o desenho volta para o autor |
+
+A temperatura zero é o controle. Se ela também chegar a 0,01, a regra não muda, mas o texto dirá que parte do
+ruído vem da máquina. Erro, falhas, tempo por tentativa e número de buscas são relatados e não decidem.
+
+## Limite do que o teste pode dizer
+
+- **Precisão:** em uma simulação, com σ verdadeiro de 0,006, um modelo passa da regra em 3% das vezes; com
+  0,014, em 93%. Perto de 0,01 é cara ou coroa. O intervalo de 95% será publicado, e, se ele incluir 0,01, a
+  regra decide, mas o texto dirá que os dados não resolvem a questão.
+- **Alcance:** uma amostra e um único ajuste de recuperação. O voto entre 3 ou 5 amostras tende a reduzir o
+  ruído, e isso não é medido aqui.
+
+## Consequências
+
+- **`low_budget`:** deve passar a excluir de 27 a 39 das 432 configurações, conforme as temperaturas. É uma
+  **estimativa** ([evidência](../evidence/T15b-dimensionamento.txt)), feita com o tamanho das respostas da T06.
+  A coleta completa confirma ou desmente.
+- **Tempo:** com 50 perguntas e 2 sementes, a coleta de uma tarefa na RTX 2060 levaria de 5 a 6 dias com 3
+  repetições e de 9 a 11 com 5. Também é estimativa, e o teste vai corrigi-la.
+- **O efeito esperado na RQ2 é pequeno.** Em um mundo simulado, com σ de 0,01 a 0,02, a busca aleatória prometeu
+  de 0,2% a 1,0% de hipervolume a mais do que entregou, sem contar a instabilidade.
+- **A instabilidade pode dominar o erro de crença.** No mesmo mundo, quando todas as configurações variam
+  igual, o otimismo sobe para 10% a 41% só por causa desse objetivo. Com um quarto da tabela em ruído zero, volta
+  a ficar abaixo de 1%. Por isso a temperatura zero fica sempre no catálogo, e a T16 deve relatar o erro de
+  crença também sem a instabilidade.
+- A [ADR 0003](0003-amostragem-planejada.md) está implementada com uma mudança: a parte enumerada são os
+  pipelines sem recuperação, e não um recorte de temperatura e `top_k`.
+
+**Em aberto, com o autor, depois do teste:** o número de repetições, que troca precisão por dias de máquina. A
+referência é a média das repetições e inclui o sorteio que o método viu: com poucas repetições, o erro de crença
+sai menor do que é.
+
+## Alternativas consideradas
+
+1. **Coletar só com temperatura alta.** Rejeitada: quem usa esses sistemas compara zero com as outras, e a
+   simulação mostra que a tabela precisa de linhas sem ruído.
+2. **Sortear um catálogo por modelo.** Rejeitada: a diferença entre modelos se misturaria com a diferença entre
+   sorteios.
+3. **Reaproveitar as respostas de 5 amostras para montar as de 1 e de 3.** Reduziria o tempo, mas ligaria o
+   ruído de três linhas da tabela. Fica como opção se o prazo apertar.
+4. **Escolher o limiar pela simulação.** Rejeitada: ela depende de números inventados. Serve só para mostrar que
+   0,01 está perto do menor efeito que 31 execuções distinguem de zero.
+
+## Sustentado por
+
+- `src/mollm_bench/catalogue.py`
+- `src/mollm_bench/collect.py`
+- `src/mollm_bench/release.py`
+- `tests/test_catalogue.py`
+- `tests/test_cli.py`
+- `tests/test_attempts.py`
+- `experiments/T07/medir_ruido.py`
+- `experiments/T07/dimensionar.py`
+- `experiments/T07/otimismo.py`
+- `docs/evidence/T15b-dimensionamento.txt`
+- `docs/evidence/T15b-ensaio.txt`
+- `docs/evidence/T15b-red.txt`
+- `docs/evidence/T15b-mutacoes.txt`
