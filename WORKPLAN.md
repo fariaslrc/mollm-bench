@@ -74,7 +74,8 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T15a | Custo do modelo local pelo tamanho; versão 0.10.0 | concluída; [ADR 0040](docs/adr/0040-custo-do-modelo-local.md) |
 | T15b | Catálogo ampliado e teste curto de ruído, com sementes próprias por repetição | a fazer |
 | T16 | Análise por tarefa e cenário, com Holm, ponto de referência no release e orçamento até o alvo | a fazer |
-| T17 | Métodos externos rodando com a biblioteca real | a fazer; exige instalar as bibliotecas |
+| T17a | IM-C-MOEA/D portado e conferido contra o original em MATLAB; versão 0.11.0 | concluída; [ADR 0041](docs/adr/0041-porte-do-im-c-moead.md) |
+| T17b | Os outros métodos externos rodando com a biblioteca real | a fazer; exige instalar as bibliotecas |
 | T18 | Segunda e terceira tarefas | a fazer; exige escolher e baixar os dados |
 | T12 | Preprint, DOI no Zenodo e submissão | em andamento: briefing, corpus e triagem feitos (100 de 323 incluídos); extração a fazer |
 

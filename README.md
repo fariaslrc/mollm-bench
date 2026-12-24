@@ -156,6 +156,7 @@ pela metade. Se isso vale com dados reais é uma das perguntas do estudo.
 | Coleta retomável, com teto de gasto | pronta e usada contra um provedor real |
 | Métricas, testes estatísticos, tabelas e figuras | prontos, conferidos contra valores conhecidos |
 | Método proposto e a sua ablação | implementados, **sem resultado medido** |
+| IM-C-MOEA/D, o método de origem | portado do MATLAB e conferido: propõe os mesmos pontos do código publicado ([ADR 0041](docs/adr/0041-porte-do-im-c-moead.md)) |
 | Calibração com o HotpotQA | feita em 23/12/2026: 8 configurações, 5 perguntas cada |
 | Efeito do prompt de resposta curta | medido em três modelos locais: F1 de 0,274 para 0,459 em 60 perguntas ([experimento T02](experiments/README.md)) |
 | Raciocínio escrito antes da resposta (`cot`) | medido em três modelos locais: presente em 99% a 100% das tentativas, contra 0% a 11% na versão anterior ([experimento T03](experiments/README.md)) |

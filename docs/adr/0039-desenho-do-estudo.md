@@ -47,8 +47,8 @@ para rodar, então é a última hora de escolher sem conhecer os resultados. Qua
   representa a família do IM-MOEA/D. MOEA/D, SO-SA-NSDE e MOEA/D-UR saem pelo limite de dez, com a conta
   fechada pela entrada do qNEHVI. O artigo cita os que saíram e diz por quê.
 - Sem o SO-SA-NSDE, a RQ1 deixa de falar em "assistidos por modelo substituto".
-- NÃO VERIFICADO: se existe implementação publicada e utilizável do IM-C-MOEA/D em Python. Se não existir, a
-  decisão 4 manda registrar a saída ou a exceção.
+- Não existe implementação do IM-C-MOEA/D em Python. A exceção é um porte conferido contra o código
+  original, registrado na [ADR 0041](0041-porte-do-im-c-moead.md).
 - As ablações 1, 2 e 4 do protocolo ficam fora dos dez e se comparam só com o método proposto.
 - O erro de crença diz quanto o método se enganou, e não quanto desempenho o ruído custou. Medir esse custo
   pediria uma execução sem ruído, com as médias.

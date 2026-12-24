@@ -61,9 +61,10 @@ frente que ele encontrou, que é exatamente o que a RQ2 pergunta.
 - A reavaliação consome orçamento que um método sem ruído gastaria explorando. Se a RQ2 estiver
   errada, essa troca aparece como desvantagem, e o estudo vai mostrar isso. É o risco honesto do
   trabalho.
-- O modelo linear é fraco comparado ao processo gaussiano do IM-MOEA original. A troca é
-  consciente: sem dependência, dentro de vizinhança pequena, e com o ridge sustentando o caso
-  degenerado. Trocar por um modelo melhor é decisão nova, com ADR própria.
+- O modelo inverso é linear, sem dependência, dentro de vizinhança pequena e com o ridge sustentando o
+  caso degenerado. Trocar por um modelo melhor é decisão nova, com ADR própria. Uma versão anterior deste
+  texto dizia que ele era fraco perto do processo gaussiano do original. No código do IM-C-MOEA/D, esse
+  processo usa núcleo linear, então os dois são lineares ([ADR 0041](0041-porte-do-im-c-moead.md)).
 - A regra da semeadura não tem assinatura de caixa-preta além do caminho que a execução toma. O
   teste que a sustenta é esse, e a evidência diferencial mostra qual teste cai sem ela.
 

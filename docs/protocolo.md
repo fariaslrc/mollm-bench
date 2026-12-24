@@ -29,7 +29,7 @@ suíte guarda as repetições.
 | Referência trivial | busca aleatória, grade reduzida | implementados |
 | Evolucionário clássico | NSGA-II, NSGA-III, SMS-EMOA | falta rodar com a biblioteca real |
 | Bayesiano | ParEGO, qNEHVI | falta rodar com a biblioteca real |
-| Baseado em modelo inverso | IM-C-MOEA/D | falta localizar implementação utilizável |
+| Baseado em modelo inverso | IM-C-MOEA/D | implementado; porte conferido contra o original ([ADR 0041](adr/0041-porte-do-im-c-moead.md)) |
 | Proposto | IM-C-MOEA/D adaptado a espaço misto, com reavaliação consciente de ruído | implementado |
 | Ablação | o proposto com a reavaliação desligada | implementada |
 
@@ -37,7 +37,9 @@ São dez, o limite do pós-teste. Um método só entra depois de completar uma e
 orçamento do estudo.
 
 Implementações de terceiros entram pela versão publicada da biblioteca, com a versão registrada no
-resultado. Reimplementar baseline é fonte conhecida de viés a favor do método proposto.
+resultado. Reimplementar baseline é fonte conhecida de viés a favor do método proposto. A exceção é o
+IM-C-MOEA/D, que só existe em MATLAB: o porte recebe os sorteios gravados do original e precisa propor os
+mesmos pontos.
 
 Todos satisfazem o mesmo protocolo `Algorithm` de `src/mollm_bench/study.py`: recebem um oráculo
 que conta, recusa além do orçamento e não dá caminho até a verdade de referência, e devolvem as
@@ -122,7 +124,10 @@ o elemento não se justifica, e isso entra no artigo.
 ## 7. Ameaças à validade
 
 - **Validade interna:** hiperparâmetros dos baselines. Mitigação: usar os valores recomendados pelos
-  autores originais, declarados em tabela, sem ajuste a favor do método proposto.
+  autores originais, declarados em tabela, sem ajuste a favor do método proposto. O IM-C-MOEA/D usa
+  população 20 e 2 grupos, porque os valores originais dariam pouco mais de uma geração em 200 avaliações.
+- **Validade interna:** o IM-C-MOEA/D e o método proposto têm o mesmo autor. Mitigação: o porte é conferido
+  contra o código publicado, e os parâmetros foram fixados antes de qualquer comparação.
 - **Validade externa:** a suíte mede modelos de um momento específico. Mitigação: versionar o
   release da suíte e repetir a coleta em uma segunda geração de modelos antes da submissão.
 - **Validade interna:** um solver contínuo compete sobre o conjunto medido, não sobre o espaço

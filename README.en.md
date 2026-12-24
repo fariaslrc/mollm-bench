@@ -159,6 +159,7 @@ half. Whether that holds on real data is one of the questions the study asks.
 | Resumable collection with a spending cap | done, and used against a real provider |
 | Metrics, statistical tests, tables and figures | done, checked against known values |
 | Proposed method and its ablation | implemented, **no measured result yet** |
+| IM-C-MOEA/D, the method it starts from | ported from MATLAB and checked: it proposes the same points as the published code ([ADR 0041](docs/adr/0041-porte-do-im-c-moead.md)) |
 | Calibration on HotpotQA | done on 2026-12-23: 8 configurations, 5 questions each |
 | Effect of asking for a short answer | measured on three local models: F1 from 0.274 to 0.459 over 60 questions ([experiment T02](experiments/README.md)) |
 | Reasoning written before the answer (`cot`) | measured on three local models: present in 99% to 100% of attempts, against 0% to 11% in the previous version ([experiment T03](experiments/README.md)) |

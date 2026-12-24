@@ -88,4 +88,5 @@ latência. O que se preserva são as medições gravadas em [`releases/`](../rel
 | O HotpotQA | tem distribuição própria; o SHA-256 identifica o arquivo |
 | Os resumos dos trabalhos triados | são de terceiros; os DOIs levam a eles |
 | O piloto em andamento | uma coleta pela metade não é resultado; entra quando terminar |
+| O código do PlatEMO e do GPML | tem licença própria; `scripts/matlab/imcmoead` grava as execuções a partir de uma cópia sua |
 | Chaves de API | nunca entram no repositório |

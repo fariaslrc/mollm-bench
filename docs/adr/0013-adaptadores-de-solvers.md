@@ -2,7 +2,8 @@
 
 - **Data:** 21/12/2026
 - **Status:** aceita. Implementada em `src/mollm_bench/external.py`. A lista de métodos do
-  contexto foi substituída pela da [ADR 0039](0039-desenho-do-estudo.md).
+  contexto foi substituída pela da [ADR 0039](0039-desenho-do-estudo.md). A única exceção à regra de não
+  reimplementar está na [ADR 0041](0041-porte-do-im-c-moead.md).
 
 ## Contexto
 
