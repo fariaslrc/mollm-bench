@@ -1,22 +1,30 @@
 """Every table and every figure of the paper, out of one function and one command.
 
 The protocol promises that no number of the paper is typed by hand. This module is where that
-promise is kept: it reads the results of a study, computes the metrics, runs the tests, draws the
-figures, and writes a directory a reviewer can open. Nothing here decides anything about the
-study; it only reports what the runs already say.
+promise is kept: it reads the runs of a study and the releases they searched, computes the
+metrics, runs the tests, draws the figures, and writes a directory a reviewer can open. Nothing
+here decides anything about the study; it only reports what the runs already say.
 
-Two refusals are deliberate. The reference point of the hypervolume is never derived from the
-fronts being measured (ADR 0010), so it has to be given. And a metric that is undefined for some
-run is reported with its spread but never ranked, because a Friedman test over a design with a
-hole compares algorithms on different blocks.
+Algorithms are compared inside one task and one scenario, never across them. The main test of
+every such group is corrected together with the others, and counts the ones still to come.
 
-The reasoning is in ``docs/adr/0021-figuras-em-svg-escritas-aqui.md``.
+Two refusals are deliberate. The yardstick comes from the release and never from the fronts being
+measured, so runs that were not made on the table given are refused. And a metric that is
+undefined for some run is reported with its spread but never ranked, because a Friedman test over
+a design with a hole compares algorithms on different blocks.
+
+The reasoning is in ``docs/adr/0021-figuras-em-svg-escritas-aqui.md`` and
+``docs/adr/0043-analise-por-tarefa-e-cenario.md``.
 """
 
 from __future__ import annotations
 
 import argparse
-from collections.abc import Mapping, Sequence
+import math
+import re
+import statistics
+import sys
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -26,6 +34,7 @@ from mollm_bench.analysis import (
     a12,
     dispersion,
     friedman,
+    holm,
     metric_table,
     nemenyi_critical_difference,
 )
@@ -36,8 +45,23 @@ from mollm_bench.figures import (
     render,
     spread_plot,
 )
-from mollm_bench.metrics import hypervolume, igd_plus, nondominated
-from mollm_bench.study import RunResult, read_results
+from mollm_bench.metrics import budget_to_target, igd_plus, nondominated
+from mollm_bench.problem import TabularProblem
+from mollm_bench.release import IncompatibleRelease, load_release, read_manifest, space_of
+from mollm_bench.scenarios import scenario
+from mollm_bench.study import RunResult, check_run, deliveries, read_results
+from mollm_bench.yardstick import Yardstick, check_yardsticks, without_instability, yardstick_of
+
+PRIMARY = "hypervolume"
+"""The metric that carries the conclusion (ADR 0039). The others are secondary."""
+
+ALPHA = 0.05
+
+PLANNED_TESTS = 9
+"""Three tasks times three scenarios, fixed in ADR 0039 before any comparison."""
+
+TARGET = 0.95
+"""The share of the true front's hypervolume a run has to deliver to have arrived."""
 
 
 @dataclass(frozen=True)
@@ -57,25 +81,47 @@ class Metric:
 
 METRICS: Mapping[str, Metric] = {
     "hypervolume": Metric("Hipervolume entregue", lower_is_better=False),
-    "igd_plus": Metric("IGD+ contra a melhor frente conhecida", lower_is_better=True),
+    "igd_plus": Metric("IGD+ contra a frente verdadeira", lower_is_better=True),
     "feasibility": Metric("Taxa de entrega viavel", lower_is_better=False),
     "believed_hypervolume": Metric("Hipervolume acreditado", lower_is_better=False, ranked=False),
     "false_feasible": Metric("Parcela de falsos viaveis", lower_is_better=True, ranked=False),
     "belief_error": Metric("Erro de crenca", lower_is_better=False, ranked=False),
+    "belief_error_without_instability": Metric(
+        "Erro de crenca sem a instabilidade", lower_is_better=False, ranked=False
+    ),
 }
 
 
 @dataclass(frozen=True)
-class Report:
-    """Everything the paper needs, computed once."""
+class Group:
+    """One task and one scenario: the only place where algorithms are compared.
 
-    algorithms: tuple[str, ...]
+    ``adjusted_p_value`` is that of the main test, after Holm. ``critical_difference`` exists only
+    where that test rejects. ``arrivals`` holds, per algorithm and in seed order, the evaluation
+    where each run reached the target, or ``None``.
+    """
+
+    task: str
+    scenario: str
+    budget: int
+    yardstick: Yardstick
     spreads: Mapping[str, Mapping[str, Dispersion]]
     tests: Mapping[str, FriedmanResult]
-    critical_differences: Mapping[str, float]
+    adjusted_p_value: float | None
     effect_sizes: Mapping[tuple[str, str], Mapping[str, float]]
-    tables: str
-    figures: Mapping[str, Figure]
+    arrivals: Mapping[str, tuple[int | None, ...]]
+
+    @property
+    def rejected(self) -> bool:
+        """Whether the corrected main test says the algorithms differ here."""
+        return self.adjusted_p_value is not None and self.adjusted_p_value < ALPHA
+
+    @property
+    def critical_difference(self) -> float | None:
+        if not self.rejected:
+            return None
+        test = self.tests[PRIMARY]
+        return nemenyi_critical_difference(test.treatments, test.blocks, ALPHA)
 
     def effect_size(self, first: str, second: str, metric: str) -> float:
         """Â12 of ``first`` against ``second``, whichever order the caller asks in.
@@ -88,231 +134,303 @@ class Report:
         return 1.0 - self.effect_sizes[(second, first)][metric]
 
 
-def _best_known_fronts(results: Sequence[RunResult]) -> dict[str, tuple[tuple[float, ...], ...]]:
-    """Per scenario, the nondominated union of every true front: the IGD+ reference set."""
-    gathered: dict[str, list[tuple[float, ...]]] = {}
-    for result in results:
-        gathered.setdefault(result.scenario, []).extend(result.truth)
-    return {scenario: nondominated(points) for scenario, points in gathered.items()}
+@dataclass(frozen=True)
+class Report:
+    """Everything the paper needs, computed once. ``groups`` is keyed by task and scenario."""
+
+    algorithms: tuple[str, ...]
+    groups: Mapping[tuple[str, str], Group]
+    tables: str
+    figures: Mapping[str, Figure]
 
 
-def _values(
-    results: Sequence[RunResult], reference: Sequence[float]
-) -> dict[str, dict[tuple[str, int, str], float | None]]:
-    """Every metric of every run, keyed by scenario, seed and algorithm.
+#: One value per run of a group, in the order of the runs. ``None`` is a metric that run does not
+#: define: writing a zero there would reward it.
+Values = Mapping[str, Sequence[float | None]]
 
-    ``None`` is a metric that run does not define. IGD+ needs a front and a reference set; a run
-    that delivered nothing feasible has neither, and writing a zero there would reward it. The
-    share of false feasible points needs an announcement, for the same reason.
+
+def _values(runs: Sequence[RunResult], ruler: Yardstick) -> Values:
+    """Every metric of every run of one group.
+
+    IGD+ needs a front, and a run that delivered nothing feasible has none. The share of false
+    feasible points needs an announcement, for the same reason.
     """
-    best_known = _best_known_fronts(results)
-    values: dict[str, dict[tuple[str, int, str], float | None]] = {name: {} for name in METRICS}
-    for result in results:
-        key = (result.scenario, result.seed, result.algorithm)
-        believed = hypervolume(result.believed, reference)
-        delivered = hypervolume(result.truth, reference)
-        values["hypervolume"][key] = delivered
-        values["believed_hypervolume"][key] = believed
-        values["belief_error"][key] = believed - delivered
-        values["feasibility"][key] = 1.0 if result.truth else 0.0
-        values["false_feasible"][key] = (
-            result.false_feasible / len(result.announced) if result.announced else None
+    three = ruler.without_instability()
+    target = ruler.scaled(ruler.front)
+    values: dict[str, list[float | None]] = {name: [] for name in METRICS}
+    for run in runs:
+        believed, delivered = ruler.share(run.believed), ruler.share(run.truth)
+        values["hypervolume"].append(delivered)
+        values["believed_hypervolume"].append(believed)
+        values["belief_error"].append(believed - delivered)
+        values["belief_error_without_instability"].append(
+            three.share(without_instability(run.believed))
+            - three.share(without_instability(run.truth))
         )
-        target = best_known.get(result.scenario, ())
-        values["igd_plus"][key] = (
-            igd_plus(result.truth, target) if result.truth and target else None
+        values["feasibility"].append(1.0 if run.truth else 0.0)
+        values["false_feasible"].append(
+            run.false_feasible / len(run.announced) if run.announced else None
         )
+        values["igd_plus"].append(igd_plus(ruler.scaled(run.truth), target) if run.truth else None)
     return values
 
 
-def build_report(results: Sequence[RunResult], reference: Sequence[float]) -> Report:
-    """Compute every number and every figure of the study, from the runs alone."""
-    if not results:
-        raise ValueError("a report needs at least one run")
-    if not reference:
-        raise ValueError(
-            "the hypervolume reference point has to be given; it belongs to the release, "
-            "and deriving it from the fronts being measured would change every number"
-        )
-    width = len(results[0].believed[0]) if results[0].believed else len(reference)
-    if len(reference) != width:
-        raise ValueError(f"the reference point has {len(reference)} objectives, the fronts {width}")
+def _samples(
+    runs: Sequence[RunResult], algorithms: Sequence[str], column: Sequence[float | None]
+) -> dict[str, list[float]]:
+    """What each algorithm got, without the runs that do not define the metric."""
+    samples: dict[str, list[float]] = {name: [] for name in algorithms}
+    for run, value in zip(runs, column, strict=True):
+        if value is not None:
+            samples[run.algorithm].append(value)
+    return {name: sample for name, sample in samples.items() if sample}
 
-    values = _values(results, reference)
-    algorithms = tuple(sorted({result.algorithm for result in results}))
 
-    spreads: dict[str, dict[str, Dispersion]] = {}
+def _tests(
+    runs: Sequence[RunResult], algorithms: Sequence[str], values: Values
+) -> dict[str, FriedmanResult]:
     tests: dict[str, FriedmanResult] = {}
-    critical_differences: dict[str, float] = {}
     for name, metric in METRICS.items():
-        column = values[name]
-        spreads[name] = {}
-        for algorithm in algorithms:
-            sample = [
-                value
-                for (_, _, who), value in sorted(column.items())
-                if who == algorithm and value is not None
-            ]
-            if sample:
-                spreads[name][algorithm] = dispersion(sample)
-        if not metric.ranked or any(value is None for value in column.values()):
-            continue
-        if len(algorithms) < 2:
+        by_run = {
+            (run.algorithm, run.seed): value for run, value in zip(runs, values[name], strict=True)
+        }
+        if not metric.ranked or None in by_run.values():
             continue
         table = metric_table(
-            results, lambda result, c=column: c[(result.scenario, result.seed, result.algorithm)]
+            runs, lambda run, cells=by_run: cells[run.algorithm, run.seed], algorithms
         )
-        tests[name] = friedman(table.rows, lower_is_better=metric.lower_is_better)
-        critical_differences[name] = nemenyi_critical_difference(len(algorithms), len(table.rows))
+        if len(algorithms) > 1:
+            tests[name] = friedman(table.rows, lower_is_better=metric.lower_is_better)
+    return tests
 
-    effect_sizes: dict[tuple[str, str], dict[str, float]] = {}
-    for first in algorithms:
-        for second in algorithms:
-            if first >= second:
-                continue
+
+def _effect_sizes(
+    algorithms: Sequence[str], samples: Mapping[str, Mapping[str, Sequence[float]]]
+) -> dict[tuple[str, str], dict[str, float]]:
+    sizes: dict[tuple[str, str], dict[str, float]] = {}
+    for position, first in enumerate(algorithms):
+        for second in algorithms[position + 1 :]:
             pair: dict[str, float] = {}
             for name, metric in METRICS.items():
-                if not metric.ranked:
-                    continue
-                left = [v for (_, _, who), v in sorted(values[name].items()) if who == first]
-                right = [v for (_, _, who), v in sorted(values[name].items()) if who == second]
-                left = [v for v in left if v is not None]
-                right = [v for v in right if v is not None]
-                if left and right:
-                    pair[name] = (
-                        a12(left, right) if not metric.lower_is_better else a12(right, left)
-                    )
-            effect_sizes[(first, second)] = pair
+                left, right = samples[name].get(first), samples[name].get(second)
+                if metric.ranked and left and right:
+                    pair[name] = a12(right, left) if metric.lower_is_better else a12(left, right)
+            sizes[(first, second)] = pair
+    return sizes
 
-    figures = _figures(results, algorithms, values, spreads, tests, critical_differences)
-    tables = _tables(algorithms, spreads, tests, critical_differences, effect_sizes, reference)
+
+def _tables_by_name(problems: Iterable[TabularProblem]) -> dict[tuple[str, str], TabularProblem]:
+    found: dict[tuple[str, str], TabularProblem] = {}
+    for problem in problems:
+        name = (problem.task, problem.scenario.name)
+        if name in found:
+            raise ValueError(f"two tables for task {name[0]!r}, scenario {name[1]!r}")
+        found[name] = problem
+    return found
+
+
+def build_report(results: Sequence[RunResult], problems: Iterable[TabularProblem]) -> Report:
+    """Compute every number and every figure of the study, from its runs and their tables."""
+    if not results:
+        raise ValueError("a report needs at least one run")
+    budgets = sorted({result.budget for result in results})
+    if len(budgets) > 1:
+        raise ValueError(f"runs with different budgets are not comparable: {budgets}")
+    tables = _tables_by_name(problems)
+    algorithms = tuple(sorted({result.algorithm for result in results}))
+    names = sorted({(result.task, result.scenario) for result in results})
+
+    runs_of: dict[tuple[str, str], list[RunResult]] = {name: [] for name in names}
+    for result in sorted(results, key=lambda result: (result.algorithm, result.seed)):
+        runs_of[result.task, result.scenario].append(result)
+
+    parts = {}
+    for name, runs in runs_of.items():
+        if name not in tables:
+            raise ValueError(f"no table given for task {name[0]!r}, scenario {name[1]!r}")
+        for run in runs:
+            check_run(run, tables[name])
+        ruler = yardstick_of(tables[name])
+        values = _values(runs, ruler)
+        parts[name] = (ruler, values, _tests(runs, algorithms, values))
+
+    tested = [name for name in names if PRIMARY in parts[name][2]]
+    corrected = holm(
+        [parts[name][2][PRIMARY].p_value for name in tested], max(PLANNED_TESTS, len(tested))
+    )
+    adjusted = dict(zip(tested, corrected, strict=True))
+
+    groups: dict[tuple[str, str], Group] = {}
+    figures: dict[str, Figure] = {}
+    for name, (ruler, values, tests) in parts.items():
+        runs = runs_of[name]
+        samples = {metric: _samples(runs, algorithms, column) for metric, column in values.items()}
+        groups[name] = Group(
+            task=name[0],
+            scenario=name[1],
+            budget=budgets[0],
+            yardstick=ruler,
+            spreads={
+                metric: {who: dispersion(sample) for who, sample in of.items()}
+                for metric, of in samples.items()
+            },
+            tests=tests,
+            adjusted_p_value=adjusted.get(name),
+            effect_sizes=_effect_sizes(algorithms, samples),
+            arrivals=_arrivals(runs, algorithms, tables[name], ruler),
+        )
+        figures.update(_figures(groups[name], runs, algorithms, samples))
     return Report(
         algorithms=algorithms,
-        spreads=spreads,
-        tests=tests,
-        critical_differences=critical_differences,
-        effect_sizes=effect_sizes,
-        tables=tables,
+        groups=groups,
+        tables=_tables(algorithms, groups, max(PLANNED_TESTS, len(tested))),
         figures=figures,
     )
 
 
-def _figures(
-    results: Sequence[RunResult],
+def _arrivals(
+    runs: Sequence[RunResult],
     algorithms: Sequence[str],
-    values: Mapping[str, Mapping[tuple[str, int, str], float | None]],
-    spreads: Mapping[str, Mapping[str, Dispersion]],
-    tests: Mapping[str, FriedmanResult],
-    critical_differences: Mapping[str, float],
+    problem: TabularProblem,
+    ruler: Yardstick,
+) -> dict[str, tuple[int | None, ...]]:
+    goal = TARGET * ruler.worth
+    return {
+        name: tuple(
+            budget_to_target(deliveries(run, problem), goal, ruler.reference)
+            for run in runs
+            if run.algorithm == name
+        )
+        for name in algorithms
+    }
+
+
+def _figures(
+    group: Group,
+    runs: Sequence[RunResult],
+    algorithms: Sequence[str],
+    samples: Mapping[str, Mapping[str, Sequence[float]]],
 ) -> dict[str, Figure]:
+    prefix = "-".join(_slug(name) for name in (group.task, group.scenario) if name)
     figures: dict[str, Figure] = {}
-    for name, result in tests.items():
-        ordered = sorted(zip(algorithms, result.mean_ranks, strict=True), key=lambda pair: pair[1])
-        figures[f"critical-difference-{name.replace('_', '-')}.svg"] = critical_difference_diagram(
+    if group.critical_difference is not None:
+        ranks = group.tests[PRIMARY].mean_ranks
+        ordered = sorted(zip(algorithms, ranks, strict=True), key=lambda pair: pair[1])
+        figures[f"{prefix}-critical-difference-{_slug(PRIMARY)}.svg"] = critical_difference_diagram(
             tuple(who for who, _ in ordered),
             tuple(rank for _, rank in ordered),
-            critical_differences[name],
+            group.critical_difference,
         )
 
     for name, metric in METRICS.items():
-        samples = {
-            algorithm: [
-                value
-                for (_, _, who), value in sorted(values[name].items())
-                if who == algorithm and value is not None
-            ]
-            for algorithm in algorithms
-        }
-        samples = {who: sample for who, sample in samples.items() if sample}
-        if samples:
-            figures[f"spread-{name.replace('_', '-')}.svg"] = spread_plot(
-                samples, label=metric.label
+        if samples[name]:
+            figures[f"{prefix}-spread-{_slug(name)}.svg"] = spread_plot(
+                samples[name], label=metric.label
             )
 
-    scenarios = sorted({result.scenario for result in results})
-    for scenario in scenarios:
-        fronts: dict[str, list[tuple[float, ...]]] = {}
-        for result in results:
-            if result.scenario == scenario and result.truth:
-                fronts.setdefault(result.algorithm, []).extend(result.truth)
-        fronts = {who: list(nondominated(points)) for who, points in fronts.items()}
-        if fronts:
-            figures[f"front-{scenario}.svg"] = front_projection(
-                fronts, labels=("f1 (erro)", "f2 (custo por mil)")
-            )
+    fronts: dict[str, list[tuple[float, ...]]] = {}
+    for run in runs:
+        if run.truth:
+            fronts.setdefault(run.algorithm, []).extend(run.truth)
+    if fronts:
+        figures[f"{prefix}-front.svg"] = front_projection(
+            {who: list(nondominated(points)) for who, points in fronts.items()},
+            labels=("f1 (erro)", "f2 (custo por mil)"),
+        )
     return figures
+
+
+def _slug(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
 
 def _number(value: float) -> str:
     return f"{value:.4f}"
 
 
-def _tables(
-    algorithms: Sequence[str],
-    spreads: Mapping[str, Mapping[str, Dispersion]],
-    tests: Mapping[str, FriedmanResult],
-    critical_differences: Mapping[str, float],
-    effect_sizes: Mapping[tuple[str, str], Mapping[str, float]],
-    reference: Sequence[float],
-) -> str:
+def _probability(value: float) -> str:
+    """A tail smaller than the last digit shown is not zero, and is not written as zero."""
+    return "< 0.0001" if value < 0.0001 else _number(value)
+
+
+def _equals(value: float) -> str:
+    """The same probability inside a sentence, after its name."""
+    shown = _probability(value)
+    return shown if shown.startswith("<") else f"= {shown}"
+
+
+def _tables(algorithms: Sequence[str], groups: Mapping[tuple[str, str], Group], family: int) -> str:
     lines = [
         "# Resultados",
         "",
         "Gerado por `python -m mollm_bench.report`. Nenhum numero deste arquivo foi digitado a",
-        "mao; para refazer qualquer um deles, rode o comando sobre o mesmo arquivo de execucoes.",
+        "mao; para refazer qualquer um deles, rode o comando sobre as mesmas execucoes e releases.",
         "",
-        f"Ponto de referencia do hipervolume: {', '.join(_number(v) for v in reference)}.",
+        "Hipervolumes e erros de crenca sao fracoes do hipervolume da frente verdadeira da tabela:",
+        "1 e tudo o que ela permite.",
         "",
     ]
-
-    for name, metric in METRICS.items():
-        if name not in spreads or not spreads[name]:
-            continue
+    if any(group.adjusted_p_value is not None for group in groups.values()):
+        planned = "nove" if family == PLANNED_TESTS else str(family)
         lines += [
-            f"## {metric.label}",
+            "## Teste principal: hipervolume entregue",
             "",
-            "| Algoritmo | n | Media | Desvio | Mediana | IIQ | Minimo | Maximo |",
+            f"Friedman em cada tarefa e cenario, com as sementes como blocos. Holm a {ALPHA:.0%} "
+            f"sobre os {planned} testes planejados, e os que faltam contam como se nada dissessem.",
+            "",
+            "| Tarefa | Cenario | Blocos | Empatados | Estatistica | p | p de Holm | Decisao |",
             "| --- | --- | --- | --- | --- | --- | --- | --- |",
         ]
-        for algorithm in algorithms:
-            spread = spreads[name].get(algorithm)
-            if spread is None:
+        for group in groups.values():
+            if group.adjusted_p_value is None:
                 continue
+            test = group.tests[PRIMARY]
             lines.append(
-                f"| {algorithm} | {spread.count} | {_number(spread.mean)} | "
-                f"{_number(spread.stdev)} | {_number(spread.median)} | {_number(spread.iqr)} | "
-                f"{_number(spread.minimum)} | {_number(spread.maximum)} |"
+                f"| {group.task} | {group.scenario} | {test.blocks} | {test.tied_blocks} | "
+                f"{_number(test.statistic)} | {_probability(test.p_value)} | "
+                f"{_probability(group.adjusted_p_value)} | "
+                f"{'rejeita' if group.rejected else 'nao rejeita'} |"
             )
         lines.append("")
-        if name in tests:
-            result = tests[name]
-            lines += [
-                f"Friedman: estatistica {_number(result.statistic)}, "
-                f"{result.degrees_of_freedom} grau(s) de liberdade, "
-                f"p = {_number(result.p_value)}, "
-                f"{result.blocks} blocos, {result.tied_blocks} com todos empatados. "
-                f"Diferenca critica de Nemenyi a 5%: "
-                f"{_number(critical_differences[name])}.",
-                "",
-                "Postos medios: "
-                + ", ".join(
-                    f"{who} {rank:.2f}"
-                    for who, rank in zip(algorithms, result.mean_ranks, strict=True)
-                )
-                + ".",
-                "",
-            ]
-        elif metric.ranked:
-            lines += [
-                "Sem teste de Friedman: a metrica nao esta definida em toda execucao, e um "
-                "desenho com buraco compararia algoritmos sobre blocos diferentes.",
-                "",
-            ]
+    for group in groups.values():
+        lines += _group_tables(algorithms, group)
+    return "\n".join(lines) + "\n"
 
-    ranked = [name for name, metric in METRICS.items() if metric.ranked]
-    if effect_sizes:
+
+def _group_tables(algorithms: Sequence[str], group: Group) -> list[str]:
+    ruler = group.yardstick
+    lines = [
+        f"## {', '.join(name for name in (group.task, group.scenario) if name)}",
+        "",
+        f"Ponto de referencia: {', '.join(_number(value) for value in ruler.reference)}. "
+        f"Frente verdadeira: {len(ruler.front)} pontos. "
+        f"Orcamento: {group.budget} avaliacoes.",
+        "",
+    ]
+    for name, metric in METRICS.items():
+        if group.spreads[name]:
+            lines += _metric_table(algorithms, group, name, metric)
+
+    lines += [
+        f"### Orcamento ate {TARGET:.0%} do hipervolume da frente verdadeira",
+        "",
+        "Quem nao chegou entra na mediana como mais tarde do que qualquer avaliacao.",
+        "",
+        "| Algoritmo | Chegaram | Mediana |",
+        "| --- | --- | --- |",
+    ]
+    for algorithm in algorithms:
+        arrivals = group.arrivals[algorithm]
+        middle = statistics.median([math.inf if one is None else one for one in arrivals])
+        reached = sum(one is not None for one in arrivals)
+        shown = f"mais de {group.budget}" if math.isinf(middle) else f"{middle:g}"
+        lines.append(f"| {algorithm} | {reached} de {len(arrivals)} | {shown} |")
+    lines.append("")
+
+    if group.effect_sizes:
+        ranked = [name for name, metric in METRICS.items() if metric.ranked]
         lines += [
-            "## Tamanho de efeito A12 de Vargha-Delaney",
+            "### Tamanho de efeito A12 de Vargha-Delaney",
             "",
             "Valor acima de 0,5 favorece o primeiro algoritmo do par, ja orientado para que "
             "maior seja melhor em toda metrica.",
@@ -320,11 +438,64 @@ def _tables(
             "| Par | " + " | ".join(METRICS[name].label for name in ranked) + " |",
             "| --- |" + " --- |" * len(ranked),
         ]
-        for (first, second), pair in sorted(effect_sizes.items()):
+        for (first, second), pair in group.effect_sizes.items():
             cells = [_number(pair[name]) if name in pair else "-" for name in ranked]
             lines.append(f"| {first} vs {second} | " + " | ".join(cells) + " |")
         lines.append("")
-    return "\n".join(lines) + "\n"
+    return lines
+
+
+def _metric_table(algorithms: Sequence[str], group: Group, name: str, metric: Metric) -> list[str]:
+    lines = [
+        f"### {metric.label}",
+        "",
+        "| Algoritmo | n | Media | Desvio | Mediana | IIQ | Minimo | Maximo |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for algorithm in algorithms:
+        spread = group.spreads[name].get(algorithm)
+        if spread is None:
+            continue
+        lines.append(
+            f"| {algorithm} | {spread.count} | {_number(spread.mean)} | "
+            f"{_number(spread.stdev)} | {_number(spread.median)} | {_number(spread.iqr)} | "
+            f"{_number(spread.minimum)} | {_number(spread.maximum)} |"
+        )
+    lines.append("")
+    if name in group.tests:
+        test = group.tests[name]
+        if name == PRIMARY:
+            verdict = f"p de Holm {_equals(group.adjusted_p_value)}"
+        else:
+            verdict = (
+                f"p sem correcao {_equals(test.p_value)}; metrica secundaria, "
+                "nao sustenta conclusao sozinha"
+            )
+        lines += [
+            f"Friedman: estatistica {_number(test.statistic)}, "
+            f"{test.degrees_of_freedom} grau(s) de liberdade, "
+            f"{test.blocks} blocos, {test.tied_blocks} com todos empatados; {verdict}.",
+            "",
+            "Postos medios: "
+            + ", ".join(
+                f"{who} {rank:.2f}" for who, rank in zip(algorithms, test.mean_ranks, strict=True)
+            )
+            + ".",
+            "",
+        ]
+        if name == PRIMARY and group.critical_difference is not None:
+            lines += [
+                f"Diferenca critica de Nemenyi a {ALPHA:.0%}: "
+                f"{_number(group.critical_difference)}.",
+                "",
+            ]
+    elif metric.ranked and len(algorithms) > 1:
+        lines += [
+            "Sem teste de Friedman: a metrica nao esta definida em toda execucao, e um "
+            "desenho com buraco compararia algoritmos sobre blocos diferentes.",
+            "",
+        ]
+    return lines
 
 
 def write_report(report: Report, directory: Path) -> tuple[Path, ...]:
@@ -346,20 +517,44 @@ def _parser() -> argparse.ArgumentParser:
         description="Turn the results of a study into the tables and figures of the paper.",
     )
     parser.add_argument("results", type=Path, help="the JSONL written by study.write_results")
-    parser.add_argument("--out", type=Path, required=True, help="directory to write into")
     parser.add_argument(
-        "--reference",
-        type=float,
+        "--release",
+        type=Path,
         nargs="+",
         required=True,
-        help="the hypervolume reference point declared by the release, one value per objective",
+        help="the releases that were searched, one per task, each with its reference written",
     )
+    parser.add_argument("--out", type=Path, required=True, help="directory to write into")
     return parser
+
+
+def _load(releases: Sequence[Path], results: Sequence[RunResult]) -> list[TabularProblem]:
+    """The tables the runs need, out of releases whose reference follows from their records."""
+    problems = []
+    for release in releases:
+        broken = check_yardsticks(release)
+        if broken:
+            raise IncompatibleRelease("; ".join(broken))
+        manifest = read_manifest(release)
+        wanted = {one.scenario for one in results if one.task == manifest["task"]}
+        problems += [
+            load_release(release, space_of(manifest), scenario(name)) for name in sorted(wanted)
+        ]
+    return problems
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     arguments = _parser().parse_args(argv)
-    report = build_report(read_results(arguments.results), reference=tuple(arguments.reference))
+    results = read_results(arguments.results)
+    try:
+        report = build_report(results, _load(arguments.release, results))
+    except IncompatibleRelease as error:
+        print(f"refused: {error}", file=sys.stderr)
+        return 2
     for path in write_report(report, arguments.out):
         print(path)
     return 0
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())

@@ -361,7 +361,7 @@ def load_release(path: Path, space: SearchSpace, scenario: Scenario) -> TabularP
         space.canonical_key(config): measurements
         for config, measurements in _iter_records(path, space)
     }
-    return TabularProblem(records=records, space=space, scenario=scenario)
+    return TabularProblem(records=records, space=space, scenario=scenario, task=manifest["task"])
 
 
 def space_of(manifest: Mapping[str, Any]) -> SearchSpace:

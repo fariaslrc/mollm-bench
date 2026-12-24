@@ -54,6 +54,7 @@ def test_a_release_round_trips_into_a_problem(tmp_path):
 
     assert problem.repetitions(base_config()) == (LOW, HIGH)
     assert problem.reference(base_config()).objectives[0] == pytest.approx(0.30)
+    assert problem.task == "arithmetic", "the analysis separates tasks, so the name has to travel"
 
 
 def test_the_manifest_records_the_prices_of_the_day(tmp_path):

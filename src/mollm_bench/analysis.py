@@ -81,11 +81,12 @@ class Dispersion:
 class MetricTable:
     """A balanced block design: one row per block, one column per algorithm.
 
-    ``rows`` is exactly what :func:`friedman` reads, and ``algorithms`` says what each column is.
+    A block is a seed. ``rows`` is exactly what :func:`friedman` reads, and ``algorithms`` says
+    what each column is.
     """
 
     algorithms: tuple[str, ...]
-    blocks: tuple[tuple[str, int], ...]
+    blocks: tuple[int, ...]
     rows: tuple[tuple[float, ...], ...]
 
     def column(self, algorithm: str) -> tuple[float, ...]:
@@ -181,9 +182,9 @@ def _gamma_q_fraction(a: float, x: float) -> float:
 def friedman(table: Sequence[Sequence[float]], lower_is_better: bool = True) -> FriedmanResult:
     """The Friedman test over a balanced block design.
 
-    Each row is one block (here, one scenario and one seed) and each column one treatment (one
-    algorithm). The ranks are taken inside each block, which is what makes the test blind to a
-    scenario being harder than another: only the order inside a block carries information.
+    Each row is one block (here, one seed on one task and scenario) and each column one treatment
+    (one algorithm). The ranks are taken inside each block: only the order there carries
+    information, never how hard a seed was.
 
     The statistic is corrected for ties: the spread of the rank totals over the variance the ranks
     really have, and not over the one they would have if no value ever repeated. Without ties it is
@@ -302,35 +303,46 @@ def dispersion(values: Sequence[float]) -> Dispersion:
     )
 
 
-def metric_table(results: Sequence[Any], value_of: Callable[[Any], float]) -> MetricTable:
-    """Turn the study's runs into the block design Friedman reads.
+def metric_table(
+    results: Sequence[Any],
+    value_of: Callable[[Any], float],
+    algorithms: Sequence[str] | None = None,
+) -> MetricTable:
+    """Turn the runs of one task and one scenario into the block design Friedman reads.
 
-    One block per scenario and seed, one column per algorithm, and a refusal when the design is
-    not balanced. A missing run means one algorithm was compared on fewer blocks than another;
-    averaging over that would answer a question nobody asked.
+    One block per seed, one column per algorithm, and a refusal when the design is not balanced.
+    A missing run means one algorithm was compared on fewer blocks than another; averaging over
+    that would answer a question nobody asked.
+
+    Two scenarios do not go into one table: the same seed draws the same noise in both, and the
+    same evidence would count twice (ADR 0039). ``algorithms`` names the columns expected, so
+    that one missing from every block is noticed too.
     """
-    algorithms = tuple(sorted({result.algorithm for result in results}))
-    blocks = tuple(sorted({(result.scenario, result.seed) for result in results}))
-    if not algorithms or not blocks:
+    if not results:
         raise ValueError("a table needs at least one run")
+    if len({(result.task, result.scenario) for result in results}) > 1:
+        raise ValueError("a table holds one task and one scenario, where a block is a seed")
+    names = tuple(sorted(algorithms or {result.algorithm for result in results}))
+    blocks = tuple(sorted({result.seed for result in results}))
+    scenario = results[0].scenario
 
-    cells: dict[tuple[tuple[str, int], str], float] = {}
+    cells: dict[tuple[int, str], float] = {}
     for result in results:
-        key = ((result.scenario, result.seed), result.algorithm)
+        key = (result.seed, result.algorithm)
         if key in cells:
             raise ValueError(
-                f"{result.algorithm!r} ran twice on {result.scenario!r} seed {result.seed}; "
+                f"{result.algorithm!r} ran twice on {scenario!r} seed {result.seed}; "
                 "a block holds one run per algorithm"
             )
         cells[key] = float(value_of(result))
 
     rows = []
     for block in blocks:
-        missing = [name for name in algorithms if (block, name) not in cells]
+        missing = [name for name in names if (block, name) not in cells]
         if missing:
             raise ValueError(
-                f"the design is not balanced: {block[0]!r} seed {block[1]} is missing "
+                f"the design is not balanced: {scenario!r} seed {block} is missing "
                 f"{', '.join(repr(name) for name in missing)}"
             )
-        rows.append(tuple(cells[(block, name)] for name in algorithms))
-    return MetricTable(algorithms=algorithms, blocks=blocks, rows=tuple(rows))
+        rows.append(tuple(cells[(block, name)] for name in names))
+    return MetricTable(algorithms=names, blocks=blocks, rows=tuple(rows))

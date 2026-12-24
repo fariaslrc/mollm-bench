@@ -24,9 +24,6 @@ from mollm_bench.report import build_report, write_report
 from mollm_bench.space import SEARCH_SPACE_V1
 from mollm_bench.study import RandomSearch, ReducedGrid, run_study, write_results
 
-REFERENCE = (1.0, 60.0, 10.0, 1.0)
-"""The hypervolume reference of this made-up world, declared once, as a release would."""
-
 
 def _config(**overrides):
     config = {
@@ -64,7 +61,9 @@ def build_problem(scenario: Scenario) -> TabularProblem:
                 )
                 for _ in range(2)
             ]
-    return TabularProblem(records=records, space=SEARCH_SPACE_V1, scenario=scenario)
+    return TabularProblem(
+        records=records, space=SEARCH_SPACE_V1, scenario=scenario, task="ficticia"
+    )
 
 
 def main() -> int:
@@ -77,13 +76,17 @@ def main() -> int:
 
     out = Path(tempfile.mkdtemp()) / "report"
     write_results(out.parent / "results.jsonl", results)
-    report = build_report(results, reference=REFERENCE)
+    report = build_report(results, problems.values())
     written = write_report(report, out)
 
     print(f"execucoes: {len(results)}")
     print(f"algoritmos: {', '.join(report.algorithms)}")
-    for name, test in sorted(report.tests.items()):
-        print(f"friedman {name}: p = {test.p_value:.4f} sobre {test.blocks} blocos")
+    for group in report.groups.values():
+        test = group.tests["hypervolume"]
+        print(
+            f"friedman hypervolume em {group.scenario}: {test.blocks} blocos, "
+            f"p = {test.p_value:.4f}, p de Holm = {group.adjusted_p_value:.4f}"
+        )
     print(f"arquivos escritos: {len(written)}")
     print(f"relatorio em: {out}")
     return 0

@@ -145,6 +145,7 @@ class TabularProblem:
         records: Mapping[tuple[Any, ...], Sequence[Measurement]],
         space: SearchSpace,
         scenario: Scenario,
+        task: str = "",
     ) -> None:
         if not records:
             raise ValueError("a problem needs at least one measured configuration")
@@ -156,6 +157,7 @@ class TabularProblem:
         self._records = {key: tuple(values) for key, values in records.items()}
         self._space = space
         self._scenario = scenario
+        self._task = task
         self._evaluations = 0
 
     @classmethod
@@ -181,6 +183,11 @@ class TabularProblem:
     @property
     def scenario(self) -> Scenario:
         return self._scenario
+
+    @property
+    def task(self) -> str:
+        """What was measured. Algorithms are compared inside one task, never across them."""
+        return self._task
 
     @property
     def space(self) -> SearchSpace:

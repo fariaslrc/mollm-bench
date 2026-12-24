@@ -8,6 +8,7 @@ truth. The difference between the two is the whole point of the suite.
 
 import json
 import random
+from dataclasses import replace
 
 import pytest
 
@@ -20,6 +21,8 @@ from mollm_bench.study import (
     RandomSearch,
     ReducedGrid,
     RunResult,
+    check_run,
+    deliveries,
     read_results,
     run,
     run_study,
@@ -406,3 +409,133 @@ def test_a_dominated_point_does_not_enter_the_believed_front():
 
     assert result.believed == ((0.10, 1.0, 1.0, 0.02),)
     assert result.feasible_believed == 2, "both were believed; only one is on the front"
+
+
+# --- the task, and what the run would have delivered on the way -----------------------------------
+
+
+def named(problem, task):
+    return TabularProblem(
+        records={
+            problem.space.canonical_key(config): problem.repetitions(config)
+            for config in problem.catalogue()
+        },
+        space=problem.space,
+        scenario=problem.scenario,
+        task=task,
+    )
+
+
+def test_a_run_says_which_task_it_searched_and_the_file_keeps_it(tmp_path):
+    result = run(RandomSearch(), named(build_problem(), "code"), budget=4, seed=1)
+
+    write_results(tmp_path / "runs.jsonl", [result])
+
+    assert result.task == "code"
+    assert read_results(tmp_path / "runs.jsonl") == (result,)
+
+
+def test_a_file_that_does_not_say_the_task_is_refused_with_the_reason(tmp_path):
+    path = tmp_path / "runs.jsonl"
+    write_results(path, [run(RandomSearch(), build_problem(), budget=4, seed=1)])
+    record = json.loads(path.read_text(encoding="utf-8"))
+    del record["task"]
+    path.write_text(json.dumps(record) + "\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="ADR 0043"):
+        read_results(path)
+
+
+@pytest.mark.parametrize("seed", range(1, 9))
+def test_the_last_delivery_is_the_one_the_run_was_judged_by(seed):
+    """Both methods announce whatever looks good in all they saw, so the two readings must meet."""
+    problem = build_problem()
+    for algorithm in (RandomSearch(), ReducedGrid()):
+        result = run(algorithm, problem, budget=4, seed=seed)
+        path = deliveries(result, problem)
+
+        assert len(path) == result.evaluations
+        assert set(path[-1]) == set(result.truth)
+
+
+def test_a_lucky_draw_of_an_illegal_point_delivers_nothing_on_the_way():
+    """Latencies 1 and 10 under a limit of 5: the mean is 5.5. The draw looked legal and was not."""
+    table = {"cot": (measurement(0.1, latency=1.0), measurement(0.1, latency=10.0))}
+    problem = build_problem(table)
+    lucky = next(
+        result
+        for result in (run(Repeats(times=1), problem, budget=1, seed=s) for s in range(1, 50))
+        if result.believed
+    )
+
+    assert deliveries(lucky, problem) == ((),)
+
+
+def test_what_looks_illegal_is_not_delivered_even_when_it_is_legal():
+    """Latencies 1 and 7 under a limit of 5: the mean of 4 is legal, and a draw of 7 hides it."""
+    problem = build_problem({"cot": (measurement(0.1), measurement(0.1, latency=7.0))})
+    unlucky = next(
+        result
+        for result in (run(Repeats(times=1), problem, budget=1, seed=s) for s in range(1, 50))
+        if not result.believed
+    )
+
+    assert problem.reference(problem.catalogue()[0]).feasible
+    assert deliveries(unlucky, problem) == ((),)
+
+
+@pytest.mark.parametrize(("second", "worth", "after"), [(0.70, 0.40, 0.30), (0.40, 0.25, 0.25)])
+def test_a_second_draw_withdraws_a_point_only_when_the_mean_says_so(second, worth, after):
+    """0.10 beats 0.30 and is announced at once. A second draw of 0.70 takes its mean to 0.40,
+    and it goes. One of 0.40 takes it to 0.25, and it stays although that draw alone would lose.
+    """
+    table = {
+        "cot": (measurement(0.10), measurement(second)),
+        "zero_shot": (measurement(0.30), measurement(0.30)),
+    }
+    problem = build_problem(table)
+    cot, zero = problem.catalogue()
+
+    class Script:
+        name, version = "script", "1"
+
+        def search(self, oracle):
+            for config in (zero, cot, cot):
+                oracle.evaluate(config)
+            return [zero, cot]
+
+    result = next(
+        found
+        for found in (run(Script(), problem, budget=3, seed=s) for s in range(1, 200))
+        if [seen.objectives[0] for seen in found.history] == [0.30, 0.10, second]
+    )
+    errors = [[point[0] for point in front] for front in deliveries(result, problem)]
+
+    assert errors == [[0.30], [pytest.approx(worth)], [pytest.approx(after)]]
+
+
+def test_a_run_is_checked_against_the_table_it_says_it_searched():
+    problem = build_problem()
+    other = build_problem({"cot": (measurement(0.9), measurement(0.9))})
+    result = run(ReducedGrid(), problem, budget=4, seed=1)
+
+    check_run(result, problem)
+    for table in (other, build_problem({"zero_shot": (measurement(0.9), measurement(0.9))})):
+        with pytest.raises(ValueError, match="not made on this table"):
+            check_run(result, table)
+
+
+def test_a_table_that_changed_only_a_limit_is_another_table():
+    problem = build_problem()
+    tighter = build_problem(scenario=Scenario(name="test", max_latency_p95=0.5))
+    result = run(ReducedGrid(), problem, budget=4, seed=1)
+
+    with pytest.raises(ValueError, match="not made on this table"):
+        check_run(result, tighter)
+
+
+def test_a_count_of_broken_promises_that_does_not_follow_is_refused():
+    result = run(ReducedGrid(), build_problem(), budget=4, seed=1)
+
+    with pytest.raises(ValueError, match="not made on this table"):
+        check_run(replace(result, false_feasible=1), build_problem())

@@ -113,10 +113,11 @@ devolve as configurações em que acredita. Da raiz do repositório, depois de `
 import sys
 
 sys.path.insert(0, "examples")
-from study_report import REFERENCE, build_problem  # um mundo fictício, para começar
+from study_report import build_problem  # um mundo fictício, para começar
 
 from mollm_bench.scenarios import SCENARIOS_V1
 from mollm_bench.study import RandomSearch, run
+from mollm_bench.yardstick import yardstick_of
 
 
 class LookTwice:
@@ -133,20 +134,22 @@ class LookTwice:
 
 
 problem = build_problem(SCENARIOS_V1["realtime"])
+ruler = yardstick_of(problem)
 for algorithm in (RandomSearch(), LookTwice()):
     runs = [run(algorithm, problem, budget=8, seed=seed) for seed in range(1, 32)]
-    errors = [abs(result.belief_error(REFERENCE)) for result in runs]
+    errors = [abs(ruler.share(one.believed) - ruler.share(one.truth)) for one in runs]
     print(algorithm.name, round(sum(errors) / len(errors), 2))
 ```
 
 ```text
-random_search 8.57
-look_twice 3.82
+random_search 0.19
+look_twice 0.14
 ```
 
 O número é o **erro de crença** médio, em módulo: a distância entre a frente que o método acredita
-ter encontrado e o que ela vale de verdade. Neste mundo fictício, repetir a medição reduz o engano
-pela metade. Se isso vale com dados reais é uma das perguntas do estudo.
+ter encontrado e o que ela vale de verdade, como parte do máximo que a tabela permite. Neste mundo
+fictício, repetir a medição reduz o engano de 19% para 14%. Se isso vale com dados reais é uma das
+perguntas do estudo.
 
 ## O que já foi medido
 

@@ -5,7 +5,6 @@ broken limit, or makes a legal point look broken, or changes which point deserve
 """
 
 import json
-from dataclasses import replace
 
 import pytest
 
@@ -206,31 +205,51 @@ def test_a_file_from_before_the_announcement_is_refused_with_the_reason(tmp_path
 # --- 01: the ranking reads what was delivered -----------------------------------------------------
 
 
-def broken_promise():
-    """Latencies 1 and 5 under a limit of 2. One lucky draw announces an illegal point."""
-    problem = world([measured(0.25, latency=1.0), measured(0.25, latency=5.0)])
-    return run_that_drew(problem, Sweep(), 1, 2, [1.0])
+def cheap_and_legal():
+    """A second row so that the table has a front: worse in error, and never announced here."""
+    return [measured(0.5, latency=1.0)] * 2
+
+
+class First(Sweep):
+    """Announces the first configuration of the table and nothing else."""
+
+    def search(self, oracle):
+        oracle.evaluate(oracle.candidates[0])
+        return oracle.candidates[:1]
+
+
+def only_group(runs, *problems):
+    (group,) = build_report(runs, problems).groups.values()
+    return group
 
 
 def test_an_announced_point_that_breaks_the_limit_delivers_nothing():
-    report = build_report([broken_promise()], REFERENCE)
+    """Latencies 1 and 5 under a limit of 2. One lucky draw announces an illegal point."""
+    problem = world([measured(0.25, latency=1.0), measured(0.25, latency=5.0)], cheap_and_legal())
+    broken = run_that_drew(problem, First(), 1, 2, [1.0])
 
-    assert report.spreads["hypervolume"]["sweep"].mean == 0.0
-    assert report.spreads["feasibility"]["sweep"].mean == 0.0
-    assert report.spreads["false_feasible"]["sweep"].mean == 1.0
-    assert report.spreads["believed_hypervolume"]["sweep"].mean == pytest.approx(0.75 * 3.0)
+    spreads = only_group([broken], problem).spreads
+
+    assert spreads["hypervolume"]["sweep"].mean == 0.0
+    assert spreads["feasibility"]["sweep"].mean == 0.0
+    assert spreads["false_feasible"]["sweep"].mean == 1.0
+    assert spreads["believed_hypervolume"]["sweep"].mean > 1.0
 
 
 def test_the_optimist_does_not_outrank_the_method_that_delivers():
     """One sees 0.0 and delivers 0.5; the other sees and delivers 0.4."""
-    optimist = world([measured(0.0), measured(1.0)])
-    honest = world([measured(0.4), measured(0.4)])
-    runs = [
-        replace(run_that_drew(optimist, Sweep(name="optimist"), 1, 0, [0.0]), seed=1),
-        replace(run_that_drew(honest, Sweep(name="honest"), 1, 0, [0.4]), seed=1),
-    ]
-    report = build_report(runs, REFERENCE)
-    ranks = dict(zip(report.algorithms, report.tests["hypervolume"].mean_ranks, strict=True))
+
+    class Second(Sweep):
+        def search(self, oracle):
+            oracle.evaluate(oracle.candidates[1])
+            return oracle.candidates[1:]
+
+    problem = world([measured(0.0), measured(1.0)], [measured(0.4), measured(0.4)])
+    optimist = run_that_drew(problem, First(name="optimist"), 1, 0, [0.0])
+    honest = run(Second(name="honest"), problem, budget=1, seed=optimist.seed)
+
+    group = only_group([optimist, honest], problem)
+    ranks = dict(zip(("honest", "optimist"), group.tests["hypervolume"].mean_ranks, strict=True))
 
     assert ranks == {"honest": 1.0, "optimist": 2.0}
 
@@ -243,12 +262,12 @@ def test_what_a_method_believes_is_described_and_never_ranked():
 
 def test_a_run_that_announced_nothing_has_no_share_of_broken_promises():
     """Zero would praise it for promising nothing."""
-    problem = world([measured(0.25, latency=9.0)])
+    problem = world([measured(0.25, latency=9.0)], cheap_and_legal())
 
-    report = build_report([run(Sweep(), problem, budget=1, seed=1)], REFERENCE)
+    spreads = only_group([run(First(), problem, budget=1, seed=1)], problem).spreads
 
-    assert "sweep" not in report.spreads["false_feasible"]
-    assert report.spreads["feasibility"]["sweep"].mean == 0.0
+    assert "sweep" not in spreads["false_feasible"]
+    assert spreads["feasibility"]["sweep"].mean == 0.0
 
 
 def test_the_effect_size_covers_only_what_has_a_better_side():
@@ -256,6 +275,6 @@ def test_the_effect_size_covers_only_what_has_a_better_side():
     problem = world([measured(0.2)])
     runs = [run(Sweep(name=name), problem, budget=1, seed=1) for name in ("a", "b")]
 
-    pair = build_report(runs, REFERENCE).effect_sizes[("a", "b")]
+    pair = only_group(runs, problem).effect_sizes[("a", "b")]
 
     assert set(pair) == {"hypervolume", "igd_plus", "feasibility"}

@@ -208,10 +208,11 @@ def test_the_dispersion_refuses_an_empty_sample():
 # --- from the study's results to a table ---------------------------------------------------------
 
 
-def _result(algorithm, scenario, seed, believed):
+def _result(algorithm, scenario, seed, believed, task="qa"):
     return RunResult(
         algorithm=algorithm,
         version="1",
+        task=task,
         scenario=scenario,
         seed=seed,
         budget=4,
@@ -226,7 +227,7 @@ def _result(algorithm, scenario, seed, believed):
     )
 
 
-def test_a_table_blocks_by_scenario_and_seed_and_columns_by_algorithm():
+def test_a_table_blocks_by_seed_and_columns_by_algorithm():
     results = [
         _result("alpha", "batch", 1, [(0.1, 0.1)]),
         _result("beta", "batch", 1, [(0.2, 0.2)]),
@@ -237,7 +238,7 @@ def test_a_table_blocks_by_scenario_and_seed_and_columns_by_algorithm():
     table = metric_table(results, lambda result: result.believed[0][0])
 
     assert table.algorithms == ("alpha", "beta")
-    assert table.blocks == (("batch", 1), ("batch", 2))
+    assert table.blocks == (1, 2)
     assert table.rows == ((0.1, 0.2), (0.3, 0.4))
 
 
@@ -379,6 +380,30 @@ def test_a_block_where_everything_ties_adds_no_evidence_and_is_counted():
     assert with_ties.statistic == pytest.approx(alone.statistic, rel=1e-12)
     assert (alone.blocks, alone.tied_blocks) == (3, 0)
     assert (with_ties.blocks, with_ties.tied_blocks) == (10, 7)
+
+
+# --- one task and one scenario at a time ----------------------------------------------------------
+
+
+@pytest.mark.parametrize("other", [("realtime", "qa"), ("batch", "code")])
+def test_a_table_never_mixes_scenarios_nor_tasks(other):
+    """A seed draws the same noise in every scenario: two of them are not two blocks (ADR 0039)."""
+    scenario, task = other
+    results = [
+        _result("alpha", "batch", 1, [(0.1, 0.1)]),
+        _result("alpha", scenario, 2, [(0.1, 0.1)], task=task),
+    ]
+
+    with pytest.raises(ValueError, match="one task and one scenario"):
+        metric_table(results, lambda result: result.believed[0][0])
+
+
+def test_an_algorithm_missing_from_the_whole_table_is_noticed_when_it_is_expected():
+    """Without the list, a method that failed on one scenario would vanish from its test."""
+    results = [_result("alpha", "batch", 1, [(0.1, 0.1)])]
+
+    with pytest.raises(ValueError, match="beta"):
+        metric_table(results, lambda result: 0.0, algorithms=("alpha", "beta"))
 
 
 # --- Holm -----------------------------------------------------------------------------------------

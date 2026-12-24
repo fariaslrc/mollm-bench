@@ -116,10 +116,11 @@ oracle and returns the configurations it believes in. From the repository root, 
 import sys
 
 sys.path.insert(0, "examples")
-from study_report import REFERENCE, build_problem  # a made-up world to start with
+from study_report import build_problem  # a made-up world to start with
 
 from mollm_bench.scenarios import SCENARIOS_V1
 from mollm_bench.study import RandomSearch, run
+from mollm_bench.yardstick import yardstick_of
 
 
 class LookTwice:
@@ -136,20 +137,22 @@ class LookTwice:
 
 
 problem = build_problem(SCENARIOS_V1["realtime"])
+ruler = yardstick_of(problem)
 for algorithm in (RandomSearch(), LookTwice()):
     runs = [run(algorithm, problem, budget=8, seed=seed) for seed in range(1, 32)]
-    errors = [abs(result.belief_error(REFERENCE)) for result in runs]
+    errors = [abs(ruler.share(one.believed) - ruler.share(one.truth)) for one in runs]
     print(algorithm.name, round(sum(errors) / len(errors), 2))
 ```
 
 ```text
-random_search 8.57
-look_twice 3.82
+random_search 0.19
+look_twice 0.14
 ```
 
 The number is the mean absolute **belief error**: the gap between the front a method believes it
-found and what that front is really worth. In this made-up world, measuring twice cuts it by about
-half. Whether that holds on real data is one of the questions the study asks.
+found and what that front is really worth, as a share of the most the table allows. In this made-up
+world, measuring twice cuts it from 19% to 14%. Whether that holds on real data is one of the
+questions the study asks.
 
 ## What has been measured
 

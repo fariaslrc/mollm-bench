@@ -14,15 +14,22 @@ The reasoning is in ``docs/adr/0012-execucao-do-estudo.md``.
 
 from __future__ import annotations
 
+import functools
 import json
 import random
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
 
-from mollm_bench.metrics import hypervolume, nondominated
-from mollm_bench.problem import Evaluation, TabularProblem, excesses, mean_margins
+from mollm_bench.metrics import hypervolume, nondominated, same_points
+from mollm_bench.problem import (
+    Evaluation,
+    TabularProblem,
+    UnknownConfiguration,
+    excesses,
+    mean_margins,
+)
 from mollm_bench.release import decode_value, encode_value
 
 ALGORITHM_STREAM_OFFSET = 10_000_019
@@ -139,7 +146,9 @@ class Oracle:
 
 @dataclass(frozen=True)
 class RunResult:
-    """One algorithm, one scenario, one seed: everything needed to redo and to analyse it.
+    """One algorithm, one table, one seed: everything needed to redo and to analyse it.
+
+    The table is a task read under the limits of a scenario.
 
     ``believed`` is the front the algorithm announced: of the configurations it handed back, those
     that look feasible and nondominated in its own draws. ``announced`` names them. ``truth`` is
@@ -149,6 +158,7 @@ class RunResult:
 
     algorithm: str
     version: str
+    task: str
     scenario: str
     seed: int
     budget: int
@@ -180,7 +190,7 @@ def run(algorithm: Algorithm, problem: TabularProblem, budget: int, seed: int) -
     for observed in oracle.history:
         seen.setdefault(observed.key, []).append(observed)
 
-    beliefs: dict[tuple[Any, ...], tuple[Mapping[str, Any], Observation]] = {}
+    beliefs: dict[tuple[Any, ...], Observation] = {}
     infeasible: set[tuple[Any, ...]] = set()
     for config in believed_configs:
         key = problem.space.canonical_key(config)
@@ -192,22 +202,19 @@ def run(algorithm: Algorithm, problem: TabularProblem, budget: int, seed: int) -
             )
         belief = _believed(draws)
         if belief.feasible:
-            beliefs[key] = (config, belief)
+            beliefs[key] = belief
         else:
             infeasible.add(key)
 
     # The announcement is closed here, before the reference is opened. A dominated point that
     # turned out to be good was not announced, and gets no credit for it.
-    believed = nondominated([belief.objectives for _, belief in beliefs.values()])
-    announced = {
-        key: config for key, (config, belief) in beliefs.items() if belief.objectives in believed
-    }
-    references = [problem.reference(config) for config in announced.values()]
-    delivered = [reference.objectives for reference in references if reference.feasible]
+    believed, announced = _announce(beliefs)
+    delivered = _deliver(announced, functools.partial(_reference, problem))
 
     return RunResult(
         algorithm=algorithm.name,
         version=algorithm.version,
+        task=problem.task,
         scenario=problem.scenario.name,
         seed=int(seed),
         budget=int(budget),
@@ -217,8 +224,69 @@ def run(algorithm: Algorithm, problem: TabularProblem, budget: int, seed: int) -
         feasible_believed=len(beliefs),
         infeasible_believed=len(infeasible),
         history=oracle.history,
-        announced=tuple(announced),
-        false_feasible=len(references) - len(delivered),
+        announced=announced,
+        false_feasible=len(announced) - len(delivered),
+    )
+
+
+def _announce(
+    beliefs: Mapping[tuple[Any, ...], Observation],
+) -> tuple[tuple[tuple[float, ...], ...], tuple[tuple[Any, ...], ...]]:
+    """The front of what looks feasible, and every configuration that sits on it."""
+    front = nondominated([belief.objectives for belief in beliefs.values()])
+    on_front = set(front)
+    return front, tuple(key for key, one in beliefs.items() if one.objectives in on_front)
+
+
+def _reference(problem: TabularProblem, key: tuple[Any, ...]) -> Evaluation:
+    names = (parameter.name for parameter in problem.space.parameters)
+    return problem.reference(dict(zip(names, key, strict=True)))
+
+
+def _deliver(
+    announced: Iterable[tuple[Any, ...]], reference: Callable[[tuple[Any, ...]], Evaluation]
+) -> list[tuple[float, ...]]:
+    """What an announcement is worth: its own configurations, read by the reference (ADR 0037)."""
+    read = [reference(key) for key in announced]
+    return [one.objectives for one in read if one.feasible]
+
+
+def deliveries(
+    result: RunResult, problem: TabularProblem
+) -> tuple[tuple[tuple[float, ...], ...], ...]:
+    """What the run would have delivered had it stopped after each of its evaluations.
+
+    The rule is the one :func:`run` applies at the end, over everything evaluated so far. It is
+    the same for every method, and the last front is ``truth`` for those that hand back all they
+    evaluated.
+    """
+    reference = functools.cache(functools.partial(_reference, problem))
+    draws: dict[tuple[Any, ...], list[Observation]] = {}
+    beliefs: dict[tuple[Any, ...], Observation] = {}
+    path = []
+    for observed in result.history:
+        draws.setdefault(observed.key, []).append(observed)
+        beliefs[observed.key] = _believed(draws[observed.key])
+        _, announced = _announce({key: one for key, one in beliefs.items() if one.feasible})
+        path.append(nondominated(_deliver(announced, reference)))
+    return tuple(path)
+
+
+def check_run(result: RunResult, problem: TabularProblem) -> None:
+    """Refuse a run whose announcement is not worth, on this table, what the run recorded."""
+    try:
+        delivered = _deliver(result.announced, functools.partial(_reference, problem))
+    except (UnknownConfiguration, ValueError) as error:
+        raise _another_table(result) from error
+    broken = len(result.announced) - len(delivered)
+    if broken != result.false_feasible or not same_points(nondominated(delivered), result.truth):
+        raise _another_table(result)
+
+
+def _another_table(result: RunResult) -> ValueError:
+    return ValueError(
+        f"{result.algorithm!r} on {result.task!r}, {result.scenario!r}, seed {result.seed} was "
+        "not made on this table: what it announced is not worth here what it recorded"
     )
 
 
@@ -312,6 +380,7 @@ def _as_record(result: RunResult) -> dict[str, Any]:
     return {
         "algorithm": result.algorithm,
         "version": result.version,
+        "task": result.task,
         "scenario": result.scenario,
         "seed": result.seed,
         "budget": result.budget,
@@ -339,9 +408,15 @@ def _from_record(record: Mapping[str, Any]) -> RunResult:
             "this run was recorded before ADR 0037: it does not say which configurations it "
             "announced, and its fronts follow the old rule. Run the study again"
         )
+    if "task" not in record:
+        raise ValueError(
+            "this run was recorded before ADR 0043: it does not say which task it searched, and "
+            "each task is tested on its own. Run the study again"
+        )
     return RunResult(
         algorithm=record["algorithm"],
         version=record["version"],
+        task=record["task"],
         scenario=record["scenario"],
         seed=record["seed"],
         budget=record["budget"],

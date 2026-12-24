@@ -1,6 +1,8 @@
 """Structural checks the gate enforces, so that documented rules are not promises."""
 
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -18,6 +20,24 @@ def modules():
 def test_every_module_has_its_test_file(module):
     expected = ROOT / "tests" / f"test_{module.stem}.py"
     assert expected.exists(), f"{module.name} has no {expected.name}"
+
+
+def commands():
+    return [path for path in modules() if "\ndef main(" in path.read_text(encoding="utf-8")]
+
+
+@pytest.mark.parametrize("module", commands(), ids=lambda path: path.stem)
+def test_every_module_with_a_main_runs_as_the_command_the_documents_show(module):
+    """Without its last two lines, ``python -m`` loads the module, does nothing and reports 0."""
+    result = subprocess.run(
+        [sys.executable, "-m", f"mollm_bench.{module.stem}", "--help"],
+        cwd=SOURCE.parent,
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.startswith("usage:")
 
 
 @pytest.mark.parametrize("adr", ADRS, ids=lambda path: path.stem)
