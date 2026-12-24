@@ -1,0 +1,32 @@
+T15a: cada mutacao aplicada a uma copia temporaria, e ate quatro testes que a reprovam
+
+reprovada: 4B cai na faixa de baixo (1)
+    test_the_price_of_a_model_follows_the_published_tier_of_its_size[4.0-0.2]
+reprovada: 16B cai na faixa de cima (1)
+    test_the_price_of_a_model_follows_the_published_tier_of_its_size[16.0-0.2]
+reprovada: o preco por milhao e usado como preco por mil (7)
+    test_the_price_of_a_model_follows_the_published_tier_of_its_size[0.5-0.1]
+    test_the_price_of_a_model_follows_the_published_tier_of_its_size[3.99-0.1]
+    test_the_price_of_a_model_follows_the_published_tier_of_its_size[4.0-0.2]
+    test_the_price_of_a_model_follows_the_published_tier_of_its_size[8.0-0.2]
+reprovada: a saida fica de graca (7)
+    test_the_price_of_a_model_follows_the_published_tier_of_its_size[0.5-0.1]
+    test_the_price_of_a_model_follows_the_published_tier_of_its_size[3.99-0.1]
+    test_the_price_of_a_model_follows_the_published_tier_of_its_size[4.0-0.2]
+    test_the_price_of_a_model_follows_the_published_tier_of_its_size[8.0-0.2]
+reprovada: infinito vira um tamanho (1)
+    test_a_size_that_is_not_a_size_is_refused[inf]
+reprovada: tamanho e preco se misturam (2)
+    test_a_price_by_size_is_not_mixed_with_another_kind[extra0]
+    test_a_price_by_size_is_not_mixed_with_another_kind[extra1]
+reprovada: o manifesto diz que foi cobrado (1)
+    test_the_command_prices_a_local_model_by_its_size
+reprovada: --price-basis list e ignorado (1)
+    test_a_price_without_a_size_keeps_its_basis
+reprovada: custo zero passa calado (1)
+    test_a_model_that_costs_nothing_is_announced_before_the_collection
+reprovada: todo modelo recebe o aviso (2)
+    test_an_older_release_resumes_and_says_what_it_could_not_check
+    test_a_model_that_costs_nothing_is_announced_before_the_collection
+reprovada: o release recusa a base size (1)
+    test_the_manifest_says_that_the_price_came_from_the_size

@@ -71,7 +71,8 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T11e | READMEs com arquitetura, garantias ligadas ao código e testes próprios | concluída |
 | T13 | Experimentos publicados como rodaram, com números refeitos pelo portão | concluída |
 | T14 | Desenho do estudo fixado antes dos dados | concluída; [ADR 0039](docs/adr/0039-desenho-do-estudo.md) |
-| T15 | Custo do modelo local, catálogo ampliado e teste curto de ruído, com sementes próprias por repetição | a fazer |
+| T15a | Custo do modelo local pelo tamanho; versão 0.10.0 | concluída; [ADR 0040](docs/adr/0040-custo-do-modelo-local.md) |
+| T15b | Catálogo ampliado e teste curto de ruído, com sementes próprias por repetição | a fazer |
 | T16 | Análise por tarefa e cenário, com Holm, ponto de referência no release e orçamento até o alvo | a fazer |
 | T17 | Métodos externos rodando com a biblioteca real | a fazer; exige instalar as bibliotecas |
 | T18 | Segunda e terceira tarefas | a fazer; exige escolher e baixar os dados |

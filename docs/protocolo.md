@@ -130,6 +130,8 @@ o elemento não se justifica, e isso entra no artigo.
   todos os métodos igualmente, e precisa estar no artigo.
 - **Validade de construto:** métricas automáticas de qualidade não são qualidade percebida.
   Mitigação: declarar isso como limitação e não extrapolar para afirmações sobre utilidade final.
+- **Validade de construto:** o custo dos modelos locais é calculado a partir de uma tabela pública, e não pago.
+  Mitigação: declarar a tabela, a data e a versão da suíte ([ADR 0040](adr/0040-custo-do-modelo-local.md)).
 - **Reprodutibilidade:** toda figura e toda tabela do artigo saem de um script versionado; nenhum
   número é digitado à mão. O script é um comando:
 

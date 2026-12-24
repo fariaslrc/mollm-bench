@@ -1,0 +1,71 @@
+T15a, 24/12/2026: quanto custa um modelo local?
+
+1. Precos publicos lidos em 24/12/2026, em USD por milhao de tokens (entrada / saida)
+
+Por modelo, no OpenRouter (https://openrouter.ai/api/v1/models, 489 modelos listados):
+  llama-3.1-8b-instruct: DeepInfra 0,02 / 0,04; Groq 0,05 / 0,08; Amazon Bedrock e CoreWeave 0,22 / 0,22
+  llama-3.2-3b-instruct: Parasail 0,05 / 0,33
+  qwen2.5 de 3B e de 7B: nao aparecem mais
+OBSERVADO: o mesmo modelo varia 11 vezes na entrada, e o de 3B custa mais que o de 8B no provedor mais barato.
+
+Por tamanho, na Fireworks AI (https://docs.fireworks.ai/serverless/pricing), entrada e saida iguais:
+  menos de 4B: 0,10; de 4B a 16B: 0,20; mais de 16B: 0,90
+
+2. O custo da T06 refeito com a tabela por tamanho, a partir dos tokens guardados
+
+llama3.1:8b | cot       | bm25 | USD 0.1454 por mil | 8.11 s
+llama3.1:8b | cot       | none | USD 0.0373 por mil | 4.58 s
+llama3.1:8b | zero_shot | bm25 | USD 0.1466 por mil | 0.80 s
+llama3.1:8b | zero_shot | none | USD 0.0198 por mil | 0.84 s
+qwen2.5:3b  | cot       | bm25 | USD 0.0930 por mil | 1.14 s
+qwen2.5:3b  | cot       | none | USD 0.0221 por mil | 0.79 s
+qwen2.5:3b  | zero_shot | bm25 | USD 0.1321 por mil | 0.33 s
+qwen2.5:3b  | zero_shot | none | USD 0.0121 por mil | 0.23 s
+qwen2.5:7b  | cot       | bm25 | USD 0.2017 por mil | 4.66 s
+qwen2.5:7b  | cot       | none | USD 0.0443 por mil | 3.62 s
+qwen2.5:7b  | zero_shot | bm25 | USD 0.1902 por mil | 0.73 s
+qwen2.5:7b  | zero_shot | none | USD 0.0235 por mil | 0.56 s
+
+ordem do custo contra ordem da latencia media (Spearman, 12 configuracoes): 0.38
+maior custo: 0.2017; com 5 amostras, cerca de 1.01
+
+OBSERVADO: com esse preco, o custo separa as 12 configuracoes, e nao repete a latencia.
+OBSERVADO: repetir o mesmo prompt deu sempre a mesma contagem de tokens de entrada (120 de 120 casos).
+OBSERVADO: nenhuma das 12 passa do teto de USD 1,00 por mil do cenario low_budget.
+ESTIMADO, NAO MEDIDO: 5 amostras multiplicam o custo por cerca de 5, o que chega perto do teto.
+As 10 perguntas da T06 nao servem para comparar modelos.
+
+Programa que gerou o item 2, executado na raiz do repositorio:
+
+import json
+import sys
+from collections import defaultdict
+
+sys.path.insert(0, "src")
+from mollm_bench.providers import Pricing
+
+SIZES = {"qwen2.5:3b": 3.09, "qwen2.5:7b": 7.61, "llama3.1:8b": 8.03}
+groups = defaultdict(list)
+with open("releases/local-01/attempts.jsonl", encoding="utf-8") as lines:
+    for row in map(json.loads, lines):
+        config = row["config"]
+        groups[config["model"], config["prompt_variant"], config["retriever"]].append(row)
+
+
+def ranks(values):
+    return [sorted(values).index(value) for value in values]
+
+
+table = []
+for (model, prompt, retriever), rows in sorted(groups.items()):
+    calls = [call for row in rows for call in row["calls"]]
+    price = Pricing.for_size(SIZES[model])
+    cost = 1000 * sum(price.cost(c["prompt_tokens"], c["output_tokens"]) for c in calls) / len(rows)
+    latency = sum(row["latency_s"] for row in rows) / len(rows)
+    table.append((cost, latency))
+    print(f"{model:11} | {prompt:9} | {retriever:4} | USD {cost:.4f} por mil | {latency:.2f} s")
+a, b = (ranks(column) for column in zip(*table, strict=True))
+n = len(a)
+rho = 1 - 6 * sum((x - y) ** 2 for x, y in zip(a, b, strict=True)) / (n * (n * n - 1))
+print(f"\nordem do custo contra ordem da latencia media (Spearman, {n} configuracoes): {rho:.2f}")
+print(f"maior custo: {max(table)[0]:.4f}; com 5 amostras, cerca de {5 * max(table)[0]:.2f}")

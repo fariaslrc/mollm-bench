@@ -41,7 +41,7 @@ todos de minimização:
 | Objetivo | Definição | Unidade |
 | --- | --- | --- |
 | `f1` | erro na tarefa, igual a `1 - qualidade` | adimensional, [0, 1] |
-| `f2` | custo por mil execuções | USD |
+| `f2` | custo por mil execuções; em modelo local, calculado pelo tamanho ([ADR 0040](adr/0040-custo-do-modelo-local.md)) | USD |
 | `f3` | latência p95 por execução | segundos |
 | `f4` | instabilidade, desvio padrão da qualidade entre as sementes de uma medição | adimensional |
 

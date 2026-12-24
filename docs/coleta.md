@@ -212,6 +212,26 @@ python -m mollm_bench.cli \
 
 Confira a estimativa e o aviso de prazo, depois repita com `--yes`.
 
+## Modelos locais
+
+Ninguém cobra por um modelo que roda na própria máquina, e um custo zero apagaria um dos objetivos. O comando
+recebe o tamanho do modelo e calcula o custo pela tabela publicada para ele, pelas razões da
+[ADR 0040](adr/0040-custo-do-modelo-local.md):
+
+```
+python -m mollm_bench.cli \
+  --dataset hotpot_dev_distractor_v1.json \
+  --release releases/<nome> \
+  --models qwen2.5:3b llama3.1:8b \
+  --model-size qwen2.5:3b=3.09 --model-size llama3.1:8b=8.03 \
+  --base-url http://127.0.0.1:11434/v1 \
+  --budget 50
+```
+
+O tamanho é dado em bilhões de parâmetros. O `--budget` conta o custo calculado, então dê folga: ele pode
+parar a coleta mesmo sem nenhum gasto real. O Ollama não exige chave, mas o comando lê a variável indicada em
+`--api-key-env`; coloque nela qualquer texto.
+
 ## O relatório de cenários
 
 Terminada a coleta, o comando diz o que cada cenário publicado faz ao que foi coletado:

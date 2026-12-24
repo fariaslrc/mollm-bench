@@ -1,7 +1,8 @@
 # ADR 0009: coletar sob uma camada gratuita
 
 - **Data:** 20/12/2026
-- **Status:** aceita. Implementada em `src/mollm_bench/providers.py` e `src/mollm_bench/cli.py`.
+- **Status:** aceita. Implementada em `src/mollm_bench/providers.py` e `src/mollm_bench/cli.py`. Para modelos
+  locais, a base do preço está na [ADR 0040](0040-custo-do-modelo-local.md).
 
 ## Contexto
 

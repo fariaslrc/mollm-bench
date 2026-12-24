@@ -55,8 +55,8 @@ para rodar, então é a última hora de escolher sem conhecer os resultados. Qua
 
 **Pendências que travam a coleta completa:**
 
-- **O custo do modelo local.** Hoje ele é registrado como zero. Assim, o segundo objetivo não distingue nada e
-  o cenário `low_budget` não exclui ninguém. É preciso definir esse custo, em uma ADR própria.
+- ~~O custo do modelo local.~~ Resolvida na [ADR 0040](0040-custo-do-modelo-local.md). Falta saber se o
+  `low_budget` exclui alguém com o catálogo ampliado.
 - O catálogo de configurações, que hoje tem quatro por modelo, e o número de repetições.
 - As duas tarefas que faltam.
 
