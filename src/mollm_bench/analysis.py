@@ -35,7 +35,11 @@ quadrature nobody will verify.
 
 @dataclass(frozen=True)
 class FriedmanResult:
-    """One Friedman test: the statistic, its tail, and the ranks it was computed from."""
+    """One Friedman test: the statistic, its tail, and the ranks it was computed from.
+
+    ``tied_blocks`` counts the blocks where every treatment tied. They say nothing about which one
+    is better, so ``blocks - tied_blocks`` is the evidence the test really had.
+    """
 
     statistic: float
     degrees_of_freedom: int
@@ -43,6 +47,7 @@ class FriedmanResult:
     mean_ranks: tuple[float, ...]
     blocks: int
     treatments: int
+    tied_blocks: int
 
     def significant(self, alpha: float = 0.05) -> bool:
         """Whether the null of equal mean ranks is rejected at ``alpha``."""
@@ -93,7 +98,8 @@ def average_ranks(values: Sequence[float], lower_is_better: bool = True) -> tupl
     """Rank one block, best first, splitting the positions a tie occupies.
 
     Ties take the mean of the positions they cover, which is what keeps the sum of the ranks in a
-    block equal to k(k+1)/2 whatever the ties are. Friedman's statistic assumes that sum.
+    block equal to k(k+1)/2 whatever the ties are. It does not keep their variance, which a tie
+    shrinks: :func:`friedman` accounts for that.
     """
     if not values:
         raise ValueError("a block needs at least one value to rank")
@@ -178,6 +184,13 @@ def friedman(table: Sequence[Sequence[float]], lower_is_better: bool = True) -> 
     Each row is one block (here, one scenario and one seed) and each column one treatment (one
     algorithm). The ranks are taken inside each block, which is what makes the test blind to a
     scenario being harder than another: only the order inside a block carries information.
+
+    The statistic is corrected for ties: the spread of the rank totals over the variance the ranks
+    really have, and not over the one they would have if no value ever repeated. Without ties it is
+    the usual formula. With two treatments it is McNemar's statistic, and over successes and
+    failures it is Cochran's Q. When every block is fully tied there is no evidence at all, and the
+    result is a statistic of zero. The reasoning is in
+    ``docs/adr/0038-friedman-com-correcao-de-empates.md``.
     """
     if not table:
         raise ValueError("Friedman needs at least one block")
@@ -189,16 +202,20 @@ def friedman(table: Sequence[Sequence[float]], lower_is_better: bool = True) -> 
         raise ValueError(f"a comparison needs at least two treatments, got {treatments}")
 
     blocks = len(table)
+    middle = (treatments + 1) / 2
     totals = [0.0] * treatments
+    variation = 0.0
+    tied_blocks = 0
     for row in table:
-        for index, rank in enumerate(average_ranks(row, lower_is_better=lower_is_better)):
+        ranks = average_ranks(row, lower_is_better=lower_is_better)
+        for index, rank in enumerate(ranks):
             totals[index] += rank
+            variation += (rank - middle) ** 2
+        tied_blocks += all(rank == middle for rank in ranks)
     mean_ranks = tuple(total / blocks for total in totals)
 
-    statistic = (12.0 * blocks) / (treatments * (treatments + 1)) * sum(
-        rank**2 for rank in mean_ranks
-    ) - 3.0 * blocks * (treatments + 1)
-    statistic = max(statistic, 0.0)
+    between = sum((total - blocks * middle) ** 2 for total in totals)
+    statistic = (treatments - 1) * between / variation if variation else 0.0
     degrees_of_freedom = treatments - 1
     return FriedmanResult(
         statistic=statistic,
@@ -207,6 +224,7 @@ def friedman(table: Sequence[Sequence[float]], lower_is_better: bool = True) -> 
         mean_ranks=mean_ranks,
         blocks=blocks,
         treatments=treatments,
+        tied_blocks=tied_blocks,
     )
 
 
@@ -216,6 +234,9 @@ def nemenyi_critical_difference(treatments: int, blocks: int, alpha: float = 0.0
     ``q * sqrt(k(k+1) / (6N))``, with ``q`` from :data:`NEMENYI_Q`. The whole design enters: more
     blocks narrow it, more treatments widen it. It is the width of the bar in a critical
     difference diagram, and the only legitimate way to read one.
+
+    It takes the ranks as if no value repeated. Ties only shrink their variance, so with many ties
+    the bar is wider than it needs to be: it may miss a difference, and it does not invent one.
     """
     if alpha not in NEMENYI_Q:
         raise ValueError(f"no published constants for alpha={alpha!r}; have {sorted(NEMENYI_Q)}")

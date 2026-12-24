@@ -290,7 +290,8 @@ def _tables(
                 f"Friedman: estatistica {_number(result.statistic)}, "
                 f"{result.degrees_of_freedom} grau(s) de liberdade, "
                 f"p = {_number(result.p_value)}, "
-                f"{result.blocks} blocos. Diferenca critica de Nemenyi a 5%: "
+                f"{result.blocks} blocos, {result.tied_blocks} com todos empatados. "
+                f"Diferenca critica de Nemenyi a 5%: "
                 f"{_number(critical_differences[name])}.",
                 "",
                 "Postos medios: "

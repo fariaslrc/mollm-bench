@@ -323,3 +323,57 @@ def test_a_single_run_puts_every_one_of_the_five_numbers_on_the_same_value():
 
     assert (spread.minimum, spread.lower_quartile, spread.median) == (3.0, 3.0, 3.0)
     assert (spread.upper_quartile, spread.maximum) == (3.0, 3.0)
+
+
+# --- Friedman with ties ------------------------------------------------------------------------
+
+
+def test_ties_between_two_algorithms_give_the_mcnemar_statistic():
+    """Six blocks where only one succeeds, and twenty-five where both do the same.
+
+    With two treatments the test is McNemar's: (6 - 0)^2 / (6 + 0) = 6, and the tail with one
+    degree of freedom is erfc(sqrt(3)). Read without the ties it would be 36/31, not significant.
+    """
+    table = [[1.0, 0.0]] * 6 + [[1.0, 1.0]] * 20 + [[0.0, 0.0]] * 5
+
+    result = friedman(table, lower_is_better=False)
+
+    assert result.statistic == pytest.approx(6.0, rel=1e-12)
+    assert result.p_value == pytest.approx(math.erfc(math.sqrt(3.0)), rel=1e-10)
+    assert result.significant()
+
+
+def test_a_table_of_successes_gives_the_cochran_statistic():
+    """Columns add to 5, 3 and 1, rows to 1, 1, 2, 2 and 3, and nine successes in all.
+
+    Cochran's Q is (k-1)(k * sum(G^2) - T^2) / (kT - sum(L^2)), that is
+    2 * (3 * 35 - 81) / (27 - 19) = 6, and the tail is exp(-3).
+    """
+    table = [[1, 0, 0], [1, 0, 0], [1, 1, 0], [1, 1, 0], [1, 1, 1]]
+
+    result = friedman(table, lower_is_better=False)
+
+    assert result.statistic == pytest.approx(6.0, rel=1e-12)
+    assert result.p_value == pytest.approx(math.exp(-3.0), rel=1e-12)
+
+
+def test_a_partial_tie_is_corrected_by_hand():
+    """Ranks (1, 2.5, 2.5) in all four blocks: totals 4, 10 and 10, around an expected 8.
+
+    2 * (16 + 4 + 4) / (4 * 13.5 - 48) = 48 / 6 = 8, the most that four blocks of three allow.
+    """
+    result = friedman([[1.0, 2.0, 2.0]] * 4)
+
+    assert result.statistic == pytest.approx(8.0, rel=1e-12)
+    assert result.p_value == pytest.approx(math.exp(-4.0), rel=1e-12)
+
+
+def test_a_block_where_everything_ties_adds_no_evidence_and_is_counted():
+    table = [[1.0, 2.0, 3.0], [2.0, 1.0, 3.0], [1.0, 2.0, 2.0]]
+
+    alone = friedman(table)
+    with_ties = friedman([*table, *[[5.0, 5.0, 5.0]] * 7])
+
+    assert with_ties.statistic == pytest.approx(alone.statistic, rel=1e-12)
+    assert (alone.blocks, alone.tied_blocks) == (3, 0)
+    assert (with_ties.blocks, with_ties.tied_blocks) == (10, 7)

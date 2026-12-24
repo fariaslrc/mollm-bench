@@ -230,3 +230,12 @@ def test_the_effect_size_is_oriented_so_that_above_a_half_always_favours_the_fir
 
     assert report.spreads["igd_plus"]["winner"].mean < report.spreads["igd_plus"]["loser"].mean
     assert report.effect_size("winner", "loser", "igd_plus") == 1.0
+
+
+def test_the_report_says_how_many_blocks_could_not_tell_the_algorithms_apart():
+    """Both algorithms deliver a feasible answer every time, so feasibility never separates them."""
+    report = build_report(_two_algorithms(blocks=4), reference=REFERENCE)
+
+    assert report.tests["feasibility"].tied_blocks == 4
+    assert "4 blocos, 4 com todos empatados." in report.tables
+    assert "4 blocos, 0 com todos empatados." in report.tables
