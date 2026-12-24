@@ -1,10 +1,10 @@
 {"decision": "excluir", "doi": "10.1002/nag.1019", "reason": "aplicação de domínio, sem método novo", "title": "Single‐and multi‐objective genetic algorithm optimization for identifying soil parameters", "year": 2011}
 {"decision": "excluir", "doi": "10.1007/978-3-030-13709-0_45", "reason": "outra classe de problema (larga escala, dinâmico, esparso, robusto ou por preferência)", "title": "User Preferences in Bayesian Multi-objective Optimization: The Expected Weighted Hypervolume Improvement Criterion", "year": 2019}
-{"decision": "incluir", "doi": "10.1007/978-3-031-34020-8_16", "reason": "", "title": "Multi-objective Optimization of Adhesive Bonding Process in Constrained and Noisy Settings", "year": 2023}
+{"decision": "excluir", "doi": "10.1007/978-3-031-34020-8_16", "reason": "As restrições e o ruído são pertinentes, mas o título indica aplicação à colagem sem método geral identificável", "title": "Multi-objective Optimization of Adhesive Bonding Process in Constrained and Noisy Settings", "year": 2023}
 {"decision": "excluir", "doi": "10.1007/978-3-032-36223-0_4", "reason": "outra classe de problema (larga escala, dinâmico, esparso, robusto ou por preferência)", "title": "An Easy-to-Use Extension of Surrogate-Assisted Multi-Objective Evolutionary Algorithms for Expensive Robust Optimization", "year": 2026}
 {"decision": "excluir", "doi": "10.1007/978-3-319-10762-2_30", "reason": "duplicado de outro registro", "title": "On the Effectiveness of Sampling for Evolutionary Optimization in Noisy Environments", "year": 2014}
 {"decision": "incluir", "doi": "10.1007/978-3-319-89988-6_18", "reason": "", "title": "Interactive Inverse Modeling Based Multiobjective Evolutionary Algorithm", "year": 2018}
-{"decision": "incluir", "doi": "10.1007/978-3-540-31880-4_29", "reason": "", "title": "Multi-objective Optimization of Problems with Epistemic Uncertainty", "year": 2005}
+{"decision": "excluir", "doi": "10.1007/978-3-540-31880-4_29", "reason": "A incerteza epistêmica pode informar a modelagem, mas o título não indica flutuação entre medições", "title": "Multi-objective Optimization of Problems with Epistemic Uncertainty", "year": 2005}
 {"decision": "incluir", "doi": "10.1007/978-3-540-68860-0_13", "reason": "", "title": "Handling Uncertainties in Evolutionary Multi-Objective Optimization", "year": 2008}
 {"decision": "incluir", "doi": "10.1007/978-3-540-70928-2_36", "reason": "", "title": "Combinatorial Optimization of Stochastic Multi-objective Problems: An Application to the Flow-Shop Scheduling Problem", "year": 2007}
 {"decision": "excluir", "doi": "10.1007/978-3-540-92828-7_10", "reason": "variante incremental, sem ruído, restrição, espaço discreto ou modelo inverso", "title": "On Multi-Objective Evolutionary Algorithms", "year": 2010}
@@ -257,8 +257,8 @@
 {"decision": "incluir", "doi": "10.48550/arxiv.2109.03670", "reason": "", "title": "YAHPO Gym -- An Efficient Multi-Objective Multi-Fidelity Benchmark for Hyperparameter Optimization", "year": 2022}
 {"decision": "excluir", "doi": "10.48550/arxiv.2109.10964", "reason": "variante incremental, sem ruído, restrição, espaço discreto ou modelo inverso", "title": "Multi-Objective Bayesian Optimization over High-Dimensional Search Spaces", "year": 2022}
 {"decision": "excluir", "doi": "10.48550/arxiv.2110.05679", "reason": "fora do tema", "title": "Large Language Models Can Be Strong Differentially Private Learners", "year": 2022}
-{"decision": "incluir", "doi": "10.48550/arxiv.2111.02790", "reason": "", "title": "LassoBench: A High-Dimensional Hyperparameter Optimization Benchmark Suite for Lasso", "year": 2022}
-{"decision": "incluir", "doi": "10.48550/arxiv.2202.07549", "reason": "", "title": "Robust Multi-Objective Bayesian Optimization Under Input Noise", "year": 2022}
+{"decision": "excluir", "doi": "10.48550/arxiv.2111.02790", "reason": "O protocolo controla níveis de ruído, mas avalia regressão Lasso com milhares de hiperparâmetros e sem frente multiobjetivo", "title": "LassoBench: A High-Dimensional Hyperparameter Optimization Benchmark Suite for Lasso", "year": 2022}
+{"decision": "excluir", "doi": "10.48550/arxiv.2202.07549", "reason": "A aquisição multiobjetivo é pertinente, mas o risco multivariado decorre de perturbações das entradas de projeto", "title": "Robust Multi-Objective Bayesian Optimization Under Input Noise", "year": 2022}
 {"decision": "excluir", "doi": "10.48550/arxiv.2208.03299", "reason": "fora do tema", "title": "Atlas: Few-shot Learning with Retrieval Augmented Language Models", "year": 2022}
 {"decision": "excluir", "doi": "10.48550/arxiv.2307.10169", "reason": "fora do tema", "title": "Challenges and Applications of Large Language Models", "year": 2023}
 {"decision": "incluir", "doi": "10.48550/arxiv.2310.16427", "reason": "", "title": "PromptAgent: Strategic Planning with Language Models Enables Expert-level Prompt Optimization", "year": 2024}
@@ -268,12 +268,12 @@
 {"decision": "excluir", "doi": "10.48550/arxiv.2402.01881", "reason": "fora do tema", "title": "Large Language Model Agent for Hyper-Parameter Optimization", "year": 2024}
 {"decision": "excluir", "doi": "10.48550/arxiv.2402.07867", "reason": "fora do tema", "title": "PoisonedRAG: Knowledge Corruption Attacks to Retrieval-Augmented Generation of Large Language Models", "year": 2025}
 {"decision": "excluir", "doi": "10.48550/arxiv.2402.09486", "reason": "variante incremental, sem ruído, restrição, espaço discreto ou modelo inverso", "title": "UMOEA/D: A Multiobjective Evolutionary Algorithm for Uniform Pareto Objectives based on Decomposition", "year": 2024}
-{"decision": "incluir", "doi": "10.48550/arxiv.2402.19078", "reason": "", "title": "Smooth Tchebycheff Scalarization for Multi-Objective Optimization", "year": 2024}
+{"decision": "excluir", "doi": "10.48550/arxiv.2402.19078", "reason": "A escalarização é pertinente à decomposição, mas depende de gradientes em problemas diferenciáveis", "title": "Smooth Tchebycheff Scalarization for Multi-Objective Optimization", "year": 2024}
 {"decision": "excluir", "doi": "10.48550/arxiv.2405.20139", "reason": "fora do tema", "title": "GNN-RAG: Graph Neural Retrieval for Large Language Model Reasoning", "year": 2024}
 {"decision": "incluir", "doi": "10.48550/arxiv.2406.03722", "reason": "", "title": "Offline Multi-Objective Optimization", "year": 2024}
 {"decision": "incluir", "doi": "10.48550/arxiv.2406.17811", "reason": "", "title": "CATBench: A Compiler Autotuning Benchmarking Suite for Black-box Optimization", "year": 2025}
 {"decision": "excluir", "doi": "10.48550/arxiv.2407.01449", "reason": "fora do tema", "title": "ColPali: Efficient Document Retrieval with Vision Language Models", "year": 2025}
-{"decision": "incluir", "doi": "10.48550/arxiv.2411.19443", "reason": "", "title": "Auto-RAG: Autonomous Retrieval-Augmented Generation for Large Language Models", "year": 2024}
+{"decision": "excluir", "doi": "10.48550/arxiv.2411.19443", "reason": "A decisão de recuperação iterativa decorre de ajuste fino dos modelos Auto-RAG", "title": "Auto-RAG: Autonomous Retrieval-Augmented Generation for Large Language Models", "year": 2024}
 {"decision": "excluir", "doi": "10.48550/arxiv.2412.08085", "reason": "variante incremental, sem ruído, restrição, espaço discreto ou modelo inverso", "title": "Non-Myopic Multi-Objective Bayesian Optimization", "year": 2025}
 {"decision": "incluir", "doi": "10.48550/arxiv.2503.21495", "reason": "", "title": "Adaptive Resampling with Bootstrap for Noisy Multi-Objective Optimization Problems", "year": 2025}
 {"decision": "incluir", "doi": "10.48550/arxiv.2505.24478", "reason": "", "title": "Optimizing the Interface Between Knowledge Graphs and LLMs for Complex Reasoning", "year": 2025}
@@ -295,7 +295,7 @@
 {"decision": "incluir", "doi": "10.48550/arxiv.2605.08305", "reason": "", "title": "LLMSYS-HPOBench: Hyperparameter Optimization Benchmark Suite for Real-World LLM Systems", "year": 2026}
 {"decision": "incluir", "doi": "10.48550/arxiv.2606.09421", "reason": "", "title": "What Should a Skill Remember? Quality--Cost Trade-offs in Cost-Aware Skill Rewriting for Language Model Agents", "year": 2026}
 {"decision": "excluir", "doi": "10.48550/arxiv.2608.00474", "reason": "outra classe de problema (larga escala, dinâmico, esparso, robusto ou por preferência)", "title": "SDDMO-Bench: A Benchmark Suite for Streaming Data-Driven Dynamic Multi-Objective Optimization", "year": 2026}
-{"decision": "incluir", "doi": "10.48550/arxiv.2608.14264", "reason": "", "title": "Multi-Objective Bayesian Optimization for Model Merging", "year": 2026}
+{"decision": "excluir", "doi": "10.48550/arxiv.2608.14264", "reason": "Apesar da comparação com busca aleatória, os parâmetros otimizados alteram diretamente os pesos dos LLMs", "title": "Multi-Objective Bayesian Optimization for Model Merging", "year": 2026}
 {"decision": "excluir", "doi": "10.48550/arxiv.2609.39661", "reason": "fora do tema", "title": "The Evolution of Attention in Large Language Models: Mechanisms, Trade-offs, and Emerging Trends", "year": 2026}
 {"decision": "excluir", "doi": "10.48550/arxiv.2610.19405", "reason": "fora do tema", "title": "Scaling LLM Inference via Parallelism: Throughput-Latency Trade-off", "year": 2026}
 {"decision": "excluir", "doi": "10.48550/arxiv.2610.36327", "reason": "fora do tema", "title": "Training-Free Inference Acceleration for Video Large Language Models: Methods, Trade-offs, and Evaluation", "year": 2026}

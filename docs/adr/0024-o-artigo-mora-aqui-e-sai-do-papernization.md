@@ -42,20 +42,40 @@ artigo de exemplo, e um artigo de verdade morando lá seria produto dentro da f�
 
 ## Como a triagem foi feita
 
-A pedido do autor, um modelo de linguagem (Claude) recomendou incluir ou excluir cada um dos 323
-trabalhos, com motivo e grau de confiança. O autor aceitou o conjunto em bloco em 23/12/2026, sem
-alterar nenhuma recomendação. São 106 incluídos e 217 excluídos.
+Dois modelos de linguagem avaliaram os 323 trabalhos, e o autor decidiu onde eles discordaram. O
+resultado são **99 incluídos e 224 excluídos**.
 
-- **A leitura foi de título e resumo, nunca do texto completo.** Em 80 trabalhos não havia resumo, e a
-  recomendação saiu só do título.
-- **82 recomendações foram marcadas como dúvida**, com o que pesar em cada uma.
-- **Houve um único avaliador, e ele é um modelo.** Não há segunda leitura independente nem medida de
-  concordância. A ADR-0012 do Papernization rejeitou esse desenho porque quem revisa uma lista pronta
-  tende a concordar; essa limitação vale aqui.
-- **O artigo precisa declarar isso** no método e nas limitações.
+1. **Primeira avaliação (Claude).** Recomendou incluir 106 e excluir 217, com motivo e confiança. O
+   autor aceitou o conjunto em bloco.
+2. **Segunda avaliação (Codex), independente.** Recebeu a lista em outra ordem, com os critérios e os
+   resumos, sem as recomendações nem as decisões. Recomendou incluir 182 e excluir 141. A instrução
+   proibia consultar este repositório, onde a primeira avaliação já era pública; nada impedia o acesso
+   tecnicamente.
+3. **Desempate (autor).** Os dois concordaram em 229 trabalhos: 97 inclusões e 132 exclusões. Das 94
+   divergências, o autor incluiu 2 e excluiu 92.
 
-Cada recomendação está em `docs/evidence/T12-triagem-recomendacao.jsonl`. Mudar uma decisão é editar
-`paper/triagem.jsonl` e rodar o estágio `triage` de novo.
+| Concordância | Valor |
+|---|---|
+| Observada | 229 de 323 (0,71) |
+| Kappa de Cohen | 0,44 |
+
+**O que limita esta triagem, e que o artigo precisa declarar:**
+
+- **Os dois avaliadores são modelos**, e a concordância entre eles não mede acerto. As 229 decisões em
+  que eles concordaram não foram revistas uma a uma pelo autor.
+- **O kappa mistura discordância de julgamento com critério mal alinhado.** Os critérios foram escritos
+  pelo primeiro avaliador e saíram mais abertos do que os que ele havia aplicado. Isso pesa nas 85
+  divergências em que só o segundo incluiu, a maioria variantes de otimização com avaliação cara.
+- **O desempate foi restritivo.** Há métodos com substitutos e otimização bayesiana entre os incluídos
+  e entre os excluídos. O corpus não serve para afirmar cobertura completa dessas famílias.
+- **O autor viu, junto de cada divergência, uma sugestão do primeiro avaliador**, feita depois de
+  conhecer as duas opiniões. Das 58 sugestões de incluir, ele
+  recusou 57.
+- **A leitura foi de título e resumo, nunca do texto completo.** Em 80 trabalhos a primeira avaliação
+  não tinha resumo; na segunda, esse número foi 74.
+
+As avaliações, as instruções dadas ao segundo avaliador e cada desempate estão em `docs/evidence/`.
+Mudar uma decisão é editar `paper/triagem.jsonl` e rodar o estágio `triage` de novo.
 
 ## Consequências
 
@@ -89,4 +109,7 @@ Cada recomendação está em `docs/evidence/T12-triagem-recomendacao.jsonl`. Mud
 - `docs/evidence/T12-discover.txt`
 - `docs/evidence/T12-triagem-pendente.txt`
 - `docs/evidence/T12-triagem-recomendacao.jsonl`
+- `docs/evidence/T12-triagem-codex-instrucoes.md`
+- `docs/evidence/T12-triagem-codex.jsonl`
+- `docs/evidence/T12-triagem-divergencias.jsonl`
 - `docs/evidence/T12-triagem-fechada.txt`
