@@ -1,0 +1,211 @@
+"""Check the published experiments, or rebuild the package that runs one of them again.
+
+``check`` compares every file under ``experiments/`` with the hash recorded when it was published,
+and recomputes the numbers the documents quote from the raw files. ``prepare`` puts together what an
+experiment needs to run on another machine: its script, the suite versions it measured, taken from
+git, and the dataset, which is not distributed here. Standard library only.
+"""
+
+import argparse
+import hashlib
+import json
+import re
+import shutil
+import statistics
+import subprocess
+import sys
+from collections.abc import Iterator
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def read_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def read_lines(path: Path) -> list[dict]:
+    return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+
+
+def files_match(root: Path) -> Iterator[tuple[str, bool]]:
+    recorded = read_json(root / "experiments/manifest.json")["files"]
+    present = {
+        path.relative_to(root).as_posix(): path
+        for path in sorted((root / "experiments").rglob("*"))
+        if path.is_file() and path.name != "manifest.json" and path.parent.name != "__pycache__"
+    }
+    for name in sorted(recorded.keys() | present.keys()):
+        path = present.get(name)
+        yield name, path is not None and digest(path) == recorded.get(name)
+
+
+def machine_test(root: Path) -> Iterator[tuple[str, bool]]:
+    models = read_json(root / "experiments/T01/saida/T01_resultado.json")["models"]
+    attempts = [row for m in models for c in m["configurations"] for row in c["raw"]]
+    yield (
+        "T01: 240 attempts, 0 failures",
+        (len(attempts) == 240 and not any(row["failed"] for row in attempts)),
+    )
+
+
+def short_answer(root: Path) -> Iterator[tuple[str, bool]]:
+    """T02: every row of the published table, and its pooled line."""
+    rows = read_json(root / "experiments/T02/saida/T02_resultado.json")["attempts"]
+    text = (root / "docs/evidence/T04n-resposta-curta-medida.txt").read_text(encoding="utf-8")
+
+    def mean(field: str, **where) -> float:
+        return statistics.fmean(
+            float(row[field]) for row in rows if all(row[k] == v for k, v in where.items())
+        )
+
+    yield (
+        "T02: 1440 attempts, 0 failures",
+        (len(rows) == 1440 and not any(row["failed"] for row in rows)),
+    )
+    published = re.findall(
+        r"^(\S+:\S+) +(\S+) +(none|bm25) +\|([^|]+)\|([^|]+)\|(.+)$", text, flags=re.MULTILINE
+    )
+    yield "T02: the table has its 12 rows", len(published) == 12
+    for model, variant, retriever, *cells in published:
+        where = {"model": model, "prompt_variant": variant, "retriever": retriever}
+        quoted = [float(number) for cell in cells for number in cell.split()]
+        found = [
+            round(mean(field, suite=suite, **where), places)
+            for field, places in (("f1", 3), ("contains", 3), ("completion_tokens", 1))
+            for suite in ("0.3.0", "0.4.0")
+        ]
+        yield f"T02: {model} {variant} {retriever}", quoted == found
+    for label, field in (("F1", "f1"), ("contem", "contains"), ("palavras por resposta", "words")):
+        old, new = (round(mean(field, suite=suite), 3) for suite in ("0.3.0", "0.4.0"))
+        yield f"T02: pooled {field}", f"{label} {old:.3f} -> {new:.3f}" in text
+
+
+def calibration(root: Path) -> Iterator[tuple[str, bool]]:
+    """The calibration table of the pilot plan, against the release it came from."""
+    text = (root / "docs/piloto.md").read_text(encoding="utf-8")
+    records = read_lines(root / "releases/calibracao-03/records.jsonl")
+    yield "calibration: 8 configurations", len(records) == 8
+    for record in records:
+        config, (measured,) = record["config"], record["measurements"]
+        retrieval = "sem recuperação" if config["retriever"] == "none" else "`bm25`"
+        cells = (
+            f"`{config['model'].removeprefix('gemini-')}`",
+            f"`{config['prompt_variant']}`, {retrieval}",
+            f"{measured['error']:.2f}".replace(".", ","),
+            f"{measured['failure_rate']:.0%}",
+            f"{measured['cost_per_1k']:.3f}".replace(".", ","),
+            f"{measured['latency_p95']:.1f} s".replace(".", ","),
+        )
+        label = f"{config['model']} {config['prompt_variant']} {config['retriever']}"
+        yield f"calibration: {label}", f"| {' | '.join(cells)} |" in text
+
+
+def screening(root: Path) -> Iterator[tuple[str, bool]]:
+    evidence = root / "docs/evidence"
+    first = {
+        row["doi"]: row["recommendation"]
+        for row in read_lines(evidence / "T12-triagem-recomendacao.jsonl")
+    }
+    second = {
+        row["doi"]: row["decision"] for row in read_lines(evidence / "T12-triagem-codex.jsonl")
+    }
+    ties = {
+        row["doi"]: row["autor"] for row in read_lines(evidence / "T12-triagem-divergencias.jsonl")
+    }
+    final = {row["doi"]: row["decision"] for row in read_lines(root / "paper/triagem.jsonl")}
+    adr = next((root / "docs/adr").glob("0024-*.md"), None)
+    log = (root / "paper/prisma.md").read_text(encoding="utf-8")
+
+    agreed = {doi for doi in first if first[doi] == second[doi]}
+    included = [doi for doi, decision in final.items() if decision == "incluir"]
+    yield "screening: both screeners saw the same works", first.keys() == second.keys()
+    yield (
+        "screening: the author settled every disagreement and nothing else",
+        (ties.keys() == first.keys() - agreed),
+    )
+    yield (
+        "screening: the final file follows from the three",
+        all(final[doi] == ties.get(doi, first[doi]) for doi in first),
+    )
+    yield (
+        "screening: the log has its counts",
+        (
+            f"incluídos: {len(included)}\n" in log
+            and f"excluídos: {len(final) - len(included)}\n" in log
+        ),
+    )
+    works = len(first)
+    observed = len(agreed) / works
+    rates = [sum(d == "incluir" for d in side.values()) / works for side in (first, second)]
+    by_chance = rates[0] * rates[1] + (1 - rates[0]) * (1 - rates[1])
+    kappa = (observed - by_chance) / (1 - by_chance)
+    if adr is not None:
+        text = adr.read_text(encoding="utf-8")
+        yield (
+            "screening: agreement and kappa",
+            (
+                f"{len(agreed)} de {works} ({observed:.2f})".replace("0.", "0,") in text
+                and f"| Kappa de Cohen | {kappa:.2f} |".replace("0.", "0,") in text
+            ),
+        )
+
+
+CHECKS = (files_match, machine_test, short_answer, calibration, screening)
+
+
+def check(root: Path) -> int:
+    results = [found for step in CHECKS for found in step(root)]
+    for name, right in results:
+        print("OK" if right else "DIFFERS", name)
+    wrong = sum(not right for _, right in results)
+    print(f"\n{len(results)} checks, {wrong} differ")
+    return 1 if wrong else 0
+
+
+def prepare(name: str, dataset: Path, target: Path) -> int:
+    manifest = read_json(ROOT / "experiments/manifest.json")
+    expected = manifest["dataset"]["sha256"]
+    if digest(dataset) != expected:
+        print(f"{dataset} is not the file that was measured: its sha256 should be {expected}")
+        return 1
+    if target.exists():
+        print(f"{target} already exists")
+        return 1
+    shutil.copytree(
+        ROOT / "experiments" / name, target, ignore=shutil.ignore_patterns("saida", "__pycache__")
+    )
+    for package, commit in manifest["experiments"][name]["suites"].items():
+        subprocess.run(
+            ["git", "archive", "--format=zip", "-o", str(target.resolve() / package), commit],
+            cwd=ROOT,
+            check=True,
+        )
+    shutil.copy(dataset, target / manifest["dataset"]["file"])
+    print(f"ready: {target}. Follow its README_START_HERE.md; use --results to say where to write.")
+    return 0
+
+
+def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    commands = parser.add_subparsers(dest="command", required=True)
+    checking = commands.add_parser("check", help="compare hashes and recompute published numbers")
+    checking.add_argument("--root", type=Path, default=ROOT)
+    preparing = commands.add_parser("prepare", help="rebuild the package of one experiment")
+    preparing.add_argument("name", choices=("T01", "T02", "T03"))
+    preparing.add_argument("--dataset", type=Path, required=True)
+    preparing.add_argument("--to", type=Path, required=True)
+    arguments = parser.parse_args()
+    if arguments.command == "check":
+        return check(arguments.root)
+    return prepare(arguments.name, arguments.dataset, arguments.to)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
