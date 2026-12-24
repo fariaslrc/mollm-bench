@@ -301,7 +301,7 @@
 {"decision": "excluir", "doi": "10.48550/arxiv.2610.36327", "reason": "fora do tema", "title": "Training-Free Inference Acceleration for Video Large Language Models: Methods, Trade-offs, and Evaluation", "year": 2026}
 {"decision": "excluir", "doi": "10.48550/arxiv.2611.00312", "reason": "variante incremental, sem ruído, restrição, espaço discreto ou modelo inverso", "title": "RaMMOBO: Random Max-Margin Multi-Objective Bayesian Optimization", "year": 2026}
 {"decision": "excluir", "doi": "10.48550/arxiv.2611.13565", "reason": "variante incremental, sem ruído, restrição, espaço discreto ou modelo inverso", "title": "Investigating Composite Modeling in Multi-Objective Bayesian Optimization for Scientific Design", "year": 2026}
-{"decision": "excluir", "doi": "10.51519/journalisi.v7i3.1170", "reason": "fora do tema", "title": "Hybrid Cloud Architecture for Efficient and Cost-Effective Large Language Model Deployment", "year": 2025}
+{"decision": "incluir", "doi": "10.51519/journalisi.v7i3.1170", "reason": "", "title": "Hybrid Cloud Architecture for Efficient and Cost-Effective Large Language Model Deployment", "year": 2025}
 {"decision": "incluir", "doi": "10.52202/068431-0721", "reason": "", "title": "Joint Entropy Search for Multi-Objective Bayesian Optimization", "year": 2022}
 {"decision": "incluir", "doi": "10.52202/068431-1398", "reason": "", "title": "Pareto Set Learning for Expensive Multi-Objective Optimization", "year": 2022}
 {"decision": "excluir", "doi": "10.52202/075280-0944", "reason": "fora do tema", "title": "LeanDojo: Theorem Proving with Retrieval-Augmented Language Models", "year": 2023}

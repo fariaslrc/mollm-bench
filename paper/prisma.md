@@ -3,8 +3,8 @@
 Gerado por `papernization.triage`. Um trabalho por decisão; a conta fecha.
 
 - triados: 323
-- incluídos: 99
-- excluídos: 224
+- incluídos: 100
+- excluídos: 223
 
 ## Motivos de exclusão
 
@@ -17,7 +17,7 @@ Gerado por `papernization.triage`. Um trabalho por decisão; a conta fecha.
 - O protocolo controla níveis de ruído, mas avalia regressão Lasso com milhares de hiperparâmetros e sem frente multiobjetivo: 1
 - aplicação de domínio, sem método novo: 34
 - duplicado de outro registro: 6
-- fora do tema: 73
+- fora do tema: 72
 - outra classe de problema (larga escala, dinâmico, esparso, robusto ou por preferência): 25
 - sobreposto a outra revisão já incluída: 1
 - trata restrições, mas sem avaliação cara nem ruído: 1
