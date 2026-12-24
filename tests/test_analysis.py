@@ -6,6 +6,7 @@ comes from a closed form or from arithmetic a reader can redo on paper. See
 """
 
 import math
+import random
 
 import pytest
 
@@ -16,6 +17,7 @@ from mollm_bench.analysis import (
     chi_square_sf,
     dispersion,
     friedman,
+    holm,
     metric_table,
     nemenyi_critical_difference,
 )
@@ -377,3 +379,50 @@ def test_a_block_where_everything_ties_adds_no_evidence_and_is_counted():
     assert with_ties.statistic == pytest.approx(alone.statistic, rel=1e-12)
     assert (alone.blocks, alone.tied_blocks) == (3, 0)
     assert (with_ties.blocks, with_ties.tied_blocks) == (10, 7)
+
+
+# --- Holm -----------------------------------------------------------------------------------------
+
+
+def test_holm_by_hand():
+    """0.005 * 4, 0.01 * 3, 0.03 * 2, and 0.04 * 1, which cannot be below the one before it."""
+    assert holm([0.01, 0.04, 0.03, 0.005]) == pytest.approx((0.03, 0.06, 0.06, 0.02))
+
+
+def test_tests_still_to_come_are_counted_as_if_they_said_nothing():
+    """One test of a planned nine pays for the nine: 0.005 * 9, and then 0.01 * 8."""
+    assert holm([0.01, 0.005], family=9) == pytest.approx((0.08, 0.045))
+    assert holm([0.01, 0.005], family=9) == pytest.approx(holm([0.01, 0.005, *[1.0] * 7])[:2])
+
+
+def test_a_later_test_never_takes_back_an_earlier_rejection():
+    """This is what lets the first task be reported before the third is collected."""
+    rng = random.Random(9)
+    rejected = 0
+    for _ in range(500):
+        first = [rng.random() ** 6 for _ in range(3)]
+        later = [rng.random() ** rng.choice((1, 6)) for _ in range(6)]
+        early, final = holm(first, family=9), holm(first + later)[:3]
+        assert all(after <= before + 1e-12 for before, after in zip(early, final, strict=True))
+        rejected += sum(p < 0.05 for p in early)
+    assert rejected > 100, "the cases must hold rejections to take back"
+
+
+def test_nine_tests_of_nothing_accuse_something_one_time_in_twenty():
+    """Independent uniform p-values: 1 - (1 - 0.05 / 9) ** 9 = 0.0489, against 0.37 uncorrected."""
+    rng = random.Random(5)
+    worlds = 20_000
+
+    accused = sum(min(holm([rng.random() for _ in range(9)])) < 0.05 for _ in range(worlds))
+
+    assert accused / worlds == pytest.approx(1 - (1 - 0.05 / 9) ** 9, abs=0.005)
+
+
+def test_an_adjusted_p_value_is_still_a_probability():
+    assert holm([0.9, 0.8]) == (1.0, 1.0)
+    assert holm([]) == ()
+
+
+def test_a_family_smaller_than_its_tests_is_refused():
+    with pytest.raises(ValueError, match="family"):
+        holm([0.1, 0.2, 0.3], family=2)

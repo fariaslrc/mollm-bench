@@ -248,6 +248,27 @@ def nemenyi_critical_difference(treatments: int, blocks: int, alpha: float = 0.0
     return table[treatments - 2] * math.sqrt(treatments * (treatments + 1) / (6.0 * blocks))
 
 
+def holm(p_values: Sequence[float], family: int | None = None) -> tuple[float, ...]:
+    """Holm's step-down adjustment, in the order the p-values came in.
+
+    Rejecting where the result is below ``alpha`` keeps the chance of any false rejection in the
+    whole family below ``alpha``, whatever the dependence between the tests.
+
+    ``family`` is how many tests were planned, when some are still to come. Those count as if
+    they had said nothing. Adding them later can only lower a value reported today, so what was
+    rejected stays rejected.
+    """
+    planned = len(p_values) if family is None else family
+    if planned < len(p_values):
+        raise ValueError(f"a family of {planned} cannot hold {len(p_values)} tests")
+    adjusted = [0.0] * len(p_values)
+    highest = 0.0
+    for position, index in enumerate(sorted(range(len(p_values)), key=p_values.__getitem__)):
+        highest = max(highest, (planned - position) * p_values[index])
+        adjusted[index] = min(1.0, highest)
+    return tuple(adjusted)
+
+
 def a12(a: Sequence[float], b: Sequence[float]) -> float:
     """Vargha-Delaney Â12: the chance a value drawn from ``a`` beats one drawn from ``b``.
 
