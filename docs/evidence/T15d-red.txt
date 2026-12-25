@@ -1,0 +1,10 @@
+T15d: os testes antes das duas correcoes (25/12/2026). O quinto teste novo, da busca que traz algo novo, ja passava.
+
+E   AssertionError: assert 'SEARCH' not in 'Passages:\n...arted first?'
+E   AssertionError: the scripted generator ran out of replies
+E   assert 10 == 40
+E   assert 5 == 9
+FAILED tests/test_pipeline.py::test_a_search_that_brings_nothing_new_makes_the_next_step_the_last
+FAILED tests/test_pipeline.py::test_a_search_that_was_not_offered_ends_the_attempt_and_is_never_served
+FAILED tests/test_pipeline.py::test_no_two_calls_of_one_attempt_are_the_same
+FAILED tests/test_pipeline.py::test_attempts_with_more_samples_do_not_repeat_the_draws_of_those_with_fewer
