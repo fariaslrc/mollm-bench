@@ -1,0 +1,28 @@
+T16, achado fora do escopo: o método proposto lê poucas configurações (24/12/2026)
+
+OBSERVADO em duas tabelas inventadas, agora COM estrutura: erro, custo e latência seguem da configuração. Não é
+resultado sobre o método com dados reais, mas mostra dois comportamentos dele que não dependem dos dados serem reais.
+
+$ python docs/evidence/T16-metodo-proposto.py
+
+share of the true front delivered, mean of 2 worlds x 5 seeds
+limit   method                       raw units   scaled   runs that change   rows read, of 432
+ 2.0 s  random_search                   0.918    0.918          0 of 10            161
+ 2.0 s  im_c_moead                      0.773    0.800         10 of 10             78
+ 2.0 s  proposed                        0.836    0.823         10 of 10             47
+ 2.0 s  proposed, no re-evaluation      0.800    0.823         10 of 10             48
+30.0 s  random_search                   0.936    0.936          0 of 10            161
+30.0 s  im_c_moead                      0.865    0.851         10 of 10             79
+30.0 s  proposed                        0.886    0.918         10 of 10             46
+30.0 s  proposed, no re-evaluation      0.898    0.925         10 of 10             52
+
+1. Com 200 avaliações, o método proposto lê cerca de 50 configurações distintas; a busca aleatória lê 161. O resto do
+   orçamento volta a pontos já medidos: o vetor proposto cai no ponto medido mais próximo, e nada impede que ele já
+   tenha sido avaliado. O limite de duas medidas por ponto só vale para a reavaliação do líder. O IM-C-MOEA/D tem o
+   mesmo efeito em grau menor, com cerca de 78.
+2. Mudar a unidade dos objetivos muda as escolhas em 10 de 10 execuções. A escolha de Tchebycheff e a soma das
+   violações somam segundos, dólares e proporções.
+3. SUSPEITO: o primeiro ponto explica a maior parte da desvantagem diante da busca aleatória, porque pôr os objetivos
+   na mesma escala não a elimina. NÃO MEDIDO: o que acontece se o método evitar pontos já medidos.
+
+Corrigir muda o método, e precisa ser decidido antes da comparação: é a tarefa T17c do WORKPLAN.

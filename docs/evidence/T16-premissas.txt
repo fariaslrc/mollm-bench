@@ -1,0 +1,39 @@
+T16: o que foi conferido antes de fixar a análise (24/12/2026)
+
+Mundos inventados: nada aqui é resultado sobre modelos ou métodos. O item 1 tem resposta conhecida. Nos itens 2 a 5,
+os números da tabela não têm relação com a configuração, então não há o que um método aprender nela: a posição
+entre os métodos não diz nada sobre eles.
+
+$ python docs/evidence/T16-premissas.py
+
+1. Equal methods, 31 seeds, three scenarios that repeat the draws (2,000 worlds):
+   93 blocks accuse a difference in 46.2%; 31 blocks in 5.5%
+   nine tests of nothing: 37.2% uncorrected, 4.9% with Holm
+
+2. Mean rank of the delivered hypervolume by margin, 8 seeds, methods random/grid/imcmoead/proposed:
+   batch       margin 0.01  1.50 1.50 3.25 3.75
+   batch       margin 0.1   1.50 1.50 3.38 3.62
+   batch       margin 0.5   1.50 1.62 3.25 3.62
+   batch       margin 1.0   1.50 1.62 3.12 3.75
+   realtime    margin 0.01  2.25 1.12 3.00 3.62
+   realtime    margin 0.1   2.00 1.25 3.12 3.62
+   realtime    margin 0.5   1.38 1.62 3.12 3.88
+   realtime    margin 1.0   1.25 1.75 3.25 3.75
+   low_budget  margin 0.01  2.00 1.38 3.00 3.62
+   low_budget  margin 0.1   1.75 1.38 3.12 3.75
+   low_budget  margin 0.5   1.38 1.75 3.25 3.62
+   low_budget  margin 1.0   1.38 1.88 3.25 3.50
+
+3. IGD+ in raw units and scaled: pairs of methods on one seed that change order:
+   20 of 144
+
+4. Reaching 80% of the true front, of 96 runs:
+   the draws seen, put together, reach it: 73
+   the run really delivered it at some moment: 58 | and lost it later: 0
+   seen as reached and never delivered: 15
+
+5. Runs that deliver 95% of the true front at some moment, of 24 per method:
+   random_search  2
+   reduced_grid   0
+   im_c_moead     0
+   proposed       0

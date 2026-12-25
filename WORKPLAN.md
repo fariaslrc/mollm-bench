@@ -74,8 +74,9 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T15a | Custo do modelo local pelo tamanho; versão 0.10.0 | concluída; [ADR 0040](docs/adr/0040-custo-do-modelo-local.md) |
 | T15b | Sementes próprias, catálogo de 432 configurações e teste curto de ruído; versão 0.12.0 | suíte pronta; [ADR 0042](docs/adr/0042-catalogo-e-ruido.md), com a regra escrita antes; teste T07 a rodar |
 | T15c | Coleta completa da primeira tarefa | a fazer; espera o teste de ruído e o número de repetições |
-| T16 | Análise por tarefa e cenário, com Holm, ponto de referência no release, orçamento até o alvo e erro de crença também sem a instabilidade | a fazer |
+| T16 | Análise por tarefa e cenário, com Holm, ponto de referência no release, orçamento até o alvo e erro de crença também sem a instabilidade | concluída; [ADR 0043](docs/adr/0043-analise-por-tarefa-e-cenario.md) |
 | T17a | IM-C-MOEA/D portado e conferido contra o original em MATLAB; versão 0.11.0 | concluída; [ADR 0041](docs/adr/0041-porte-do-im-c-moead.md) |
+| T17c | Método proposto: não gastar orçamento em pontos já medidos, e não depender da unidade dos objetivos | a fazer, antes da comparação; [achado](docs/evidence/T16-metodo-proposto.txt) |
 | T17b | Os outros métodos externos rodando com a biblioteca real | a fazer; exige instalar as bibliotecas |
 | T18 | Segunda e terceira tarefas | a fazer; exige escolher e baixar os dados |
 | T12 | Preprint, DOI no Zenodo e submissão | em andamento: briefing, corpus e triagem feitos (100 de 323 incluídos); extração a fazer |

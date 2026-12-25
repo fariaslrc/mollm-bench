@@ -1,7 +1,9 @@
 # ADR 0021: as figuras são SVG escritas aqui, e o relatório sai de um comando
 
 - **Data:** 22/12/2026
-- **Status:** aceita. Implementada em `src/mollm_bench/figures.py` e `src/mollm_bench/report.py`.
+- **Status:** aceita. Implementada em `src/mollm_bench/figures.py` e `src/mollm_bench/report.py`. Os pontos 8 e 9
+  mudam com a [ADR 0043](0043-analise-por-tarefa-e-cenario.md): a referência vem do release, por `--release`, e não
+  da linha de comando.
 
 ## Contexto
 

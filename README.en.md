@@ -103,7 +103,8 @@ explains it.
 | **Delivery counts** | Do not reward a promise | An algorithm is ranked by the front it announced, read against the reference mean and under the same limits. | [code](src/mollm_bench/study.py) · [test](tests/test_delivered.py) · [ADR 0037](docs/adr/0037-vale-a-frente-anunciada.md) |
 | **Same noise for everyone** | Compare in pairs | Under the same seed, two algorithms that measure the same point meet the same noise. | [code](src/mollm_bench/study.py) · [test](tests/test_study.py) · [ADR 0012](docs/adr/0012-execucao-do-estudo.md) |
 | **Checked scenarios** | Constraints that constrain | After a collection, the suite warns if a scenario accepts or rejects every configuration. | [code](src/mollm_bench/scenarios.py) · [test](tests/test_scenarios.py) · [ADR 0011](docs/adr/0011-cenarios-nomeados.md) |
-| **Checked statistics** | Get the arithmetic right | Friedman, Nemenyi and effect size are tested against known values. | [code](src/mollm_bench/analysis.py) · [test](tests/test_analysis.py) · [ADR 0020](docs/adr/0020-analise-estatistica.md) |
+| **Checked statistics** | Get the arithmetic right | Friedman, Holm, Nemenyi and effect size are tested against known values. | [code](src/mollm_bench/analysis.py) · [test](tests/test_analysis.py) · [ADR 0020](docs/adr/0020-analise-estatistica.md) |
+| **A yardstick outside the race** | Not measure a method by the others | The reference point and the true front come from the release, before any run. | [code](src/mollm_bench/yardstick.py) · [test](tests/test_yardstick.py) · [ADR 0043](docs/adr/0043-analise-por-tarefa-e-cenario.md) |
 | **Nothing typed by hand** | Trace every number | The study's tables and figures come out of one command, from the recorded results. | [code](src/mollm_bench/report.py) · [test](tests/test_report.py) · [ADR 0021](docs/adr/0021-figuras-em-svg-escritas-aqui.md) |
 
 ## Evaluate your own algorithm

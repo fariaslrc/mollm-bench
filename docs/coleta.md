@@ -84,6 +84,16 @@ inteiro de cada chamada ([ADR 0036](adr/0036-cada-tentativa-fica-no-release.md))
 de `records.jsonl`, e `check_attempts` confere que uma coisa segue da outra. Com ele e o arquivo do
 HotpotQA, dá para corrigir uma nota sem coletar de novo.
 
+**Terminada a coleta, grave a régua do estudo:**
+
+```
+python -m mollm_bench.yardstick releases/o-release
+```
+
+O comando escreve `reference.json`, com o ponto de referência do hipervolume em cada cenário. Ele sai dos registros,
+e não de execuções de algoritmos ([ADR 0043](adr/0043-analise-por-tarefa-e-cenario.md)). O relatório recusa um
+release sem esse arquivo, ou que tenha recebido registros depois dele.
+
 ## A primeira tarefa
 
 HotpotQA no modo distractor, pelas razões da [ADR 0005](adr/0005-primeira-tarefa-e-recuperacao-lexica.md).

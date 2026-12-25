@@ -1,0 +1,60 @@
+T16: mutações da análise, da régua e do relatório (24/12/2026)
+
+Cada linha é uma mudança errada feita em uma cópia, e o primeiro teste que a reprovou. Sem mutação, tudo passa.
+Na primeira rodada, 43 de 52 foram reprovadas. Das nove que sobreviveram, uma era equivalente e foi trocada; as
+outras oito eram lacunas dos testes, e ganharam o seu.
+
+controle verde SEM MUTAÇÃO
+reprovada   Holm sem o fator: test_holm_by_hand
+reprovada   Holm vira Bonferroni: test_holm_by_hand
+reprovada   Holm sem o máximo acumulado: test_holm_by_hand
+reprovada   Holm passa de um: test_an_adjusted_p_value_is_still_a_probability
+reprovada   família menor do que os testes é aceita: test_a_family_smaller_than_its_tests_is_refused
+reprovada   cenários e tarefas na mesma tabela: test_a_table_never_mixes_scenarios_nor_tasks[other0]
+reprovada   tarefas na mesma tabela: test_a_table_never_mixes_scenarios_nor_tasks[other1]
+reprovada   método ausente não é notado: test_an_algorithm_missing_from_the_whole_table_is_noticed_when_it_is_expected
+reprovada   alvo contado pelo conjunto de tudo o que foi entregue: test_pieces_that_were_never_delivered_together_do_not_reach_the_target
+reprovada   primeira avaliação é a de número zero: test_the_budget_to_target_is_the_first_evaluation_that_delivers_it
+reprovada   alvo zero é aceito: test_a_target_of_nothing_is_refused
+reprovada   área sem ordenar: test_the_budget_to_target_agrees_with_a_search_step_by_step
+reprovada   fatia usa a frente anterior: test_the_hypervolume_works_in_three_dimensions
+reprovada   dominado com igualdade some: test_the_nondominated_filter_keeps_the_trade_offs_and_drops_the_rest
+reprovada   pontos comparados sem tolerância: test_the_same_points_are_the_same_in_any_order_and_up_to_rounding
+reprovada   comparação de pontos aceita tamanhos diferentes: test_the_same_points_are_the_same_in_any_order_and_up_to_rounding
+reprovada   o release não diz a tarefa: test_the_command_reads_the_runs_and_the_release_and_writes_the_report
+reprovada   a execução não diz a tarefa: test_every_task_and_scenario_is_tested_alone
+reprovada   arquivo sem tarefa é aceito: test_a_file_that_does_not_say_the_task_is_refused_with_the_reason
+reprovada   inviável é entregue: test_a_lucky_draw_of_an_illegal_point_delivers_nothing_on_the_way
+reprovada   no caminho, vale o sorteio e não a referência: test_the_last_delivery_is_the_one_the_run_was_judged_by[1]
+reprovada   no caminho, vale só o último sorteio: test_a_second_draw_withdraws_a_point_only_when_the_mean_says_so[0.4-0.25-0.25]
+reprovada   no caminho, o que parece inviável é anunciado: test_what_looks_illegal_is_not_delivered_even_when_it_is_legal
+reprovada   execução de outra tabela é aceita: test_runs_of_another_table_are_refused
+reprovada   falsos viáveis não são conferidos: test_a_count_of_broken_promises_that_does_not_follow_is_refused
+reprovada   configuração desconhecida estoura sem explicação: test_a_run_is_checked_against_the_table_it_says_it_searched
+reprovada   referência no pior da frente: test_every_task_and_scenario_is_tested_alone
+reprovada   margem dobrada: test_the_hypervolume_is_the_share_of_what_the_table_allows
+reprovada   inviáveis entram na régua: test_the_front_is_the_true_one_of_the_table_under_the_limits
+reprovada   objetivo parado na frente ignora os viáveis: test_the_hypervolume_is_the_share_of_what_the_table_allows
+reprovada   objetivo parado fica sem volume: test_an_objective_that_never_varies_still_leaves_room_for_a_volume
+reprovada   distância em unidades brutas: test_the_distance_is_measured_in_the_unit_of_the_yardstick
+reprovada   hipervolume em unidades brutas: test_the_hypervolume_is_the_share_of_what_the_table_allows
+reprovada   sem a instabilidade tira o erro: test_optimism_that_lives_only_in_the_instability_disappears_without_it
+reprovada   a frente sem instabilidade guarda dominados: test_leaving_instability_out_keeps_the_front_of_the_other_three
+reprovada   release sem referência passa: test_the_command_refuses_a_release_that_never_declared_its_reference
+reprovada   referência editada passa: test_a_reference_that_does_not_follow_from_the_records_is_reported
+reprovada   cenário impossível some do arquivo: test_the_release_carries_one_reference_per_published_scenario
+reprovada   ideal não é conferido: test_a_number_edited_by_hand_is_reported[ideal]
+reprovada   família é a do relatório, não a planejada: test_the_main_test_pays_for_the_nine_the_study_planned[7-False]
+reprovada   decisão pelo p sem correção: test_the_main_test_pays_for_the_nine_the_study_planned[7-False]
+reprovada   diferença crítica sem rejeição: test_the_critical_difference_exists_only_where_the_corrected_test_rejects
+reprovada   orçamentos diferentes são comparados: test_runs_with_different_budgets_are_not_compared
+reprovada   tabela repetida é aceita: test_two_tables_for_one_scenario_are_refused
+reprovada   execuções não são conferidas com a tabela: test_runs_of_another_table_are_refused
+reprovada   erro de crença com sinal trocado: test_the_belief_error_is_reported_with_its_sign
+reprovada   sem a instabilidade repete o erro inteiro: test_optimism_that_lives_only_in_the_instability_disappears_without_it
+reprovada   quem não chegou é esquecido na mediana: test_a_run_that_never_arrived_weighs_on_the_median_as_later_than_any
+reprovada   quem não chegou vale o orçamento: test_a_run_that_never_arrived_weighs_on_the_median_as_later_than_any
+reprovada   probabilidade minúscula vira zero: test_a_tiny_tail_is_not_written_as_zero
+reprovada   comando ignora a conferência da referência: test_the_command_refuses_a_release_that_never_declared_its_reference
+reprovada   alvo de 50%: test_half_of_the_front_is_not_an_arrival
+52 de 52 reprovadas

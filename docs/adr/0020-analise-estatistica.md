@@ -3,8 +3,9 @@
 - **Data:** 22/12/2026
 - **Status:** aceita. Implementada em `src/mollm_bench/analysis.py`. O ponto 4 está
   incompleto: repartir os postos não basta, e a [ADR 0038](0038-friedman-com-correcao-de-empates.md)
-  acrescenta a correção de empates. O ponto 6 muda com a [ADR 0039](0039-desenho-do-estudo.md): o bloco
-  passa a ser a semente, dentro de cada tarefa e cenário.
+  acrescenta a correção de empates. O ponto 6 mudou com as ADRs [0039](0039-desenho-do-estudo.md) e
+  [0043](0043-analise-por-tarefa-e-cenario.md): o bloco é a semente, dentro de cada tarefa e cenário, e os testes
+  principais têm a correção de Holm.
 
 ## Contexto
 

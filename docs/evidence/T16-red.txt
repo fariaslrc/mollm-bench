@@ -1,0 +1,79 @@
+T16: os testes novos contra as regras antigas (24/12/2026)
+
+Em uma cópia, a estrutura nova recebeu as regras antigas: cenários e tarefas na mesma tabela, p sem correção,
+diferença crítica sempre, referência digitada (1, 60, 10, 1), hipervolume e IGD+ em unidades brutas, alvo contado
+pelo conjunto de tudo o que foi visto e execuções aceitas sem conferência. Cada teste falha pelo motivo do seu nome.
+Duas rodadas foram descartadas: nelas, parte das falhas era divisão por zero ou chave ausente, criadas pela própria
+simulação da regra antiga.
+
+$ pytest -q tests/test_analysis.py tests/test_metrics.py tests/test_report.py tests/test_study.py \
+    tests/test_yardstick.py tests/test_release.py tests/test_delivered.py
+
+FAILED tests/test_analysis.py::test_a_table_never_mixes_scenarios_nor_tasks[other0]
+FAILED tests/test_analysis.py::test_a_table_never_mixes_scenarios_nor_tasks[other1]
+FAILED tests/test_analysis.py::test_holm_by_hand - assert (0.01, 0.04, 0.03, ...
+FAILED tests/test_analysis.py::test_tests_still_to_come_are_counted_as_if_they_said_nothing
+FAILED tests/test_analysis.py::test_nine_tests_of_nothing_accuse_something_one_time_in_twenty
+FAILED tests/test_analysis.py::test_an_adjusted_p_value_is_still_a_probability
+FAILED tests/test_metrics.py::test_pieces_that_were_never_delivered_together_do_not_reach_the_target
+FAILED tests/test_metrics.py::test_the_budget_to_target_agrees_with_a_search_step_by_step
+FAILED tests/test_report.py::test_the_main_test_pays_for_the_nine_the_study_planned[7-False]
+FAILED tests/test_report.py::test_the_main_test_pays_for_the_nine_the_study_planned[8-True]
+FAILED tests/test_report.py::test_the_critical_difference_exists_only_where_the_corrected_test_rejects
+FAILED tests/test_report.py::test_runs_with_different_budgets_are_not_compared
+FAILED tests/test_report.py::test_the_hypervolume_is_the_share_of_what_the_table_allows
+FAILED tests/test_report.py::test_the_distance_is_measured_in_the_unit_of_the_yardstick
+FAILED tests/test_report.py::test_runs_of_another_table_are_refused - Failed:...
+FAILED tests/test_report.py::test_optimism_that_lives_only_in_the_instability_disappears_without_it
+FAILED tests/test_report.py::test_half_of_the_front_is_not_an_arrival - asser...
+FAILED tests/test_report.py::test_the_tables_carry_the_numbers_and_not_a_promise_of_them
+FAILED tests/test_report.py::test_the_command_reads_the_runs_and_the_release_and_writes_the_report
+FAILED tests/test_study.py::test_a_lucky_draw_of_an_illegal_point_delivers_nothing_on_the_way
+FAILED tests/test_study.py::test_a_run_is_checked_against_the_table_it_says_it_searched
+FAILED tests/test_study.py::test_a_table_that_changed_only_a_limit_is_another_table
+FAILED tests/test_study.py::test_a_count_of_broken_promises_that_does_not_follow_is_refused
+FAILED tests/test_yardstick.py::test_the_reference_sits_a_tenth_of_the_range_beyond_the_worst_of_the_front
+FAILED tests/test_yardstick.py::test_an_objective_that_never_varies_still_leaves_room_for_a_volume
+FAILED tests/test_yardstick.py::test_the_share_is_one_for_the_whole_front_and_zero_for_nothing
+FAILED tests/test_yardstick.py::test_the_share_of_one_point_is_its_volume_over_that_of_the_front
+FAILED tests/test_yardstick.py::test_the_unit_of_an_objective_changes_no_share_and_no_distance
+FAILED tests/test_yardstick.py::test_scaling_puts_the_ideal_at_zero_and_the_reference_at_one
+FAILED tests/test_yardstick.py::test_leaving_instability_out_keeps_the_front_of_the_other_three
+FAILED tests/test_yardstick.py::test_the_release_carries_one_reference_per_published_scenario
+FAILED tests/test_release.py::test_a_release_round_trips_into_a_problem - Ass...
+FAILED tests/test_delivered.py::test_an_announced_point_that_breaks_the_limit_delivers_nothing
+
+33 falhas. Os motivos, sem repetir:
+
+E   Failed: DID NOT RAISE ValueError
+E   assert (0.01, 0.04, 0.03, 0.005) == approx((0.03 ...02 ± 2.0e-08))
+E   assert (0.01, 0.005) == approx((0.08 ...45 ± 4.5e-08))
+E   assert 0.36945 == 0.04890317281799017 ± 0.005
+E   assert (0.9, 0.8) == (1.0, 1.0)
+E   assert 2 is None
+E   assert 5 == None
+E   assert 0.00815097159350271 == 0.07335874434152433 ± 7.3e-12
+E   assert 0.004677734981047264 == 0.04209961482942539 ± 4.2e-12
+E   AssertionError: assert 0.7408103670980853 is None
+E   assert 480.33809999999994 == 1.0
+E   assert 0.6000000000000001 == 15.0 ± 1.5e-05
+E   assert 53.370900000000006 == 0.0
+E   assert 369.36 == 0.5238095238095237 ± 5.2e-07
+E   AssertionError: assert '| qa | batch | 8 | 0 | 8.0000 | 0.0047 | 0.0421 | rejeita |' in '# Resultados\n\nGerado por `python -m mollm_bench.report`. Nenhum numero deste arquivo foi digitado a\nmao; para refa...e verdadeira | Taxa de entrega viavel |\n| --- | --- | --- | --- |\n| loser vs winner | 0.0000 | 0.0000 | 0.5000 |\n\n'
+E   ValueError: no table given for task 'qa', scenario 'batch'
+E   assert (((0.1, 12.0, 5.5, 0.02),),) == ((),)
+E   assert (1.0, 60.0, 10.0, 1.0) == approx((0.64 ...11 ± 1.1e-07))
+E   assert (1.0, 60.0, 10.0, 1.0) == approx((0.42 ....1 ± 1.0e-07))
+E   assert 375.84 == 1.0
+E   assert 225.4 == 0.0 ± 1.0e-12
+E   assert ((0.2, 1.0, 1...0, 10.0, 1.0)) == ((0.0, 0.0, 0....0, 1.0, 1.0))
+E   assert ((0.2, 1.0, 1....0, 1.0, 0.0)) == ((0.2, 1.0, 1.0),)
+E   assert [1.0, 60.0, 10.0, 1.0] == approx([0.64 ...11 ± 1.1e-07])
+E   AssertionError: the analysis separates tasks, so the name has to travel
+E   assert 315.0 == 0.0
+
+O comando do relatório, na versão publicada (9801ddb), com um arquivo de execuções que não existe:
+
+$ python -m mollm_bench.report nada.jsonl --out x --reference 1
+$ echo $?
+0

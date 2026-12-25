@@ -2,8 +2,8 @@
 
 - **Data:** 24/12/2026
 - **Status:** aceita pelo autor em 24/12/2026, antes de qualquer comparação entre algoritmos. Escrita no
-  [protocolo](../protocolo.md). **Ainda não implementada:** o relatório atual agrupa os cenários, só
-  quatro dos dez métodos rodam hoje, e as sementes próprias entraram na suíte 0.12.0.
+  [protocolo](../protocolo.md). As sementes próprias entraram na suíte 0.12.0, e a análise por tarefa e cenário
+  está na [ADR 0043](0043-analise-por-tarefa-e-cenario.md). **Falta:** só cinco dos dez métodos rodam hoje.
 
 ## Contexto
 

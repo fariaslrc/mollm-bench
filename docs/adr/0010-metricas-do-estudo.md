@@ -2,7 +2,8 @@
 
 - **Data:** 20/12/2026
 - **Status:** aceita. Implementada em `src/mollm_bench/metrics.py`. Qual frente é ranqueada está na
-  [ADR 0037](0037-vale-a-frente-anunciada.md).
+  [ADR 0037](0037-vale-a-frente-anunciada.md). A [ADR 0043](0043-analise-por-tarefa-e-cenario.md) fixa a regra do
+  ponto de referência, a escala do IGD+ e o que conta no orçamento até o alvo.
 
 ## Contexto
 

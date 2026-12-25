@@ -74,15 +74,19 @@ implementadas. O método proposto e a sua ablação estão em `src/mollm_bench/p
 
 | Métrica | Para que serve | Observação |
 | --- | --- | --- |
-| Hipervolume entregue, RQ1, **métrica principal** | qualidade global da frente anunciada, lida pela referência | ponto de referência fixado pelo nadir da união de todas as frentes, documentado no release |
-| IGD+ | proximidade e cobertura | referência é a melhor frente conhecida, união dos não dominados de todos os métodos |
+| Hipervolume entregue, RQ1, **métrica principal** | qualidade global da frente anunciada, lida pela referência | fração do hipervolume da frente verdadeira da tabela; o ponto de referência fica 10% além do pior valor dela, e é gravado no release |
+| IGD+ | proximidade e cobertura | distância até a frente verdadeira da tabela, com todos os objetivos na mesma escala |
 | Taxa de entrega viável | respeito às restrições | fração das execuções que anuncia ao menos uma solução viável na referência |
 | Parcela de falsos viáveis | promessa que estoura um limite | fração das configurações anunciadas que a referência reprova; sem anúncio, fica indefinida |
-| Orçamento até o alvo | custo para ser útil | avaliações até atingir 95% do hipervolume final da melhor frente conhecida |
+| Orçamento até o alvo | custo para ser útil | avaliações até o método entregar, se parasse ali, 95% do hipervolume da frente verdadeira |
 | Hipervolume acreditado | o que o algoritmo prometeu | descrito ao lado do entregue, nunca ranqueado |
 | Erro de crença | efeito do ruído, RQ2 | hipervolume da frente reportada pelo algoritmo menos o hipervolume dessa mesma frente reavaliada contra a média de referência |
+| Erro de crença sem a instabilidade | de onde vem o otimismo | a mesma conta com erro, custo e latência; sai sempre ao lado do anterior |
 
-A última linha é a métrica própria deste trabalho e precisa ser defendida no artigo: ela mede
+Como a suíte mede todas as configurações, a frente verdadeira de cada tabela é conhecida e não depende de quais
+métodos foram comparados ([ADR 0043](adr/0043-analise-por-tarefa-e-cenario.md)).
+
+O erro de crença é a métrica própria deste trabalho e precisa ser defendida no artigo: ela mede
 otimismo, isto é, o quanto o algoritmo se deixou enganar por repetições favoráveis. O sinal importa:
 positivo é otimismo, negativo é azar na amostragem.
 
@@ -91,23 +95,24 @@ Só a entrega é ranqueada: o que o algoritmo prometeu descreve o método, e a r
 [ADR 0010](adr/0010-metricas-do-estudo.md): todos os objetivos são de minimização, o hipervolume é
 exato por fatiamento recursivo, um ponto que não supera a referência em todos os objetivos
 contribui zero, o orçamento é contado em avaliações a partir de um e um alvo nunca atingido é
-ausência, não o orçamento total.
+ausência, não o orçamento total. O orçamento é contado sobre o que o método entregaria, e não sobre os sorteios
+que viu.
 
 ## 5. Análise estatística
 
 - **Métrica principal:** hipervolume entregue com 200 avaliações. As demais são secundárias.
 - Friedman em cada tarefa e em cada cenário, com as 31 sementes como blocos. Os nove testes principais são
-  corrigidos por Holm, com α = 0,05.
+  corrigidos por Holm, com α = 0,05. Enquanto faltarem tarefas, os testes que ainda não existem contam como se nada
+  dissessem: o que for rejeitado agora continua rejeitado no fim.
 - Pós-teste de Nemenyi, com diagrama de diferença crítica, só onde o teste corrigido rejeita.
 - O erro de crença é descrito com a sua dispersão, sem ranking.
 - Cada conclusão vale para a tabela medida. Entre tarefas, o artigo descreve se o resultado se repete.
 - Tamanho de efeito Â12 de Vargha-Delaney para todo par destacado no texto.
 - Nenhuma conclusão apoiada apenas em média; a dispersão entre as 31 execuções entra em toda tabela.
 
-**Falta implementar** a separação por tarefa e cenário e a correção de Holm: o relatório atual ainda usa o par
-cenário e semente como bloco. O restante está em `src/mollm_bench/analysis.py`, só com a biblioteca padrão, com as
-convenções fixadas na [ADR 0020](adr/0020-analise-estatistica.md): o bloco é o par cenário e
-semente, o posto é tomado dentro do bloco, empate reparte os postos que ocupa e a
+O cálculo está em `src/mollm_bench/analysis.py`, só com a biblioteca padrão, com as convenções das ADRs
+[0020](adr/0020-analise-estatistica.md) e [0043](adr/0043-analise-por-tarefa-e-cenario.md): o bloco é a semente,
+dentro de uma tarefa e um cenário, o posto é tomado dentro do bloco, empate reparte os postos que ocupa e a
 estatística é corrigida para eles ([ADR 0038](adr/0038-friedman-com-correcao-de-empates.md)), a cauda qui-quadrado
 é a gama incompleta regularizada presa às formas fechadas de um, dois e quatro graus de liberdade,
 as constantes de Nemenyi são a tabela publicada de dois a dez tratamentos, e um desenho
@@ -143,11 +148,12 @@ o elemento não se justifica, e isso entra no artigo.
   número é digitado à mão. O script é um comando:
 
   ```
-  python -m mollm_bench.report <execucoes.jsonl> --out resultados/ --reference 1.0 60.0 10.0 1.0
+  python -m mollm_bench.report <execucoes.jsonl> --release <release/> --out resultados/
   ```
 
-  Ele escreve `tables.md` e as figuras em SVG, e recusa rodar sem o ponto de referência do
-  hipervolume, que pertence ao release. As convenções estão na
+  Ele escreve `tables.md` e as figuras em SVG. Recusa um release sem o ponto de referência do hipervolume, que
+  `python -m mollm_bench.yardstick <release/>` grava, e recusa execuções que não foram feitas sobre ele. As
+  convenções estão na
   [ADR 0021](adr/0021-figuras-em-svg-escritas-aqui.md): figura montada como objeto antes de virar
   arquivo, SVG escrito aqui para que duas versões difiram por um diff legível, formas em vez de
   cores, números em todo eixo, e métrica indefinida em alguma execução reportada com a sua
