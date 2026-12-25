@@ -177,7 +177,7 @@ def forms(workers, budget=BUDGET):
     print(f"{'table':<8}{'latency':>8}{'steps compared':>16}{'same choice':>13}{'steps at zero':>15}{'values of the log form there':>30}{'plain, s':>10}{'log, s':>8}")
     for job, r in sorted(done.items(), key=lambda pair: (pair[0][2][1], pair[0][2][0])):
         print(
-            f"{job[2][0]:<8}{job[2][1]:>6.0f} s{len(r['same']):>16}{sum(r['same']):>13}{len(r['zero']):>15}{', '.join(map(str, r['zero'])) or '-':>30}"
+            f"{job[2][0]:<8}{job[2][1]:>6.0f} s{len(r['same']):>16}{sum(r['same']):>13}{len(r['zero']):>15}{f'''{min(r['zero'])} to {max(r['zero'])}''' if r['zero'] else '-':>30}"
             f"{statistics.fmean(r['plain']):>10.1f}{statistics.fmean(r['log']):>8.1f}"
         )
     print(f"in all: {sum(sum(r['same']) for r in done.values())} of {sum(len(r['same']) for r in done.values())} the same; zero everywhere in {sum(len(r['zero']) for r in done.values())} of {len(done) * (budget - 20)} steps")

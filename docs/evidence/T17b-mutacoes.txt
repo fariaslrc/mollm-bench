@@ -1,0 +1,56 @@
+T17b: mutações dos métodos das bibliotecas (24 e 25/12/2026)
+
+Cada linha é uma mudança feita em cópia temporária, com o primeiro teste que a reprova.
+
+No portão, sem biblioteca instalada:
+
+PASSOU      SEM MUTAÇÃO, portão:
+reprovada   o que nunca variou é modelado: test_what_never_varied_is_not_modelled
+reprovada   um limite sobre um objetivo ganha outro modelo: test_a_limit_on_an_objective_shares_its_model
+reprovada   um limite parecido usa o modelo do objetivo: test_what_never_varied_is_not_modelled
+reprovada   o deslocamento do limite tem o sinal trocado: test_a_limit_on_an_objective_shares_its_model
+reprovada   o empate vai para o primeiro da tabela: test_the_largest_value_wins_and_a_tie_is_drawn
+reprovada   um vencedor claro gasta um sorteio: test_a_clear_winner_costs_no_draw
+reprovada   a versão sai sem a biblioteca: test_a_version_is_never_reported_for_a_library_that_is_absent[nsga2]
+reprovada   a biblioteca é importada com o módulo: test_naming_the_methods_imports_no_library
+reprovada   o solver aprende com o vetor pedido: test_a_point_already_read_sends_the_proposal_to_the_next_nearest
+reprovada   o módulo sai do portão sem ninguém medir: test_a_module_the_gate_cannot_measure_is_held_to_the_floor_where_it_can_be
+reprovada   as bibliotecas ficam sem versão exata: test_the_libraries_of_the_baselines_have_one_exact_version
+11 de 11 reprovadas; controle verde
+
+No segundo comando, com pymoo 0.6.2 e BoTorch 0.19.0, sobre o commit c700b83:
+
+PASSOU      SEM MUTAÇÃO, bibliotecas:
+reprovada   o SMS-EMOA faz uma população por vez: test_the_start_has_twenty_points_and_each_step_the_published_number[rs.SMSEMOA'>-1]
+reprovada   população padrão no NSGA-II: test_the_start_has_twenty_points_and_each_step_the_published_number[vers.NSGA2'>-20]
+reprovada   direções demais no NSGA-III: test_nsga3_has_one_direction_for_each_member
+reprovada   a semente do pymoo é fixa: test_the_same_seed_gives_the_same_run_even_from_the_same_object[nsga2]
+reprovada   a semente do começo dos bayesianos é fixa: test_the_same_seed_gives_the_same_run_even_from_the_same_object[parego]
+reprovada   o pymoo não recebe os limites: test_the_library_holds_the_points_measured_with_their_own_answers[nsga2]
+reprovada   o pymoo não recebe a posição medida: test_the_library_holds_the_points_measured_with_their_own_answers[nsga2]
+reprovada   o pymoo recebe os objetivos trocados: test_the_library_holds_the_points_measured_with_their_own_answers[nsga2]
+reprovada   a última leva incompleta não é aparada: test_a_method_spends_its_budget_on_distinct_configurations[nsga2]
+reprovada   proposta vazia não encerra: test_a_library_with_nothing_to_propose_ends_the_run
+reprovada   os bayesianos maximizam: test_the_choice_is_the_best_that_respects_the_limit[9.0-2-parego]
+reprovada   os limites são ignorados: test_the_choice_is_the_best_that_respects_the_limit[0.65-1-parego]
+reprovada   o sinal do limite é trocado: test_the_choice_is_the_best_that_respects_the_limit[0.65-1-parego]
+reprovada   os bayesianos podem reler: test_a_table_smaller_than_the_budget_is_read_evenly[parego]
+reprovada   sem troca entre objetivos, segue a ordem da tabela: test_with_nothing_to_trade_the_choice_is_drawn[parego]
+reprovada   o ajuste começa sempre do zero: test_a_fit_goes_on_from_where_the_last_one_stopped
+reprovada   a escala dos dados antigos é mantida: test_a_model_of_new_data_keeps_the_scale_of_the_new_data
+reprovada   o teto do ajuste some: test_a_fit_goes_on_from_where_the_last_one_stopped
+reprovada   o ajuste que falha não avisa: test_a_fit_that_fails_keeps_the_last_one_and_says_so
+reprovada   as threads não são devolvidas: test_a_run_leaves_the_library_as_it_found_it[parego]
+reprovada   o sorteio global da biblioteca é usado: test_a_run_leaves_the_library_as_it_found_it[parego]
+reprovada   o ParEGO repete os pesos: test_parego_weighs_the_objectives_anew_at_each_step
+reprovada   a referência olha pontos que estouram limites: test_the_reference_point_comes_from_the_front_that_respects_the_limits
+reprovada   sem ponto viável não há referência: test_while_nothing_is_feasible_the_reference_point_comes_from_everything_seen
+reprovada   um parâmetro com ordem vira categoria: test_only_the_parameters_without_an_order_are_modelled_as_categories[parego]
+reprovada   onde a forma simples dá zero, sorteia: test_where_the_plain_form_sees_nothing_the_log_form_decides
+reprovada   a forma em log é calculada sempre: test_the_log_form_is_not_computed_where_the_plain_one_tells_the_choices_apart
+reprovada   as duas formas dividem as amostras: test_where_the_plain_form_sees_nothing_the_log_form_decides
+28 de 28 reprovadas; controle verde
+
+Na primeira rodada, "a escala dos dados antigos é mantida" sobreviveu: o teste era fraco. Ele foi corrigido no commit
+c700b83, e a lista das bibliotecas foi repetida inteira. A do portão rodou antes desse commit, que só muda um teste do
+segundo comando.

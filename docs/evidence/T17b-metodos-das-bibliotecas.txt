@@ -1,0 +1,92 @@
+T17b: os cinco métodos das bibliotecas no tamanho do estudo (24 e 25/12/2026)
+
+OBSERVADO, com pymoo 0.6.2, BoTorch 0.19.0, GPyTorch 1.15.2, PyTorch 2.16.0 e Python 3.12.13, em uma máquina com
+Windows. Não é resultado sobre nenhum método com dados reais. A regra foi gravada antes, nos commits c3b125b e 5cadca5.
+
+1. As duas formas do qNEHVI
+
+$ python docs/evidence/T17b-metodos-das-bibliotecas.py forms
+
+qNEHVI on tables 101 to 103, 200 evaluations of 432 rows, seed 1; performance not read
+every tenth step, the log form is asked about the same choices, with draws of its own from the same seed
+table    latency  steps compared  same choice  steps at zero  values of the log form there  plain, s  log, s
+101          2 s              17           17              4                    233 to 246      16.7    58.0
+102          2 s              13           13             33                    233 to 372      10.2    45.9
+103          2 s              13           13             49                    239 to 332       9.0    41.5
+101         30 s              18           18              0                             -      13.8    53.4
+102         30 s              18           18              0                             -      17.8    56.2
+103         30 s              18           18              0                             -      13.8    55.5
+in all: 97 of 97 the same; zero everywhere in 86 of 1080 steps
+
+Depois da execução, o programa passou a imprimir só o menor e o maior número da coluna "values of the log form there",
+que antes trazia a lista inteira. Nenhum número mudou.
+
+Leitura: onde a forma simples distingue as opções, as duas escolheram a mesma configuração em todos os passos
+comparados. Pela regra gravada antes, a forma simples fica. Em 86 passos ela foi zero em todas as opções, e a forma em
+log ainda separava pelo menos 233 valores. Os passos com zero ficam fora da comparação, porque neles já decide a log.
+
+2. A tabela real da T06
+
+$ python docs/evidence/T17b-metodos-das-bibliotecas.py real
+
+the table of T06, 200 evaluations, three scenarios, seed 1; performance not read
+               completed   rows read   most minus least reads  fits that failed  longest, min   version
+qnehvi            3 of 3    12 of 12                        1                 0          21.0   1, botorch 0.19.0, gpytorch 1.15.2, torch 2.16.0
+parego            3 of 3    12 of 12                        1                 0           3.1   1, botorch 0.19.0, gpytorch 1.15.2, torch 2.16.0
+sms_emoa          3 of 3    12 of 12                        1                 0           0.0   1, pymoo 0.6.2
+nsga3             3 of 3    12 of 12                        1                 0           0.0   1, pymoo 0.6.2
+nsga2             3 of 3    12 of 12                        1                 0           0.0   1, pymoo 0.6.2
+
+Leitura: os cinco completam as 200 avaliações nos três cenários, e as leituras se repartem por igual.
+
+3. Tabelas inventadas do tamanho do estudo
+
+$ python docs/evidence/T17b-metodos-das-bibliotecas.py made-up
+
+tables (13, 14, 15), latency up to 2 s and up to 30 s, 200 evaluations of 432 rows, seed 1: 6 runs a method
+                             delivered     2 s    30 s   worst  optimism  proposed ahead  rows read  first feasible  longest, min
+qnehvi                           0.998   0.999   0.997   0.995     0.001          0 of 6        200              12          65.5
+parego                           0.989   0.986   0.992   0.969     0.002          2 of 6        200              12           7.8
+sms_emoa                         0.995   0.995   0.996   0.991     0.001          1 of 6        200              18           0.0
+nsga3                            0.988   0.985   0.992   0.977     0.003          2 of 6        200              18           0.0
+nsga2                            0.985   0.981   0.989   0.975     0.001          2 of 6        200              18           0.0
+im_c_moead                       0.966   0.948   0.984   0.940     0.002          4 of 6        200               3           0.0
+random_search                    0.972   0.960   0.983   0.947    -0.001          5 of 6        200               3           0.0
+reduced_grid                     0.828   0.867   0.789   0.755     0.007          6 of 6        200               1           0.0
+proposed                         0.982   0.980   0.984   0.963    -0.001          0 of 6        180               5           0.0
+proposed, no re-evaluation       0.994   0.993   0.995   0.983     0.003          2 of 6        200               5           0.0
+steps of qNEHVI, of 180, where the plain form was zero everywhere and the log form decided: 48, 0, 4, 0, 9, 0
+ties qnehvi had to draw: 0 in 1080 steps; fits that failed: 0
+ties parego had to draw: 0 in 1080 steps; fits that failed: 0
+first feasible: the evaluation that found the first one, in the latest of the six runs
+
+"Delivered" é a parte da frente verdadeira que a execução entregou, e "proposed ahead" conta as execuções em que o
+método proposto entregou mais do que o da linha.
+
+Leitura:
+
+a. Os cinco completam as 200 avaliações em 200 configurações distintas. Com o item 2, todos entram no estudo.
+b. O método proposto ficou atrás. Entregou 0,982, abaixo dos cinco métodos das bibliotecas (0,985 a 0,998), e perdeu do
+   qNEHVI nas seis execuções. Ficou à frente do IM-C-MOEA/D, da busca aleatória e da grade reduzida.
+c. A reavaliação não compensou aqui. Sem ela, o método proposto entregou 0,994, e perdeu em só 2 das 6 execuções para a
+   versão completa. O engano com o ruído, que ela deveria reduzir, já era pequeno em todos: na média, 0,007 no pior caso.
+d. São três tabelas inventadas, dois limites e uma semente: pouco para ordenar métodos separados por milésimos. A ordem
+   com dados reais é NÃO MEDIDA. Nada na configuração dos métodos mudou por causa destes números.
+e. Uma execução do qNEHVI levou de 35,5 a 65,5 minutos, com seis em paralelo, e uma do ParEGO, até 7,8.
+
+4. A unidade dos limites
+
+$ python docs/evidence/T17b-metodos-das-bibliotecas.py units
+
+the same tables with configurations that also fail, under the limits of realtime: 2 s and 2% of failures
+margins in seconds and rates, as the suite hands them out, against the same margins as a share of the limit
+                runs that change  delivered, raw  relative  relative ahead
+nsga2                   15 of 15           0.966     0.947         5 to 10
+nsga3                   15 of 15           0.969     0.954         7 to 8
+sms_emoa                15 of 15           0.970     0.964        10 to 5
+im_c_moead              15 of 15           0.883     0.873         5 to 10
+proposed                 0 of 15           0.984     0.984         0 to 0
+
+Suspeita REFUTADA nestas tabelas. As margens chegam aos métodos em segundos e em taxas, e a soma das violações mistura
+as duas unidades. Trocar por margens relativas ao limite muda todas as execuções dos quatro concorrentes, mas a média
+entregue não sobe em nenhum. As margens ficam como estão.
