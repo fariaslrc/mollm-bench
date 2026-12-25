@@ -268,6 +268,24 @@ def _deliver(
     return [one.objectives for one in read if one.feasible]
 
 
+def promises(
+    result: RunResult, problem: TabularProblem
+) -> tuple[tuple[tuple[float, ...], tuple[float, ...] | None], ...]:
+    """Each announced configuration as the run believed it, next to what the reference says.
+
+    ``None`` stands for a configuration that breaks a limit there: whoever picks it gets nothing.
+    """
+    draws: dict[tuple[Any, ...], list[Observation]] = {key: [] for key in result.announced}
+    for observed in result.history:
+        if observed.key in draws:
+            draws[observed.key].append(observed)
+    pairs = []
+    for key, seen in draws.items():
+        actual = _reference(problem, key)
+        pairs.append((_believed(seen).objectives, actual.objectives if actual.feasible else None))
+    return tuple(pairs)
+
+
 def deliveries(
     result: RunResult, problem: TabularProblem
 ) -> tuple[tuple[tuple[float, ...], ...], ...]:

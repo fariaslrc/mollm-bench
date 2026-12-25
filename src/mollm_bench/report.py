@@ -45,11 +45,11 @@ from mollm_bench.figures import (
     render,
     spread_plot,
 )
-from mollm_bench.metrics import budget_to_target, igd_plus, nondominated
+from mollm_bench.metrics import budget_to_target, igd_plus, igd_plus_under_noise, nondominated
 from mollm_bench.problem import TabularProblem
 from mollm_bench.release import IncompatibleRelease, load_release, read_manifest, space_of
 from mollm_bench.scenarios import scenario
-from mollm_bench.study import RunResult, check_run, deliveries, read_results
+from mollm_bench.study import RunResult, check_run, deliveries, promises, read_results
 from mollm_bench.yardstick import Yardstick, check_yardsticks, without_instability, yardstick_of
 
 PRIMARY = "hypervolume"
@@ -82,6 +82,7 @@ class Metric:
 METRICS: Mapping[str, Metric] = {
     "hypervolume": Metric("Hipervolume entregue", lower_is_better=False),
     "igd_plus": Metric("IGD+ contra a frente verdadeira", lower_is_better=True),
+    "igd_plus_under_noise": Metric("IGD+ de quem escolhe pelo anuncio", lower_is_better=True),
     "feasibility": Metric("Taxa de entrega viavel", lower_is_better=False),
     "believed_hypervolume": Metric("Hipervolume acreditado", lower_is_better=False, ranked=False),
     "false_feasible": Metric("Parcela de falsos viaveis", lower_is_better=True, ranked=False),
@@ -149,11 +150,12 @@ class Report:
 Values = Mapping[str, Sequence[float | None]]
 
 
-def _values(runs: Sequence[RunResult], ruler: Yardstick) -> Values:
+def _values(runs: Sequence[RunResult], ruler: Yardstick, problem: TabularProblem) -> Values:
     """Every metric of every run of one group.
 
     IGD+ needs a front, and a run that delivered nothing feasible has none. The share of false
-    feasible points needs an announcement, for the same reason.
+    feasible points needs an announcement, for the same reason. IGD+ under noise is always defined:
+    a user left with nothing is counted at the reference, where volume ends (ADR 0048).
     """
     three = ruler.without_instability()
     target = ruler.scaled(ruler.front)
@@ -172,6 +174,15 @@ def _values(runs: Sequence[RunResult], ruler: Yardstick) -> Values:
             run.false_feasible / len(run.announced) if run.announced else None
         )
         values["igd_plus"].append(igd_plus(ruler.scaled(run.truth), target) if run.truth else None)
+        pairs = promises(run, problem)
+        values["igd_plus_under_noise"].append(
+            igd_plus_under_noise(
+                ruler.scaled([promised for promised, _ in pairs]),
+                [None if actual is None else ruler.scaled([actual])[0] for _, actual in pairs],
+                target,
+                nothing=ruler.scaled([ruler.reference])[0],
+            )
+        )
     return values
 
 
@@ -251,7 +262,7 @@ def build_report(results: Sequence[RunResult], problems: Iterable[TabularProblem
         for run in runs:
             check_run(run, tables[name])
         ruler = yardstick_of(tables[name])
-        values = _values(runs, ruler)
+        values = _values(runs, ruler, tables[name])
         parts[name] = (ruler, values, _tests(runs, algorithms, values))
 
     tested = [name for name in names if PRIMARY in parts[name][2]]

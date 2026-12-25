@@ -13,7 +13,7 @@ from mollm_bench.proposed import _Belief
 from mollm_bench.report import METRICS, build_report
 from mollm_bench.scenarios import check_scenario
 from mollm_bench.space import SEARCH_SPACE_V1
-from mollm_bench.study import read_results, run, write_results
+from mollm_bench.study import promises, read_results, run, write_results
 from tests.test_space import base_config
 
 REFERENCE = (1.0, 1.0, 4.0, 1.0)
@@ -277,4 +277,75 @@ def test_the_effect_size_covers_only_what_has_a_better_side():
 
     pair = only_group(runs, problem).effect_sizes[("a", "b")]
 
-    assert set(pair) == {"hypervolume", "igd_plus", "feasibility"}
+    assert set(pair) == {"hypervolume", "igd_plus", "igd_plus_under_noise", "feasibility"}
+
+
+# --- what whoever picks by the announcement gets --------------------------------------------------
+
+
+def misread():
+    """Two rows of the true front, (0.3, 0.2) and (0.2, 0.4) in error and cost.
+
+    One draw in two shows the first with an error of 0.5.
+    """
+    return world(
+        [measured(0.1, cost=0.2), measured(0.5, cost=0.2)],
+        [measured(0.2, cost=0.4)],
+    )
+
+
+def test_a_promise_is_the_mean_of_the_draws_next_to_what_the_reference_says():
+    problem = misread()
+    result = run_that_drew(problem, Sweep(), 2, 0, (0.5, 0.2))
+
+    first, second = promises(result, problem)
+
+    assert first == (pytest.approx((0.5, 0.2, 0.0, 0.0)), pytest.approx((0.3, 0.2, 0.0, 0.0)))
+    assert second == (pytest.approx((0.2, 0.4, 0.0, 0.0)), pytest.approx((0.2, 0.4, 0.0, 0.0)))
+
+
+def test_a_promise_that_breaks_a_limit_has_no_truth_to_give():
+    """One lucky draw of two hides a latency whose mean, 3, is over the limit of 2."""
+    problem = world([measured(0.1, latency=1.0), measured(0.1, latency=5.0)])
+    result = run_that_drew(problem, Sweep(), 1, 2, (1.0,))
+
+    assert promises(result, problem) == ((pytest.approx((0.1, 0.0, 1.0, 0.0)), None),)
+
+
+def test_the_report_charges_for_the_pick_that_the_noise_misled():
+    """Both rows are delivered, so IGD+ is zero. The misread one is announced too far to be picked.
+
+    Whoever wants the first row is sent to the second, which costs 0.2 more on a scale 0.22 wide.
+    The other user gets what they wanted, and the mean halves the loss.
+    """
+    problem = misread()
+    result = run_that_drew(problem, Sweep(), 2, 0, (0.5, 0.2))
+
+    spreads = only_group([result], problem).spreads
+
+    assert spreads["igd_plus"]["sweep"].mean == pytest.approx(0.0)
+    assert spreads["igd_plus_under_noise"]["sweep"].mean == pytest.approx(0.5 * 0.2 / 0.22)
+
+
+def test_a_promise_read_twice_is_the_mean_of_both_draws():
+    """0.1 and 0.5, in either order, promise 0.3. The last draw alone would promise one of them."""
+    problem = world([measured(0.1), measured(0.5)])
+    result = run_that_drew(problem, Sweep(draws=2), 2, 0, (0.1, 0.5))
+
+    ((promised, _),) = promises(result, problem)
+
+    assert promised[0] == pytest.approx(0.3)
+
+
+def test_the_user_is_charged_the_truth_and_not_the_promise():
+    """Only the first row is announced, with an error of 0.5 that is 0.3 in truth.
+
+    One user wanted it and loses nothing. The other wanted an error of 0.2 and gets 0.3, on a scale
+    0.11 wide. Charged by the promise, both would seem to lose more.
+    """
+    problem = misread()
+    result = run_that_drew(problem, First(), 1, 0, (0.5,))
+
+    spreads = only_group([result], problem).spreads
+
+    assert spreads["igd_plus_under_noise"]["sweep"].mean == pytest.approx(0.5 * 0.1 / 0.11)

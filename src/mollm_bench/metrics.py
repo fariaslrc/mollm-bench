@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import math
 import operator
+import statistics
 from bisect import bisect_left
 from collections.abc import Sequence
 
@@ -132,10 +133,43 @@ def igd_plus(front: Sequence[Point], reference_set: Sequence[Point]) -> float:
 
     total = 0.0
     for target in reference_set:
-        total += min(
-            math.sqrt(sum(max(a - z, 0.0) ** 2 for a, z in zip(point, target, strict=False)))
-            for point in front
-        )
+        total += min(_shortfall(point, target) for point in front)
+    return total / len(reference_set)
+
+
+def _shortfall(point: Point, target: Point) -> float:
+    """How far ``point`` falls short of ``target``. Being better on an objective adds nothing."""
+    return math.sqrt(sum(max(a - z, 0.0) ** 2 for a, z in zip(point, target, strict=True)))
+
+
+def igd_plus_under_noise(
+    promised: Sequence[Point],
+    actual: Sequence[Point | None],
+    reference_set: Sequence[Point],
+    nothing: Point,
+) -> float:
+    """What a user falls short of when they pick by the promise and get the truth.
+
+    This is the noise-aware IGD+ of Branke (doi 10.1109/TEVC.2024.3438115), averaged over the
+    reference set. Every reference point stands for a user who wants it. That user takes the
+    announced point whose promised values are nearest, and is charged the shortfall of its actual
+    values.
+
+    Three conventions are ours. A point whose ``actual`` is ``None`` breaks a limit, and picking it
+    is worth ``nothing``. So is an empty announcement. And the user cannot tell equal promises
+    apart, so what they get there is averaged.
+    """
+    if not reference_set:
+        raise ValueError("IGD+ under noise needs a non-empty reference set")
+    if len(promised) != len(actual):
+        raise ValueError(f"{len(promised)} promises need one truth each, got {len(actual)}")
+    got = [nothing if one is None else one for one in actual]
+    total = 0.0
+    for target in reference_set:
+        distances = [math.dist(point, target) for point in promised]
+        nearest = min(distances, default=0.0)
+        picks = [one for one, far in zip(got, distances, strict=True) if far == nearest]
+        total += statistics.fmean(_shortfall(one, target) for one in picks or [nothing])
     return total / len(reference_set)
 
 

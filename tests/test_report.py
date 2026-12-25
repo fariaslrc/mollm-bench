@@ -81,6 +81,7 @@ def test_the_report_names_every_metric_the_protocol_asks_for():
     assert set(METRICS) == {
         "hypervolume",
         "igd_plus",
+        "igd_plus_under_noise",
         "belief_error",
         "belief_error_without_instability",
         "feasibility",
@@ -343,6 +344,7 @@ def test_a_metric_undefined_in_some_run_is_reported_but_never_ranked():
     (group,) = report.groups.values()
 
     assert "igd_plus" not in group.tests
+    assert "igd_plus_under_noise" in group.tests, "a broken promise is worth nothing, not a hole"
     assert "Sem teste de Friedman" in report.tables
     assert "hypervolume" in group.tests
 

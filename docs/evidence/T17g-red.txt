@@ -1,0 +1,43 @@
+T17g: os testes antes da métrica, com o IGD+ comum no lugar dela e a promessa tomada como verdade.
+
+      Use -v to get more diff
+tests\test_delivered.py:303: assert ((0.5, 0.2, 0....2, 0.0, 0.0)) == (approx((0.5 ...0 � 1.0e-12)))
+E   assert (((0.1, 0.0, ..., 1.0, 0.0)),) == ((approx((0.1...-12)), None),)
+      At index 0 diff: ((0.1, 0.0, 1.0, 0.0), (0.1, 0.0, 1.0, 0.0)) != (approx((0.1 � 1.0e-07, 0.0 � 1.0e-12, 1.0 � 1.0e-06, 0.0 � 1.0e-12)), None)
+      Use -v to get more diff
+tests\test_delivered.py:312: assert (((0.1, 0.0, ..., 1.0, 0.0)),) == ((approx((0.1...-12)), None),)
+E   KeyError: 'igd_plus_under_noise'
+tests\test_delivered.py:327: KeyError: 'igd_plus_under_noise'
+E   AssertionError: assert {'belief_erro...rvolume', ...} == {'belief_erro...rvolume', ...}
+      Extra items in the right set:
+      'igd_plus_under_noise'
+      Use -v to get more diff
+tests\test_report.py:81: AssertionError: assert {'belief_erro...rvolume', ...} == {'belief_erro...rvolume', ...}
+E   AssertionError: a broken promise is worth nothing, not a hole
+    assert 'igd_plus_under_noise' in {'hypervolume': FriedmanResult(statistic=4.0, degrees_of_freedom=1, p_value=0.04550026389635833, mean_ranks=(1.0, 2.0)...=4.0, degrees_of_freedom=1, p_value=0.04550026389635833, mean_ranks=(1.0, 2.0), blocks=4, treatments=2, tied_blocks=0)}
+     +  where {'hypervolume': FriedmanResult(statistic=4.0, degrees_of_freedom=1, p_value=0.04550026389635833, mean_ranks=(1.0, 2.0)...=4.0, degrees_of_freedom=1, p_value=0.04550026389635833, mean_ranks=(1.0, 2.0), blocks=4, treatments=2, tied_blocks=0)} = Group(task='qa', scenario='realtime', budget=2, yardstick=Yardstick(ideal=(0.4, 0.4, 0.4, 0.4), reference=(0.410000000...ner'): {'hypervolume': 1.0, 'feasibility': 1.0}}, arrivals={'loser': (1, 1, 1, 1), 'winner': (None, None, None, None)}).tests
+tests\test_report.py:347: AssertionError: a broken promise is worth nothing, not a hole
+=========================== short test summary info ===========================
+FAILED tests/test_metrics.py::test_under_noise_a_swapped_promise_costs_what_plain_igd_plus_cannot_see
+FAILED tests/test_metrics.py::test_under_noise_the_choice_is_by_distance_and_the_loss_by_shortfall
+FAILED tests/test_metrics.py::test_under_noise_a_pick_that_breaks_a_limit_is_worth_nothing
+FAILED tests/test_metrics.py::test_under_noise_announcing_nothing_is_worth_nothing
+FAILED tests/test_metrics.py::test_under_noise_equal_promises_are_averaged_and_not_taken_in_order
+FAILED tests/test_metrics.py::test_under_noise_every_promise_needs_its_truth_and_a_target
+FAILED tests/test_delivered.py::test_the_effect_size_covers_only_what_has_a_better_side
+FAILED tests/test_delivered.py::test_a_promise_is_the_mean_of_the_draws_next_to_what_the_reference_says
+FAILED tests/test_delivered.py::test_a_promise_that_breaks_a_limit_has_no_truth_to_give
+FAILED tests/test_delivered.py::test_the_report_charges_for_the_pick_that_the_noise_misled
+FAILED tests/test_report.py::test_the_report_names_every_metric_the_protocol_asks_for
+FAILED tests/test_report.py::test_a_metric_undefined_in_some_run_is_reported_but_never_ranked
+
+Defeitos propositais, com a métrica pronta e os testes finais:
+reprovada escolhe pela falta, e não pela distância
+reprovada cobra pela distância inteira
+reprovada empate fica com o primeiro
+reprovada anúncio vazio sai de graça
+reprovada soma em vez de média
+reprovada inviável recebe os próprios valores
+reprovada promessa é o último sorteio
+reprovada paga pelo prometido
+reprovada promessa fora da escala

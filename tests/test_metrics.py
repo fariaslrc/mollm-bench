@@ -14,6 +14,7 @@ from mollm_bench.metrics import (
     dominates,
     hypervolume,
     igd_plus,
+    igd_plus_under_noise,
     nadir,
     nondominated,
     same_points,
@@ -102,6 +103,65 @@ def test_igd_plus_averages_over_the_reference_set():
 def test_igd_plus_needs_a_reference_set():
     with pytest.raises(ValueError, match="reference"):
         igd_plus(FRONT, ())
+
+
+# --- IGD+ under noise: who picks by the promise gets the truth ------------------------------------
+
+NOTHING = (1.0, 1.0)
+
+
+def test_under_noise_a_swapped_promise_costs_what_plain_igd_plus_cannot_see():
+    """Two perfect points, each announced with the values of the other.
+
+    Whoever wants (0, 1) is sent to (1, 0) and falls one short, and the same the other way round.
+    """
+    truth = ((0.0, 1.0), (1.0, 0.0))
+    promise = ((1.0, 0.0), (0.0, 1.0))
+
+    assert igd_plus(truth, truth) == 0.0
+    assert igd_plus_under_noise(promise, truth, truth, NOTHING) == pytest.approx(1.0)
+
+
+def test_under_noise_an_honest_promise_of_the_whole_front_costs_nothing():
+    front = ((0.0, 1.0), (1.0, 0.0))
+    assert igd_plus_under_noise(front, front, front, NOTHING) == 0.0
+
+
+def test_under_noise_the_choice_is_by_distance_and_the_loss_by_shortfall():
+    """The target is (1, 1). The first promise is nearer, 1 against 2, and one short when kept.
+
+    The second beats the target everywhere, so plain IGD+ would call it perfect.
+    """
+    points = ((1.0, 2.0), (1.0, -1.0))
+    target = ((1.0, 1.0),)
+
+    assert igd_plus(points, target) == 0.0
+    assert igd_plus_under_noise(points, points, target, NOTHING) == pytest.approx(1.0)
+
+
+def test_under_noise_a_pick_that_breaks_a_limit_is_worth_nothing():
+    value = igd_plus_under_noise(((0.0, 0.0),), (None,), ((0.0, 0.0),), NOTHING)
+    assert value == pytest.approx(2**0.5)
+
+
+def test_under_noise_announcing_nothing_is_worth_nothing():
+    assert igd_plus_under_noise((), (), ((0.0, 0.0),), NOTHING) == pytest.approx(2**0.5)
+
+
+def test_under_noise_equal_promises_are_averaged_and_not_taken_in_order():
+    """The user cannot tell them apart: 0 and 5, whichever comes first."""
+    promise = ((0.0, 0.0), (0.0, 0.0))
+    truth = ((0.0, 0.0), (3.0, 4.0))
+
+    for one in (truth, truth[::-1]):
+        assert igd_plus_under_noise(promise, one, ((0.0, 0.0),), NOTHING) == pytest.approx(2.5)
+
+
+def test_under_noise_every_promise_needs_its_truth_and_a_target():
+    with pytest.raises(ValueError, match="one truth"):
+        igd_plus_under_noise(FRONT, FRONT[:1], FRONT, NOTHING)
+    with pytest.raises(ValueError, match="reference set"):
+        igd_plus_under_noise(FRONT, FRONT, (), NOTHING)
 
 
 def test_the_nadir_is_the_worst_value_seen_on_each_objective():
