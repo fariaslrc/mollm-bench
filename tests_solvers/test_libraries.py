@@ -253,18 +253,20 @@ def test_a_fit_goes_on_from_where_the_last_one_stopped(monkeypatch):
 
 
 def test_a_model_of_new_data_keeps_the_scale_of_the_new_data():
-    """Carrying the old scale over would shift every prediction."""
+    """The model supposes data of mean zero and deviation one. The old scale would not give that."""
     adviser = Adviser(None, categorical=[0, 1, 4])
     rows, _ = line([0.05 * i for i in range(12)])
     seen = torch.tensor(rows, dtype=torch.double)
     small = torch.tensor([[row[2], 1 - row[2]] for row in rows], dtype=torch.double)
+    large = 1000 * small + 5000
 
     adviser._fit(seen, small)
-    model = adviser._fit(seen, 1000 * small + 5000)
+    model = adviser._fit(seen, large)
 
-    assert model.posterior(seen).mean.mean().item() == pytest.approx(
-        (1000 * small + 5000).mean().item(), rel=0.01
-    )
+    scale = model.outcome_transform
+    assert scale.means.squeeze().tolist() == pytest.approx(large.mean(dim=0).tolist())
+    assert scale.stdvs.squeeze().tolist() == pytest.approx(large.std(dim=0).tolist())
+    assert model.posterior(seen).mean.mean().item() == pytest.approx(large.mean().item(), rel=0.01)
 
 
 def test_a_fit_that_fails_keeps_the_last_one_and_says_so(monkeypatch):
