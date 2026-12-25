@@ -5,6 +5,7 @@ __pycache__/
 results/
 data/raw/
 .coverage
+.coverage.*
 coverage.json
 htmlcov/
 .ruff_cache/

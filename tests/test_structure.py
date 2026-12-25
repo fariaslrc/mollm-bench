@@ -105,6 +105,29 @@ def test_the_contributing_guide_no_longer_says_the_gate_skips_coverage_and_style
     assert "não** verifica hoje: piso de cobertura e estilo" not in section
 
 
+def test_a_module_the_gate_cannot_measure_is_held_to_the_floor_where_it_can_be():
+    """Leaving a module out of the gate is honest only while something else measures it."""
+    floor = (ROOT / "scripts" / "check_coverage.py").read_text(encoding="utf-8")
+    command = (ROOT / "scripts" / "solvers.sh").read_text(encoding="utf-8")
+    jobs = "".join(p.read_text(encoding="utf-8") for p in (ROOT / ".github").rglob("*.yml"))
+
+    left_out = re.search(r"SPEAKS_TO_A_LIBRARY = \{(.*)\}", floor).group(1)
+    assert left_out == '"solvers.py"'
+    assert "check_coverage.py --libraries" in command
+    assert "check_coverage.py --libraries" not in GATE.read_text(encoding="utf-8")
+    assert "bash scripts/solvers.sh" in jobs
+
+
+def test_the_libraries_of_the_baselines_have_one_exact_version():
+    """The version of a library is part of a result, so an open range would change it unseen."""
+    extra = re.search(r"^solvers = \[(.*)\]", PYPROJECT, flags=re.MULTILINE).group(1)
+    pinned = (ROOT / "scripts" / "solvers-versions.txt").read_text(encoding="utf-8").splitlines()
+
+    wanted = re.findall(r'"([^"]+)"', extra)
+    assert len(wanted) == 2
+    assert all("==" in one and one in pinned for one in wanted)
+
+
 def test_no_coverage_report_is_versioned():
     """Reports belong to a run, not to the repository."""
     tracked = {path.name for path in ROOT.rglob("*") if ".git" not in path.parts}

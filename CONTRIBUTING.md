@@ -26,6 +26,20 @@ funcionalidade não é permitido: se um piso precisa mudar, isso é tarefa próp
 O que o portão **não** verifica: tipos estáticos e desempenho. Enquanto não existir a verificação,
 não existe a regra.
 
+## O segundo comando: os métodos das bibliotecas
+
+O portão não instala nada além das ferramentas. Cinco métodos do estudo dependem do pymoo e do BoTorch, e por isso têm
+um comando próprio, que o CI também roda. Use um ambiente separado; são cerca de 230 MB:
+
+```
+pip install -e ".[dev,solvers]" -c scripts/solvers-versions.txt
+bash scripts/solvers.sh
+```
+
+Rode-o quando mexer em `src/mollm_bench/solvers.py`, em `src/mollm_bench/external.py` ou no oráculo. O módulo que fala
+com as bibliotecas fica fora do piso por módulo do portão e cumpre o mesmo piso aqui
+([ADR 0046](docs/adr/0046-metodos-das-bibliotecas.md)).
+
 ## O teste vem primeiro e falha
 
 Escreva o teste que mostra o problema, rode e guarde a saída falhando em `docs/evidence/`. Confirme
