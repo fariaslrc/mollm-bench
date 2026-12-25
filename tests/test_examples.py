@@ -47,7 +47,7 @@ def test_the_report_example_goes_from_runs_to_tables_and_figures():
     assert "execucoes: 30" in result.stdout
     assert "friedman hypervolume em batch: 5 blocos" in result.stdout
     assert "friedman hypervolume em realtime: 5 blocos" in result.stdout
-    assert "arquivos escritos: 17" in result.stdout, "the tables, and eight figures per scenario"
+    assert "arquivos escritos: 19" in result.stdout, "the tables, and nine figures per scenario"
 
 
 def test_the_explorer_example_writes_one_self_contained_page():
