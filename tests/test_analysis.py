@@ -18,8 +18,10 @@ from mollm_bench.analysis import (
     dispersion,
     friedman,
     holm,
+    mean_interval,
     metric_table,
     nemenyi_critical_difference,
+    sign_flip_test,
 )
 from mollm_bench.study import RunResult
 
@@ -451,3 +453,49 @@ def test_an_adjusted_p_value_is_still_a_probability():
 def test_a_family_smaller_than_its_tests_is_refused():
     with pytest.raises(ValueError, match="family"):
         holm([0.1, 0.2, 0.3], family=2)
+
+
+# --- paired differences ---------------------------------------------------------------------------
+
+
+def test_flipping_signs_agrees_with_counting_every_flip():
+    """Five equal differences: only all plus or all minus is as far out, 2 of 32."""
+    assert sign_flip_test([1.0] * 5) == pytest.approx(2 / 32, abs=0.01)
+    assert sign_flip_test([-1.0] * 5) == pytest.approx(2 / 32, abs=0.01)
+
+
+def test_flipping_signs_reads_the_mean_and_not_only_who_won():
+    """Four small wins and one large loss add up to -4, and every flip is at least that far out.
+
+    The 8 always outweighs the rest: against it, the four can only leave 12, 10, 8, 6 or 4.
+    """
+    assert sign_flip_test([1.0, 1.0, 1.0, 1.0, -8.0]) == 1.0
+
+
+def test_no_difference_is_no_evidence():
+    assert sign_flip_test([0.0] * 31) == 1.0
+
+
+def test_the_smallest_tail_can_still_pay_for_nine_tests():
+    assert sign_flip_test([1.0] * 31) == pytest.approx(1 / 10_001)
+    assert holm([sign_flip_test([1.0] * 31)], family=9)[0] < 0.05
+
+
+def test_flipping_signs_gives_the_same_answer_twice():
+    sample = [0.3, -0.1, 0.4, 0.2, -0.2, 0.1]
+    assert sign_flip_test(sample) == sign_flip_test(sample)
+
+
+def test_the_interval_of_a_mean_holds_it_and_shrinks_to_a_constant():
+    assert mean_interval([0.5] * 31) == (0.5, 0.5)
+    # The mean of a hundred signs has a deviation of 0.1, so 95% is about 0.196 to each side.
+    low, high = mean_interval([-1.0, 1.0] * 50)
+    assert low == pytest.approx(-0.196, abs=0.03)
+    assert high == pytest.approx(0.196, abs=0.03)
+
+
+def test_a_paired_comparison_needs_a_pair():
+    with pytest.raises(ValueError, match="at least one"):
+        sign_flip_test([])
+    with pytest.raises(ValueError, match="at least one"):
+        mean_interval([])

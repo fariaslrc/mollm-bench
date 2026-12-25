@@ -15,10 +15,14 @@ The reasoning is in ``docs/adr/0020-analise-estatistica.md``.
 from __future__ import annotations
 
 import math
+import random
 import statistics
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
+
+RESAMPLES = 10_000
+"""How many random draws a paired comparison takes, fixed in the protocol, section 6."""
 
 NEMENYI_Q = {
     0.05: (1.960, 2.343, 2.569, 2.728, 2.850, 2.949, 3.031, 3.102, 3.164),
@@ -268,6 +272,36 @@ def holm(p_values: Sequence[float], family: int | None = None) -> tuple[float, .
         highest = max(highest, (planned - position) * p_values[index])
         adjusted[index] = min(1.0, highest)
     return tuple(adjusted)
+
+
+def sign_flip_test(differences: Sequence[float]) -> float:
+    """Two-sided p of the mean of paired differences, by flipping their signs at random.
+
+    If neither side of a pair did better, each difference could as well have had the other sign.
+    The p is the share of :data:`RESAMPLES` random flips whose mean is at least as far from zero
+    as the one seen, counting the one seen, so it is never zero. The draws are fixed: the same
+    sample always gets the same answer.
+    """
+    if not differences:
+        raise ValueError("a paired comparison needs at least one pair")
+    rng = random.Random(0)
+    # The hair of slack keeps a flip that ties with what was seen from losing to rounding.
+    seen = abs(math.fsum(differences)) * (1 - 1e-12)
+    beyond = sum(
+        abs(math.fsum(one if rng.random() < 0.5 else -one for one in differences)) >= seen
+        for _ in range(RESAMPLES)
+    )
+    return (beyond + 1) / (RESAMPLES + 1)
+
+
+def mean_interval(values: Sequence[float]) -> tuple[float, float]:
+    """The 95% interval of a mean: the middle of the means of :data:`RESAMPLES` resamples."""
+    if not values:
+        raise ValueError("an interval needs at least one value")
+    rng = random.Random(0)
+    means = sorted(statistics.fmean(rng.choices(values, k=len(values))) for _ in range(RESAMPLES))
+    tail = round(RESAMPLES * 0.025)
+    return means[tail], means[-tail - 1]
 
 
 def a12(a: Sequence[float], b: Sequence[float]) -> float:
