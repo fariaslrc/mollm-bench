@@ -152,8 +152,8 @@ def igd_plus_under_noise(
 
     This is the noise-aware IGD+ of Branke (doi 10.1109/TEVC.2024.3438115), averaged over the
     reference set. Every reference point stands for a user who wants it. That user takes the
-    announced point whose promised values are nearest, and is charged the shortfall of its actual
-    values.
+    announced point that promises to fall short of it by the least, and is charged the shortfall of
+    its actual values. Without noise this is plain IGD+, and no promise does better than the truth.
 
     Three conventions are ours. A point whose ``actual`` is ``None`` breaks a limit, and picking it
     is worth ``nothing``. So is an empty announcement. And the user cannot tell equal promises
@@ -166,9 +166,9 @@ def igd_plus_under_noise(
     got = [nothing if one is None else one for one in actual]
     total = 0.0
     for target in reference_set:
-        distances = [math.dist(point, target) for point in promised]
-        nearest = min(distances, default=0.0)
-        picks = [one for one, far in zip(got, distances, strict=True) if far == nearest]
+        promised_loss = [_shortfall(point, target) for point in promised]
+        least = min(promised_loss, default=0.0)
+        picks = [one for one, loss in zip(got, promised_loss, strict=True) if loss == least]
         total += statistics.fmean(_shortfall(one, target) for one in picks or [nothing])
     return total / len(reference_set)
 

@@ -32,7 +32,23 @@ FAILED tests/test_report.py::test_the_report_names_every_metric_the_protocol_ask
 FAILED tests/test_report.py::test_a_metric_undefined_in_some_run_is_reported_but_never_ranked
 
 Defeitos propositais, com a métrica pronta e os testes finais:
-reprovada escolhe pela falta, e não pela distância
+reprovada escolhe pela falta, e não pela distância (era a regra de então; ver abaixo)
+reprovada cobra pela distância inteira
+reprovada empate fica com o primeiro
+reprovada anúncio vazio sai de graça
+reprovada soma em vez de média
+reprovada inviável recebe os próprios valores
+reprovada promessa é o último sorteio
+reprovada paga pelo prometido
+reprovada promessa fora da escala
+
+Segundo vermelho, com a versão da revista em mãos: a escolha pela distância euclidiana violava as propriedades 2 e 3
+do artigo de Branke.
+FAILED tests/test_metrics.py::test_under_noise_without_noise_it_is_igd_plus
+FAILED tests/test_metrics.py::test_under_noise_no_promise_beats_the_truth - a...
+
+Defeitos propositais, depois da correção:
+reprovada escolhe pela distância comum, como antes
 reprovada cobra pela distância inteira
 reprovada empate fica com o primeiro
 reprovada anúncio vazio sai de graça

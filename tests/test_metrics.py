@@ -127,16 +127,36 @@ def test_under_noise_an_honest_promise_of_the_whole_front_costs_nothing():
     assert igd_plus_under_noise(front, front, front, NOTHING) == 0.0
 
 
-def test_under_noise_the_choice_is_by_distance_and_the_loss_by_shortfall():
-    """The target is (1, 1). The first promise is nearer, 1 against 2, and one short when kept.
+def test_under_noise_without_noise_it_is_igd_plus():
+    """Branke's Property 3, on a pair where the plain distance would pick the wrong point.
 
-    The second beats the target everywhere, so plain IGD+ would call it perfect.
+    From (0, 0), the first point is nearer, 0.5 against 10, but it falls short by more.
     """
-    points = ((1.0, 2.0), (1.0, -1.0))
-    target = ((1.0, 1.0),)
+    points = ((0.5, 0.0), (0.4, -10.0))
+    target = ((0.0, 0.0),)
 
-    assert igd_plus(points, target) == 0.0
-    assert igd_plus_under_noise(points, points, target, NOTHING) == pytest.approx(1.0)
+    assert igd_plus(points, target) == pytest.approx(0.4)
+    assert igd_plus_under_noise(points, points, target, NOTHING) == pytest.approx(0.4)
+
+
+def test_under_noise_no_promise_beats_the_truth():
+    """Branke's Property 2, over random sets: a false promise never pays."""
+    rng = random.Random(7)
+
+    def cloud(size):
+        return tuple(tuple(rng.random() for _ in range(4)) for _ in range(size))
+
+    dearer = 0
+    for _ in range(300):
+        truth, target = cloud(6), cloud(5)
+        promise = tuple(tuple(v + rng.uniform(-0.3, 0.3) for v in one) for one in truth)
+        honest = igd_plus_under_noise(truth, truth, target, (1.0,) * 4)
+        misled = igd_plus_under_noise(promise, truth, target, (1.0,) * 4)
+
+        assert honest == pytest.approx(igd_plus(truth, target))
+        assert misled >= honest - 1e-12
+        dearer += misled > honest + 1e-9
+    assert dearer > 150, "the noise has to mislead someone, or this proves nothing"
 
 
 def test_under_noise_a_pick_that_breaks_a_limit_is_worth_nothing():
