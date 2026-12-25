@@ -61,7 +61,8 @@ vetor proposto não é um ponto medido.
   planejada, o que é justo entre eles e é uma limitação de todos.
 - A ancoragem faz vários vetores vizinhos caírem no mesmo ponto medido. Isso gasta orçamento em
   reavaliação, o que sob ruído é um movimento legítimo e não um desperdício: a crença sobre aquele
-  ponto melhora (ADR 0012).
+  ponto melhora (ADR 0012). A [ADR 0044](0044-metodo-proposto-orcamento-e-escala.md) mediu o tamanho
+  disso, até 31 leituras de um mesmo ponto em 200, e deixou a regra em aberto na tarefa T17d.
 - Uma biblioteca com interface diferente de `ask` e `tell` exige um adaptador próprio. O protocolo
   `AskTell` é o contrato; `pymoo_adapter` é só a versão que também registra a versão da biblioteca.
 

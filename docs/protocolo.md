@@ -48,7 +48,9 @@ configurações em que acreditam. As de terceiros entram por adaptadores atrás 
 vetor proposto por um solver contínuo é ancorado no ponto medido mais próximo, e a versão da
 biblioteca vai para o campo `version` de cada execução. Busca aleatória e grade reduzida já estão
 implementadas. O método proposto e a sua ablação estão em `src/mollm_bench/proposed.py`, com as escolhas na
-[ADR 0015](adr/0015-metodo-proposto.md). As convenções estão nas ADRs
+[ADR 0015](adr/0015-metodo-proposto.md). Ele só relê uma configuração pela regra de reavaliação, e as suas
+escolhas não dependem da unidade dos objetivos ([ADR 0044](adr/0044-metodo-proposto-orcamento-e-escala.md)).
+As convenções estão nas ADRs
 [0012](adr/0012-execucao-do-estudo.md) e [0013](adr/0013-adaptadores-de-solvers.md).
 
 ## 3. Orçamento e execuções
@@ -139,7 +141,8 @@ o elemento não se justifica, e isso entra no artigo.
   release da suíte e repetir a coleta em uma segunda geração de modelos antes da submissão.
 - **Validade interna:** um solver contínuo compete sobre o conjunto medido, não sobre o espaço
   declarado, porque sua proposta é ancorada no ponto medido mais próximo. A limitação vale para
-  todos os métodos igualmente, e precisa estar no artigo.
+  todos os métodos igualmente, e precisa estar no artigo. Ela também faz um método reler pontos sem querer,
+  o que hoje só o proposto evita; a regra comum precisa ser fixada antes da comparação (T17d).
 - **Validade de construto:** métricas automáticas de qualidade não são qualidade percebida.
   Mitigação: declarar isso como limitação e não extrapolar para afirmações sobre utilidade final.
 - **Validade de construto:** o custo dos modelos locais é calculado a partir de uma tabela pública, e não pago.

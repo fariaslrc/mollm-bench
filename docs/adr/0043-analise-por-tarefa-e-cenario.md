@@ -73,7 +73,8 @@ nenhuma execução:**
 
 - **Relatar no artigo a ordem também com outra margem**, como análise de sensibilidade. Recomendado.
 - **O alvo de 95% pode ser alto demais.** No mundo inventado, poucas execuções chegam a ele, e a mediana diria só
-  "mais de 200". A contagem de quem chegou continua informativa.
+  "mais de 200". A contagem de quem chegou continua informativa. Em tabelas com estrutura, a versão 2 do método
+  proposto entregou 98% em média ([ADR 0044](0044-metodo-proposto-orcamento-e-escala.md)), então ele é alcançável.
 
 ## Alternativas consideradas
 

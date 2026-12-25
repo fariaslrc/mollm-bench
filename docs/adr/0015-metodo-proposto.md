@@ -2,7 +2,9 @@
 
 - **Data:** 21/12/2026
 - **Status:** aceita para a implementação. Em `src/mollm_bench/proposed.py`. **NÃO MEDIDO:** nenhum
-  resultado contra baselines foi produzido; isso depende de um release coletado.
+  resultado contra baselines foi produzido; isso depende de um release coletado. A escala dos objetivos e o
+  destino de cada proposta foram corrigidos na [ADR 0044](0044-metodo-proposto-orcamento-e-escala.md), que
+  criou a versão 2.
 
 ## Contexto
 
@@ -53,7 +55,8 @@ frente que ele encontrou, que é exatamente o que a RQ2 pergunta.
    começar.
 
 8. **Tudo acontece sobre o conjunto medido.** O vetor que o modelo inverso produz é ancorado no
-   ponto medido mais próximo, pelo mesmo caminho dos adaptadores (ADR 0013).
+   ponto medido mais próximo, pelo mesmo caminho dos adaptadores (ADR 0013). Desde a
+   [ADR 0044](0044-metodo-proposto-orcamento-e-escala.md), entre os menos lidos.
 
 ## Consequências
 

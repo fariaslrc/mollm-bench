@@ -49,8 +49,8 @@ a T06, que não passam por este código.
   usa um solver simulado; com o pymoo real, NÃO MEDIDO.
 - Uma boa configuração que o algoritmo avaliou e não anunciou deixa de contar. Medir o que havia no arquivo
   dele continua possível a partir de `history`, como diagnóstico à parte.
-- O método proposto ainda soma margens em segundos, proporções e dólares. A escala é um defeito conhecido,
-  fora desta decisão.
+- O método proposto somava margens em segundos, proporções e dólares. A escala foi corrigida na
+  [ADR 0044](0044-metodo-proposto-orcamento-e-escala.md).
 
 ## Alternativas consideradas
 
