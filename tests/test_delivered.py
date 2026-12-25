@@ -101,7 +101,7 @@ def test_the_proposed_method_judges_a_point_by_the_mean_of_its_draws(scenario, l
     belief = first.updated(other.objectives, other.margins)
 
     assert evaluation.feasible and not other.feasible
-    assert belief.violation == 0
+    assert not any(belief.excesses)
     assert belief.draws == 2
 
 

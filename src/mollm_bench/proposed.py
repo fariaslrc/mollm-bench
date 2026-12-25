@@ -9,19 +9,26 @@ becomes a point to try instead of a direction to wander in. And because every ev
 noisy draw, the leader of a neighbourhood is re-evaluated before it is trusted: under noise,
 spending budget on certainty is a move, not a waste.
 
+That re-evaluation is the only one. A proposal always lands on a configuration nobody has read
+while there is one, so the budget never returns to a known point by accident. And every objective
+is read on the scale of the front the search believes in, so writing a cost in cents or a latency
+in milliseconds changes no choice.
+
 Nothing here imports a solver, and nothing reads the reference truth.
 
-The reasoning is in ``docs/adr/0015-metodo-proposto.md``.
+The reasoning is in ``docs/adr/0015-metodo-proposto.md`` and
+``docs/adr/0044-metodo-proposto-orcamento-e-escala.md``.
 """
 
 from __future__ import annotations
 
-import random
-from collections.abc import Mapping, Sequence
+import math
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
 from mollm_bench.external import encode, nearest
+from mollm_bench.metrics import nondominated
 from mollm_bench.problem import excesses, mean_margins
 from mollm_bench.study import Oracle
 
@@ -174,9 +181,9 @@ class _Belief:
         return len(self.margins)
 
     @property
-    def violation(self) -> float:
-        """How far the mean of the draws breaks the limits (ADR 0037), as the runner reads it."""
-        return sum(excesses(mean_margins(self.margins)))
+    def excesses(self) -> tuple[float, ...]:
+        """How far the mean of the draws breaks each limit (ADR 0037), as the runner reads it."""
+        return excesses(mean_margins(self.margins))
 
     def updated(self, objectives: Sequence[float], margins: Sequence[float]) -> _Belief:
         count = self.draws + 1
@@ -189,11 +196,108 @@ class _Belief:
         )
 
 
+@dataclass(frozen=True)
+class _Scale:
+    """What a step on each objective, and a break of each limit, is worth to this search.
+
+    Zero is the best value of the front the search believes in and one is its worst, so an
+    objective weighs by how far the front stretches along it and not by the unit it is written in.
+    A broken limit is a share of the worst break seen of that same limit.
+    """
+
+    low: tuple[float, ...]
+    widths: tuple[float, ...]
+    worst: tuple[float, ...]
+
+    @classmethod
+    def of(cls, beliefs: Collection[_Belief]) -> _Scale:
+        every = [belief.objectives for belief in beliefs]
+        # Before anything looks feasible, everything is all there is to take a scale from.
+        legal = [one.objectives for one in beliefs if not any(one.excesses)] or every
+        front = nondominated(legal)
+        # An objective the front does not vary in takes the range of what looks feasible, and then
+        # of everything. One that never varied separates nothing, whatever it is divided by.
+        widths = (
+            front_width or legal_width or width or 1.0
+            for front_width, legal_width, width in zip(
+                _ranges(front), _ranges(legal), _ranges(every), strict=True
+            )
+        )
+        return cls(
+            low=ideal_point(front),
+            widths=tuple(widths),
+            worst=tuple(max(column) for column in zip(*(b.excesses for b in beliefs), strict=True)),
+        )
+
+    def place(self, objectives: Sequence[float]) -> tuple[float, ...]:
+        return tuple(
+            (value - low) / width
+            for value, low, width in zip(objectives, self.low, self.widths, strict=True)
+        )
+
+    def violation(self, broken: Sequence[float]) -> float:
+        """Zero when no limit is broken, and never zero when one is."""
+        return math.fsum(
+            excess / worst for excess, worst in zip(broken, self.worst, strict=True) if excess > 0
+        )
+
+
+def _ranges(points: Sequence[Sequence[float]]) -> tuple[float, ...]:
+    return tuple(max(column) - min(column) for column in zip(*points, strict=True))
+
+
+class _Memory:
+    """Everything a run has paid for, and the scale it reads it on."""
+
+    def __init__(self, oracle: Oracle) -> None:
+        self._oracle = oracle
+        self._configs = {oracle.space.canonical_key(one): one for one in oracle.candidates}
+        self._scale = _Scale((), (), ())
+        self.beliefs: dict[tuple[Any, ...], _Belief] = {}
+
+    @property
+    def keys(self) -> tuple[tuple[Any, ...], ...]:
+        """The measured set, in the order of the catalogue."""
+        return tuple(self._configs)
+
+    def read(self, key: tuple[Any, ...]) -> None:
+        """Spend one evaluation. What it says may move the front, and the scale with it."""
+        evaluation = self._oracle.evaluate(self._configs[key])
+        known = self.beliefs.get(key)
+        self.beliefs[key] = (
+            _Belief(self._configs[key], tuple(evaluation.objectives), (evaluation.margins,))
+            if known is None
+            else known.updated(evaluation.objectives, evaluation.margins)
+        )
+        self._scale = _Scale.of(self.beliefs.values())
+
+    def place(self, key: tuple[Any, ...]) -> tuple[float, ...]:
+        """Where a configuration stands, on the scale of the search."""
+        return self._scale.place(self.beliefs[key].objectives)
+
+    def judged(self, key: tuple[Any, ...], weight: Sequence[float]) -> tuple[float, float]:
+        """How one configuration serves one subproblem: its distance, and how much it breaks."""
+        place = self.place(key)
+        return (
+            tchebycheff(place, weight, ideal=(0.0,) * len(place)),
+            self._scale.violation(self.beliefs[key].excesses),
+        )
+
+    def least_read(self) -> list[Mapping[str, Any]]:
+        """Where a proposal may land: whatever nobody has read, while there is any."""
+        draws = {
+            key: self.beliefs[key].draws if key in self.beliefs else 0 for key in self._configs
+        }
+        fewest = min(draws.values())
+        return [self._configs[key] for key, count in draws.items() if count == fewest]
+
+
 class ProposedMethod:
     """IM-C-MOEA/D over a mixed, measured, noisy space.
 
     ``reevaluate`` switches off the one rule that distinguishes this method from a constrained
-    decomposition method, which is the ablation the protocol asks for.
+    decomposition method, which is the ablation the protocol asks for. With it off, nothing is
+    read twice while something is unread.
     """
 
     def __init__(
@@ -212,152 +316,93 @@ class ProposedMethod:
         self.max_draws = max_draws
         self.step = step
         self.name = "im_c_moead_mixed" if reevaluate else "im_c_moead_mixed_no_reeval"
-        self.version = "1"
+        self.version = "2"
 
     def search(self, oracle: Oracle) -> Sequence[Mapping[str, Any]]:
-        space = oracle.space
-        candidates = list(oracle.candidates)
-        rng = oracle.rng
-        beliefs: dict[tuple[Any, ...], _Belief] = {}
-
-        def spend(config: Mapping[str, Any]) -> tuple[Any, ...] | None:
-            if oracle.remaining <= 0:
-                return None
-            key = space.canonical_key(config)
-            evaluation = oracle.evaluate(config)
-            known = beliefs.get(key)
-            if known is None:
-                beliefs[key] = _Belief(
-                    config=config,
-                    objectives=tuple(evaluation.objectives),
-                    margins=(evaluation.margins,),
-                )
-            else:
-                beliefs[key] = known.updated(evaluation.objectives, evaluation.margins)
-            return key
-
+        memory = _Memory(oracle)
         weights = simplex_lattice(objectives=4, divisions=self.divisions)
         neighbours = _neighbourhoods(weights, self.neighbourhood)
 
-        order = list(range(len(candidates)))
-        rng.shuffle(order)
+        order = list(memory.keys)
+        oracle.rng.shuffle(order)
         population: list[tuple[Any, ...]] = []
         for index in range(len(weights)):
-            config = candidates[order[index % len(order)]]
-            known = space.canonical_key(config)
-            # Fewer measured points than subproblems is the normal case here, so the seeding
-            # cycles through them. Handing the same point to a second subproblem is an
+            key = order[index % len(order)]
+            # Fewer measured points than subproblems is the normal case in a small table, so the
+            # seeding cycles through them. Handing the same point to a second subproblem is an
             # assignment, not a measurement: paying for it twice would burn the budget before
             # the search began.
-            key = known if known in beliefs else spend(config)
-            if key is None:
-                break
+            if key not in memory.beliefs:
+                if oracle.remaining <= 0:
+                    break
+                memory.read(key)
             population.append(key)
 
         # One subproblem per weight, or the budget ended before the population was even seeded.
         # There is nothing to evolve in the second case, and every slot is filled in the first.
         if len(population) < len(weights):
-            return [belief.config for belief in beliefs.values()]
+            return [belief.config for belief in memory.beliefs.values()]
 
         while oracle.remaining > 0:
             for index, weight in enumerate(weights):
                 if oracle.remaining <= 0:
                     break
                 incumbent = population[index]
-                leading = self._is_leader(index, weight, population, neighbours, beliefs)
+                held = [population[other] for other in neighbours[index]]
                 if self.reevaluate and wants_certainty(
-                    leading, beliefs[incumbent].draws, self.max_draws
+                    _is_leader(incumbent, held, weight, memory),
+                    memory.beliefs[incumbent].draws,
+                    self.max_draws,
                 ):
-                    spend(beliefs[incumbent].config)
+                    memory.read(incumbent)
                     continue
-                challenger = self._propose(
-                    index, weight, population, neighbours, beliefs, candidates, space, rng
-                )
-                key = spend(challenger)
-                if key is not None:
-                    self._absorb(index, key, population, neighbours, weights, beliefs)
+                key = self._propose(incumbent, held, weight, memory, oracle)
+                memory.read(key)
+                for place in (index, *neighbours[index]):
+                    if better(
+                        *memory.judged(key, weights[place]),
+                        *memory.judged(population[place], weights[place]),
+                    ):
+                        population[place] = key
 
-        return [belief.config for belief in beliefs.values()]
-
-    def _is_leader(
-        self,
-        index: int,
-        weight: Sequence[float],
-        population: Sequence[tuple[Any, ...]],
-        neighbours: Sequence[tuple[int, ...]],
-        beliefs: Mapping[tuple[Any, ...], _Belief],
-    ) -> bool:
-        """True when this subproblem's incumbent is the best its neighbourhood has to offer."""
-        ideal = _ideal(beliefs)
-        incumbent = population[index]
-        mine = tchebycheff(beliefs[incumbent].objectives, weight, ideal)
-        for other in neighbours[index]:
-            key = population[other]
-            if key == incumbent:
-                continue
-            if better(
-                tchebycheff(beliefs[key].objectives, weight, ideal),
-                beliefs[key].violation,
-                mine,
-                beliefs[incumbent].violation,
-            ):
-                return False
-        return True
+        return [belief.config for belief in memory.beliefs.values()]
 
     def _propose(
         self,
-        index: int,
+        incumbent: tuple[Any, ...],
+        held: Sequence[tuple[Any, ...]],
         weight: Sequence[float],
-        population: Sequence[tuple[Any, ...]],
-        neighbours: Sequence[tuple[int, ...]],
-        beliefs: Mapping[tuple[Any, ...], _Belief],
-        candidates: Sequence[Mapping[str, Any]],
-        space: Any,
-        rng: random.Random,
-    ) -> Mapping[str, Any]:
+        memory: _Memory,
+        oracle: Oracle,
+    ) -> tuple[Any, ...]:
         """A point to try: the inverse model where there is data, a perturbation where not."""
-        sample = [beliefs[key] for key in {population[other] for other in neighbours[index]}]
-        base = beliefs[population[index]]
-        ideal = _ideal(beliefs)
+        space, rng = oracle.space, oracle.rng
+        # Each neighbour once, in a fixed order: that of a set changes from process to process.
+        sample = list(dict.fromkeys(held))
 
         if len(sample) >= 3:
             model = InverseModel.fit(
-                [belief.objectives for belief in sample],
-                [encode(belief.config, space) for belief in sample],
+                [memory.place(key) for key in sample],
+                [encode(memory.beliefs[key].config, space) for key in sample],
                 ridge=self.ridge,
             )
-            target = tuple(
-                reference + value * self.step * rng.random()
-                for reference, value in zip(ideal, weight, strict=True)
-            )
-            vector = model.predict(target)
+            vector = model.predict([value * self.step * rng.random() for value in weight])
         else:
-            vector = encode(base.config, space)
+            vector = encode(memory.beliefs[incumbent].config, space)
 
         jittered = [value + rng.gauss(0.0, self.step) for value in vector]
-        return nearest(jittered, candidates, space)
+        return space.canonical_key(nearest(jittered, memory.least_read(), space))
 
-    def _absorb(
-        self,
-        index: int,
-        key: tuple[Any, ...],
-        population: list[tuple[Any, ...]],
-        neighbours: Sequence[tuple[int, ...]],
-        weights: Sequence[Sequence[float]],
-        beliefs: Mapping[tuple[Any, ...], _Belief],
-    ) -> None:
-        """Let the new point replace the incumbent of every neighbour it is better for."""
-        ideal = _ideal(beliefs)
-        candidate = beliefs[key]
-        for other in (index, *neighbours[index]):
-            incumbent = population[other]
-            if better(
-                tchebycheff(candidate.objectives, weights[other], ideal),
-                candidate.violation,
-                tchebycheff(beliefs[incumbent].objectives, weights[other], ideal),
-                beliefs[incumbent].violation,
-            ):
-                population[other] = key
+
+def _is_leader(
+    incumbent: tuple[Any, ...],
+    held: Sequence[tuple[Any, ...]],
+    weight: Sequence[float],
+    memory: _Memory,
+) -> bool:
+    """True when a subproblem's incumbent is the best its neighbourhood has to offer."""
+    mine = memory.judged(incumbent, weight)
+    return not any(better(*memory.judged(key, weight), *mine) for key in held)
 
 
 def ideal_point(objectives: Sequence[Sequence[float]]) -> tuple[float, ...]:
@@ -377,10 +422,6 @@ def wants_certainty(leading: bool, draws: int, max_draws: int) -> bool:
     from spending the whole budget on certainty about a point it already knows.
     """
     return leading and draws < max_draws
-
-
-def _ideal(beliefs: Mapping[tuple[Any, ...], _Belief]) -> tuple[float, ...]:
-    return ideal_point([belief.objectives for belief in beliefs.values()])
 
 
 def _neighbourhoods(weights: Sequence[Sequence[float]], size: int) -> tuple[tuple[int, ...], ...]:
