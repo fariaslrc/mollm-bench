@@ -2,7 +2,7 @@
 
 - **Data:** 25/12/2026
 - **Status:** aceita pelo autor em 25/12/2026, antes da coleta completa. Implementada em `src/mollm_bench/pipeline.py`, na
-  suíte 0.13.0. Refina a [ADR 0026](0026-busca-nao-e-oferecida-no-ultimo-passo.md) e completa a
+  suíte 0.13.0. Refina a [ADR 0026](0026-sem-busca-no-ultimo-passo.md) e completa a
   [ADR 0042](0042-catalogo-e-ruido.md).
 
 ## Contexto

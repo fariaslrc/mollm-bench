@@ -72,7 +72,7 @@
       "rule": "docs/adr/0042-catalogo-e-ruido.md",
       "status": "em preparo, sem resultado",
       "suites": {
-        "suite-0.12.0-d173ab8.zip": "d173ab8c04ef27ae6759f454b80ea800b80c210c"
+        "suite-0.13.0.zip": "cf57a7c35cb6b481a41207bb6b25adaf7a03f521"
       }
     },
     "piloto": {
@@ -129,7 +129,7 @@
     "experiments/T07/README_START_HERE.md": "3401ddfc75978f780f82d3c18602b1af3392e76cc66184e90c868669ce137226",
     "experiments/T07/saida/T07_log.txt": "983771d10d98151b6b1cd798767b8f5786ebf397642c909e5897c9c0a8518f9a",
     "experiments/T07/saida/T07_resultado.json": "ab1d4ad38610d49fa4e5f6fd526e47d7cf9d7db9c919a6fe0bf13212fb578840",
-    "experiments/T08/README_START_HERE.md": "9f57a426046438ff6065f8cb6fce515406cc0a19875964f1dfcc7ffa9d2121dd",
-    "experiments/T08/coletar.py": "0b8a615cd8452f3e828c2e281655dd628be103dd764a612659f1a160c21f5cd7"
+    "experiments/T08/README_START_HERE.md": "0e1db27a4ab175d425d598df746084db3e020f97c94f5468999fad8496db0788",
+    "experiments/T08/coletar.py": "08a48edf6c59bb5e51c2e6a56d8e7781de06b0e2c74b3ff477ee014dd1edcb17"
   }
 }

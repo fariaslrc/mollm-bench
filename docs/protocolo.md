@@ -74,6 +74,9 @@ As convenções estão nas ADRs
 - **Repetições:** 5 por configuração, cada uma com 50 perguntas e 2 sementes. A referência é a média das cinco e inclui
   o sorteio que o método viu. Por isso, o erro de crença que vem do erro de um único sorteio aparece reduzido a 80%, e o
   artigo declara essa redução.
+- **Máquina:** a coleta de uma tarefa começa e termina no mesmo computador, porque a latência é dele. A primeira tarefa
+  roda no PC_UFPE, e não na RTX 2060 do teste de ruído. O artigo informa as duas máquinas, e o programa exige os mesmos
+  arquivos de modelo nas duas.
 - **Modelos:** locais como base, e Gemini como verificação externa, em tabelas separadas.
 - **Cenários:** `realtime`, `batch` e `low_budget`, com os limiares e a justificativa em
   [`problema.md`](problema.md) e na [ADR 0011](adr/0011-cenarios-nomeados.md). Um cenário que

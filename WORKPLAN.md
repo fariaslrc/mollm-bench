@@ -74,7 +74,7 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T15a | Custo do modelo local pelo tamanho; versão 0.10.0 | concluída; [ADR 0040](docs/adr/0040-custo-do-modelo-local.md) |
 | T15b | Sementes próprias, catálogo de 432 configurações e teste curto de ruído; versão 0.12.0 | concluída; [ADR 0042](docs/adr/0042-catalogo-e-ruido.md); o T07 aprovou as temperaturas 0,3, 0,7 e 1,0 |
 | T15d | Busca sem novidade encerra o laço; sorteios próprios para cada número de amostras; versão 0.13.0 | concluída; [ADR 0050](docs/adr/0050-busca-sem-novidade-e-sorteios-proprios.md) |
-| T15c | Coleta completa da primeira tarefa | em preparo: 5 repetições, pacote T08 ensaiado com um servidor falso |
+| T15c | Coleta completa da primeira tarefa | pacote T08 pronto para o PC_UFPE: 5 repetições, suíte 0.13.0, ensaiado com um servidor falso |
 | T16 | Análise por tarefa e cenário, com Holm, ponto de referência no release, orçamento até o alvo e erro de crença também sem a instabilidade | concluída; [ADR 0043](docs/adr/0043-analise-por-tarefa-e-cenario.md) |
 | T17a | IM-C-MOEA/D portado e conferido contra o original em MATLAB; versão 0.11.0 | concluída; [ADR 0041](docs/adr/0041-porte-do-im-c-moead.md) |
 | T17c | Método proposto: não gastar orçamento em pontos já medidos, e não depender da unidade dos objetivos | concluída; [ADR 0044](docs/adr/0044-metodo-proposto-orcamento-e-escala.md) |

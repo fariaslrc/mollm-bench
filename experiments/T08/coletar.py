@@ -26,9 +26,19 @@ from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-COMMIT = "d173ab8c04ef27ae6759f454b80ea800b80c210c"
-SUITE = "suite-0.12.0-d173ab8"
+COMMIT = "cf57a7c35cb6b481a41207bb6b25adaf7a03f521"
+SUITE = "suite-0.13.0"
 MODELS = {"qwen2.5:3b": 3.09, "qwen2.5:7b": 7.61, "llama3.1:8b": 8.03}
+# The very files T07 measured. A name can be published again with other weights.
+DIGESTS = {
+    "qwen2.5:3b": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+    "qwen2.5:7b": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+    "llama3.1:8b": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+}
+# Seconds of a call with 800 prompt and 100 reply tokens on the RTX 2060, from the line fitted on
+# T07, and the days the whole collection was estimated to take there.
+RTX_2060 = {"qwen2.5:3b": 1.07, "qwen2.5:7b": 4.06, "llama3.1:8b": 5.78}
+DAYS_THERE = (8.3, 10.7)
 TEMPERATURES = (0.3, 0.7, 1.0)  # the ones T07 let in; zero is always in the catalogue
 CONFIGURATIONS, SEEDS, REPETITIONS, ITEMS = 432, (1, 2), 5, 50
 CONTEXT = 4096
@@ -103,6 +113,8 @@ def machine(host):
         loaded = next(m for m in api(host, "/api/ps")["models"] if m["name"] == model)
         if loaded["context_length"] < CONTEXT:
             raise Changed(f"{model} loaded with a window of {loaded['context_length']} tokens")
+        if loaded["digest"] != DIGESTS[model]:
+            raise Changed(f"{model} is not the file that T07 measured: {loaded['digest']}")
         models[model] = {
             "digest": loaded["digest"],
             "gpu_share": round(loaded["size_vram"] / loaded["size"], 2),
@@ -140,6 +152,46 @@ def same_machine(work, found):
     for field in ("gpu",):
         if first[field] != found[field]:
             say(f"note: {field} was {first[field]} and is {found[field]}")
+
+
+def speed(host):
+    """Seconds of a call of 800 prompt and 100 reply tokens, per model, and the days they imply."""
+    text = " ".join(f"The house number {n} is on the left side of the road." for n in range(70))
+    seconds = {}
+    for model in MODELS:
+        ask = {"model": model, "stream": False, "options": {"num_predict": 200, "temperature": 0}}
+        rates = []
+        for turn in range(4):  # another beginning each time, or the prompt would come from memory
+            prompt = f"List {turn}. {text} Write a long story about this road, with many details."
+            got = api(host, "/api/generate", {**ask, "prompt": prompt})
+            rates.append(
+                800 * got["prompt_eval_duration"] / got["prompt_eval_count"] / 1e9
+                + 100 * got["eval_duration"] / got["eval_count"] / 1e9
+            )
+        seconds[model] = round(sum(rates[1:]) / 3, 2)  # the first one includes the loading
+    ratio = sum(seconds.values()) / sum(RTX_2060.values())
+    return seconds, tuple(round(days * ratio, 1) for days in DAYS_THERE)
+
+
+def look(args):
+    """Say whether this computer can run the collection, and for how long. Collects nothing."""
+    try:
+        prepare(args.work)
+        found = machine(args.host)
+        say(json.dumps(found, indent=1))
+        seconds, (low, high) = speed(args.host)
+    except Exception as error:
+        say(f"NOT READY: {type(error).__name__}: {error}")
+        ready = False
+    else:
+        ready = True
+        for model, taken in seconds.items():
+            say(f"{model:12} {taken:.2f} s a call here, {RTX_2060[model]:.2f} s on the RTX 2060")
+        say(f"free disk: {shutil.disk_usage(args.work).free / 1e9:.0f} GB (it needs 2)")
+        say(f"READY: the whole collection should take about {low} to {high} days here")
+    args.results.mkdir(parents=True, exist_ok=True)
+    (args.results / "T08_conferencia.txt").write_text("\n".join(LINES) + "\n", encoding="utf-8")
+    return 0 if ready else 1
 
 
 def readable(path):
@@ -411,7 +463,11 @@ def main():
     parser.add_argument("--every", type=float, default=900, help="seconds between progress lines")
     parser.add_argument("--wait", type=float, default=60, help="seconds to wait after an outage")
     parser.add_argument("--patience", type=int, default=30, help="waits before giving up")
+    parser.add_argument("--check", action="store_true", help="look at this computer and stop")
     args = parser.parse_args()
+    args.work, args.results = args.work.resolve(), args.results.resolve()
+    if args.check:
+        return look(args)
     problems, checks, started = [], {}, now()
     report = {"task": "T08", "suite": COMMIT, "started": started}
     release = args.work / NAME

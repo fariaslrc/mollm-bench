@@ -94,6 +94,10 @@ As três temperaturas acima de zero cumprem a regra, e o catálogo usa 0, 0,3, 0
   Ollama, sem atualização no meio.
 - **O tempo foi reestimado** com as velocidades medidas: de 5 a 6,5 dias com 3 repetições e de 8 a 11 com 5. O
   `low_budget` excluiria de 34 a 41 configurações. São estimativas.
+- **A coleta completa mudou de máquina:** em 25/12/2026, antes de começar, o autor a passou para o PC_UFPE. A regra do
+  ruído foi medida na RTX 2060. O sorteio depende do modelo e da temperatura, e os arquivos de modelo são os mesmos, mas a
+  parte do ruído que vem da máquina pode ser outra. As cinco repetições da própria coleta vão mostrar o ruído do erro lá.
+  Os tempos acima valem só para a RTX 2060.
 - **O que as repetições compram:** o erro de crença vindo do erro de um sorteio aparece reduzido a 67% com 3 repetições,
   75% com 4 e 80% com 5. É uma conta, e não uma medição.
 

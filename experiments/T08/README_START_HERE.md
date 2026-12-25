@@ -1,43 +1,58 @@
-# T08: a coleta completa da primeira tarefa
+# T08: a coleta completa da primeira tarefa, no PC_UFPE
 
 ## 1. Para que serve
 
 Esta é a coleta do artigo: 432 configurações, 50 perguntas, 2 sementes e 5 repetições, em um total de 216.000
-tentativas nos três modelos já instalados. A previsão é de **8 a 11 dias**. Não usa chave nem serviço pago. O valor em
-dólares do registro é o preço calculado pelo tamanho do modelo, e nada é cobrado.
+tentativas. Na RTX 2060, a previsão era de 8 a 11 dias. No PC_UFPE, quem diz é a conferência do passo 2. Não usa chave
+nem serviço pago. O valor em dólares do registro é calculado pelo tamanho do modelo, e nada é cobrado.
 
-O tempo de resposta é um dos objetivos medidos. Por isso, **não use a placa de vídeo para outra coisa** enquanto a coleta
-roda: nada de jogos, vídeo pesado ou outro modelo.
+O tempo de resposta é um dos objetivos medidos. Por isso, a coleta **começa e termina no mesmo computador**, e a placa de
+vídeo não pode ser usada para outra coisa enquanto ela roda. Se outras pessoas usam o PC_UFPE, combine antes.
 
-## 2. Passo a passo (PowerShell)
+## 2. Passo a passo
+
+Os comandos são do PowerShell. No Linux, são os mesmos, com `python3` e os caminhos de lá.
 
 ### Passo 1: preparar o computador
 
-1. Deixe o computador na tomada, com a suspensão desligada, e pause as atualizações do Windows pelo maior prazo que ele
-   oferecer.
-2. **Não atualize o Ollama nem baixe os modelos de novo até o fim.** Se o aplicativo oferecer uma atualização, recuse. O
-   programa para se a versão mudar, porque respostas de versões diferentes não podem se misturar.
-3. Confira:
+São necessários o Python 3.11 ou mais novo, o [Ollama](https://ollama.com/download) e os três modelos (cerca de 12 GB):
 
 ```
-nvidia-smi
-Invoke-RestMethod http://127.0.0.1:11434/api/version
+ollama pull qwen2.5:3b
+ollama pull qwen2.5:7b
+ollama pull llama3.1:8b
 ```
 
-A pasta deve ter `coletar.py`, `suite-0.12.0-d173ab8.zip` e `hotpot_dev_distractor_v1.json` (cerca de 46 MB).
+O Ollama deve atender só este computador (`127.0.0.1`). Depois de instalar, **não atualize o Ollama nem os modelos até o
+fim**: o programa para se a versão mudar. Desligue a suspensão e pause as atualizações do sistema.
 
-### Passo 2: executar, em segundo plano
+A pasta deve ter `coletar.py`, `suite-0.13.0.zip` e `hotpot_dev_distractor_v1.json` (cerca de 46 MB). Se o Google Drive
+não estiver neste computador, copie a pasta para ele e acrescente `--results <pasta>` aos dois comandos abaixo.
+
+### Passo 2: conferir, em poucos minutos
+
+```
+python "G:\My Drive\paper\1_para_executar\T08_coleta\coletar.py" --check
+```
+
+- **`READY`:** a última linha traz a previsão em dias. **Até 14 dias, siga para o passo 3.** Acima disso, pare e avise o
+  autor.
+- **`NOT READY`:** a linha diz o motivo. Se for `is not the file that T07 measured`, pare e avise o autor.
+
+O resultado fica em `2_resultados\T08_conferencia.txt`.
+
+### Passo 3: executar, em segundo plano
 
 ```
 python "G:\My Drive\paper\1_para_executar\T08_coleta\coletar.py"
 ```
 
-Se a pasta aparecer como `G:\Meu Drive`, ajuste o caminho. O programa trabalha em `%USERPROFILE%\mollm-exec\T08\`. A cada
-15 minutos ele atualiza `2_resultados\T08_andamento.txt`, e uma vez por dia copia a coleta para `T08_releases\`.
+O programa trabalha em `mollm-exec\T08\`, na pasta do usuário. A cada 15 minutos ele atualiza
+`2_resultados\T08_andamento.txt`, e uma vez por dia copia a coleta para `T08_releases\`.
 
 **Rode uma cópia só.** Se o computador reiniciar ou o programa parar, o mesmo comando continua de onde parou.
 
-### Passo 3: conferir a entrega
+### Passo 4: conferir a entrega
 
 - **Última linha começando com `OK`:** confira `T08_resultado.json`, `T08_log.txt`, `T08_configuracoes.json` e a pasta
   `T08_releases\` em `2_resultados\`. A tarefa está concluída.
@@ -47,8 +62,9 @@ Se a pasta aparecer como `G:\Meu Drive`, ajuste o caminho. O programa trabalha e
 
 ## 3. O que o programa faz sozinho
 
-- Impede a suspensão do Windows enquanto roda.
-- Espera até 30 minutos se o Ollama cair, e retoma.
+- No Windows, impede a suspensão enquanto roda.
+- Confere se os modelos são exatamente os que o T07 mediu.
+- Espera cerca de 30 minutos se o Ollama cair, e retoma.
 - Depois de uma queda de energia, separa o que ficou gravado pela metade e mede de novo.
 - Se mais de 5% das tentativas de uma repetição falharem por erro do servidor, para, separa essa repetição e mede de novo.
   Uma resposta longa demais é falha do modelo, e fica registrada.

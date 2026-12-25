@@ -14,3 +14,14 @@ Ollama muda de 0.40.26 para 0.41.0 no meio      | FAILED, e recusa ao rodar de n
 
 A execucao sem interrupcao foi feita antes de o programa ganhar o vigia do servidor. Os outros cenarios, depois.
 NAO VERIFICADO: o tempo real, a suspensao do Windows, a copia diaria e 216.000 tentativas de tamanho real.
+
+DEPOIS DA SUITE 0.13.0, no mesmo dia, com o vigia do servidor ja no programa:
+
+sem interrupcao, do comeco ao fim (4.320 tentativas)       | OK, 2 checagens | - |
+queda de energia, como acima                               | OK, 3 linhas separadas | sim |
+servidor respondendo erro 500 por 22 s                     | OK, parou, separou 4 linhas e mediu de novo | sim |
+modelo com o mesmo nome e outro arquivo                    | FAILED antes da primeira tentativa | nao se aplica |
+conferencia (--check) com velocidade conhecida             | 2,27 s por chamada, igual a conta feita a mao | - |
+
+O ensaio achou um defeito: com --work relativo, o programa nao encontrava a suite. Corrigido, e repetido.
+NAO VERIFICADO: nada disto rodou no PC_UFPE nem com o Ollama de verdade.
