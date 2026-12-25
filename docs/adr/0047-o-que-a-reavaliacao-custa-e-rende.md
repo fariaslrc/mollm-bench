@@ -1,8 +1,9 @@
 # ADR 0047: o que a reavaliação custa e o que ela rende
 
 - **Data:** 25/12/2026
-- **Status:** medida em tabelas inventadas, com a regra escrita antes, no commit `fc1250e`. O autor decidiu em 25/12/2026 manter a regra e
-  escrever a hipótese no protocolo antes dos dados (D-1, abaixo). **Falta:** o cálculo do critério no relatório. Nada mudou em `src/mollm_bench/proposed.py`. NÃO MEDIDO em dados reais.
+- **Status:** aceita pelo autor em 25/12/2026: a regra fica, e a hipótese sobre ela foi para o protocolo antes dos dados
+  (D-1, abaixo). A medição seguiu a regra gravada antes, no commit `fc1250e`. **Falta:** o cálculo do critério no
+  relatório. Nada mudou em `src/mollm_bench/proposed.py`. NÃO MEDIDO em dados reais.
 
 ## Contexto
 
@@ -80,6 +81,10 @@ com a data e com as tabelas inventadas que a motivaram.
 
 ## Limitações
 
+- **31 sementes podem não resolver cada tabela.** Em dez tabelas inventadas, o critério do protocolo apoiou a hipótese em
+  2 com a latência em 6%, e em 5 com 35%. Uma tabela sem resposta não conta contra nem a favor. O método e a sua
+  ablação rodam em cerca de um segundo, e dar mais sementes só a esse par custaria pouco. Se for feito, tem de ser
+  decidido antes dos dados.
 - O ruído é inventado. A T06, que serviu de guia, tem 12 configurações, 2 repetições e temperatura zero. O ruído do erro
   em outras temperaturas depende do T07.
 - Se os outros métodos também prometem demais nesses níveis de ruído, não foi medido aqui.

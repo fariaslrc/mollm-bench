@@ -118,3 +118,18 @@ Leitura, pela regra gravada antes:
 Limites: o ruído é inventado, e a T06, que serviu de guia, tem só 12 configurações, 2 repetições e temperatura zero. O
 "ganho de 20 releituras" inclui o quanto elas desviam a busca, e não só o ponto que corrigem. Os intervalos não têm
 correção por serem vários.
+
+31 sementes bastam para o critério do protocolo?
+
+O critério foi gravado antes, no commit dd1bdcc, e não mudou depois desta conta.
+
+$ python docs/evidence/T17e-reavaliacao.py power 10
+
+tables 221 to 230, 31 seeds each; p of the paired difference in optimism, by flipping signs
+settled: p under 0.05 / 9, which Holm asks of the smallest of nine
+latency 6%     settled as lower in 2 of 10, as higher in 0; under 0.05 alone in 3; mean and p: -0.0012 (0.2618), -0.0022 (0.2137), -0.0010 (0.0042), -0.0025 (0.0135), -0.0006 (0.1867), +0.0009 (0.5853), +0.0005 (0.9430), +0.0005 (0.7961), +0.0003 (0.6028), -0.0044 (0.0020)
+latency 35%    settled as lower in 5 of 10, as higher in 0; under 0.05 alone in 6; mean and p: -0.0008 (0.4398), -0.0234 (0.0007), -0.0019 (0.3247), -0.0287 (0.0001), -0.0045 (0.1892), -0.0156 (0.1596), -0.0067 (0.0001), -0.0264 (0.0006), -0.0039 (0.0177), -0.0178 (0.0045)
+
+Leitura: bastam para derrubar ou apoiar a hipótese no conjunto, mas não em cada tabela. Com p abaixo de 0,05 / 9, a queda
+do otimismo aparece em 2 de 10 tabelas com a latência em 6%, e em 5 de 10 com 35%. Nenhuma tabela a contraria. Com ruído
+baixo, é de esperar que a maioria das nove tabelas do estudo fique sem resposta.

@@ -2,6 +2,7 @@
 
     python docs/evidence/T17e-reavaliacao.py noise       # how much the real table T06 varies
     python docs/evidence/T17e-reavaliacao.py measure 8   # the comparison, in 8 processes
+    python docs/evidence/T17e-reavaliacao.py power 8     # can 31 seeds settle the criterion of the protocol?
 
 The tables are those of T16 under seeds nobody had seen, with one thing they lacked: a latency that
 changes from one repetition to the next. This is no result about any method on real data, and the
@@ -158,6 +159,31 @@ def measure(workers):
             print(f"{noise:<24}{name:<26}{statistics.fmean(r['rereads'] for r in some):>6.1f}   at evaluation {statistics.fmean(r['when'] for r in some if r['when']):>4.0f}   {sum(r['useful'] for r in some) / sum(r['rereads'] for r in some):>5.0%} announced, of {statistics.fmean(r['announced'] for r in some):.0f} on the front")
 
 
+def flipped(differences, draws=RESAMPLES):
+    """Two-sided p of the mean of paired differences, by flipping their signs at random."""
+    rng, seen = random.Random(0), abs(math.fsum(differences))
+    beyond = sum(abs(math.fsum(d if rng.random() < 0.5 else -d for d in differences)) >= seen * (1 - 1e-12) for _ in range(draws))
+    return (beyond + 1) / (draws + 1)
+
+
+def power(workers):
+    """The criterion of section 6 of the protocol, on ten tables of its own; one table is one of the nine tests."""
+    worlds, names = range(221, 231), ("proposed, 200", "no re-evaluation, 200")
+    jobs = [(n, w, LIMITS[w % 2], s, v) for n in ("latency 6%", "latency 35%") for w in worlds for s in range(1, 32) for v in names]
+    with ProcessPoolExecutor(workers) as pool:
+        done = dict(pool.map(one, jobs, chunksize=8))
+    print(f"tables {worlds[0]} to {worlds[-1]}, 31 seeds each; p of the paired difference in optimism, by flipping signs")
+    print("settled: p under 0.05 / 9, which Holm asks of the smallest of nine")
+    for noise in ("latency 6%", "latency 35%"):
+        found = []
+        for w in worlds:
+            some = [done[noise, w, LIMITS[w % 2], s, names[0]]["optimism"] - done[noise, w, LIMITS[w % 2], s, names[1]]["optimism"] for s in range(1, 32)]
+            found.append((statistics.fmean(some), flipped(some)))
+        lower = sum(m < 0 and p < 0.05 / 9 for m, p in found)
+        higher = sum(m > 0 and p < 0.05 / 9 for m, p in found)
+        print(f"{noise:<14} settled as lower in {lower} of 10, as higher in {higher}; under 0.05 alone in {sum(p < 0.05 for _, p in found)}; mean and p: " + ", ".join(f"{m:+.4f} ({p:.4f})" for m, p in found))
+
+
 def noise():
     release = ROOT / "releases" / "local-01"
     table = load_release(release, space_of(read_manifest(release)), SCENARIOS_V1["realtime"])
@@ -171,4 +197,5 @@ def noise():
 
 
 if __name__ == "__main__":
-    noise() if sys.argv[1] == "noise" else measure(int(sys.argv[2]))
+    modes = {"noise": noise, "measure": measure, "power": power}
+    modes[sys.argv[1]](*map(int, sys.argv[2:]))
