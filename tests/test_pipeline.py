@@ -5,6 +5,7 @@ Everything here runs against a scripted generator: no provider, no key, no cost.
 
 import pytest
 
+from mollm_bench.collect import SEED_STEP
 from mollm_bench.pipeline import (
     PROMPT_VARIANTS,
     PipelineRunner,
@@ -227,6 +228,61 @@ def test_a_single_step_never_offers_a_search():
     PipelineRunner(generator).run(config(max_steps=1), ITEM, seed=1)
 
     assert "SEARCH" not in generator.calls[0].prompt
+
+
+def test_a_search_that_brings_nothing_new_makes_the_next_step_the_last():
+    """The same prompt with the same seed would ask for the same search until the steps ran out."""
+    generator = ScriptedGenerator(["SEARCH: Arthur", "Answer: Arthur's Magazine"], cost_usd=0.002)
+
+    attempt = PipelineRunner(generator).run(config(max_steps=8), ITEM, seed=1)
+
+    first, last = (call.prompt for call in generator.calls)
+    assert "SEARCH: <what to look up>" in first
+    assert "SEARCH" not in last
+    assert attempt.output == "Arthur's Magazine"
+
+
+def test_a_search_that_brings_something_new_leaves_the_next_one_on_offer():
+    generator = ScriptedGenerator(["SEARCH: Arthur 1844", "Answer: Arthur's Magazine"])
+
+    PipelineRunner(generator).run(config(top_k=1, max_steps=8), ITEM, seed=1)
+
+    first, second = (call.prompt for call in generator.calls)
+    assert "1844" not in first and "1844" in second
+    assert "SEARCH: <what to look up>" in second
+
+
+def test_a_search_that_was_not_offered_ends_the_attempt_and_is_never_served():
+    """Two replies are scripted: a third call would run out of script."""
+    generator = ScriptedGenerator(["SEARCH: Arthur", "SEARCH: Arthur"], cost_usd=0.002)
+
+    attempt = PipelineRunner(generator).run(config(max_steps=8), ITEM, seed=1)
+
+    assert attempt.failed
+    assert attempt.cost_usd == pytest.approx(0.004)
+
+
+def test_no_two_calls_of_one_attempt_are_the_same():
+    """A model that always asks for the same thing is the worst case."""
+    generator = ScriptedGenerator(["SEARCH: Arthur"] * 40)
+
+    PipelineRunner(generator).run(config(samples=5, max_steps=8), ITEM, seed=1)
+
+    assert len(set(generator.calls)) == len(generator.calls) == 10
+
+
+def test_attempts_with_more_samples_do_not_repeat_the_draws_of_those_with_fewer():
+    """One, three and five samples are three rows of the table, and their noise is their own."""
+
+    def seeds(samples):
+        generator = ScriptedGenerator(["Answer: yes"] * samples)
+        PipelineRunner(generator).run(config(samples=samples), ITEM, seed=1)
+        return [call.seed for call in generator.calls]
+
+    drawn = seeds(1) + seeds(3) + seeds(5)
+    assert seeds(1) == [1], "a single sample asks with the seed of the attempt, as T07 did"
+    assert len(set(drawn)) == 9
+    assert max(drawn) < SEED_STEP, "or it would reach the seeds of the next repetition"
 
 
 def test_every_prompt_asks_for_the_answer_and_not_for_a_sentence_around_it():
