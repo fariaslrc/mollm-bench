@@ -1,0 +1,59 @@
+Everything in this section was written before any comparison on real data. The history of the public repository records each decision and its date.
+
+\subsection{Methods}
+
+Ten methods are compared (Table~\ref{tab:methods}). Those from third parties run from the published libraries, pymoo 0.6.2 \cite{blank2020pymoo} and BoTorch 0.19.0 \cite{balandat2019botorch}, because reimplementing a baseline is a known way of weakening it by accident. The exception is IM-C-MOEA/D, for which we know of no Python implementation. We ported it from the code distributed with PlatEMO \cite{tian2017platemo} and checked the port against the original: fed with the recorded random numbers and responses of the original, it must propose the same points. In 60 recorded runs that played no part in writing or correcting the port, all 14{,}199 proposed points matched, with a largest difference of $2.3 \times 10^{-10}$. \noclaim
+
+\begin{table}[t]
+\centering
+\caption{Methods in the comparison. Settings that are not listed keep the default of the library.}
+\label{tab:methods}
+\small
+\begin{tabular}{@{}>{\raggedright}p{0.21\linewidth}>{\raggedright}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.37\linewidth}@{}}
+\toprule
+Group & Method & Setting fixed for this study \\
+\midrule
+Trivial reference & Random search & without replacement \\
+ & Reduced grid & catalog order \\
+Evolutionary & NSGA-II \cite{deb2002fast} & population 20 \\
+ & NSGA-III \cite{deb2014evolutionary,jain2014evolutionary} & 20 directions, population 20 \\
+ & SMS-EMOA \cite{beume2007sms} & population 20, one offspring at a time \\
+Bayesian & ParEGO \cite{knowles2006parego} & 20 initial points, logarithmic form \\
+ & qNEHVI \cite{daulton2021parallel} & 20 initial points, 128 samples \\
+Inverse modeling & IM-C-MOEA/D \cite{farias2024inverse} & population 20, 2 groups \\
+Proposed & Section~\ref{sec:method} & Table~\ref{tab:parameters} \\
+Ablation & Proposed, no re-evaluation & Table~\ref{tab:parameters} \\
+\bottomrule
+\end{tabular} \noclaim
+\end{table}
+
+Two rules apply to all of them. First, the methods that maintain a population, and the Bayesian ones, start from 20 configurations. The population sizes in common use would spend half of the budget or more before the method learned anything. This departs from the published settings, and we declare it as such. Second, no method reads a configuration again by accident. A proposal is resolved among the configurations read the fewest times: vectors move to the nearest of them, acquisition functions are evaluated on all of them, and random search samples from them. Reading again remains possible as a decision of the method. Without this rule, moving a continuous vector to a finite table would send much of the budget back to points already known, and our method would benefit from a precaution that the others lacked.
+
+Every method learns from the configuration that was measured, and not from the vector it had proposed. For the two Bayesian methods, each objective is modeled by a Gaussian process that treats categorical parameters as categories, and the model is refitted after each evaluation, with at most 50 iterations of the fitting routine. The 20 initial points come from a Sobol sequence. For qNEHVI, the logarithmic form of the acquisition function \cite{ament2023unexpected} decides in the steps where the original form is zero for every candidate and therefore cannot rank them. \noclaim
+
+\subsection{Budget, runs, and tables}
+
+A run has 200 evaluations; the state after 50 is also reported, to describe the early phase. Each method runs 31 times on each table, with seeds 1 to 31. A \emph{table} is a task read under the limits of one scenario. The design has three tasks and three scenarios, hence nine tables. \pending{The second and third tasks have not been chosen. The protocol asks for distinct families.} Measurements of a commercial model serve as an external check and are never mixed with those of the local models.
+
+\subsection{Metrics}
+
+The primary metric is the delivered hypervolume of Eq.~\eqref{eq:delivered}. Its hypervolume reference point comes from the true front of the table: the worst value in each objective plus 10\% of the range of the front. Since it depends on the table alone, adding or removing a method does not move it.
+
+The belief error of Eq.~\eqref{eq:belief} answers RQ2. It is described with its dispersion and never ranked, because its sign has no order of preference. It is also computed without the instability objective, to show where the optimism comes from. Secondary metrics are IGD$^{+}$ \cite{ishibuchi2015modified} to the true front, the share of runs that deliver at least one feasible configuration, the share of announced configurations that break a limit under the reference, and the number of evaluations until a method would deliver 95\% of the true hypervolume. A target that is never reached is reported as such, and not replaced by the total budget. \noclaim
+
+\subsection{Statistical analysis}
+
+A Friedman test \cite{friedman1937use} compares the delivered hypervolume of the ten methods on each table, with the 31 seeds as blocks. The nine tests are corrected by Holm's procedure at $\alpha = 0.05$. The Nemenyi post-hoc test, with its critical difference diagram, is read only where the corrected test rejects. Differences between pairs are accompanied by the $\hat{A}_{12}$ effect size \cite{vargha2000critique}. \noclaim
+
+Seeds repeat the draws, not the collection. Each conclusion is therefore about the table that was measured. We describe whether a result recurs across tasks, but do not pool tables into a single test: scenarios of a task share the same draws, and counting them as independent blocks would count the same evidence more than once.
+
+\subsection{A hypothesis about re-evaluation, and what would refute it}
+\label{sec:hypothesis}
+
+We expect the re-evaluation of the leader to \emph{reduce the belief error} of the proposed method and \emph{not to increase its delivered hypervolume}. Exploratory runs on synthetic tables suggested this hypothesis, so those tables cannot confirm it. It is written here, before the real data, so that the data can contradict it.
+
+The test compares the method with its ablation, seed by seed, on each table. The mean of the 31 paired differences in belief error is tested by random sign flips, with 10{,}000 draws and two sides, and the nine $p$-values are corrected by Holm's procedure as a family of their own. On a table, the hypothesis is \emph{supported} if the belief error decreases with a corrected $p$ below 0.05, \emph{contradicted} if it increases with the same evidence, and \emph{unresolved} otherwise. Overall, it \emph{fails} if any table contradicts it or if none supports it, and in that case the rule is not justified. Otherwise, we report how many of the nine tables support it.
+
+The difference in delivered hypervolume is reported with its 95\% interval, as the price of the rule. A difference that cannot be distinguished from zero will not be read as proof of equality.
+
+This criterion is an exception. Any other component would be judged by a stricter principle: if the version without a component delivers more, the component is not justified. For the re-evaluation, that judgment is made on the belief error, the quantity the rule was designed to change. The exception favors a component of our own method. \pending{The protocol also plans to remove the inverse model and the instability objective, outside the ten methods. Neither ablation is implemented.} The exception was adopted on December 25, 2026, after the synthetic runs and before any real comparison, and readers should weigh it accordingly.

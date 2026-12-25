@@ -1,0 +1,15 @@
+\textbf{Choice of settings.} Baselines may perform below their potential when they are configured by the authors of a competing method. Library defaults are kept wherever possible, the exceptions are listed in Section~\ref{sec:protocol}, and none was chosen by looking at performance. The proposed method, in turn, was corrected on synthetic tables during its development, an opportunity that the baselines did not have. We did not verify whether other population sizes would serve the baselines better.
+
+\textbf{Shared authorship.} IM-C-MOEA/D and the proposed method have an author in common. The port was checked against the original code, and it reproduces its behavior without attempting to improve it.
+
+\textbf{A finite table.} Tabular benchmarks may rank optimizers unfaithfully \claim{c-0016}\cite{pfisterer2021yahpo}. The methods compete over the measured configurations and not over the whole space. Vectors proposed by continuous solvers are moved to measured points, and the distance grows as the table is read. The rule is the same for every method, but it need not cost each of them the same.
+
+\textbf{The reference is an estimate.} The reference is the mean of a finite number of repetitions and includes the very draws that the optimizer saw. With few repetitions, the belief error comes out smaller than it would be against the true expectation. A second reading of a configuration also covers a larger part of its own reference, which may account for some of the benefit of re-evaluation. \pending{Quantify this effect once $R$ is fixed.}
+
+\textbf{Imputed cost.} The cost of local models follows a public price table by model size. It is not a bill. The models run quantized, whereas the prices refer to a hosted service.
+
+\textbf{Automatic quality.} Token-level F1 is not perceived quality. A correct answer phrased differently loses points, and our conclusions do not extend to the usefulness of a pipeline for its users. Answers and search requests must also follow a fixed format, which favors models that follow formats well.
+
+\textbf{A moment in time.} Models, prices, and serving software change. A release describes the systems it measured, on the machine that measured them; latency in particular belongs to that machine. Releases are versioned so that a later collection can be compared with an earlier one.
+
+\textbf{Coverage of the space.} Dense and hybrid retrieval are absent from the current tables, and the prompts are fixed variants rather than optimized ones. A front reported here is the front of the measured subspace, and any figure of it shows two of the four objectives and hides the others.

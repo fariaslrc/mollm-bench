@@ -1,0 +1,50 @@
+\subsection{Benchmarks for expensive and multi-objective optimization}
+
+Test suites taken from real applications have been proposed as a complement to synthetic functions, both for general multi-objective problems \cite{tanabe2020easy,palakonda2024benchmarking} and for constrained ones \cite{kumar2021benchmark}. \noclaim
+
+When a single evaluation is expensive, two routes make a benchmark repeatable. The first is to measure in advance and publish the table, as NAS-Bench-101 did for neural architectures. It trained each architecture several times \claim{c-0002}\cite{ying2019nasbench}, and a query returns one of the stored repeats at random \claim{c-0015}\cite{ying2019nasbench}. Our evaluation works in the same way, and we claim no novelty for the draw itself. The second is to train a model on recorded runs and query the model, as YAHPO Gym does for hyperparameter optimization \claim{c-0003}\cite{pfisterer2021yahpo}. The authors of YAHPO Gym also warn that tabular benchmarks may rank optimizers unfaithfully \claim{c-0016}\cite{pfisterer2021yahpo}. We take the warning seriously and still follow the first route. A surrogate covers the whole space, but here the variation between measurements is the object of study, and it should not be replaced by the noise model of a regressor. The price is that our conclusions hold for the measured configurations, as Section~\ref{sec:threats} discusses. CATBench, on compiler autotuning, is close to our setting in another respect: its search spaces are discrete and conditional, and its problems carry constraints \claim{c-0004}\cite{torring2024catbench}.
+
+\subsection{Configuring LLM pipelines}
+
+The components of the pipelines studied here have been examined one by one: retrieval-augmented generation \cite{lewis2020retrieval}, chain-of-thought prompting \cite{wei2022chain}, and voting among sampled answers \cite{wang2022selfconsistency}. \noclaim
+
+Tuning them jointly is more recent. Markovic et al. tune chunking, graph construction, retrieval, and prompting parameters of a knowledge-graph pipeline on multi-hop question answering \claim{c-0005}\cite{markovic2025optimizing}. MALBO assigns models to the roles of an agent team through multi-objective Bayesian optimization of accuracy and cost, evaluating the candidate teams live \claim{c-0006}\cite{sabbatella2025malbo}.
+
+LLMSYS-HPOBench is the closest work to ours \claim{c-0001}\cite{wu2026llmsys}. It profiles several real LLM systems and publishes the resulting tables, which are far larger than ours. The two suites answer different needs, summarized in Table~\ref{tab:neighbours}. In LLMSYS-HPOBench, a configuration that is absent from the table is by default answered by its nearest recorded neighbor \claim{c-0007}\cite{wu2026llmsys}; in MOLLM-Bench, it is an error, and moving a proposal to a measured configuration is an explicit step of the protocol, equal for every method. MOLLM-Bench also draws a stored repetition at each evaluation, defines named feasibility scenarios, and compares the front that an optimizer announces with the one it delivers. \pending{Confirm, on the released files of LLMSYS-HPOBench, for which systems repetitions are published separately. Its documentation says so for vLLM. Until then, no sentence here may state that the suite lacks them.}
+
+\begin{table}[t]
+\centering
+\caption{How the closest benchmarks answer an evaluation. ``n.s.'' means that the documentation we read does not state it, not that the feature is absent.}
+\label{tab:neighbours}
+\small
+\begin{tabular}{@{}>{\raggedright}p{0.21\linewidth}>{\raggedright}p{0.17\linewidth}>{\raggedright}p{0.16\linewidth}>{\raggedright}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.16\linewidth}@{}}
+\toprule
+ & NAS-Bench-101 & YAHPO Gym & LLMSYS-HPOBench & MOLLM-Bench \\
+\midrule
+Domain & neural architectures & hyper\-parameters & LLM systems & LLM pipelines \\
+Source of the answer & measured table & surrogate model & measured table & measured table \\
+Repetition drawn at each evaluation & yes & n.s. & n.s. & yes \\
+Absent configuration & n.s. & predicted & nearest row, by default & error \\
+Named feasibility scenarios & n.s. & n.s. & n.s. & three \\
+Announced against delivered front & n.s. & n.s. & n.s. & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Optimization under noise}
+
+Noise in evolutionary multi-objective optimization has been studied for two decades \cite{fieldsend2005multi,goh2006noise,hansen2009method}. Repeating an evaluation is the most direct remedy, and its value for evolutionary search has itself been examined \cite{qian2018effectiveness}. \noclaim
+
+Under a small budget, repetition competes with exploration. Zheng and Wang observe that noise harms a surrogate-assisted algorithm twice, by degrading the model and by disturbing the comparison between individuals, and they reduce its effect without spending additional evaluations \claim{c-0008}\cite{zheng2024noise}. An earlier algorithm of the same group starts from the same difficulty: methods that spend many evaluations on treating noise cannot be applied when only a few are available \claim{c-0009}\cite{zheng2022adaptive}. Budszuhn et al. let the search decide when to resample, from a bootstrap estimate of the probability of dominance \claim{c-0010}\cite{budszuhn2025adaptive}. In Bayesian optimization, the noisy expected hypervolume improvement integrates over the uncertainty about which observed points are truly on the front \claim{c-0011}\cite{daulton2021parallel}.
+
+These works propose ways to search well under noise. Our question is complementary: once the search is over, how far is the front that a method reports from the front that its user obtains?
+
+\subsection{Decomposition and inverse modeling}
+
+MOEA/D turns a multi-objective problem into a set of scalar subproblems that cooperate through neighborhoods \cite{zhang2007moead}. \noclaim
+
+Inverse modeling reverses the usual direction of a model: it maps the objective space back to the decision space, so that candidates can be sampled where solutions are wanted. IM-MOEA introduced the idea with Gaussian processes \claim{c-0012}\cite{cheng2015multiobjective}. IM-MOEA/D replaced its dominance-based selection with one based on decomposition, for large-scale and many-objective problems \claim{c-0013}\cite{farias2021immoead}, and IM-C-MOEA/D extended it to constrained problems, with experiments on 35 real-world instances \claim{c-0014}\cite{farias2024inverse}. The latter is the starting point of the method in Section~\ref{sec:method}. It was designed for continuous variables and evaluations without noise, and neither holds here. \pending{The author of IM-C-MOEA/D should confirm the last sentence as written.}
+
+\subsection{How the literature was selected}
+
+The related work was drawn from seven queries to OpenAlex, which returned 323 works after filtering; 100 were retained. Two language models screened titles and available abstracts independently, and the author settled the 94 cases in which they disagreed. They agreed on 229 works, with a Cohen's kappa of 0.44, a level that calls for caution: agreement between models is not evidence of correctness, and the author did not review the agreed decisions one by one. The search is not exhaustive. Works that define the methods, metrics, and data used in this study were added outside that process.

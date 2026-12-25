@@ -1,0 +1,75 @@
+The proposed method follows IM-C-MOEA/D \cite{farias2024inverse} in its two central ideas, decomposition and inverse modeling, and departs from it where the problem demands. \noclaim{} It searches a finite, mixed table instead of a continuous box; it reads every objective on a scale that does not depend on units; and it treats each reading as a noisy draw. Algorithm~\ref{alg:method} gives the complete procedure.
+
+\begin{algorithm}[t]
+\caption{Proposed method}
+\label{alg:method}
+\begin{algorithmic}[1]
+\Require oracle with budget $T$, weights $\mathbf{w}^1,\dots,\mathbf{w}^N$, neighborhood size $K$, step $\sigma$, draw limit $n_{\max}$
+\State assign $N$ configurations, drawn at random without repetition, to $x^1,\dots,x^N$ and evaluate each
+\While{budget remains}
+  \For{$i = 1,\dots,N$ \textbf{while} budget remains}
+    \State $B_i \gets$ the $K$ subproblems whose weights are nearest to $\mathbf{w}^i$
+    \If{no $x^j$, $j \in B_i$, is better than $x^i$ on subproblem $i$ \textbf{and} $n(x^i) < n_{\max}$}
+      \State evaluate $x^i$ again and update its mean \Comment{re-evaluation of the leader}
+    \Else
+      \State $\mathbf{v} \gets$ inverse model of $\{x^j\}_{j \in B_i}$ at a target near the ideal point
+      \State $\mathbf{v} \gets \mathbf{v} + \mathcal{N}(\mathbf{0}, \sigma^2\mathbf{I})$
+      \State $x' \gets$ the least-read configuration whose encoding is nearest to $\mathbf{v}$
+      \State evaluate $x'$
+      \State replace $x^j$ by $x'$ for each $j \in \{i\} \cup B_i$ where $x'$ is better
+    \EndIf
+  \EndFor
+\EndWhile
+\State \Return every configuration evaluated
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Decomposition and scale}
+
+The weights come from the Das and Dennis lattice \cite{das1998normal}. \noclaim{} With four objectives and three divisions there are $N = 20$ subproblems, corners included, so each extreme of the front has a subproblem that points at it. Subproblem $i$ minimizes the weighted Tchebycheff distance to the ideal point,
+\begin{equation}
+  g(x \mid \mathbf{w}^i) = \max_{1 \le m \le 4} \; \max(w^i_m, \varepsilon)\, \tilde{y}_m(x),
+  \qquad
+  \tilde{y}_m(x) = \frac{\hat{y}_m(x) - z_m}{s_m},
+  \label{eq:tche}
+\end{equation}
+where $\varepsilon = 10^{-6}$ keeps every objective alive, and $z_m$ and $s_m$ are the minimum and the range of objective $m$ over the front in which the search currently believes. If that front does not vary in an objective, the range over the configurations that look feasible is used, and then the range over everything measured. Milliseconds or seconds, cents or dollars: the choice of unit does not change a decision.
+
+Feasibility comes first. A configuration that looks feasible is better than one that does not. Between two that look feasible, the smaller value of Eq.~\eqref{eq:tche} wins. Between two that do not, the smaller total violation wins, where the excess over each limit is divided by the largest excess observed for that limit. Ties keep the incumbent.
+
+\subsection{Inverse modeling over a table}
+
+Each configuration is encoded in the unit cube, with categorical and ordinal values at equally spaced positions of their domains and inactive parameters at zero. Within a neighborhood, a linear ridge regression with coefficient $10^{-6}$ maps the four scaled objectives back to this encoding. The model is then queried at a target close to the ideal point,
+\begin{equation}
+  \mathbf{t} = \sigma\,(w^i_1 u_1, \dots, w^i_4 u_4), \qquad u_m \sim \mathcal{U}(0,1),
+\end{equation}
+and its answer is perturbed with Gaussian noise of standard deviation $\sigma$ in each coordinate. If the neighborhood holds fewer than three distinct configurations, the encoding of the incumbent takes the place of the prediction.
+
+The resulting vector rarely coincides with a measured configuration, so it is moved to the nearest one among those the run has read the fewest times. While unread configurations remain, a proposal always lands on one of them. This rule is not an advantage of our method. It applies to every method in the study that proposes vectors, as Section~\ref{sec:protocol} explains.
+
+\subsection{Re-evaluating the leader}
+
+One rule distinguishes the method. When the incumbent of a subproblem is the best of its neighborhood and has been read fewer than $n_{\max} = 2$ times, the turn is spent on reading it again. The leader is a likely candidate for the announced front, and its position may be the gift of a lucky draw. The limit prevents the method from spending its budget on certainty about what it already knows.
+
+The rule has a price: each second reading is a configuration that will never be read. Whether the trade is worthwhile is a question for the data, and we state in advance what we expect (Section~\ref{sec:hypothesis}). The ablation is the same algorithm with the rule switched off, so that it reads nothing twice while unread configurations remain.
+
+Table~\ref{tab:parameters} lists the parameters. They were fixed before any comparison on real data. During development, the method was corrected on synthetic tables, mainly to stop it from spending evaluations on known points and from depending on the units of the objectives.
+
+\begin{table}[t]
+\centering
+\caption{Parameters of the proposed method.}
+\label{tab:parameters}
+\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Parameter & Symbol & Value \\
+\midrule
+Lattice divisions & -- & 3 \\
+Subproblems & $N$ & 20 \\
+Neighborhood size & $K$ & 4 \\
+Ridge coefficient & -- & $10^{-6}$ \\
+Step & $\sigma$ & 0.15 \\
+Draw limit per configuration & $n_{\max}$ & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}

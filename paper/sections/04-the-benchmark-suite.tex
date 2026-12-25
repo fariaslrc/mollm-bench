@@ -1,0 +1,65 @@
+MOLLM-Bench separates two moments that a live experiment mixes: measuring pipelines, which is slow and happens once, and comparing optimizers, which is fast and may be repeated by anyone. Figure~\ref{fig:flow} shows how they meet.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, font=\small, minimum height=11mm, text width=27mm},
+  hidden/.style={box, dashed},
+  lab/.style={font=\footnotesize, align=center},
+  >={Stealth[length=2mm]}]
+  \node[box] (collect) {Collection\\[-1pt]{\footnotesize $R$ repetitions}};
+  \node[box, right=17mm of collect] (table) {Table\\[-1pt]{\footnotesize every repetition}};
+  \node[box, right=22mm of table] (opt) {Optimizer\\[-1pt]{\footnotesize 200 evaluations}};
+  \node[hidden, below=15mm of table] (ref) {Reference\\[-1pt]{\footnotesize mean of repetitions}};
+  \node[box, below=15mm of opt] (ann) {Announced front\\[-1pt]{\footnotesize then fixed}};
+  \node[box, below=15mm of ref] (del) {Delivered front};
+  \node[box, below=15mm of ann] (err) {Belief error};
+  \draw[->] (collect) -- (table);
+  \draw[->] ([yshift=2.5mm]table.east) -- node[lab, above] {one draw} ([yshift=2.5mm]opt.west);
+  \draw[->] ([yshift=-2.5mm]opt.west) -- node[lab, below] {configuration} ([yshift=-2.5mm]table.east);
+  \draw[->] (table) -- (ref);
+  \draw[->] (opt) -- (ann);
+  \draw[->] (ref) -- (del);
+  \draw[->] (ann) -- (del);
+  \draw[->] (ann) -- (err);
+  \draw[->] (del) -- (err);
+\end{tikzpicture}
+\caption{From measurement to belief error. The optimizer receives one stored repetition per evaluation. The reference (dashed) is opened only after the announced front is fixed.}
+\label{fig:flow}
+\end{figure}
+
+\subsection{From a pipeline to a measurement}
+
+The first task is HotpotQA in its distractor setting, a question-answering dataset in which an answer depends on more than one passage \cite{yang2018hotpotqa}. \noclaim{} It was chosen to keep the search space alive. The candidate paragraphs come with each question, so retrieval is real and yet local, and the need to combine passages gives the number of steps something to do. A task without retrieval would switch off three of the nine parameters.
+
+Quality is the token-level F1 score between the answer and the gold answer, computed as in the official evaluator of the dataset. No language model acts as a judge. A judge would add its own variability to $f_1$ and $f_4$, and the study could no longer tell an unstable pipeline from an unstable judge.
+
+For $n$ questions and $k$ seeds, a measurement makes $nk$ attempts. The error is one minus the mean quality; the instability is the population standard deviation of the quality per seed; the latency is the 95th percentile over all attempts. The collection uses $n = 50$ questions and $k = 2$ seeds, hence 100 attempts per measurement. A failed attempt scores zero and still counts toward cost and latency, because it took time and tokens. A refusal by the provider, such as an exhausted quota or a dropped connection, is not a failure of the model: it stops the collection and is not recorded as a result.
+
+Retrieval is lexical, with BM25 ranking \cite{robertson2009probabilistic}. \noclaim{} Dense and hybrid retrieval are declared in the space, but they require an embedding model that the suite does not provide yet. They are refused rather than simulated, so the present tables cover the subspace without them.
+
+\subsection{Repetitions and seeds}
+
+Each repetition is a complete measurement with seeds of its own. This detail decides whether the benchmark is noisy at all: repetitions that shared their seeds would repeat the same sampled answers, and the only noise left would be that of the machine.
+
+Not every temperature produces noise that matters. The catalog always includes temperature zero, and a higher temperature enters it only if a preliminary experiment, with a rule written beforehand, finds that the standard deviation of the error across repetitions is estimated to be at least 0.01 for \emph{each} model. If none qualifies, the full collection does not take place, because RQ2 would lose its footing in the error objective. \pending{Outcome of this experiment, the temperatures admitted, and the number of repetitions $R$.}
+
+\subsection{The catalog}
+
+Measuring the complete space is out of reach, so each table holds a planned sample. The suite measures 144 pipelines, the same for each of three models, or 432 configurations per task. That is more than twice the budget of a run: no optimizer can read half of the table, and the comparison cannot be settled by exhaustion. Labels that describe the same pipeline in the present implementation appear once; the prompt of \emph{CoT with voting}, for example, is that of CoT, since the vote depends on \texttt{samples}. All pipelines without retrieval are included, since they are few. Those with retrieval are drawn with a fixed seed so that the values of each parameter are represented equally. Because every model receives the same pipelines, a difference between models is never a difference between samples.
+
+A request for a configuration that was not measured is an error, and the suite does not interpolate. A surrogate in its place would confuse the problem with one of the techniques being compared.
+
+\subsection{Cost of local models}
+
+The study relies on models with openly available weights that run locally, so that others can measure them again. \pending{Confirm the three models of the full collection. The noise experiment uses Qwen2.5 3B, Qwen2.5 7B, and Llama 3.1 8B, quantized.} Nobody bills their tokens, but a cost of zero would erase the second objective and the \texttt{low\_budget} scenario. The suite therefore \emph{imputes} a cost from the number of parameters, using a public price table for open models read on December 24, 2026:\footnote{Fireworks AI, \url{https://docs.fireworks.ai/serverless/pricing}.} US\$\,0.10 per million tokens below 4 billion parameters, US\$\,0.20 from 4 to 16 billion, and US\$\,0.90 above that. The table belongs to the version of the suite. We stress that this cost is calculated and not paid.
+
+\subsection{What the optimizer can see}
+
+An optimizer interacts with an \emph{oracle}. It exposes the list of measured configurations, answers an evaluation with one draw as in Eq.~\eqref{eq:draw}, counts the evaluations, and refuses any request beyond the budget. It offers no access to the reference. The separation is a matter of design rather than of discipline: a method that could read the mean would answer RQ2 by assuming its conclusion.
+
+Two random streams derive from the seed of a run, one for the noise and one for the optimizer. In a given seed, the $t$-th evaluation of every method therefore uses the same random number to select a repetition. These common random numbers make paired comparisons between methods legitimate.
+
+\subsection{Openness}
+
+The suite depends only on the Python standard library; the optimizers that need third-party libraries are an optional extra, pinned to exact versions. Each release stores its manifest, with models, prices, questions, seeds, and version, together with every attempt and not only the averages. The published numbers can be recalculated from the raw data with the scripts in the repository.

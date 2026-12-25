@@ -1,0 +1,100 @@
+\subsection{Search space}
+
+A \emph{configuration} $x$ assigns a value to each of the nine parameters in Table~\ref{tab:space}. The space mixes four kinds of parameter, and three of its dependencies are explicit. The parameters $\texttt{top\_k}$, $\texttt{chunk\_size}$, and $\texttt{reranker}$ act only when a retriever is used, and $\texttt{samples}$ acts only when the temperature is above zero. Two configurations that differ only in parameters that do not act are the \emph{same} configuration. Without this rule, copies of one pipeline would inflate the space and reward a method for finding the same point under several names. With the temperature on a grid of eleven values, the space holds 45{,}136 distinct configurations for each language model.
+
+\begin{table}[t]
+\centering
+\caption{Search space of the suite. A parameter with a condition is inactive, and ignored, when the condition does not hold.}
+\label{tab:space}
+\small
+\begin{tabular}{@{}llp{0.33\linewidth}l@{}}
+\toprule
+Parameter & Type & Domain & Active when \\
+\midrule
+\texttt{model} & categorical & declared by each release & always \\
+\texttt{prompt\_variant} & categorical & zero-shot, three-shot, CoT, CoT with voting & always \\
+\texttt{temperature} & continuous & $[0,1]$, in steps of $0.1$ & always \\
+\texttt{samples} & ordinal & 1, 3, 5 & temperature $>0$ \\
+\texttt{retriever} & categorical & none, BM25, dense, hybrid & always \\
+\texttt{top\_k} & ordinal & 1, 3, 5, 10, 20 & retriever $\neq$ none \\
+\texttt{chunk\_size} & ordinal & 256, 512, 1024 & retriever $\neq$ none \\
+\texttt{reranker} & binary & 0, 1 & retriever $\neq$ none \\
+\texttt{max\_steps} & ordinal & 1, 2, 4, 8 & always \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Objectives}
+
+For a task with a fixed set of questions, a \emph{measurement} runs a configuration over the whole set under $k$ seeds and yields four objectives, all minimized:
+\begin{equation}
+  \mathbf{f}(x) = \bigl(f_1(x),\, f_2(x),\, f_3(x),\, f_4(x)\bigr),
+\end{equation}
+where $f_1$ is the error, one minus the quality score of the task; $f_2$ is the cost of a thousand executions, in US dollars; $f_3$ is the 95th percentile of the latency of an execution, in seconds; and $f_4$ is the \emph{instability}, the standard deviation of the quality across the $k$ seeds of the measurement.
+
+Instability is an objective, and not a detail of the measurement, because two pipelines with the same average quality are not interchangeable when one of them alternates between good and bad answers. It should not be confused with the noise introduced below. Instability is a property that each measurement reports; noise is the disagreement between one measurement and the next.
+
+\subsection{Constraints and scenarios}
+
+A configuration must respect up to three hard limits:
+\begin{align}
+  g_1(x) &= f_3(x) - L_{\max} \le 0, \\
+  g_2(x) &= \phi(x) - \phi_{\max} \le 0, \\
+  g_3(x) &= f_2(x) - B \le 0,
+\end{align}
+where $\phi(x)$ is the rate of failed or refused executions. The second limit is present in every scenario for a reason: a pipeline that does not answer is fast, cheap, and perfectly stable, so three of the four objectives would reward silence.
+
+The limits are grouped into three named scenarios, listed in Table~\ref{tab:scenarios}. The thresholds are contracts rather than measurements. They were published before any collection, because a threshold chosen after seeing the data is no longer a constraint but a conclusion. The suite also reports when a scenario excludes no configuration or excludes all of them, since either case would leave a study constrained in name only.
+
+\begin{table}[t]
+\centering
+\caption{Constraint scenarios, version 1.}
+\label{tab:scenarios}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Scenario & Latency (p95) & Failure rate & Cost per thousand \\
+\midrule
+\texttt{realtime} & $\le 2$\,s & $\le 2\%$ & no limit \\
+\texttt{batch} & $\le 30$\,s & $\le 5\%$ & no limit \\
+\texttt{low\_budget} & $\le 30$\,s & $\le 5\%$ & $\le$ US\$\,1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Noise, reference, and what an optimizer knows}
+
+Let $\mathcal{X}$ be the finite set of measured configurations. Each $x \in \mathcal{X}$ is measured $R$ times, independently, and the suite stores every repetition: the objective vectors $\mathbf{y}_1(x), \dots, \mathbf{y}_R(x)$ and the corresponding constraint values $\mathbf{g}_1(x), \dots, \mathbf{g}_R(x)$. An evaluation returns
+\begin{equation}
+  \bigl(\mathbf{y}_r(x),\, \mathbf{g}_r(x)\bigr), \qquad r \sim \mathcal{U}\{1, \dots, R\},
+  \label{eq:draw}
+\end{equation}
+and consumes one unit of the budget. Draws are made with replacement, so evaluating a configuration again may return the same repetition.
+
+The \emph{reference} of a configuration is the mean of its repetitions,
+\begin{equation}
+  \bar{\mathbf{y}}(x) = \frac{1}{R}\sum_{r=1}^{R}\mathbf{y}_r(x), \qquad
+  \bar{\mathbf{g}}(x) = \frac{1}{R}\sum_{r=1}^{R}\mathbf{g}_r(x).
+\end{equation}
+It is used only in the analysis, and no optimizer has access to it. A configuration is feasible when $\bar{\mathbf{g}}(x) \le \mathbf{0}$: feasibility belongs to the configuration, not to one draw.
+
+What an optimizer knows about $x$ after evaluating it $n(x) \ge 1$ times is the mean of its own draws, written $\hat{\mathbf{y}}(x)$ and $\hat{\mathbf{g}}(x)$. Let $\mathcal{E} \subseteq \mathcal{X}$ be the configurations that it evaluated and hands back, and let $\mathrm{ND}(\cdot)$ keep the nondominated points of a set. The \emph{announced} set is
+\begin{equation}
+  \mathcal{A} = \bigl\{\, x \in \hat{\mathcal{F}} : \hat{\mathbf{y}}(x) \in \mathrm{ND}\bigl(\hat{\mathbf{y}}(\hat{\mathcal{F}})\bigr) \bigr\},
+  \qquad
+  \hat{\mathcal{F}} = \{\, x \in \mathcal{E} : \hat{\mathbf{g}}(x) \le \mathbf{0} \,\}.
+  \label{eq:announced}
+\end{equation}
+
+\subsection{Delivered hypervolume and belief error}
+
+Let $\mathrm{HV}(\cdot)$ be the hypervolume with respect to a fixed reference point, and let $\mathcal{P}^{*}$ be the true front of the table, that is, the nondominated reference vectors of the feasible configurations. Because every configuration in $\mathcal{X}$ was measured, $\mathcal{P}^{*}$ follows from the table alone and does not depend on which methods are compared. We define
+\begin{align}
+  H_{\mathrm{believed}} &= \frac{\mathrm{HV}\bigl(\{\hat{\mathbf{y}}(x) : x \in \mathcal{A}\}\bigr)}{\mathrm{HV}(\mathcal{P}^{*})}, \\
+  H_{\mathrm{delivered}} &= \frac{\mathrm{HV}\bigl(\{\bar{\mathbf{y}}(x) : x \in \mathcal{A},\ \bar{\mathbf{g}}(x) \le \mathbf{0}\}\bigr)}{\mathrm{HV}(\mathcal{P}^{*})}, \label{eq:delivered}\\
+  \Delta &= H_{\mathrm{believed}} - H_{\mathrm{delivered}}. \label{eq:belief}
+\end{align}
+
+The delivered hypervolume lies between zero and one, and it is what a user obtains by trusting the method. Equation~\eqref{eq:delivered} is strict in two ways. An announced configuration that breaks a limit under the reference contributes nothing, and a good configuration that the method evaluated but did not announce earns no credit.
+
+The \emph{belief error} $\Delta$ keeps its sign. A positive value is optimism: the method promised more than it delivered. A negative value means that unlucky draws made the front look worse than it is. An absolute value would mix the two, and only the first is the systematic effect that RQ2 is about. The belief error is not a measure of quality either. A method that promises little and delivers little has a belief error close to zero, which is why it is always reported next to the delivered hypervolume.
