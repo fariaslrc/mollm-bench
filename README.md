@@ -100,6 +100,7 @@ Cada garantia aponta para o código que a cumpre, o teste que a protege e a deci
 | **Verdade escondida** | Avaliar sem vazamento | O algoritmo só recebe repetições sorteadas. A média de referência fica fora do alcance do oráculo. | [código](src/mollm_bench/study.py) · [teste](tests/test_study.py) · [ADR 0012](docs/adr/0012-execucao-do-estudo.md) |
 | **Vale o que foi entregue** | Não premiar promessa | O algoritmo é ranqueado pela frente que anunciou, lida pela média de referência e sob os mesmos limites. | [código](src/mollm_bench/study.py) · [teste](tests/test_delivered.py) · [ADR 0037](docs/adr/0037-vale-a-frente-anunciada.md) |
 | **Mesmo ruído para todos** | Comparar em pares | Na mesma semente, dois algoritmos que medem o mesmo ponto encontram o mesmo ruído. | [código](src/mollm_bench/study.py) · [teste](tests/test_study.py) · [ADR 0012](docs/adr/0012-execucao-do-estudo.md) |
+| **Repetir é decisão** | Não gastar orçamento por acidente | Uma proposta cai entre as configurações menos lidas. Só relê um ponto quem tem uma regra para isso. | [código](src/mollm_bench/study.py) · [teste](tests/test_external.py) · [ADR 0045](docs/adr/0045-uma-regra-para-pontos-ja-lidos.md) |
 | **Cenário conferido** | Restrição que restringe | Ao fim da coleta, a suíte avisa se um cenário aceita ou recusa todas as configurações. | [código](src/mollm_bench/scenarios.py) · [teste](tests/test_scenarios.py) · [ADR 0011](docs/adr/0011-cenarios-nomeados.md) |
 | **Estatística conferida** | Não errar na conta | Friedman, Holm, Nemenyi e tamanho de efeito são testados contra valores conhecidos. | [código](src/mollm_bench/analysis.py) · [teste](tests/test_analysis.py) · [ADR 0020](docs/adr/0020-analise-estatistica.md) |
 | **Régua fora da disputa** | Não medir um método pelos outros | O ponto de referência e a frente verdadeira saem do release, antes de qualquer execução. | [código](src/mollm_bench/yardstick.py) · [teste](tests/test_yardstick.py) · [ADR 0043](docs/adr/0043-analise-por-tarefa-e-cenario.md) |
@@ -137,20 +138,23 @@ class LookTwice:
 problem = build_problem(SCENARIOS_V1["realtime"])
 ruler = yardstick_of(problem)
 for algorithm in (RandomSearch(), LookTwice()):
-    runs = [run(algorithm, problem, budget=8, seed=seed) for seed in range(1, 32)]
+    runs = [run(algorithm, problem, budget=8, seed=seed) for seed in range(1, 1001)]
     errors = [abs(ruler.share(one.believed) - ruler.share(one.truth)) for one in runs]
     print(algorithm.name, round(sum(errors) / len(errors), 2))
 ```
 
 ```text
-random_search 0.19
-look_twice 0.14
+random_search 0.49
+look_twice 0.13
 ```
 
 O número é o **erro de crença** médio, em módulo: a distância entre a frente que o método acredita
 ter encontrado e o que ela vale de verdade, como parte do máximo que a tabela permite. Neste mundo
-fictício, repetir a medição reduz o engano de 19% para 14%. Se isso vale com dados reais é uma das
-perguntas do estudo.
+fictício, em que uma única configuração é a melhor em tudo, repetir a medição reduz o engano de 49%
+para 13%. Se isso vale com dados reais é uma das perguntas do estudo.
+
+Se o seu algoritmo propõe vetores, encaixe-os em `oracle.least_read()`, como fazem os outros métodos
+do estudo: são as configurações que a execução leu menos vezes.
 
 ## O que já foi medido
 

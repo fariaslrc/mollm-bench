@@ -98,12 +98,27 @@ class Oracle:
         self._rng = rng
         self._history: list[Observation] = []
         self._candidates = problem.catalogue()
+        self._readings = {problem.space.canonical_key(one): 0 for one in self._candidates}
         self.rng = algorithm_rng if algorithm_rng is not None else random.Random(rng.random())
 
     @property
     def candidates(self) -> tuple[dict[str, Any], ...]:
         """The measured set. Searching outside it would spend budget on points that do not exist."""
         return self._candidates
+
+    def least_read(self) -> tuple[dict[str, Any], ...]:
+        """The candidates this run read the fewest times: the unread, while there are any.
+
+        This is where a point goes when it is not the algorithm that names it: a vector snapped to
+        the table, a draw at random. Reading a known point again is free to be a decision, through
+        :meth:`evaluate`, and never an accident of the table (ADR 0045).
+        """
+        fewest = min(self._readings.values())
+        return tuple(
+            one
+            for one, count in zip(self._candidates, self._readings.values(), strict=True)
+            if count == fewest
+        )
 
     @property
     def space(self):
@@ -134,9 +149,11 @@ class Oracle:
         if self.remaining <= 0:
             raise BudgetSpent(f"the budget of {self._budget} evaluations is spent")
         evaluation = self._problem.evaluate(config, self._rng)
+        key = self._problem.space.canonical_key(config)
+        self._readings[key] += 1
         self._history.append(
             Observation(
-                key=self._problem.space.canonical_key(config),
+                key=key,
                 objectives=evaluation.objectives,
                 margins=evaluation.margins,
             )
@@ -320,18 +337,19 @@ def run_study(
 
 
 class RandomSearch:
-    """Uniform sampling of the measured set until the budget is gone.
+    """Uniform sampling of the measured set, without replacement, until the budget is gone.
 
     The reference every method has to beat. A proposal that does not is not a contribution.
+    Drawing with replacement, as version 1 did, would make it easier to beat for no reason.
     """
 
     name = "random_search"
-    version = "1"
+    version = "2"
 
     def search(self, oracle: Oracle) -> Sequence[Mapping[str, Any]]:
         chosen: list[Mapping[str, Any]] = []
         while oracle.remaining > 0:
-            config = oracle.rng.choice(oracle.candidates)
+            config = oracle.rng.choice(oracle.least_read())
             oracle.evaluate(config)
             chosen.append(config)
         return chosen

@@ -9,8 +9,8 @@ becomes a point to try instead of a direction to wander in. And because every ev
 noisy draw, the leader of a neighbourhood is re-evaluated before it is trusted: under noise,
 spending budget on certainty is a move, not a waste.
 
-That re-evaluation is the only one. A proposal always lands on a configuration nobody has read
-while there is one, so the budget never returns to a known point by accident. And every objective
+That re-evaluation is the only one. A proposal lands among the configurations read the fewest
+times, as it does for every method of the study (ADR 0045). And every objective
 is read on the scale of the front the search believes in, so writing a cost in cents or a latency
 in milliseconds changes no choice.
 
@@ -283,14 +283,6 @@ class _Memory:
             self._scale.violation(self.beliefs[key].excesses),
         )
 
-    def least_read(self) -> list[Mapping[str, Any]]:
-        """Where a proposal may land: whatever nobody has read, while there is any."""
-        draws = {
-            key: self.beliefs[key].draws if key in self.beliefs else 0 for key in self._configs
-        }
-        fewest = min(draws.values())
-        return [self._configs[key] for key, count in draws.items() if count == fewest]
-
 
 class ProposedMethod:
     """IM-C-MOEA/D over a mixed, measured, noisy space.
@@ -391,7 +383,7 @@ class ProposedMethod:
             vector = encode(memory.beliefs[incumbent].config, space)
 
         jittered = [value + rng.gauss(0.0, self.step) for value in vector]
-        return space.canonical_key(nearest(jittered, memory.least_read(), space))
+        return space.canonical_key(nearest(jittered, oracle.least_read(), space))
 
 
 def _is_leader(

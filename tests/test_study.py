@@ -8,10 +8,12 @@ truth. The difference between the two is the whole point of the suite.
 
 import json
 import random
+from collections import Counter
 from dataclasses import replace
 
 import pytest
 
+from mollm_bench.imcmoead import IMCMOEAD
 from mollm_bench.metrics import hypervolume
 from mollm_bench.problem import Measurement, Scenario, TabularProblem, UnknownConfiguration
 from mollm_bench.space import SEARCH_SPACE_V1
@@ -246,6 +248,55 @@ def test_random_search_spends_its_whole_budget():
     result = run(RandomSearch(), build_problem(), budget=7, seed=2)
 
     assert result.evaluations == 7
+
+
+def test_random_search_reads_the_whole_table_before_it_repeats():
+    """Drawn with replacement, it would waste a fifth of the budget and be an easier rival."""
+    for seed in range(1, 6):
+        once = run(RandomSearch(), build_problem(), budget=4, seed=seed)
+        twice = run(RandomSearch(), build_problem(), budget=8, seed=seed)
+
+        assert len({one.key for one in once.history}) == 4
+        assert sorted(Counter(one.key for one in twice.history).values()) == [2, 2, 2, 2]
+
+
+def test_random_search_still_reaches_every_configuration_first():
+    first = {run(RandomSearch(), build_problem(), 1, seed).history[0].key for seed in range(1, 40)}
+
+    assert len(first) == 4
+
+
+def test_the_least_read_are_the_unread_while_there_are_any():
+    """By hand, four configurations: one leaves at each reading, until all are back together."""
+    oracle = Oracle(build_problem(), budget=6, rng=random.Random(1))
+    first, second, third, fourth = oracle.candidates
+    assert oracle.least_read() == (first, second, third, fourth)
+
+    oracle.evaluate(third)
+    assert oracle.least_read() == (first, second, fourth)
+    oracle.evaluate(third)
+    oracle.evaluate(first)
+    assert oracle.least_read() == (second, fourth)
+    oracle.evaluate(second)
+    oracle.evaluate(fourth)
+    assert oracle.least_read() == (first, second, fourth), "the third was read twice"
+
+
+def test_a_refused_reading_does_not_count_as_one():
+    problem = build_problem()
+    oracle = Oracle(problem, budget=1, rng=random.Random(1))
+    with pytest.raises(UnknownConfiguration):
+        oracle.evaluate(base_config(model=SEARCH_SPACE_V1.parameter("model").domain[-1]))
+
+    assert oracle.least_read() == oracle.candidates
+
+
+@pytest.mark.parametrize("name", ["random_search", "im_c_moead"])
+def test_a_run_made_under_the_common_rule_says_so(name):
+    """Runs from before it read points twice by accident, and must never pass for these."""
+    algorithm = {"random_search": RandomSearch, "im_c_moead": IMCMOEAD}[name]()
+
+    assert (algorithm.name, algorithm.version[0]) == (name, "2")
 
 
 def test_the_reduced_grid_visits_the_same_points_whatever_the_seed():

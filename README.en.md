@@ -102,6 +102,7 @@ explains it.
 | **Hidden truth** | Evaluate without leakage | The algorithm only receives repetitions drawn at random. The reference mean is out of the oracle's reach. | [code](src/mollm_bench/study.py) · [test](tests/test_study.py) · [ADR 0012](docs/adr/0012-execucao-do-estudo.md) |
 | **Delivery counts** | Do not reward a promise | An algorithm is ranked by the front it announced, read against the reference mean and under the same limits. | [code](src/mollm_bench/study.py) · [test](tests/test_delivered.py) · [ADR 0037](docs/adr/0037-vale-a-frente-anunciada.md) |
 | **Same noise for everyone** | Compare in pairs | Under the same seed, two algorithms that measure the same point meet the same noise. | [code](src/mollm_bench/study.py) · [test](tests/test_study.py) · [ADR 0012](docs/adr/0012-execucao-do-estudo.md) |
+| **Repeating is a decision** | Spend no budget by accident | A proposal lands among the least read configurations. Only a method with a rule for it reads a point again. | [code](src/mollm_bench/study.py) · [test](tests/test_external.py) · [ADR 0045](docs/adr/0045-uma-regra-para-pontos-ja-lidos.md) |
 | **Checked scenarios** | Constraints that constrain | After a collection, the suite warns if a scenario accepts or rejects every configuration. | [code](src/mollm_bench/scenarios.py) · [test](tests/test_scenarios.py) · [ADR 0011](docs/adr/0011-cenarios-nomeados.md) |
 | **Checked statistics** | Get the arithmetic right | Friedman, Holm, Nemenyi and effect size are tested against known values. | [code](src/mollm_bench/analysis.py) · [test](tests/test_analysis.py) · [ADR 0020](docs/adr/0020-analise-estatistica.md) |
 | **A yardstick outside the race** | Not measure a method by the others | The reference point and the true front come from the release, before any run. | [code](src/mollm_bench/yardstick.py) · [test](tests/test_yardstick.py) · [ADR 0043](docs/adr/0043-analise-por-tarefa-e-cenario.md) |
@@ -140,20 +141,23 @@ class LookTwice:
 problem = build_problem(SCENARIOS_V1["realtime"])
 ruler = yardstick_of(problem)
 for algorithm in (RandomSearch(), LookTwice()):
-    runs = [run(algorithm, problem, budget=8, seed=seed) for seed in range(1, 32)]
+    runs = [run(algorithm, problem, budget=8, seed=seed) for seed in range(1, 1001)]
     errors = [abs(ruler.share(one.believed) - ruler.share(one.truth)) for one in runs]
     print(algorithm.name, round(sum(errors) / len(errors), 2))
 ```
 
 ```text
-random_search 0.19
-look_twice 0.14
+random_search 0.49
+look_twice 0.13
 ```
 
 The number is the mean absolute **belief error**: the gap between the front a method believes it
 found and what that front is really worth, as a share of the most the table allows. In this made-up
-world, measuring twice cuts it from 19% to 14%. Whether that holds on real data is one of the
-questions the study asks.
+world, where a single configuration is the best at everything, measuring twice cuts it from 49% to
+13%. Whether that holds on real data is one of the questions the study asks.
+
+If your algorithm proposes vectors, snap them to `oracle.least_read()`, as every other method of the
+study does: those are the configurations the run has read the fewest times.
 
 ## What has been measured
 

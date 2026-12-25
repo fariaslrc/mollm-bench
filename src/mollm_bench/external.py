@@ -8,9 +8,12 @@ tested against a stand-in solver, with no library installed.
 
 Two things stand between a continuous solver and this suite. The space is mixed and partly
 inactive, so a point has to be encoded as a vector; and the suite does not interpolate (ADR 0003),
-so a proposed vector has to be snapped onto a configuration that was really measured.
+so a proposed vector has to be snapped onto a configuration that was really measured. Snapping
+folds nearby vectors into one point, so it only looks among the configurations read the fewest
+times: a solver never pays twice for a point it did not know it was repeating.
 
-The reasoning is in ``docs/adr/0013-adaptadores-de-solvers.md``.
+The reasoning is in ``docs/adr/0013-adaptadores-de-solvers.md`` and
+``docs/adr/0045-uma-regra-para-pontos-ja-lidos.md``.
 """
 
 from __future__ import annotations
@@ -128,7 +131,8 @@ class AskTellAdapter:
     not spend stays unspent rather than being handed to someone else.
 
     With ``measured_vectors`` the solver is told the encoding of the configuration that answered,
-    not the vector it proposed. A solver that learns where a value comes from needs it.
+    not the vector it proposed. A solver that learns where a value comes from needs it, and the
+    more so as the run goes on: with the nearest points already read, a proposal lands farther.
     """
 
     def __init__(
@@ -151,7 +155,7 @@ class AskTellAdapter:
             for proposal in proposals:
                 if oracle.remaining <= 0:
                     break
-                config = nearest(proposal, oracle.candidates, space)
+                config = nearest(proposal, oracle.least_read(), space)
                 evaluation = oracle.evaluate(config)
                 told = encode(config, space) if self.measured_vectors else proposal
                 vectors.append(tuple(float(value) for value in told))

@@ -9,7 +9,8 @@ draws and the same answers, it proposes the same points (``tests/test_imcmoead.p
 
 Being a port, it keeps what the original does even where one might do otherwise. Those places say
 "as published". What this suite changes is only where the points come from: a proposal is snapped
-to a measured configuration, and the method learns from the configuration that was measured.
+to a measured configuration among the least read, as it is for every method (ADR 0045), and the
+method learns from the configuration that was measured.
 
 The reasoning is in ``docs/adr/0041-porte-do-im-c-moead.md``.
 """
@@ -360,7 +361,7 @@ class IMCMOEAD:
     """
 
     name = "im_c_moead"
-    version = "1, port of PlatEMO d0427d9"
+    version = "2, port of PlatEMO d0427d9"
 
     def __init__(self, population: int = 20, clusters: int = 2) -> None:
         self.population = population

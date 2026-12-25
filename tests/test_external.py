@@ -5,6 +5,7 @@ dependency and the gate runs offline. What is tested is the contract the adapter
 stand-in solver, plus the refusal when the library really is absent.
 """
 
+import random
 import sys
 import types
 
@@ -18,8 +19,11 @@ from mollm_bench.external import (
     pymoo_adapter,
     require,
 )
+from mollm_bench.imcmoead import IMCMOEAD
+from mollm_bench.proposed import ProposedMethod
 from mollm_bench.space import SEARCH_SPACE_V1, InactiveValue
-from mollm_bench.study import run
+from mollm_bench.study import RandomSearch, ReducedGrid, run
+from tests.test_proposed import wide_world
 from tests.test_space import base_config
 from tests.test_study import build_problem, measurement
 
@@ -233,17 +237,55 @@ def test_the_adapter_carries_the_library_version_into_the_result():
     assert result.version == "pymoo 0.6.1"
 
 
-def test_two_proposals_of_the_same_point_both_cost_budget():
-    """Re-evaluation is a legitimate move under noise, and it is never free."""
+def test_a_point_already_read_sends_the_proposal_to_the_next_nearest():
+    """The table folds nearby vectors into one point. Reading it again was nobody's decision."""
     problem = build_problem()
-    point = encode(problem.catalogue()[0], SEARCH_SPACE_V1)
-    solver = Scripted([point, point])
-    adapter = AskTellAdapter(solver, name="scripted", version="pymoo 0.0-test")
+    catalogue = problem.catalogue()
+    point = encode(catalogue[0], SEARCH_SPACE_V1)
+    solver = Scripted([point] * 5)
+    adapter = AskTellAdapter(solver, name="scripted", version="test", measured_vectors=True)
 
-    result = run(adapter, problem, budget=2, seed=4)
+    result = run(adapter, problem, budget=5, seed=4)
 
-    assert result.evaluations == 2
-    assert len({observed.key for observed in result.history}) == 1
+    expected, left = [], list(catalogue)
+    while left:
+        expected.append(nearest(point, left, SEARCH_SPACE_V1))
+        left.remove(expected[-1])
+    expected.append(catalogue[0])  # everything was read once, so the point itself is free again
+    keys = [SEARCH_SPACE_V1.canonical_key(config) for config in expected]
+    assert [observed.key for observed in result.history] == keys
+    assert [told[0][0] for told in solver.told] == [encode(c, SEARCH_SPACE_V1) for c in expected]
+
+
+class Wandering:
+    """A solver that proposes at random inside one corner, where the table has few points."""
+
+    def __init__(self):
+        self.rng = random.Random(1)
+
+    def ask(self):
+        return [[0.2 * self.rng.random() for _ in SEARCH_SPACE_V1.parameters] for _ in range(7)]
+
+    def tell(self, vectors, objectives, constraints):
+        pass
+
+
+METHODS = {
+    "random search": RandomSearch,
+    "reduced grid": ReducedGrid,
+    "published": IMCMOEAD,
+    "library": lambda: AskTellAdapter(Wandering(), name="library", version="test"),
+    "proposed, without its rule": lambda: ProposedMethod(reevaluate=False),
+}
+
+
+@pytest.mark.parametrize("method", METHODS.values(), ids=METHODS)
+def test_no_method_reads_a_point_twice_by_accident(method):
+    """One rule for all: what a method gains has to come from its search, not from the suite."""
+    for seed in (1, 2, 3):
+        result = run(method(), wide_world(), budget=50, seed=seed)
+
+        assert len({observed.key for observed in result.history}) == 50
 
 
 def test_the_adapter_believes_only_in_what_it_evaluated():

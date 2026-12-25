@@ -70,7 +70,7 @@ class PublishedNeverTwice:
         while oracle.remaining > 0:
             told = []
             for vector in solver.ask()[: oracle.remaining]:
-                config = nearest(vector, memory.least_read(), space)
+                config = nearest(vector, oracle.least_read(), space)
                 memory.read(space.canonical_key(config))
                 seen = oracle.history[-1]
                 told.append((encode(config, space), seen.objectives, seen.margins))
@@ -96,7 +96,7 @@ class AimAlongTheWeight(ProposedMethod):
         else:
             vector = encode(memory.beliefs[incumbent].config, space)
         jittered = [value + rng.gauss(0.0, self.step) for value in vector]
-        return space.canonical_key(nearest(jittered, memory.least_read(), space))
+        return space.canonical_key(nearest(jittered, oracle.least_read(), space))
 
 
 METHODS = {
