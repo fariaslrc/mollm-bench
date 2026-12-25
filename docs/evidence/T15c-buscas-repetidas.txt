@@ -1,0 +1,9 @@
+1358 of 4800 attempts of T07 asked for a search
+56 of 144 pipelines search and have more than two steps
+
+top_k  1: 11 pipelines, nothing new in 37%
+top_k  3: 11 pipelines, nothing new in 19%
+top_k  5: 12 pipelines, nothing new in 17%
+top_k 10: 11 pipelines, nothing new in 39%
+top_k 20: 11 pipelines, nothing new in 51%
+all: nothing new in 32%
