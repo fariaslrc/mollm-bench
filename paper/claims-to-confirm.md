@@ -33,4 +33,4 @@ lá, o portão do Papernization reprova o artigo, e é essa a intenção.
 | c-0023 | Limites de latência de cauda já orientam a configuração de pipelines que servem predições | `crankshaw2020inferline` | resumo |
 | c-0024 | Ajustar modelos de aprendizado de máquina vira um problema multiobjetivo quando outros critérios contam | `karl2023multi` | resumo |
 | c-0025 | A maioria dos trabalhos aplica métricas comuns aos valores verdadeiros, o que não premia prever bem | `branke2025performance` | preprint; conferir na versão publicada |
-| c-0026 | O trabalho adapta R2 e IGD+ e deixa o hipervolume para depois | `branke2025performance` | preprint para o hipervolume; resumo para o resto |
+| c-0026 | O trabalho adapta R2 e IGD+ e deixa o hipervolume para depois | `branke2025performance` | preprint para o hipervolume e para a fórmula adotada no protocolo; resumo para o resto |

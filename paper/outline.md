@@ -53,7 +53,7 @@
 
 ## Experimental protocol
 
-- sem alegação: only fixes what this study will do
+- c-0026
 
 ## Results
 
