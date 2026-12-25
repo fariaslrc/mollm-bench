@@ -93,12 +93,12 @@ reposição. O IM-C-MOEA/D continuaria propondo os mesmos vetores do original: m
 ## Alternativas consideradas
 
 1. **Contar a repetição como reavaliação legítima.** Era a leitura da ADR 0013. Rejeitada para este método: o ponto
-   relido não era o que disputava a frente, e o teto deixava de valer.
+   relido era o mais próximo do vetor, e não o que a regra escolheu, e o teto deixava de valer.
 2. **Sortear uma configuração nova quando a proposta repete.** Rejeitada: descartaria a informação do modelo inverso.
 3. **Escala pela amplitude de tudo o que foi medido.** Rejeitada: uma configuração inviável de 40 s encolheria as
    diferenças de latência entre as que cumprem o limite de 2 s.
-4. **Escala pela população, como no IM-C-MOEA/D.** Rejeitada: a população guarda titulares inviáveis, com o mesmo
-   efeito.
+4. **Escala pela população, como no IM-C-MOEA/D.** Rejeitada: a população pode guardar titulares inviáveis,
+   com o mesmo efeito.
 5. **Dividir cada violação pelo limite.** Rejeitada: o método não conhece os limites, só as margens.
 
 ## Sustentado por
