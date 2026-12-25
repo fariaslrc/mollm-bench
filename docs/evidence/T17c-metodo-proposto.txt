@@ -68,3 +68,6 @@ Conferido também fora da simulação: 54 execuções dos três métodos deram o
 
 Processos. Suspeita refutada na prática: em 40 execuções da versão 1, quatro valores de PYTHONHASHSEED deram resultados
 idênticos, apesar de a ordem dos vizinhos mudar entre processos. A versão 2 fixa a ordem mesmo assim.
+
+Nota: desde a ADR 0045, a busca aleatória e o IM-C-MOEA/D não releem pontos por acidente. Os números acima são do commit c40a0da; rodado
+hoje, o script mostra as linhas dos dois iguais às dos seus diagnósticos ou próximas delas.

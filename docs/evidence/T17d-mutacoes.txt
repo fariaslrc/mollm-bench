@@ -1,0 +1,20 @@
+T17d: mutações da regra comum (24/12/2026)
+
+Cada linha é uma mudança feita em cópia temporária, com o primeiro teste que a reprova. Rodaram test_study,
+test_external, test_imcmoead, test_proposed e test_delivered.
+
+PASSOU      SEM MUTAÇÃO
+reprovada   as mais lidas em vez das menos lidas: test_random_search_reads_the_whole_table_before_it_repeats
+reprovada   a leitura não é contada: test_random_search_reads_the_whole_table_before_it_repeats
+reprovada   a segunda leitura não é contada: test_random_search_reads_the_whole_table_before_it_repeats
+reprovada   a leitura recusada é contada: test_a_refused_reading_does_not_count_as_one
+reprovada   a tabela acaba e nada mais pode ser lido: test_the_same_seed_reproduces_the_whole_run
+reprovada   a busca aleatória volta a ter reposição: test_random_search_reads_the_whole_table_before_it_repeats
+reprovada   a busca aleatória vira varredura: test_random_search_still_reaches_every_configuration_first
+reprovada   a busca aleatória assina versão 1: test_a_run_made_under_the_common_rule_says_so[random_search]
+reprovada   a proposta de um solver cai em ponto lido: test_a_point_already_read_sends_the_proposal_to_the_next_nearest
+reprovada   o solver aprende com o vetor pedido: test_a_point_already_read_sends_the_proposal_to_the_next_nearest
+reprovada   o porte assina versão 1: test_a_run_made_under_the_common_rule_says_so[im_c_moead]
+reprovada   o porte aprende com o vetor pedido: test_the_method_learns_from_the_configurations_that_were_measured
+reprovada   a proposta do método proposto cai em ponto lido: test_no_method_reads_a_point_twice_by_accident[proposed, without its rule]
+13 de 13 reprovadas; controle verde

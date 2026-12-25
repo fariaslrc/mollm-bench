@@ -1,0 +1,32 @@
+T17d: os testes novos contra a regra anterior (24/12/2026)
+
+Rodados antes de qualquer mudança em src/. Sete falham porque um ponto é relido sem que ninguém decida isso, ou porque a
+execução não diz sob qual regra foi feita. As duas com AttributeError não provam defeito nenhum: a função least_read
+ainda não existia, e elas só fixam como ela conta.
+
+$ pytest -q tests/test_study.py tests/test_external.py
+
+FAILED tests/test_study.py::test_random_search_reads_the_whole_table_before_it_repeats
+FAILED tests/test_study.py::test_the_least_read_are_the_unread_while_there_are_any
+FAILED tests/test_study.py::test_a_refused_reading_does_not_count_as_one
+FAILED tests/test_study.py::test_a_run_made_under_the_common_rule_says_so[random_search]
+FAILED tests/test_study.py::test_a_run_made_under_the_common_rule_says_so[im_c_moead]
+FAILED tests/test_external.py::test_a_point_already_read_sends_the_proposal_to_the_next_nearest
+FAILED tests/test_external.py::test_no_method_reads_a_point_twice_by_accident[random search]
+FAILED tests/test_external.py::test_no_method_reads_a_point_twice_by_accident[published]
+FAILED tests/test_external.py::test_no_method_reads_a_point_twice_by_accident[library]
+
+9 falhas. Os motivos, sem repetir:
+
+E   AssertionError: assert 3 == 4
+E   AttributeError: 'Oracle' object has no attribute 'least_read'
+E   AssertionError: assert ('random_search', '1') == ('random_search', '2')
+E   AssertionError: assert ('im_c_moead', '1') == ('im_c_moead', '2')
+E   AssertionError: assert [('model-a-sm...nse', 5, ...)] == [('model-a-sm...nse', 5, ...)]
+E   At index 1 diff: ('model-a-small', 'cot', 0.7, 3, 'dense', 5, 512, 1, 4) != ('model-a-small', 'few_shot_3', 0.7, 3, 'dense', 5, 512, 1, 4)
+E   AssertionError: assert 36 == 50
+E   AssertionError: assert 25 == 50
+E   AssertionError: assert 4 == 50
+
+Leitura: em 50 avaliações de 60 configurações, a busca aleatória leu 36 distintas, o IM-C-MOEA/D, 25, e um solver que
+propõe sempre no mesmo canto, 4. A grade reduzida e o método proposto sem reavaliação já liam 50, e passam.

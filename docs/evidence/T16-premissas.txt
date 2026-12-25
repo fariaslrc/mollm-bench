@@ -39,3 +39,5 @@ $ python docs/evidence/T16-premissas.py
    proposed       0
 
 Nota: desde a ADR 0044, este script usa a versão 2 do método proposto e o desempate corrigido. Os números acima são do commit c5aa156.
+
+Nota: desde a ADR 0045, a busca aleatória e o IM-C-MOEA/D não releem pontos por acidente. As linhas deles também mudam hoje.
