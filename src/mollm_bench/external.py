@@ -4,7 +4,8 @@ Reimplementing a baseline is a known source of bias in favour of the proposed me
 study runs the published libraries. The package, though, must keep no runtime dependency and the
 gate must stay offline. The two are reconciled here: the import happens when a solver is actually
 asked for, the library version goes into the result, and everything the adapter guarantees is
-tested against a stand-in solver, with no library installed.
+tested against a stand-in solver, with no library installed. What a stand-in cannot tell is whether
+a library speaks this format, so the libraries themselves are met in ``solvers.py``.
 
 Two things stand between a continuous solver and this suite. The space is mixed and partly
 inactive, so a point has to be encoded as a vector; and the suite does not interpolate (ADR 0003),
@@ -48,7 +49,7 @@ class MissingSolver(ImportError):
 
 
 class AskTell(Protocol):
-    """The shape pymoo already speaks, and the only one an adapter needs.
+    """What an adapter needs of a solver: vectors out, answers in.
 
     ``constraints`` are signed margins, as pymoo writes them: a value above zero breaks the limit.
     """
@@ -130,18 +131,15 @@ class AskTellAdapter:
     the budget is gone. A solver that asks for nothing stops the run early, and the budget it did
     not spend stays unspent rather than being handed to someone else.
 
-    With ``measured_vectors`` the solver is told the encoding of the configuration that answered,
-    not the vector it proposed. A solver that learns where a value comes from needs it, and the
-    more so as the run goes on: with the nearest points already read, a proposal lands farther.
+    The solver is told the encoding of the configuration that answered, not the vector it proposed.
+    It would otherwise learn a value in the wrong place, and the more so as the run goes on: with
+    the nearest points already read, a proposal lands farther.
     """
 
-    def __init__(
-        self, solver: AskTell, name: str, version: str, measured_vectors: bool = False
-    ) -> None:
+    def __init__(self, solver: AskTell, name: str, version: str) -> None:
         self.solver = solver
         self.name = name
         self.version = version
-        self.measured_vectors = measured_vectors
 
     def search(self, oracle: Oracle) -> Sequence[Mapping[str, Any]]:
         believed: list[Mapping[str, Any]] = []
@@ -157,8 +155,7 @@ class AskTellAdapter:
                     break
                 config = nearest(proposal, oracle.least_read(), space)
                 evaluation = oracle.evaluate(config)
-                told = encode(config, space) if self.measured_vectors else proposal
-                vectors.append(tuple(float(value) for value in told))
+                vectors.append(encode(config, space))
                 objectives.append(evaluation.objectives)
                 constraints.append(evaluation.margins)
                 key = space.canonical_key(config)
@@ -168,13 +165,6 @@ class AskTellAdapter:
             if vectors:
                 self.solver.tell(vectors, objectives, constraints)
         return believed
-
-
-def pymoo_adapter(solver: AskTell, name: str) -> AskTellAdapter:
-    """Wrap a pymoo algorithm, recording the version of the library that produced the baseline."""
-    module = require("pymoo")
-    version = getattr(module, "__version__", "unknown")
-    return AskTellAdapter(solver, name=name, version=f"pymoo {version}")
 
 
 def _space_of(oracle: Oracle) -> SearchSpace:

@@ -375,5 +375,4 @@ class IMCMOEAD:
             population=self.population,
             clusters=self.clusters,
         )
-        adapter = AskTellAdapter(solver, self.name, self.version, measured_vectors=True)
-        return adapter.search(oracle)
+        return AskTellAdapter(solver, self.name, self.version).search(oracle)

@@ -2,12 +2,12 @@
 
 No solver is installed here, and none ever will be in the gate: the package has no runtime
 dependency and the gate runs offline. What is tested is the contract the adapters hold up, with a
-stand-in solver, plus the refusal when the library really is absent.
+stand-in solver, plus the refusal when the library really is absent. Whether a library speaks the
+format is for ``tests_solvers/`` to say.
 """
 
 import random
 import sys
-import types
 
 import pytest
 
@@ -16,7 +16,6 @@ from mollm_bench.external import (
     MissingSolver,
     encode,
     nearest,
-    pymoo_adapter,
     require,
 )
 from mollm_bench.imcmoead import IMCMOEAD
@@ -29,7 +28,7 @@ from tests.test_study import build_problem, measurement
 
 
 class Scripted:
-    """A stand-in for a library solver, in the ask and tell shape pymoo already speaks."""
+    """A stand-in for a library solver, in the ask and tell shape of the adapter."""
 
     def __init__(self, proposals):
         self.proposals = [list(vector) for vector in proposals]
@@ -243,7 +242,7 @@ def test_a_point_already_read_sends_the_proposal_to_the_next_nearest():
     catalogue = problem.catalogue()
     point = encode(catalogue[0], SEARCH_SPACE_V1)
     solver = Scripted([point] * 5)
-    adapter = AskTellAdapter(solver, name="scripted", version="test", measured_vectors=True)
+    adapter = AskTellAdapter(solver, name="scripted", version="test")
 
     result = run(adapter, problem, budget=5, seed=4)
 
@@ -310,47 +309,14 @@ def test_the_package_itself_imports_without_any_solver():
     assert "pymoo" not in sys.modules
 
 
-def test_the_pymoo_adapter_records_the_version_of_the_library_it_found(monkeypatch):
-    fake = types.ModuleType("pymoo")
-    fake.__version__ = "0.6.1-fake"
-
-    class Solver:
-        def ask(self):
-            return []
-
-        def tell(self, vectors, objectives, constraints):
-            pass
-
-    monkeypatch.setitem(sys.modules, "pymoo", fake)
-
-    adapter = pymoo_adapter(Solver(), name="nsga2")
-
-    assert adapter.version == "pymoo 0.6.1-fake"
-    assert adapter.name == "nsga2"
-
-
-def test_the_pymoo_adapter_refuses_when_the_library_is_absent(monkeypatch):
-    monkeypatch.setitem(sys.modules, "pymoo", None)
-
-    with pytest.raises(MissingSolver):
-        pymoo_adapter(object(), name="nsga2")
-
-
-def test_an_adapter_can_tell_the_solver_the_point_that_was_really_measured():
+def test_the_solver_is_told_the_point_that_was_really_measured():
     """A solver that learns from positions has to learn from where the answer came from."""
     problem = build_problem()
     catalogue = problem.catalogue()
     proposal = [value * 0.9 for value in encode(catalogue[0], SEARCH_SPACE_V1)]
     measured = nearest(proposal, catalogue, SEARCH_SPACE_V1)
+    solver = Scripted([proposal])
 
-    told = {}
-    for measured_vectors in (False, True):
-        solver = Scripted([proposal])
-        adapter = AskTellAdapter(
-            solver, name="scripted", version="test", measured_vectors=measured_vectors
-        )
-        run(adapter, problem, budget=1, seed=1)
-        told[measured_vectors] = solver.told[0][0][0]
+    run(AskTellAdapter(solver, name="scripted", version="test"), problem, budget=1, seed=1)
 
-    assert told[False] == tuple(proposal)
-    assert told[True] == encode(measured, SEARCH_SPACE_V1) != tuple(proposal)
+    assert solver.told[0][0][0] == encode(measured, SEARCH_SPACE_V1) != tuple(proposal)

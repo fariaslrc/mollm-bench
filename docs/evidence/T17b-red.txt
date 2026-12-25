@@ -1,0 +1,33 @@
+T17b: o adaptador anterior contra o pymoo de verdade (24/12/2026)
+
+O adaptador do pymoo existia desde a T06b, com teste, mas só tinha encontrado um solver de mentira. Esta é a primeira
+execução dele com a biblioteca instalada, no commit c3b125b, antes de qualquer mudança em src/. Python 3.12.13.
+
+Ele falha na primeira chamada: ask() da biblioteca devolve uma população, e não uma lista de vetores. A falha é do
+formato que nós supusemos, e não da biblioteca.
+
+pymoo 0.6.2
+Traceback (most recent call last):
+  File "t17b/red_pymoo.py", line 22, in <module>
+    run(pymoo_adapter(algorithm, name="nsga2"), wide_world(), budget=40, seed=1)
+  File "src/mollm_bench/study.py", line 204, in run
+    believed_configs = list(algorithm.search(oracle))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/mollm_bench/external.py", line 151, in search
+    proposals = list(self.solver.ask() or [])
+                     ^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()
+
+O programa, com a raiz do repositório em sys.path:
+
+from pymoo.algorithms.moo.nsga2 import NSGA2
+from pymoo.core.problem import Problem
+
+from mollm_bench.external import pymoo_adapter
+from mollm_bench.study import run
+from tests.test_proposed import wide_world
+
+problem = Problem(n_var=9, n_obj=4, n_ieq_constr=3, xl=0.0, xu=1.0)
+algorithm = NSGA2(pop_size=20)
+algorithm.setup(problem, seed=1)
+run(pymoo_adapter(algorithm, name="nsga2"), wide_world(), budget=40, seed=1)
