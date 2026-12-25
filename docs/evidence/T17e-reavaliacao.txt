@@ -1,0 +1,120 @@
+T17e: o que a reavaliação custa e o que ela rende (25/12/2026)
+
+OBSERVADO em 20 tabelas inventadas que ninguém tinha visto. Não é resultado sobre nenhum método com dados reais. A regra
+foi gravada antes, no commit fc1250e, na ADR 0047. Nada mudou no método.
+
+$ python docs/evidence/T17e-reavaliacao.py noise
+
+T06: 12 configurations, 2 repetitions, temperature zero; standard deviation between repetitions
+error        varies in  1 of 12   largest 0.0177   as a share of the mean: median 0.000, largest 0.022
+cost         varies in  0 of 12   largest 0.0000   as a share of the mean: median 0.000, largest 0.000
+latency      varies in 12 of 12   largest 7.5574   as a share of the mean: median 0.064, largest 0.366
+instability  varies in  1 of 12   largest 0.0177   as a share of the mean: median 1.414, largest 1.414
+
+$ python docs/evidence/T17e-reavaliacao.py measure 10
+
+20 tables of 432 rows, seeds 201 to 220; two limits, five seeds: 200 runs a line
+share of the true front: delivered + never read + read and misjudged = 1
+                                                   delivered  never read  misjudged  optimism  broken  rows
+as before               proposed, 200                 0.9846      0.0152     0.0002    0.0014    0.00   179
+as before               no re-evaluation, 200         0.9887      0.0111     0.0002    0.0015    0.00   200
+as before               no re-evaluation, 180         0.9841      0.0158     0.0002    0.0015    0.00   180
+as before               proposed, 220                 0.9883      0.0116     0.0001    0.0014    0.00   199
+as before               re-reads at the end, 200      0.9840      0.0158     0.0002    0.0006    0.00   180
+latency 6%              proposed, 200                 0.9842      0.0149     0.0009    0.0039    0.20   180
+latency 6%              no re-evaluation, 200         0.9888      0.0103     0.0009    0.0054    0.27   200
+latency 6%              no re-evaluation, 180         0.9847      0.0144     0.0009    0.0054    0.26   180
+latency 6%              proposed, 220                 0.9889      0.0103     0.0008    0.0037    0.25   199
+latency 6%              re-reads at the end, 200      0.9848      0.0144     0.0008    0.0038    0.17   180
+latency 35%             proposed, 200                 0.9784      0.0157     0.0059    0.0455    1.43   178
+latency 35%             no re-evaluation, 200         0.9821      0.0098     0.0081    0.0574    1.56   200
+latency 35%             no re-evaluation, 180         0.9782      0.0142     0.0076    0.0567    1.46   180
+latency 35%             proposed, 220                 0.9823      0.0115     0.0062    0.0457    1.50   197
+latency 35%             re-reads at the end, 200      0.9787      0.0142     0.0071    0.0428    1.13   180
+error x3, latency 35%   proposed, 200                 0.9771      0.0158     0.0071    0.0589    1.50   178
+error x3, latency 35%   no re-evaluation, 200         0.9777      0.0141     0.0082    0.0820    1.89   200
+error x3, latency 35%   no re-evaluation, 180         0.9730      0.0184     0.0086    0.0803    1.77   180
+error x3, latency 35%   proposed, 220                 0.9805      0.0118     0.0076    0.0618    1.55   197
+error x3, latency 35%   re-reads at the end, 200      0.9734      0.0184     0.0081    0.0635    1.33   180
+
+difference in delivered, paired by table, limit and seed, with the 95% interval over tables
+as before               the rule as it is               -0.0041   [-0.0066, -0.0018]   higher in 70 of 200
+as before               what it costs: 20 rows less     -0.0046   [-0.0057, -0.0036]   higher in 0 of 200
+as before               what it earns: 20 re-reads      +0.0005   [-0.0019, +0.0027]   higher in 98 of 200
+as before               the same re-reads, for free     -0.0004   [-0.0026, +0.0017]   higher in 96 of 200
+as before               re-reads left to the end        -0.0046   [-0.0057, -0.0036]   higher in 6 of 200
+as before               the end instead of early        -0.0006   [-0.0028, +0.0019]   higher in 102 of 200
+latency 6%              the rule as it is               -0.0045   [-0.0066, -0.0027]   higher in 81 of 200
+latency 6%              what it costs: 20 rows less     -0.0040   [-0.0054, -0.0028]   higher in 0 of 200
+latency 6%              what it earns: 20 re-reads      -0.0005   [-0.0033, +0.0021]   higher in 108 of 200
+latency 6%              the same re-reads, for free     +0.0002   [-0.0018, +0.0019]   higher in 114 of 200
+latency 6%              re-reads left to the end        -0.0039   [-0.0053, -0.0026]   higher in 11 of 200
+latency 6%              the end instead of early        +0.0006   [-0.0019, +0.0034]   higher in 94 of 200
+latency 35%             the rule as it is               -0.0037   [-0.0061, -0.0012]   higher in 87 of 200
+latency 35%             what it costs: 20 rows less     -0.0039   [-0.0052, -0.0027]   higher in 7 of 200
+latency 35%             what it earns: 20 re-reads      +0.0002   [-0.0019, +0.0023]   higher in 100 of 200
+latency 35%             the same re-reads, for free     +0.0002   [-0.0021, +0.0025]   higher in 107 of 200
+latency 35%             re-reads left to the end        -0.0033   [-0.0048, -0.0019]   higher in 46 of 200
+latency 35%             the end instead of early        +0.0003   [-0.0018, +0.0025]   higher in 101 of 200
+error x3, latency 35%   the rule as it is               -0.0006   [-0.0038, +0.0026]   higher in 93 of 200
+error x3, latency 35%   what it costs: 20 rows less     -0.0047   [-0.0064, -0.0033]   higher in 6 of 200
+error x3, latency 35%   what it earns: 20 re-reads      +0.0041   [+0.0008, +0.0074]   higher in 114 of 200
+error x3, latency 35%   the same re-reads, for free     +0.0028   [-0.0006, +0.0060]   higher in 113 of 200
+error x3, latency 35%   re-reads left to the end        -0.0043   [-0.0062, -0.0026]   higher in 41 of 200
+error x3, latency 35%   the end instead of early        -0.0037   [-0.0072, -0.0002]   higher in 88 of 200
+
+difference in optimism, paired by table, limit and seed, with the 95% interval over tables
+as before               the rule as it is               -0.0001   [-0.0007, +0.0006]   higher in 106 of 200
+as before               what it costs: 20 rows less     +0.0000   [-0.0002, +0.0003]   higher in 85 of 200
+as before               what it earns: 20 re-reads      -0.0001   [-0.0010, +0.0006]   higher in 107 of 200
+as before               the same re-reads, for free     -0.0001   [-0.0008, +0.0006]   higher in 107 of 200
+as before               re-reads left to the end        -0.0009   [-0.0016, -0.0005]   higher in 75 of 200
+as before               the end instead of early        -0.0008   [-0.0014, -0.0002]   higher in 82 of 200
+latency 6%              the rule as it is               -0.0016   [-0.0024, -0.0007]   higher in 85 of 200
+latency 6%              what it costs: 20 rows less     -0.0000   [-0.0003, +0.0002]   higher in 92 of 200
+latency 6%              what it earns: 20 re-reads      -0.0015   [-0.0024, -0.0007]   higher in 82 of 200
+latency 6%              the same re-reads, for free     -0.0017   [-0.0025, -0.0009]   higher in 79 of 200
+latency 6%              re-reads left to the end        -0.0016   [-0.0022, -0.0011]   higher in 58 of 200
+latency 6%              the end instead of early        -0.0001   [-0.0008, +0.0007]   higher in 99 of 200
+latency 35%             the rule as it is               -0.0119   [-0.0154, -0.0086]   higher in 62 of 200
+latency 35%             what it costs: 20 rows less     -0.0007   [-0.0016, +0.0001]   higher in 81 of 200
+latency 35%             what it earns: 20 re-reads      -0.0112   [-0.0147, -0.0079]   higher in 64 of 200
+latency 35%             the same re-reads, for free     -0.0117   [-0.0152, -0.0084]   higher in 60 of 200
+latency 35%             re-reads left to the end        -0.0146   [-0.0172, -0.0121]   higher in 30 of 200
+latency 35%             the end instead of early        -0.0026   [-0.0061, +0.0009]   higher in 95 of 200
+error x3, latency 35%   the rule as it is               -0.0231   [-0.0290, -0.0181]   higher in 57 of 200
+error x3, latency 35%   what it costs: 20 rows less     -0.0017   [-0.0034, -0.0002]   higher in 84 of 200
+error x3, latency 35%   what it earns: 20 re-reads      -0.0214   [-0.0270, -0.0169]   higher in 63 of 200
+error x3, latency 35%   the same re-reads, for free     -0.0201   [-0.0270, -0.0148]   higher in 64 of 200
+error x3, latency 35%   re-reads left to the end        -0.0185   [-0.0212, -0.0158]   higher in 32 of 200
+error x3, latency 35%   the end instead of early        +0.0046   [-0.0013, +0.0114]   higher in 105 of 200
+
+the re-reads: how many, the middle one of them, and how many were of a configuration announced at the end
+as before               proposed, 200               20.6   at evaluation   72     56% announced, of 34 on the front
+as before               re-reads at the end, 200    20.0   at evaluation  190     97% announced, of 34 on the front
+latency 6%              proposed, 200               20.1   at evaluation   71     57% announced, of 34 on the front
+latency 6%              re-reads at the end, 200    20.0   at evaluation  190     94% announced, of 34 on the front
+latency 35%             proposed, 200               21.8   at evaluation   77     55% announced, of 36 on the front
+latency 35%             re-reads at the end, 200    20.0   at evaluation  190     87% announced, of 34 on the front
+error x3, latency 35%   proposed, 200               21.9   at evaluation   76     56% announced, of 38 on the front
+error x3, latency 35%   re-reads at the end, 200    20.0   at evaluation  190     83% announced, of 36 on the front
+
+"Broken" é quantas configurações anunciadas, em média, estouram um limite na referência. "Rows" é quantas configurações
+distintas foram lidas.
+
+Leitura, pela regra gravada antes:
+
+1. A reavaliação NÃO COMPENSA na entrega em três dos quatro níveis de ruído: de -0,0037 a -0,0045, com o intervalo todo
+   abaixo de zero. No nível mais ruidoso, a pergunta fica SEM RESPOSTA (-0,0006, de -0,0038 a +0,0026).
+2. A causa: as 20 linhas que deixam de ser lidas custam de 0,0039 a 0,0047 em todos os níveis. As 20 releituras só rendem
+   algo que se distingue de zero no nível mais ruidoso (+0,0041), e ali empatam com o custo.
+3. Por que rendem tão pouco: quase não há o que corrigir. Sem a regra, o que se perde por julgar mal um ponto lido vai de
+   0,0002 a 0,0082. O que se perde por nunca ler vai de 0,0098 a 0,0141, e é a parcela maior em todos os níveis.
+4. O momento NÃO explica a perda. Pouco mais da metade das releituras cai em pontos que chegam ao anúncio final. Gastá-las
+   no fim sobe essa parte para 83% ou mais e, mesmo assim, não entrega mais em nenhum nível.
+5. A reavaliação reduz o otimismo quando a latência varia: de 0,0054 para 0,0039, de 0,0574 para 0,0455 e de 0,0820 para
+   0,0589. São de 21% a 29% a menos, com o intervalo todo abaixo de zero. Sem ruído na latência, nada muda.
+
+Limites: o ruído é inventado, e a T06, que serviu de guia, tem só 12 configurações, 2 repetições e temperatura zero. O
+"ganho de 20 releituras" inclui o quanto elas desviam a busca, e não só o ponto que corrigem. Os intervalos não têm
+correção por serem vários.

@@ -1,8 +1,8 @@
 # ADR 0047: o que a reavaliação custa e o que ela rende
 
 - **Data:** 25/12/2026
-- **Status:** regra escrita antes de medir. **Falta:** a medição e a decisão do autor sobre o método. Nada muda em
-  `src/mollm_bench/proposed.py` por causa desta ADR.
+- **Status:** medida em tabelas inventadas, com a regra escrita antes, no commit `fc1250e`. **Falta a decisão do autor** (D-1,
+  abaixo). Nada mudou em `src/mollm_bench/proposed.py`. NÃO MEDIDO em dados reais.
 
 ## Contexto
 
@@ -41,7 +41,46 @@ O que falta para a frente verdadeira se divide em duas parcelas exatas: o que a 
 - **Nada muda no método por causa destes números.** O resultado é publicado seja qual for, e as opções voltam para o
   autor. A variante do fim é diagnóstico, e não proposta: adotá-la exigiria outra regra e outras tabelas.
 
+## O que foi medido
+
+São 200 execuções por linha ([evidência](../evidence/T17e-reavaliacao.txt)). A entrega é a fração da frente verdadeira, e
+o otimismo é o quanto o método promete além do que entrega.
+
+| Ruído | Entrega: com a regra | sem a regra | Diferença, com intervalo de 95% | Otimismo: com | sem |
+| --- | --- | --- | --- | --- | --- |
+| como antes | 0,9846 | 0,9887 | -0,0041 (-0,0066 a -0,0018) | 0,0014 | 0,0015 |
+| latência 6% | 0,9842 | 0,9888 | -0,0045 (-0,0066 a -0,0027) | 0,0039 | 0,0054 |
+| latência 35% | 0,9784 | 0,9821 | -0,0037 (-0,0061 a -0,0012) | 0,0455 | 0,0574 |
+| latência 35%, erro x3 | 0,9771 | 0,9777 | -0,0006 (-0,0038 a +0,0026) | 0,0589 | 0,0820 |
+
+- **Na entrega, a reavaliação não compensa** em três níveis. No mais ruidoso, a pergunta fica sem resposta.
+- **A causa é o que não se lê.** Vinte linhas a menos custam cerca de 0,004 em qualquer nível. A releitura tem pouco a
+  corrigir: julgar mal um ponto já lido custa no máximo 0,008, e ela recupera só uma parte.
+- **O momento não explica.** Deixar as releituras para o fim não entrega mais em nenhum nível.
+- **O otimismo cai de 21% a 29%** quando a latência varia. É o que a RQ2 pergunta.
+
+A regra, então, não compra uma frente melhor. Ela compra uma promessa mais honesta, por cerca de 0,4% da frente.
+
+## Decisão em aberto, com o autor
+
+**D-1: o que fazer com a reavaliação.**
+
+| Opção | O que muda | Custo |
+| --- | --- | --- |
+| **A. Manter, e escrever no protocolo a hipótese de que ela reduz o otimismo sem aumentar a entrega** (recomendada) | só o texto, antes dos dados | o método proposto pode ficar atrás da própria ablação na métrica principal |
+| B. Tirar a regra do método principal | o método perde o que o distingue na RQ2 | nova versão, novo nome e outra contribuição a defender |
+| C. Reler só quando o ruído observado justificar | um método novo | outra regra escrita antes e outras tabelas; nada garante ganho |
+
+A opção A usa os dez métodos que já estão no desenho e deixa a coleta completa confirmar ou desmentir.
+
+## Limitações
+
+- O ruído é inventado. A T06, que serviu de guia, tem 12 configurações, 2 repetições e temperatura zero. O ruído do erro
+  em outras temperaturas depende do T07.
+- Se os outros métodos também prometem demais nesses níveis de ruído, não foi medido aqui.
+
 ## Sustentado por
 
 - `src/mollm_bench/proposed.py`
 - `docs/evidence/T17e-reavaliacao.py`
+- `docs/evidence/T17e-reavaliacao.txt`

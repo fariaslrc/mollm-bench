@@ -79,7 +79,8 @@ são empate, e ele vai para a primeira do catálogo, como a [ADR 0013](0013-adap
 - A ablação passa a isolar a regra: a única diferença é reler ou não o líder.
 - **Reavaliar pode não compensar.** Sem a regra, o método entregou mais em 41 de 60 execuções, por 0,005 em média. É o
   risco que a [ADR 0015](0015-metodo-proposto.md) já declarava, e só a coleta responde, porque o ruído aqui é
-  inventado. A regra não muda por causa deste número.
+  inventado. A regra não muda por causa deste número. *(A causa está na
+  [ADR 0047](0047-o-que-a-reavaliacao-custa-e-rende.md).)*
 - A escala da busca usa a mesma definição de amplitude da régua ([ADR 0043](0043-analise-por-tarefa-e-cenario.md)),
   mas sai do que o método viu, e não da referência.
 - **O alvo do modelo inverso fica perto do ideal em todos os objetivos**, enquanto o ótimo de Tchebycheff fica longe
