@@ -79,7 +79,8 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T17c | Método proposto: não gastar orçamento em pontos já medidos, e não depender da unidade dos objetivos | concluída; [ADR 0044](docs/adr/0044-metodo-proposto-orcamento-e-escala.md) |
 | T17d | Regra comum para pontos já lidos: ancoragem dos métodos externos e busca aleatória sem reposição | concluída; [ADR 0045](docs/adr/0045-uma-regra-para-pontos-ja-lidos.md) |
 | T17b | NSGA-II, NSGA-III, SMS-EMOA, ParEGO e qNEHVI rodando com a biblioteca real | concluída; [ADR 0046](docs/adr/0046-metodos-das-bibliotecas.md) |
-| T17e | O que a reavaliação custa e rende, com ruído também na latência | medida em tabelas inventadas; decisão D-1 com o autor, na [ADR 0047](docs/adr/0047-o-que-a-reavaliacao-custa-e-rende.md) |
+| T17e | O que a reavaliação custa e rende, com ruído também na latência | concluída em tabelas inventadas; a regra fica, com hipótese e critério no protocolo; [ADR 0047](docs/adr/0047-o-que-a-reavaliacao-custa-e-rende.md) |
+| T17f | O critério da reavaliação calculado pelo relatório | a fazer, antes da coleta completa |
 | T18 | Segunda e terceira tarefas | a fazer; exige escolher e baixar os dados |
 | T12 | Preprint, DOI no Zenodo e submissão | em andamento: briefing, corpus e triagem feitos (100 de 323 incluídos); extração a fazer |
 

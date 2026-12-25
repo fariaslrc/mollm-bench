@@ -1,8 +1,8 @@
 # ADR 0047: o que a reavaliação custa e o que ela rende
 
 - **Data:** 25/12/2026
-- **Status:** medida em tabelas inventadas, com a regra escrita antes, no commit `fc1250e`. **Falta a decisão do autor** (D-1,
-  abaixo). Nada mudou em `src/mollm_bench/proposed.py`. NÃO MEDIDO em dados reais.
+- **Status:** medida em tabelas inventadas, com a regra escrita antes, no commit `fc1250e`. O autor decidiu em 25/12/2026 manter a regra e
+  escrever a hipótese no protocolo antes dos dados (D-1, abaixo). **Falta:** o cálculo do critério no relatório. Nada mudou em `src/mollm_bench/proposed.py`. NÃO MEDIDO em dados reais.
 
 ## Contexto
 
@@ -61,17 +61,22 @@ o otimismo é o quanto o método promete além do que entrega.
 
 A regra, então, não compra uma frente melhor. Ela compra uma promessa mais honesta, por cerca de 0,4% da frente.
 
-## Decisão em aberto, com o autor
+## Decisão
 
-**D-1: o que fazer com a reavaliação.**
+**D-1: o que fazer com a reavaliação. O autor escolheu a opção A.** A hipótese e o critério que pode derrubá-la estão no
+[protocolo](../protocolo.md), seções 1 e 6.
 
 | Opção | O que muda | Custo |
 | --- | --- | --- |
-| **A. Manter, e escrever no protocolo a hipótese de que ela reduz o otimismo sem aumentar a entrega** (recomendada) | só o texto, antes dos dados | o método proposto pode ficar atrás da própria ablação na métrica principal |
+| **A. Manter, e escrever no protocolo a hipótese de que ela reduz o otimismo sem aumentar a entrega** (escolhida) | só o texto, antes dos dados | o método proposto pode ficar atrás da própria ablação na métrica principal |
 | B. Tirar a regra do método principal | o método perde o que o distingue na RQ2 | nova versão, novo nome e outra contribuição a defender |
 | C. Reler só quando o ruído observado justificar | um método novo | outra regra escrita antes e outras tabelas; nada garante ganho |
 
 A opção A usa os dez métodos que já estão no desenho e deixa a coleta completa confirmar ou desmentir.
+
+O protocolo dizia que um elemento não se justifica se a versão sem ele vence. Para a reavaliação, esse juízo passa a ser
+feito no erro de crença. É uma exceção a favor de uma parte do método proposto, e por isso o artigo precisa declará-la,
+com a data e com as tabelas inventadas que a motivaram.
 
 ## Limitações
 
@@ -82,5 +87,6 @@ A opção A usa os dez métodos que já estão no desenho e deixa a coleta compl
 ## Sustentado por
 
 - `src/mollm_bench/proposed.py`
+- `docs/protocolo.md`
 - `docs/evidence/T17e-reavaliacao.py`
 - `docs/evidence/T17e-reavaliacao.txt`

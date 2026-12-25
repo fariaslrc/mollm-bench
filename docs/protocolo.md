@@ -14,6 +14,10 @@ O desenho abaixo foi fixado em 24/12/2026, antes de qualquer comparação, na
 **RQ2, a pergunta central.** Quanto cada método promete além do que entrega, por causa do ruído? É a diferença
 entre a frente que o algoritmo *acredita* ter encontrado e a mesma frente lida pela média de referência.
 
+**Hipótese da RQ2, escrita em 25/12/2026, antes dos dados.** A reavaliação do líder reduz o erro de crença do método
+proposto e não aumenta a sua entrega. Ela nasceu de tabelas inventadas, e o critério que pode derrubá-la está na
+seção 6 ([ADR 0047](adr/0047-o-que-a-reavaliacao-custa-e-rende.md)).
+
 **RQ1, em apoio.** Métodos evolucionários, bayesianos e baseados em modelo inverso entregam frentes melhores
 do que busca aleatória, sob orçamento fixo de avaliações, em um problema real, caro, restrito e ruidoso?
 
@@ -131,6 +135,20 @@ desbalanceado é recusado em vez de remendado por média.
 
 Toda ablação remove exatamente um elemento. Evidência diferencial: se a versão sem o elemento vence,
 o elemento não se justifica, e isso entra no artigo.
+
+**A reavaliação é julgada pelo erro de crença, e não pela entrega.** É a única exceção à frase acima, decidida em
+25/12/2026, antes dos dados. Se a versão sem ela entregar mais, o artigo relata essa diferença como o preço da regra.
+
+- **Comparação:** o método proposto menos a versão sem reavaliação, com a mesma semente, em cada tarefa e cenário.
+- **Teste:** permutação dos sinais das 31 diferenças, sobre a média, bilateral, com 10.000 sorteios. Os nove testes do
+  erro de crença são corrigidos por Holm, com α = 0,05, em uma família separada da principal.
+- **Em cada tabela, a hipótese** é apoiada se o erro de crença cai e o p corrigido fica abaixo de 0,05, é contrariada se
+  ele sobe com o mesmo p, e fica sem resposta nos outros casos.
+- **No conjunto, ela cai** se for contrariada em alguma tabela ou se não for apoiada em nenhuma. Nesse caso, a reavaliação
+  não se justifica, e o artigo diz isso. Fora daí, o artigo informa em quantas das nove tabelas ela foi apoiada.
+- **A parte da entrega** é relatada com a diferença média e o intervalo de 95%. Uma diferença que não se distingue de
+  zero não prova que a entrega é igual.
+- O erro de crença sem a instabilidade sai ao lado e não decide.
 
 ## 7. Ameaças à validade
 
