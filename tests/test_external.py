@@ -113,6 +113,17 @@ def test_a_tie_is_broken_by_the_order_of_the_catalogue():
     assert nearest(middle, catalogue, SEARCH_SPACE_V1) == catalogue[0]
 
 
+@pytest.mark.parametrize(("nudge", "winner"), [(1e-15, 0), (1e-6, 1)])
+def test_rounding_breaks_no_tie_and_a_real_difference_does(nudge, winner):
+    """A sum rounds differently from Python 3.11 to 3.12, and the run must not feel it."""
+    catalogue = two_point_catalogue()
+    one = encode(catalogue[0], SEARCH_SPACE_V1)
+    other = encode(catalogue[1], SEARCH_SPACE_V1)
+    middle = tuple((a + b) / 2 + nudge * (b - a) for a, b in zip(one, other, strict=True))
+
+    assert nearest(middle, catalogue, SEARCH_SPACE_V1) == catalogue[winner]
+
+
 def test_a_coordinate_outside_the_unit_interval_is_brought_back_to_the_edge():
     """Solvers overshoot their bounds. Reading the overshoot literally changes which point wins.
 

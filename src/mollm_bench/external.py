@@ -32,6 +32,13 @@ Keeping the width fixed matters more: a solver cannot be handed vectors of varyi
 nothing is ever decoded from a vector, so the collision costs geometry and never identity.
 """
 
+TIE = 1e-12
+"""Two distances closer than this are the same one.
+
+A clamped vector sits on the edge of the cube, where many configurations are equally far, and the
+last bit of a sum is not the same in every version of Python. Without this, it would decide.
+"""
+
 
 class MissingSolver(ImportError):
     """Raised when a study asks for a library that is not installed."""
@@ -92,7 +99,7 @@ def nearest(
 
     Coordinates outside the unit cube are brought back to its edge: solvers overshoot their bounds
     and that is no reason to lose an evaluation. Ties are broken by the order of the catalogue, so
-    the same seed gives the same run.
+    the same seed gives the same run, on any version of Python.
     """
     if len(vector) != len(space.parameters):
         raise ValueError(
@@ -107,7 +114,7 @@ def nearest(
     for config in catalogue:
         encoded = encode(config, space)
         distance = sum((a - b) ** 2 for a, b in zip(clamped, encoded, strict=False))
-        if distance < best_distance:
+        if distance < best_distance - TIE:
             best, best_distance = config, distance
     assert best is not None
     return best
