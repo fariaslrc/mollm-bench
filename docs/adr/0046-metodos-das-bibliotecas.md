@@ -35,7 +35,7 @@ Os valores padrão também não servem a 200 avaliações. Com população 100, 
 | NSGA-III | 20 direções de Das e Dennis (3 divisões), população 20 |
 | SMS-EMOA | população 20, um filho por vez, como no artigo original; o padrão do pymoo é uma população inteira |
 | ParEGO | `qLogNParEGO`, a única versão do BoTorch; pesos sorteados a cada passo |
-| qNEHVI | `qNoisyExpectedHypervolumeImprovement`; ponto de referência inferido do que foi observado, a cada passo |
+| qNEHVI | `qNoisyExpectedHypervolumeImprovement`, com a forma em log onde ela não distingue as opções; ponto de referência inferido do que foi observado, a cada passo |
 
 Para os dois métodos do BoTorch:
 
@@ -46,12 +46,21 @@ Para os dois métodos do BoTorch:
 - **Amostras:** 128, o padrão das funções de aquisição multiobjetivo da biblioteca.
 - **Grandeza que não variou não é modelada.** Um limite que nunca se aplica, por exemplo, chega sempre como zero.
 - **Limite sobre um objetivo já modelado usa o mesmo modelo.** A margem de latência é a latência menos uma constante.
-- **Empate total.** Se nenhuma amostra vê melhora em ponto algum, a escolha é sorteada entre os menos lidos, em vez de
-  seguir a ordem do catálogo.
+- **Empate no melhor valor** é sorteado entre as empatadas, em vez de seguir a ordem do catálogo.
+- **Pontos já dominados** saem do conjunto de comparação da função de aquisição (`prune_baseline`), como a biblioteca
+  recomenda. É o que deixa o tempo aceitável.
 
-O BoTorch recomenda a versão em log do qNEHVI por causa dos gradientes, que somem longe da frente. Aqui não há gradiente:
-todas as configurações são avaliadas. No teste de tempo, as duas escolheram a mesma configuração nos dois pontos
-comparados, e a versão em log levou cerca de dez vezes mais.
+### A forma simples e a forma em log do qNEHVI
+
+O BoTorch recomenda a forma em log por causa dos gradientes, que somem longe da frente. Aqui não há gradiente: todas as
+configurações são avaliadas. Sobra um caso em que a forma simples falha: quando nenhuma amostra vê melhora, ela é zero
+em todas as opções. A primeira versão desta ADR mandava sortear. **A regra mudou ainda em 24/12/2026, antes de ler
+qualquer desempenho dos métodos do BoTorch:** nesse caso decide a forma em log, que continua distinguindo as opções. O
+sorteio enfraqueceria um concorrente sem motivo.
+
+A forma em log leva várias vezes mais tempo por passo. O critério para não usá-la sempre também foi escrito antes do fim
+da comparação: **a forma simples fica se, em execuções inteiras, as duas escolherem a mesma configuração em todos os
+passos comparados.** Se divergirem, vale a forma em log em todos os passos.
 
 ## A regra, escrita antes de medir
 

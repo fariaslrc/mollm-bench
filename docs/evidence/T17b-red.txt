@@ -31,3 +31,26 @@ problem = Problem(n_var=9, n_obj=4, n_ieq_constr=3, xl=0.0, xu=1.0)
 algorithm = NSGA2(pop_size=20)
 algorithm.setup(problem, seed=1)
 run(pymoo_adapter(algorithm, name="nsga2"), wide_world(), budget=40, seed=1)
+
+
+qNEHVI, 24/12/2026: onde a forma simples da função de aquisição é zero em todas as opções
+
+Três opções igualmente além de um limite, e uma delas com mais a oferecer. Antes da correção, a escolha era sorteada
+entre as três; em seis sementes, saíram as três. Comando, com as bibliotecas de verdade:
+
+python -m pytest tests_solvers -k sees_nothing
+
+)
+            for seed in range(6)
+        }
+    
+>       assert chosen == {1}
+E       assert {0, 1, 2} == {1}
+E         
+E         Extra items in the left set:
+E         0
+E         2
+E         Use -v to get more diff
+tests_solvers/test_libraries.py:194: AssertionError
+=========================== short test summary info ===========================
+FAILED tests_solvers/test_libraries.py::test_where_the_plain_form_sees_nothing_the_log_form_decides
