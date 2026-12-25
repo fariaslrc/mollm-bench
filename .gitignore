@@ -10,3 +10,6 @@ coverage.json
 htmlcov/
 .ruff_cache/
 .secrets/
+
+# Reading copy of the manuscript
+paper/build/
