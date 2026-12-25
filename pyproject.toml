@@ -14,9 +14,11 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "coverage[toml]>=7", "ruff>=0.6"]
-# Third-party solvers for the baselines. Never imported by the package itself, never
-# installed in the gate: see docs/adr/0013-adaptadores-de-solvers.md.
-solvers = ["pymoo>=0.6"]
+# Third-party solvers for the baselines. Never installed in the gate: see
+# docs/adr/0013-adaptadores-de-solvers.md and docs/adr/0046-metodos-das-bibliotecas.md.
+# Exact, because the version of a library is part of the result; what they pull in is in
+# scripts/solvers-versions.txt.
+solvers = ["pymoo==0.6.2", "botorch==0.19.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
