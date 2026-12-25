@@ -67,6 +67,14 @@
         "suite-0.12.0.zip": "76b8d5cf0aa129c52b17e476e29e568ec6dcbf4f"
       }
     },
+    "T08": {
+      "question": "Quanto custam, erram e demoram as 432 configurações da primeira tarefa?",
+      "rule": "docs/adr/0042-catalogo-e-ruido.md",
+      "status": "em preparo, sem resultado",
+      "suites": {
+        "suite-0.12.0-d173ab8.zip": "d173ab8c04ef27ae6759f454b80ea800b80c210c"
+      }
+    },
     "piloto": {
       "question": "Recuperação e raciocínio mudam erro, custo e latência em dois modelos?",
       "rule": "docs/piloto.md",
@@ -78,7 +86,7 @@
   },
   "files": {
     "experiments/piloto/piloto_gratis.py": "5015382a6e5542016ce148f40db78bed6ac63a9d5faf25c4e4b9efc4dcee4b26",
-    "experiments/README.md": "a246ea32392595af5d75bdd60d857abaf8cc3d7b610c0390a09c9b3520183a7c",
+    "experiments/README.md": "c1adb7833bce29b49318271a19c07b8736e6f94556314b7f4f2e44002cf50277",
     "experiments/T01/README_START_HERE.md": "27c9443882a1d82e9a9b5ad47a4eeb58c4802ac3f91988f5c7daedaa878dcf88",
     "experiments/T01/saida/FILA_CONCLUIDA.txt": "a2b472dee91c80c1325637d745c7de04196d2e72553b9843aa1efaf643c5d520",
     "experiments/T01/saida/T01_log.txt": "31800cc8fb3f252eb513950b05c051566b6c586da205cdc0169b41167bdad921",
@@ -120,6 +128,8 @@
     "experiments/T07/otimismo.py": "32d4728ec1eb19377da7866a4b0395bba6bdf8fe7ab6564a31f34402091026a7",
     "experiments/T07/README_START_HERE.md": "3401ddfc75978f780f82d3c18602b1af3392e76cc66184e90c868669ce137226",
     "experiments/T07/saida/T07_log.txt": "983771d10d98151b6b1cd798767b8f5786ebf397642c909e5897c9c0a8518f9a",
-    "experiments/T07/saida/T07_resultado.json": "ab1d4ad38610d49fa4e5f6fd526e47d7cf9d7db9c919a6fe0bf13212fb578840"
+    "experiments/T07/saida/T07_resultado.json": "ab1d4ad38610d49fa4e5f6fd526e47d7cf9d7db9c919a6fe0bf13212fb578840",
+    "experiments/T08/README_START_HERE.md": "9f57a426046438ff6065f8cb6fce515406cc0a19875964f1dfcc7ffa9d2121dd",
+    "experiments/T08/coletar.py": "0b8a615cd8452f3e828c2e281655dd628be103dd764a612659f1a160c21f5cd7"
   }
 }

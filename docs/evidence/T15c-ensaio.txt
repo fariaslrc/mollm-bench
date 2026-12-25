@@ -1,0 +1,16 @@
+T15c: a coleta completa ensaiada contra um servidor falso (25/12/2026)
+
+OBSERVADO, sem nenhum modelo real. O ensaio usa 1 pergunta, e nao 50: 432 configuracoes, 4.320 tentativas.
+O servidor falso responde sempre igual ao mesmo prompt com a mesma semente, e por isso cada retomada pode ser comparada
+com a execucao sem interrupcao. Os cenarios ruins partem de 415 configuracoes ja medidas.
+
+cenario                                         | fim | erros iguais aos da execucao sem interrupcao |
+sem interrupcao, do comeco ao fim (4 min)       | OK, 2 checagens | - |
+queda de energia: linha pela metade, zeros no fim e uma repeticao sem metade das tentativas | OK, 3 linhas separadas | sim |
+servidor respondendo erro 500 por 22 s          | OK, parou, separou 1 linha e mediu de novo | sim |
+Ollama fora do ar por 12 s                      | OK, na mesma execucao | sim |
+Ollama fora do ar por 80 s                      | OK, na segunda execucao | sim |
+Ollama muda de 0.40.26 para 0.41.0 no meio      | FAILED, e recusa ao rodar de novo | nao se aplica |
+
+A execucao sem interrupcao foi feita antes de o programa ganhar o vigia do servidor. Os outros cenarios, depois.
+NAO VERIFICADO: o tempo real, a suspensao do Windows, a copia diaria e 216.000 tentativas de tamanho real.
