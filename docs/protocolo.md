@@ -71,6 +71,9 @@ As convenções estão nas ADRs
 - **Ruído:** cada repetição usa sementes próprias. O catálogo usa as temperaturas 0, 0,3, 0,7 e 1,0.
   As três acima de zero passaram em um teste curto, com regra escrita antes dos dados
   ([ADR 0042](adr/0042-catalogo-e-ruido.md)).
+- **Repetições:** 5 por configuração, cada uma com 50 perguntas e 2 sementes. A referência é a média das cinco e inclui
+  o sorteio que o método viu. Por isso, o erro de crença que vem do erro de um único sorteio aparece reduzido a 80%, e o
+  artigo declara essa redução.
 - **Modelos:** locais como base, e Gemini como verificação externa, em tabelas separadas.
 - **Cenários:** `realtime`, `batch` e `low_budget`, com os limiares e a justificativa em
   [`problema.md`](problema.md) e na [ADR 0011](adr/0011-cenarios-nomeados.md). Um cenário que

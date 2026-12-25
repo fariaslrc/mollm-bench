@@ -2,8 +2,8 @@
 
 - **Data:** 24/12/2026
 - **Status:** aceita. As sementes e o catálogo estão implementados na suíte 0.12.0. A regra do teste foi
-  escrita antes dos dados. O teste rodou em 25/12/2026 e aprovou as temperaturas 0,3, 0,7 e 1,0. **Falta:** o número de
-  repetições, decisão do autor.
+  escrita antes dos dados. O teste rodou em 25/12/2026 e aprovou as temperaturas 0,3, 0,7 e 1,0. O autor fixou
+  5 repetições no mesmo dia, antes da coleta completa.
 
 ## Contexto
 
@@ -113,8 +113,8 @@ As três temperaturas acima de zero cumprem a regra, e o catálogo usa 0, 0,3, 0
 - A [ADR 0003](0003-amostragem-planejada.md) está implementada com uma mudança: a parte enumerada são os
   pipelines sem recuperação, e não um recorte de temperatura e `top_k`.
 
-**Em aberto, com o autor, depois do teste:** o número de repetições, que troca precisão por dias de máquina. A
-referência é a média das repetições e inclui o sorteio que o método viu: com poucas repetições, o erro de crença
+**O número de repetições é 5**, decidido pelo autor em 25/12/2026, depois do teste e antes da coleta. Ele troca dias de
+máquina por precisão. A referência é a média das repetições e inclui o sorteio que o método viu: com poucas repetições, o erro de crença
 sai menor do que é.
 
 ## Alternativas consideradas
