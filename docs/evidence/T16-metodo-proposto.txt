@@ -26,3 +26,5 @@ limit   method                       raw units   scaled   runs that change   row
    na mesma escala não a elimina. NÃO MEDIDO: o que acontece se o método evitar pontos já medidos.
 
 Corrigir muda o método, e precisa ser decidido antes da comparação: é a tarefa T17c do WORKPLAN.
+
+Nota: desde a ADR 0044, este script mede a versão 2 do método. Os números acima são da versão 1, no commit c5aa156.

@@ -1,0 +1,70 @@
+T17c: o método proposto antes e depois da ADR 0044 (24/12/2026)
+
+OBSERVADO em seis tabelas inventadas, com 200 avaliações de 432 configurações. Não é resultado sobre nenhum método com
+dados reais. A regra foi gravada antes, no commit ece70ef, e estes números não escolheram nada.
+
+$ python docs/evidence/T17c-metodo-proposto.py
+
+share of the true front delivered: mean of 5 seeds in each table and limit
+                                          T16 tables  new tables     2 s    30 s   worst  optimism  beats random  never twice
+random_search                                  0.927       0.937   0.929   0.939   0.846     0.002       0 of 60     20 of 60
+im_c_moead, as published                       0.818       0.851   0.806   0.873   0.600     0.005       3 of 60      2 of 60
+proposed, version 1                            0.861       0.890   0.870   0.891   0.693    -0.001      11 of 60      3 of 60
+proposed, version 1, no re-evaluation          0.849       0.885   0.849   0.896   0.614     0.003      11 of 60      4 of 60
+proposed, version 2                            0.980       0.985   0.982   0.984   0.946     0.001      52 of 60     49 of 60
+proposed, version 2, no re-evaluation          0.989       0.988   0.987   0.991   0.932     0.003      58 of 60     54 of 60
+[diagnostic] random, never twice               0.950       0.960   0.945   0.969   0.878     0.002      40 of 60      0 of 60
+[diagnostic] im_c_moead, least read            0.937       0.939   0.911   0.966   0.852     0.003      28 of 60     25 of 60
+[diagnostic] version 2, other target           0.984       0.985   0.980   0.988   0.948     0.001      55 of 60     53 of 60
+
+how the 200 evaluations were spent
+                                        rows read, of 432   most reads of one row   seconds per run
+random_search                                         161                       4              0.02
+im_c_moead, as published                               78                      31              1.86
+proposed, version 1                                    47                      91              1.70
+proposed, version 1, no re-evaluation                  49                     124              1.82
+proposed, version 2                                   179                       2              1.83
+proposed, version 2, no re-evaluation                 200                       1              2.09
+[diagnostic] random, never twice                      200                       1              0.02
+[diagnostic] im_c_moead, least read                   200                       1              2.15
+[diagnostic] version 2, other target                  177                       2              1.62
+
+runs whose path changes when each objective and its limit are divided by their range
+proposed, version 1                      60 of 60
+proposed, version 2                       0 of 60
+proposed, version 2, no re-evaluation     0 of 60
+
+runs whose path changes when sums add up in plain order, as in Python 3.11
+im_c_moead, as published                  0 of 60
+proposed, version 2                       0 of 60
+
+version 2 against its ablation, run by run
+re-evaluating delivers more in 19, less in 41, the same in 0; mean difference -0.0054
+
+Colunas: "optimism" é o hipervolume prometido menos o entregue, como fração do da frente verdadeira. "beats random" e
+"never twice" contam em quantas das 60 execuções o método entregou mais do que a busca aleatória do estudo e do que a
+mesma busca sem repetir pontos.
+
+Leitura:
+
+1. A versão 1 leu 47 configurações distintas e chegou a ler um mesmo ponto 91 vezes. A sua ablação leu um ponto 124
+   vezes: sem querer, ela também reavaliava. A versão 2 lê 179, nenhuma mais de duas vezes, e a ablação, 200.
+2. A versão 2 entregou 0,983 da frente verdadeira, em média; a versão 1, 0,881; a busca aleatória, 0,934. As tabelas
+   novas repetem o que se viu nas da T16.
+3. PARTE DO GANHO VEM SÓ DE NÃO REPETIR. A busca aleatória sem repetição sobe para 0,957, e o IM-C-MOEA/D ancorado do
+   mesmo jeito, de 0,840 para 0,939. Contra a aleatória que não repete, a versão 2 entrega mais em 49 de 60.
+4. REAVALIAR NÃO COMPENSOU AQUI. A versão sem reavaliação entregou mais em 41 das 60 execuções, por pouco (0,005 em
+   média), e prometeu um pouco mais do que entregou (0,003 contra 0,001). O ruído destas tabelas é inventado, e a
+   resposta de verdade depende da coleta.
+5. O alvo do modelo inverso aponta para perto do ideal em todos os objetivos, enquanto o ótimo de Tchebycheff fica
+   longe nos que pesam pouco. Trocar o alvo não fez diferença (0,984 contra 0,983), então ele fica como está.
+
+Empates. Na primeira rodada, dividir pela amplitude ainda mudava 3 de 60 execuções da versão 2 e 5 de 60 da ablação.
+As oito foram rastreadas até a escolha que mudou: em todas, duas configurações estavam à mesma distância do vetor, com
+diferença de até 2e-16, e o arredondamento decidia. O mesmo efeito fazia 13 de 60 execuções da versão 2 e 7 de 60 do
+IM-C-MOEA/D mudarem com a soma do Python 3.11. Com a tolerância em src/mollm_bench/external.py, as quatro contagens
+são zero, como na saída acima.
+Conferido também fora da simulação: 54 execuções dos três métodos deram o mesmo caminho no Python 3.12.13 e no 3.14.6.
+
+Processos. Suspeita refutada na prática: em 40 execuções da versão 1, quatro valores de PYTHONHASHSEED deram resultados
+idênticos, apesar de a ordem dos vizinhos mudar entre processos. A versão 2 fixa a ordem mesmo assim.

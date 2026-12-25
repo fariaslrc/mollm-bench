@@ -1,0 +1,52 @@
+T17c: os testes novos contra a versão 1 do método (24/12/2026)
+
+Rodados antes de qualquer mudança em src/mollm_bench/proposed.py. Cada um falha pelo motivo do seu nome.
+Uma primeira rodada foi descartada: o erro multiplicado por 1.024 passava de 1, e a suíte recusava a medida antes de
+a busca começar. O teste entre processos também foi refeito, porque comparava os modelos ajustados, e a soma do Python
+3.12 em diante corrige o arredondamento e esconde a diferença. Ele passou a comparar o que os modelos recebem.
+
+$ pytest -q tests/test_proposed.py
+
+FAILED tests/test_proposed.py::test_a_table_that_was_read_whole_is_read_again_evenly
+FAILED tests/test_proposed.py::test_nothing_is_read_past_the_cap_while_something_is_unread[2]
+FAILED tests/test_proposed.py::test_nothing_is_read_past_the_cap_while_something_is_unread[3]
+FAILED tests/test_proposed.py::test_the_same_seed_teaches_the_same_models_in_another_process
+FAILED tests/test_proposed.py::test_the_unit_of_an_objective_changes_no_choice[all at once-many are legal]
+FAILED tests/test_proposed.py::test_the_unit_of_an_objective_changes_no_choice[all at once-none is legal]
+FAILED tests/test_proposed.py::test_the_unit_of_an_objective_changes_no_choice[all at once-one is legal]
+FAILED tests/test_proposed.py::test_the_unit_of_an_objective_changes_no_choice[cost-many are legal]
+FAILED tests/test_proposed.py::test_the_unit_of_an_objective_changes_no_choice[cost-none is legal]
+FAILED tests/test_proposed.py::test_the_unit_of_an_objective_changes_no_choice[cost-one is legal]
+FAILED tests/test_proposed.py::test_the_unit_of_an_objective_changes_no_choice[error-many are legal]
+FAILED tests/test_proposed.py::test_the_unit_of_an_objective_changes_no_choice[error-none is legal]
+FAILED tests/test_proposed.py::test_the_unit_of_an_objective_changes_no_choice[error-one is legal]
+FAILED tests/test_proposed.py::test_the_unit_of_an_objective_changes_no_choice[instability-many are legal]
+FAILED tests/test_proposed.py::test_the_unit_of_an_objective_changes_no_choice[instability-none is legal]
+FAILED tests/test_proposed.py::test_the_unit_of_an_objective_changes_no_choice[instability-one is legal]
+FAILED tests/test_proposed.py::test_the_unit_of_an_objective_changes_no_choice[latency-many are legal]
+FAILED tests/test_proposed.py::test_the_unit_of_an_objective_changes_no_choice[latency-none is legal]
+FAILED tests/test_proposed.py::test_the_unit_of_an_objective_changes_no_choice[latency-one is legal]
+FAILED tests/test_proposed.py::test_without_re_evaluation_every_reading_is_of_a_new_configuration[1]
+FAILED tests/test_proposed.py::test_without_re_evaluation_every_reading_is_of_a_new_configuration[2]
+FAILED tests/test_proposed.py::test_without_re_evaluation_every_reading_is_of_a_new_configuration[3]
+
+22 falhas. Os motivos, sem repetir:
+
+E   AssertionError: assert 28 == 50
+E   AssertionError: assert 29 == 50
+E   AssertionError: assert 25 == 50
+E   assert [12, 7, 9] == [2, 2, 2]
+E   assert [5, 7, 12] == [3, 3, 3]
+E   assert [1, 2, 2, 2, 3, 3, ...] == [3, 3, 3, 3, 3, 3, ...]
+E   At index 20 diff: ('model-a-small', 'few_shot_3', 0.3, 3, 'dense', 1, 512, 1, 4) != ('model-a-small', 'zero_shot', 0.3, 3, 'dense', 3, 512, 1, 4)
+E   At index 23 diff: ('model-a-small', 'zero_shot', 0.3, 3, 'dense', 1, 512, 1, 4) != ('model-a-small', 'zero_shot', 0.7, 3, 'dense', 1, 512, 0, 4)
+E   At index 21 diff: ('model-a-small', 'zero_shot', 0.3, 3, 'dense', 1, 512, 0, 4) != ('model-a-small', 'zero_shot', 0.7, 3, 'dense', 20, 512, 1, 4)
+E   At index 22 diff: ('model-a-small', 'zero_shot', 0.7, 3, 'dense', 20, 512, 0, 4) != ('model-a-small', 'zero_shot', 0.3, 3, 'dense', 20, 512, 0, 4)
+E   At index 21 diff: ('model-a-small', 'zero_shot', 0.3, 3, 'dense', 1, 512, 0, 4) != ('model-a-small', 'few_shot_3', 0.3, 3, 'dense', 1, 512, 1, 4)
+E   At index 20 diff: ('model-a-small', 'few_shot_3', 0.3, 3, 'dense', 1, 512, 1, 4) != ('model-a-small', 'zero_shot', 0.3, 3, 'dense', 1, 512, 1, 4)
+E   At index 20 diff: ('model-a-small', 'few_shot_3', 0.3, 3, 'dense', 1, 512, 1, 4) != ('model-a-small', 'zero_shot', 0.7, 3, 'dense', 20, 512, 0, 4)
+E   AssertionError: assert 3 == 1
+
+Leitura: com 50 avaliações de 60 configurações, a versão sem reavaliação leu 25, 28 e 29 distintas, e deveria ler 50.
+Um mesmo ponto foi lido até 12 vezes, com teto de 2. Trocar a unidade muda o caminho já na primeira decisão depois da
+população inicial (posições 20 a 23).

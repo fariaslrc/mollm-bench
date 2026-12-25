@@ -1,0 +1,41 @@
+T17c: mutações do método proposto e do desempate (24/12/2026)
+
+Cada linha é uma mudança feita em cópia temporária, com o primeiro teste que a reprova. Rodaram test_proposed,
+test_external, test_delivered e test_imcmoead. Na primeira rodada, 26 de 32 foram reprovadas: faltava teste para a
+regra de que só o líder é relido, para o vizinho repetido, para o alvo (peso e passo), para o peso de cada comparação e
+para o número da versão. Os testes foram escritos, e esta é a rodada final.
+
+PASSOU      SEM MUTAÇÃO
+reprovada   a proposta cai em qualquer ponto, lido ou não: test_without_re_evaluation_every_reading_is_of_a_new_configuration[1]
+reprovada   a proposta cai no mais lido: test_without_re_evaluation_every_reading_is_of_a_new_configuration[1]
+reprovada   a proposta cai também no lido uma vez a mais: test_without_re_evaluation_every_reading_is_of_a_new_configuration[1]
+reprovada   o nunca lido conta como lido: test_without_re_evaluation_every_reading_is_of_a_new_configuration[1]
+reprovada   escala ignora a frente: test_the_scale_runs_from_the_best_to_the_worst_of_the_believed_front
+reprovada   frente parada não usa os viáveis: test_the_scale_runs_from_the_best_to_the_worst_of_the_believed_front
+reprovada   um viável só: volta a unidade: test_the_unit_of_an_objective_changes_no_choice[error-one is legal]
+reprovada   objetivo que nunca varia divide por zero: test_a_noisy_incumbent_is_re_evaluated_instead_of_trusted
+reprovada   dominados entram na frente da escala: test_the_scale_runs_from_the_best_to_the_worst_of_the_believed_front
+reprovada   inviáveis entram na escala: test_nothing_is_read_past_the_cap_while_something_is_unread[3]
+reprovada   sem viável, a escala vem de um ponto só: test_before_anything_is_legal_the_scale_comes_from_everything
+reprovada   zero da escala vem dos inviáveis: test_the_scale_runs_from_the_best_to_the_worst_of_the_believed_front
+reprovada   escala sem zero próprio: test_the_scale_runs_from_the_best_to_the_worst_of_the_believed_front
+reprovada   objetivos em unidades brutas: test_the_unit_of_an_objective_changes_no_choice[error-many are legal]
+reprovada   violação em unidades brutas: test_the_unit_of_an_objective_changes_no_choice[cost-none is legal]
+reprovada   violação pequena é perdoada: test_the_unit_of_an_objective_changes_no_choice[cost-one is legal]
+reprovada   violação dividida pela maior de todas: test_the_unit_of_an_objective_changes_no_choice[cost-none is legal]
+reprovada   a escala para no começo: test_without_re_evaluation_every_reading_is_of_a_new_configuration[3]
+reprovada   vale só a última leitura: test_nothing_is_read_past_the_cap_while_something_is_unread[2]
+reprovada   o modelo aprende em unidades brutas: test_the_unit_of_an_objective_changes_no_choice[error-many are legal]
+reprovada   ordem dos vizinhos muda por processo: test_the_same_seed_teaches_the_same_models_in_another_process
+reprovada   vizinho repetido conta duas vezes: test_the_inverse_model_learns_each_neighbour_once_and_aims_within_the_step
+reprovada   o alvo ignora o peso: test_the_inverse_model_learns_each_neighbour_once_and_aims_within_the_step
+reprovada   o alvo ignora o passo: test_the_inverse_model_learns_each_neighbour_once_and_aims_within_the_step
+reprovada   o modelo inverso nunca roda: test_the_inverse_model_learns_each_neighbour_once_and_aims_within_the_step
+reprovada   todo titular é relido, líder ou não: test_only_a_leader_is_offered_a_second_reading
+reprovada   a semeadura paga duas vezes: test_the_two_variants_do_not_walk_the_same_path_on_the_same_seed
+reprovada   o ponto novo não chega aos vizinhos: test_nothing_is_read_past_the_cap_while_something_is_unread[3]
+reprovada   o vizinho é julgado pelo peso errado: test_two_configurations_are_always_compared_under_one_weight
+reprovada   continua assinando versão 1: test_a_run_says_which_version_of_the_method_made_it
+reprovada   empate decidido pelo arredondamento: test_rounding_breaks_no_tie_and_a_real_difference_does[1e-15-0]
+reprovada   diferença real vira empate: test_rounding_breaks_no_tie_and_a_real_difference_does[1e-06-1]
+32 de 32 reprovadas; controle verde

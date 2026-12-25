@@ -37,3 +37,5 @@ $ python docs/evidence/T16-premissas.py
    reduced_grid   0
    im_c_moead     0
    proposed       0
+
+Nota: desde a ADR 0044, este script usa a versão 2 do método proposto e o desempate corrigido. Os números acima são do commit c5aa156.
