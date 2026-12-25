@@ -84,6 +84,7 @@ As convenções estão nas ADRs
 | --- | --- | --- |
 | Hipervolume entregue, RQ1, **métrica principal** | qualidade global da frente anunciada, lida pela referência | fração do hipervolume da frente verdadeira da tabela; o ponto de referência fica 10% além do pior valor dela, e é gravado no release |
 | IGD+ | proximidade e cobertura | distância até a frente verdadeira da tabela, com todos os objetivos na mesma escala |
+| IGD+ de quem escolhe pelo anúncio | o erro de escolher pelos valores prometidos | IGD+ sob ruído, de Branke: cada ponto da frente verdadeira é um usuário, que escolhe pelo prometido e recebe o verdadeiro; escolha que estoura um limite não entrega nada ([ADR 0048](adr/0048-metrica-de-quem-escolhe-pelo-anuncio.md)) |
 | Taxa de entrega viável | respeito às restrições | fração das execuções que anuncia ao menos uma solução viável na referência |
 | Parcela de falsos viáveis | promessa que estoura um limite | fração das configurações anunciadas que a referência reprova; sem anúncio, fica indefinida |
 | Orçamento até o alvo | custo para ser útil | avaliações até o método entregar, se parasse ali, 95% do hipervolume da frente verdadeira |
@@ -148,7 +149,7 @@ o elemento não se justifica, e isso entra no artigo.
   não se justifica, e o artigo diz isso. Fora daí, o artigo informa em quantas das nove tabelas ela foi apoiada.
 - **A parte da entrega** é relatada com a diferença média e o intervalo de 95%. Uma diferença que não se distingue de
   zero não prova que a entrega é igual.
-- O erro de crença sem a instabilidade sai ao lado e não decide.
+- O erro de crença sem a instabilidade e o IGD+ de quem escolhe pelo anúncio saem ao lado e não decidem.
 
 ## 7. Ameaças à validade
 
