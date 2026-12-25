@@ -147,7 +147,10 @@ o elemento não se justifica, e isso entra no artigo.
   ele sobe com o mesmo p, e fica sem resposta nos outros casos.
 - **No conjunto, ela cai** se for contrariada em alguma tabela ou se não for apoiada em nenhuma. Nesse caso, a reavaliação
   não se justifica, e o artigo diz isso. Fora daí, o artigo informa em quantas das nove tabelas ela foi apoiada.
-- **A parte da entrega** é relatada com a diferença média e o intervalo de 95%. Uma diferença que não se distingue de
+- **Só decide a tabela do desenho:** 200 avaliações e exatamente as sementes 1 a 31. As outras são descritas e não
+  julgadas. Com menos de nove julgadas, a hipótese fica em aberto, salvo se alguma já a contraria
+  ([ADR 0049](adr/0049-o-veredito-da-reavaliacao.md)).
+- **A parte da entrega** é relatada com a diferença média e o intervalo de 95%, por 10.000 reamostras dos pares. Uma diferença que não se distingue de
   zero não prova que a entrega é igual.
 - O erro de crença sem a instabilidade e o IGD+ de quem escolhe pelo anúncio saem ao lado e não decidem.
 

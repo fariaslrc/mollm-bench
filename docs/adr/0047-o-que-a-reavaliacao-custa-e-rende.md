@@ -2,8 +2,8 @@
 
 - **Data:** 25/12/2026
 - **Status:** aceita pelo autor em 25/12/2026: a regra fica, e a hipótese sobre ela foi para o protocolo antes dos dados
-  (D-1, abaixo). A medição seguiu a regra gravada antes, no commit `fc1250e`. **Falta:** o cálculo do critério no
-  relatório. Nada mudou em `src/mollm_bench/proposed.py`. NÃO MEDIDO em dados reais.
+  (D-1, abaixo). A medição seguiu a regra gravada antes, no commit `fc1250e`. O relatório
+  calcula o critério desde a [ADR 0049](0049-o-veredito-da-reavaliacao.md). Nada mudou em `src/mollm_bench/proposed.py`. NÃO MEDIDO em dados reais.
 
 ## Contexto
 
