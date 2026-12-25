@@ -15,12 +15,14 @@ from pathlib import Path
 
 import pytest
 
+from mollm_bench import proposed
 from mollm_bench.problem import Measurement, Scenario, TabularProblem
 from mollm_bench.proposed import (
     InverseModel,
     ProposedMethod,
     SingularSystem,
     _Belief,
+    _is_leader,
     _Memory,
     _Scale,
     better,
@@ -514,6 +516,86 @@ def test_a_second_reading_is_averaged_with_the_first():
     assert memory.beliefs[key].objectives == pytest.approx(
         [(a + b) / 2 for a, b in zip(first, second, strict=True)]
     )
+
+
+def spied(monkeypatch, target, name, watch):
+    """Let ``watch`` see every call to ``target.name`` without changing what it returns."""
+    real = getattr(target, name)
+
+    def call(*args, **options):
+        watch(*args, **options)
+        return real(*args, **options)
+
+    monkeypatch.setattr(target, name, call)
+
+
+def test_only_a_leader_is_offered_a_second_reading(monkeypatch):
+    """The rule that names the method. Most incumbents do not lead, and get no second look."""
+    offered = Counter()
+    spied(monkeypatch, proposed, "wants_certainty", lambda leading, *_: offered.update([leading]))
+
+    run(ProposedMethod(), wide_world(), budget=50, seed=1)
+
+    assert offered[True] > 0
+    assert offered[False] > 0
+
+
+def test_a_leader_is_the_best_of_its_neighbourhood_for_its_own_weight():
+    """By hand: cheap and wrong leads where cost weighs, and dear and right where error does."""
+    memory = _Memory(Oracle(spread_world(), budget=2, rng=random.Random(1)))
+    cheap, right = memory.keys[:2]
+    memory.beliefs = {cheap: belief(0.75, 1.0, 1.0, 0.0), right: belief(0.25, 3.0, 1.0, 0.0)}
+    memory._scale = _Scale.of(memory.beliefs.values())
+
+    assert _is_leader(cheap, [right, cheap], (0.0, 1.0, 0.0, 0.0), memory)
+    assert not _is_leader(right, [cheap], (0.0, 1.0, 0.0, 0.0), memory)
+    assert _is_leader(right, [cheap], (1.0, 0.0, 0.0, 0.0), memory)
+    assert _is_leader(cheap, [cheap, cheap], (1.0, 0.0, 0.0, 0.0), memory), "a tie leads"
+
+
+def test_two_configurations_are_always_compared_under_one_weight(monkeypatch):
+    class Weighed(float):
+        weight = None
+
+    judged = _Memory.judged
+
+    def judge(self, key, weight):
+        distance, broken = judged(self, key, weight)
+        distance = Weighed(distance)
+        distance.weight = weight
+        return distance, broken
+
+    pairs = []
+    monkeypatch.setattr(_Memory, "judged", judge)
+    spied(monkeypatch, proposed, "better", lambda a, _, b, __: pairs.append((a.weight, b.weight)))
+
+    run(ProposedMethod(), wide_world(), budget=50, seed=1)
+
+    assert len({one for one, _ in pairs}) == 20, "every subproblem should have compared something"
+    assert all(one == other for one, other in pairs)
+
+
+def test_the_inverse_model_learns_each_neighbour_once_and_aims_within_the_step(monkeypatch):
+    """The target moves from the ideal by at most the step, in proportion to each weight."""
+    taught, targets = [], []
+    spied(monkeypatch, InverseModel, "predict", lambda _, target: targets.append(tuple(target)))
+    fit = InverseModel.fit
+    monkeypatch.setattr(
+        InverseModel, "fit", lambda rows, points, ridge: taught.append(points) or fit(rows, points)
+    )
+
+    run(ProposedMethod(step=0.15), wide_world(), budget=50, seed=1)
+
+    assert targets
+    assert all(len(set(points)) == len(points) for points in taught)
+    assert all(0.0 <= value <= 0.15 for target in targets for value in target)
+    assert any(value > 0.1 for target in targets for value in target)
+    assert all(sum(target) <= 0.15 for target in targets), "weights sum to one"
+
+
+def test_a_run_says_which_version_of_the_method_made_it():
+    """Runs of version 1 read points twice by accident, and must never pass for these."""
+    assert run(ProposedMethod(), spread_world(), budget=8, seed=1).version == "2"
 
 
 SAME_SEED_ELSEWHERE = """
