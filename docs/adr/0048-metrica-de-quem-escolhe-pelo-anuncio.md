@@ -36,7 +36,7 @@ Três convenções são nossas, porque o artigo não trata esses casos:
 |---|---|---|
 | A escolhida estoura um limite na referência | conta como o ponto de referência | não entrega nada, e é ali que o hipervolume acaba |
 | O método não anunciou nada | a mesma | o usuário fica sem nada |
-| Duas promessas iguais | média do que elas entregam | o usuário não as distingue, e a ordem do catálogo não pode decidir |
+| Duas promessas que o atendem igualmente | média do que elas entregam | o usuário não tem por que preferir uma, e a ordem do catálogo não pode decidir |
 
 ## Consequências
 

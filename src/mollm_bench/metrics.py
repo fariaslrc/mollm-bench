@@ -156,8 +156,8 @@ def igd_plus_under_noise(
     its actual values. Without noise this is plain IGD+, and no promise does better than the truth.
 
     Three conventions are ours. A point whose ``actual`` is ``None`` breaks a limit, and picking it
-    is worth ``nothing``. So is an empty announcement. And the user cannot tell equal promises
-    apart, so what they get there is averaged.
+    is worth ``nothing``. So is an empty announcement. And promises that serve the user
+    equally well are averaged, since nothing sets them apart.
     """
     if not reference_set:
         raise ValueError("IGD+ under noise needs a non-empty reference set")
