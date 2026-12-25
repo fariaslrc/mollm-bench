@@ -8,6 +8,13 @@
 
 - c-0001
 - c-0015
+- c-0017
+- c-0018
+- c-0019
+- c-0021
+- c-0022
+- c-0023
+- c-0024
 
 ## Related work
 
@@ -27,10 +34,14 @@
 - c-0014
 - c-0015
 - c-0016
+- c-0019
+- c-0020
+- c-0025
+- c-0026
 
 ## Problem formulation
 
-- sem alegação: only defines the problem of this study
+- c-0019
 
 ## The benchmark suite
 

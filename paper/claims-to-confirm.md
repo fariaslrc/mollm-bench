@@ -24,3 +24,13 @@ lá, o portão do Papernization reprova o artigo, e é essa a intenção.
 | c-0014 | IM-C-MOEA/D estendeu a abordagem a problemas com restrições, com 35 instâncias reais | `farias2024inverse` | três primeiras páginas do PDF |
 | c-0015 | Uma consulta ao NAS-Bench-101 devolve uma das repetições guardadas, sorteada | `ying2019nasbench` | código publicado (`nasbench/api.py`); falta localizar no artigo |
 | c-0016 | Os autores do YAHPO Gym alertam que benchmarks tabulares podem ordenar otimizadores de forma infiel | `pfisterer2021yahpo` | resumo |
+| c-0017 | Quem escolhe pelo valor estimado deve esperar menos do que a estimativa, mesmo que ela não tenha viés | `smith2006optimizer` | resumo |
+| c-0018 | A acurácia varia entre execuções idênticas, mesmo em configurações que deveriam ser determinísticas | `atil2024nondeterminism` | resumo |
+| c-0019 | Sob ruído, quem decide pode escolher uma solução pior do conjunto devolvido, e as métricas usuais não contam esse erro | `branke2025performance` | resumo da versão publicada e preprint |
+| c-0020 | A "desinformação do ruído" é a distância média entre os valores previstos e os verdadeiros das soluções devolvidas | `branke2025performance` | preprint; a medida é atribuída a `fieldsend2015rolling`, que não li |
+| c-0021 | Os preços de modelos comerciais diferem em até duas ordens de grandeza | `chen2023frugalgpt` | resumo |
+| c-0022 | Ferramentas e planejamento levaram a acurácia de 47,5% a 67,5%, e o tempo de cerca de 8 s para cerca de 317 s (Event-QA, GPT-4o) | `ghoshal2026tools` | resumo |
+| c-0023 | Limites de latência de cauda já orientam a configuração de pipelines que servem predições | `crankshaw2020inferline` | resumo |
+| c-0024 | Ajustar modelos de aprendizado de máquina vira um problema multiobjetivo quando outros critérios contam | `karl2023multi` | resumo |
+| c-0025 | A maioria dos trabalhos aplica métricas comuns aos valores verdadeiros, o que não premia prever bem | `branke2025performance` | preprint; conferir na versão publicada |
+| c-0026 | O trabalho adapta R2 e IGD+ e deixa o hipervolume para depois | `branke2025performance` | preprint para o hipervolume; resumo para o resto |
