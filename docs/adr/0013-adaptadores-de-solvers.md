@@ -3,7 +3,8 @@
 - **Data:** 21/12/2026
 - **Status:** aceita. Implementada em `src/mollm_bench/external.py`. A lista de métodos do
   contexto foi substituída pela da [ADR 0039](0039-desenho-do-estudo.md). A única exceção à regra de não
-  reimplementar está na [ADR 0041](0041-porte-do-im-c-moead.md).
+  reimplementar está na [ADR 0041](0041-porte-do-im-c-moead.md). A decisão 3 foi completada pela
+  [ADR 0046](0046-metodos-das-bibliotecas.md): o solver de mentira não bastava.
 
 ## Contexto
 
@@ -64,7 +65,8 @@ vetor proposto não é um ponto medido.
   ponto melhora (ADR 0012). *(Substituída pela [ADR 0045](0045-uma-regra-para-pontos-ja-lidos.md): a
   ancoragem só olha as configurações menos lidas. Um mesmo ponto chegava a ser lido 31 vezes em 200.)*
 - Uma biblioteca com interface diferente de `ask` e `tell` exige um adaptador próprio. O protocolo
-  `AskTell` é o contrato; `pymoo_adapter` é só a versão que também registra a versão da biblioteca.
+  `AskTell` é o contrato. *(Este texto supunha que o pymoo já o seguia. Não segue: ele troca populações, e a
+  ligação está em `src/mollm_bench/solvers.py`, desde a [ADR 0046](0046-metodos-das-bibliotecas.md).)*
 
 ## Alternativas consideradas
 

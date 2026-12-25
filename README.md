@@ -68,7 +68,8 @@ flowchart LR
 3. **Oráculo.** Devolve uma repetição sorteada, com o ruído que um engenheiro veria, e conta o
    orçamento. [Estudo](src/mollm_bench/study.py)
 4. **Algoritmo.** Decide o que medir e devolve as configurações em que acredita.
-   [Método proposto](src/mollm_bench/proposed.py) · [Adaptadores](src/mollm_bench/external.py)
+   [Método proposto](src/mollm_bench/proposed.py) · [Métodos de bibliotecas](src/mollm_bench/solvers.py) ·
+   [Adaptadores](src/mollm_bench/external.py)
 5. **Avaliação.** Compara o que o algoritmo acredita com a média de todas as repetições. É assim que
    se mede o quanto ele **se deixou enganar pelo ruído**. [Métricas](src/mollm_bench/metrics.py) ·
    [Estatística](src/mollm_bench/analysis.py)
@@ -153,8 +154,8 @@ ter encontrado e o que ela vale de verdade, como parte do máximo que a tabela p
 fictício, em que uma única configuração é a melhor em tudo, repetir a medição reduz o engano de 49%
 para 13%. Se isso vale com dados reais é uma das perguntas do estudo.
 
-Se o seu algoritmo propõe vetores, encaixe-os em `oracle.least_read()`, como fazem os outros métodos
-do estudo: são as configurações que a execução leu menos vezes.
+Se o seu algoritmo propõe vetores, encaixe-os em `oracle.least_read()`, como fazem os métodos do estudo
+que propõem vetores: são as configurações que a execução leu menos vezes.
 
 ## O que já foi medido
 
@@ -165,6 +166,7 @@ do estudo: são as configurações que a execução leu menos vezes.
 | Métricas, testes estatísticos, tabelas e figuras | prontos, conferidos contra valores conhecidos |
 | Método proposto e a sua ablação | implementados, **sem resultado medido** |
 | IM-C-MOEA/D, o método de origem | portado do MATLAB e conferido: propõe os mesmos pontos do código publicado ([ADR 0041](docs/adr/0041-porte-do-im-c-moead.md)) |
+| NSGA-II, NSGA-III, SMS-EMOA, ParEGO e qNEHVI | rodam pelas bibliotecas publicadas, pymoo e BoTorch, e completam o orçamento do estudo ([ADR 0046](docs/adr/0046-metodos-das-bibliotecas.md)) |
 | Calibração com o HotpotQA | feita em 23/12/2026: 8 configurações, 5 perguntas cada |
 | Efeito do prompt de resposta curta | medido em três modelos locais: F1 de 0,274 para 0,459 em 60 perguntas ([experimento T02](experiments/README.md)) |
 | Raciocínio escrito antes da resposta (`cot`) | medido em três modelos locais: presente em 99% a 100% das tentativas, contra 0% a 11% na versão anterior ([experimento T03](experiments/README.md)) |
@@ -200,6 +202,7 @@ Números, custos e regra de decisão estão no [plano do piloto](docs/piloto.md)
 | [`src/mollm_bench/`](src/mollm_bench) | A suíte, só com a biblioteca padrão do Python |
 | [`examples/`](examples) | Demonstrações sem rede, com dados fictícios |
 | [`tests/`](tests) | Um arquivo de teste por módulo, mais os testes da estrutura e deste README |
+| [`tests_solvers/`](tests_solvers) | Os métodos das bibliotecas contra as bibliotecas de verdade, em um [comando à parte](CONTRIBUTING.md) |
 | [`releases/`](releases) | Medições gravadas em um provedor. Hoje, só ensaios e calibrações |
 | [`experiments/`](experiments/README.md) | Experimentos como rodaram, com programa, instruções e saídas brutas |
 | [`docs/adr/`](docs/adr) | Cada decisão, com as alternativas rejeitadas e o motivo |

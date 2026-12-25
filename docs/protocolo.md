@@ -27,8 +27,8 @@ suíte guarda as repetições.
 | Grupo | Métodos | Situação em 24/12/2026 |
 | --- | --- | --- |
 | Referência trivial | busca aleatória, grade reduzida | implementados |
-| Evolucionário clássico | NSGA-II, NSGA-III, SMS-EMOA | falta rodar com a biblioteca real |
-| Bayesiano | ParEGO, qNEHVI | falta rodar com a biblioteca real |
+| Evolucionário clássico | NSGA-II, NSGA-III, SMS-EMOA | rodam pelo pymoo 0.6.2 ([ADR 0046](adr/0046-metodos-das-bibliotecas.md)) |
+| Bayesiano | ParEGO, qNEHVI | rodam pelo BoTorch 0.19.0 ([ADR 0046](adr/0046-metodos-das-bibliotecas.md)) |
 | Baseado em modelo inverso | IM-C-MOEA/D | implementado; porte conferido contra o original ([ADR 0041](adr/0041-porte-do-im-c-moead.md)) |
 | Proposto | IM-C-MOEA/D adaptado a espaço misto, com reavaliação consciente de ruído | implementado |
 | Ablação | o proposto com a reavaliação desligada | implementada |
@@ -47,7 +47,8 @@ configurações em que acreditam. As de terceiros entram por adaptadores atrás 
 `solvers`, para que o pacote continue sem dependência de execução e o portão continue offline. Um
 vetor proposto por um solver contínuo é ancorado no ponto medido mais próximo entre os menos lidos, regra
 que vale para todos ([ADR 0045](adr/0045-uma-regra-para-pontos-ja-lidos.md)), e a versão da
-biblioteca vai para o campo `version` de cada execução. Busca aleatória e grade reduzida já estão
+biblioteca vai para o campo `version` de cada execução. O que cada método das bibliotecas usa, e o que
+fica no valor padrão delas, está na tabela da [ADR 0046](adr/0046-metodos-das-bibliotecas.md). Busca aleatória e grade reduzida já estão
 implementadas. O método proposto e a sua ablação estão em `src/mollm_bench/proposed.py`, com as escolhas na
 [ADR 0015](adr/0015-metodo-proposto.md). Ele só relê uma configuração pela regra de reavaliação, e as suas
 escolhas não dependem da unidade dos objetivos ([ADR 0044](adr/0044-metodo-proposto-orcamento-e-escala.md)).
@@ -134,8 +135,9 @@ o elemento não se justifica, e isso entra no artigo.
 ## 7. Ameaças à validade
 
 - **Validade interna:** hiperparâmetros dos baselines. Mitigação: usar os valores recomendados pelos
-  autores originais, declarados em tabela, sem ajuste a favor do método proposto. O IM-C-MOEA/D usa
-  população 20 e 2 grupos, porque os valores originais dariam pouco mais de uma geração em 200 avaliações.
+  autores originais, declarados em tabela, sem ajuste a favor do método proposto. A exceção é o tamanho do
+  começo: os métodos com população e os bayesianos partem de 20 pontos. As populações originais gastariam metade das
+  200 avaliações, ou mais, antes de o método aprender algo. O IM-C-MOEA/D usa ainda 2 grupos.
 - **Validade interna:** o IM-C-MOEA/D e o método proposto têm o mesmo autor. Mitigação: o porte é conferido
   contra o código publicado, e os parâmetros foram fixados antes de qualquer comparação.
 - **Validade externa:** a suíte mede modelos de um momento específico. Mitigação: versionar o

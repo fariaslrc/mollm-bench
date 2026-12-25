@@ -58,7 +58,7 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T04e | Execução do piloto e release 0.1 | roteiro pronto em [docs/ensaio.md](docs/ensaio.md); a execução depende da chave |
 | T05 | Cenários nomeados e verificação automática de restrições | concluída |
 | T06a | Execução reprodutível do estudo, oráculo e baselines sem dependência | concluída |
-| T06b | Adaptadores das bibliotecas de terceiros (pymoo, botorch) | concluída |
+| T06b | Adaptadores das bibliotecas de terceiros (pymoo, botorch) | concluída; o do pymoo só tinha sido testado com um solver de mentira e não funcionava, corrigido na T17b |
 | T07 | Piso de cobertura e estilo no portão | concluída |
 | T08 | Métricas: hipervolume, IGD+, orçamento até o alvo, erro de crença | concluída |
 | T09 | Algoritmo proposto e sua ablação | concluída (sem resultado medido) |
@@ -78,7 +78,7 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T17a | IM-C-MOEA/D portado e conferido contra o original em MATLAB; versão 0.11.0 | concluída; [ADR 0041](docs/adr/0041-porte-do-im-c-moead.md) |
 | T17c | Método proposto: não gastar orçamento em pontos já medidos, e não depender da unidade dos objetivos | concluída; [ADR 0044](docs/adr/0044-metodo-proposto-orcamento-e-escala.md) |
 | T17d | Regra comum para pontos já lidos: ancoragem dos métodos externos e busca aleatória sem reposição | concluída; [ADR 0045](docs/adr/0045-uma-regra-para-pontos-ja-lidos.md) |
-| T17b | Os outros métodos externos rodando com a biblioteca real | a fazer; exige instalar as bibliotecas e que cada solver aprenda com a configuração medida |
+| T17b | NSGA-II, NSGA-III, SMS-EMOA, ParEGO e qNEHVI rodando com a biblioteca real | concluída; [ADR 0046](docs/adr/0046-metodos-das-bibliotecas.md) |
 | T18 | Segunda e terceira tarefas | a fazer; exige escolher e baixar os dados |
 | T12 | Preprint, DOI no Zenodo e submissão | em andamento: briefing, corpus e triagem feitos (100 de 323 incluídos); extração a fazer |
 

@@ -1,8 +1,8 @@
 # ADR 0046: como os cinco métodos das bibliotecas entram no estudo
 
 - **Data:** 24/12/2026
-- **Status:** regra escrita antes de comparar qualquer método. **Falta:** a implementação e a medição. Até aqui só foi
-  medido o tempo do BoTorch; nenhum desempenho foi lido.
+- **Status:** implementada em `src/mollm_bench/solvers.py`. A regra foi escrita antes de comparar qualquer método, e os
+  cinco a cumpriram: entram no estudo. **Falta:** a coleta completa. Nada aqui é resultado com dados reais.
 
 ## Contexto
 
@@ -72,6 +72,41 @@ passos comparados.** Se divergirem, vale a forma em log em todos os passos.
 - **O desempenho nas tabelas inventadas é publicado seja qual for**, e nada na tabela acima muda por causa dele. Na
   tabela real, só se verifica se o método completa: o desempenho não é lido.
 
+## O que foi medido
+
+Os números e os comandos estão na [evidência](../evidence/T17b-metodos-das-bibliotecas.txt).
+
+- **As duas formas do qNEHVI** escolheram a mesma configuração em 97 de 97 passos comparados, em seis execuções
+  inteiras. Fica a forma simples. Ela foi zero em todas as opções em 86 de 1.080 passos, e neles decidiu a forma em log.
+- **Tabela real da T06:** os cinco completaram as 200 avaliações nos três cenários, com as leituras repartidas por igual.
+- **Tabelas inventadas de 432 configurações:** os cinco completaram as 200 avaliações, todas em configurações distintas.
+- **Desempenho nas inventadas:** o método proposto entregou 0,982 da frente verdadeira, abaixo dos cinco (de 0,985, no
+  NSGA-II, a 0,998, no qNEHVI). Sem a reavaliação, ele entregou 0,994. São seis execuções por método, pouco para
+  ordenar diferenças de milésimos, mas o sinal não favorece o método proposto nem a sua reavaliação.
+- **Unidade dos limites:** suspeitamos que somar segundos com taxas prejudicasse os concorrentes. Margens relativas ao
+  limite não melhoraram a média de nenhum deles, e as margens ficaram como estavam.
+
+## Consequências
+
+- Os dez métodos da ADR 0039 rodam.
+- **A vantagem do método proposto não pode ser suposta.** Se o quadro se repetir com dados reais, o artigo o relata, e a
+  reavaliação não se justifica (protocolo, seção 6). Mudar o método por causa destes números seria uma decisão à parte,
+  tomada e escrita antes da coleta completa.
+- **O qNEHVI domina o tempo do estudo.** Uma execução levou de 35 a 66 minutos, com seis em paralelo. A essa média
+  (44 minutos), as 279 execuções do desenho, 31 sementes em três tarefas e três cenários, somam cerca de 207 horas de
+  processo. Com seis em paralelo, é um dia e meio nesta máquina. É estimativa, não medição.
+- `solvers.py` fica fora da medição de cobertura do portão, que não instala nada. O mesmo piso vale no segundo comando,
+  `scripts/solvers.sh`, que tem o seu próprio job na integração contínua.
+- Entre máquinas, uma execução do BoTorch pode divergir no arredondamento. O que se publica é a história de cada uma.
+
+## Limitações
+
+- As tabelas inventadas são três, com dois limites e uma semente.
+- As duas formas do qNEHVI foram comparadas a cada dez passos, e não em todos.
+- Enquanto nada é viável, o BoTorch aconselha uma função de aquisição própria, `qLogProbabilityOfFeasibility`. Ela não é
+  usada: nas tabelas inventadas, todas as execuções acharam uma configuração viável até a 18ª avaliação, ainda dentro
+  dos 20 pontos iniciais.
+
 ## Alternativas consideradas
 
 1. **Reimplementar os cinco.** Rejeitada na ADR 0013, pelo viés a favor do método proposto.
@@ -84,5 +119,15 @@ passos comparados.** Se divergirem, vale a forma em log em todos os passos.
 
 ## Sustentado por
 
+- `src/mollm_bench/solvers.py`
 - `src/mollm_bench/external.py`
 - `src/mollm_bench/study.py`
+- `tests/test_solvers.py`
+- `tests_solvers/test_libraries.py`
+- `scripts/solvers.sh`
+- `scripts/solvers-versions.txt`
+- `scripts/check_coverage.py`
+- `.github/workflows/gate.yml`
+- `docs/evidence/T17b-red.txt`
+- `docs/evidence/T17b-metodos-das-bibliotecas.txt`
+- `docs/evidence/T17b-mutacoes.txt`

@@ -69,7 +69,8 @@ flowchart LR
 3. **Oracle.** Returns one repetition drawn at random, with the noise an engineer would see, and
    counts the budget. [Study](src/mollm_bench/study.py)
 4. **Algorithm.** Decides what to measure and returns the configurations it believes in.
-   [Proposed method](src/mollm_bench/proposed.py) · [Adapters](src/mollm_bench/external.py)
+   [Proposed method](src/mollm_bench/proposed.py) · [Library methods](src/mollm_bench/solvers.py) ·
+   [Adapters](src/mollm_bench/external.py)
 5. **Evaluation.** Compares what the algorithm believes with the mean of all repetitions. That is how
    the suite measures how far it **was fooled by noise**. [Metrics](src/mollm_bench/metrics.py) ·
    [Statistics](src/mollm_bench/analysis.py)
@@ -156,8 +157,8 @@ found and what that front is really worth, as a share of the most the table allo
 world, where a single configuration is the best at everything, measuring twice cuts it from 49% to
 13%. Whether that holds on real data is one of the questions the study asks.
 
-If your algorithm proposes vectors, snap them to `oracle.least_read()`, as every other method of the
-study does: those are the configurations the run has read the fewest times.
+If your algorithm proposes vectors, snap them to `oracle.least_read()`, as the methods of the study
+that propose vectors do: those are the configurations the run has read the fewest times.
 
 ## What has been measured
 
@@ -168,6 +169,7 @@ study does: those are the configurations the run has read the fewest times.
 | Metrics, statistical tests, tables and figures | done, checked against known values |
 | Proposed method and its ablation | implemented, **no measured result yet** |
 | IM-C-MOEA/D, the method it starts from | ported from MATLAB and checked: it proposes the same points as the published code ([ADR 0041](docs/adr/0041-porte-do-im-c-moead.md)) |
+| NSGA-II, NSGA-III, SMS-EMOA, ParEGO and qNEHVI | run from the published libraries, pymoo and BoTorch, and complete the budget of the study ([ADR 0046](docs/adr/0046-metodos-das-bibliotecas.md)) |
 | Calibration on HotpotQA | done on 2026-12-23: 8 configurations, 5 questions each |
 | Effect of asking for a short answer | measured on three local models: F1 from 0.274 to 0.459 over 60 questions ([experiment T02](experiments/README.md)) |
 | Reasoning written before the answer (`cot`) | measured on three local models: present in 99% to 100% of attempts, against 0% to 11% in the previous version ([experiment T03](experiments/README.md)) |
@@ -203,6 +205,7 @@ Numbers, costs and the decision rule are in the [pilot plan](docs/piloto.md) (in
 | [`src/mollm_bench/`](src/mollm_bench) | The suite, on the Python standard library alone |
 | [`examples/`](examples) | Offline demonstrations with made-up data |
 | [`tests/`](tests) | One test file per module, plus the tests of the structure and of this README |
+| [`tests_solvers/`](tests_solvers) | The library methods against the real libraries, in a [command of their own](CONTRIBUTING.md) |
 | [`releases/`](releases) | Measurements recorded against a provider. Today, only trials and calibrations |
 | [`experiments/`](experiments/README.md) | Experiments as they ran, with script, instructions and raw outputs |
 | [`docs/adr/`](docs/adr) | Every decision, with the alternatives rejected and why |

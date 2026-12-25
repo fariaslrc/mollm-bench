@@ -65,7 +65,8 @@ do porte sem mudança.
   do ruído precisa de um adaptador próprio.
 - **A proposta passa a cair mais longe do vetor pedido**, e a distância cresce durante a execução: no IM-C-MOEA/D, de
   0,35 para 0,72 nas últimas 50 propostas. Por isso, um solver externo precisa aprender com a configuração medida, e
-  não com o vetor que pediu. O IM-C-MOEA/D já faz isso. Nas bibliotecas, é exigência da T17b.
+  não com o vetor que pediu. O IM-C-MOEA/D já fazia isso. Desde a [ADR 0046](0046-metodos-das-bibliotecas.md), vale
+  para todos.
 - O exemplo do README mudou de número e passou a usar 1.000 sementes, porque 31 não bastavam naquele mundo.
 
 ## Alternativas consideradas
