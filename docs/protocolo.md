@@ -68,8 +68,9 @@ As convenções estão nas ADRs
   entre eles.
 - **Catálogo:** 144 pipelines, iguais para os três modelos, em um total de 432 configurações. É mais do que o
   dobro do orçamento, para que nenhum método leia mais da metade da tabela.
-- **Ruído:** cada repetição usa sementes próprias. O catálogo inclui temperatura zero e as que passarem no teste
-  curto, cuja regra foi escrita antes dos dados ([ADR 0042](adr/0042-catalogo-e-ruido.md)).
+- **Ruído:** cada repetição usa sementes próprias. O catálogo usa as temperaturas 0, 0,3, 0,7 e 1,0.
+  As três acima de zero passaram em um teste curto, com regra escrita antes dos dados
+  ([ADR 0042](adr/0042-catalogo-e-ruido.md)).
 - **Modelos:** locais como base, e Gemini como verificação externa, em tabelas separadas.
 - **Cenários:** `realtime`, `batch` e `low_budget`, com os limiares e a justificativa em
   [`problema.md`](problema.md) e na [ADR 0011](adr/0011-cenarios-nomeados.md). Um cenário que

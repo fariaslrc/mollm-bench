@@ -2,7 +2,8 @@
 
 - **Data:** 24/12/2026
 - **Status:** aceita. As sementes e o catálogo estão implementados na suíte 0.12.0. A regra do teste foi
-  escrita antes dos dados, e o teste ainda não rodou.
+  escrita antes dos dados. O teste rodou em 25/12/2026 e aprovou as temperaturas 0,3, 0,7 e 1,0. **Falta:** o número de
+  repetições, decisão do autor.
 
 ## Contexto
 
@@ -72,6 +73,30 @@ ruído vem da máquina. Erro, falhas, tempo por tentativa e número de buscas s�
 - **Alcance:** uma amostra e um único ajuste de recuperação. O voto entre 3 ou 5 amostras tende a reduzir o
   ruído, e isso não é medido aqui.
 
+## O que o teste mediu (25/12/2026)
+
+As três temperaturas acima de zero cumprem a regra, e o catálogo usa 0, 0,3, 0,7 e 1,0
+([evidência](../evidence/T15b-ruido-medido.txt)). A tabela traz σ e o intervalo de 95%.
+
+| Temperatura | `qwen2.5:3b` | `qwen2.5:7b` | `llama3.1:8b` |
+| --- | --- | --- | --- |
+| 0 | 0,0078 (0,0015 a 0,0119) | 0,0066 (0,0000 a 0,0106) | 0,0050 (0,0000 a 0,0087) |
+| 0,3 | 0,0177 (0,0129 a 0,0220) | 0,0129 (0,0080 a 0,0168) | 0,0156 (0,0101 a 0,0200) |
+| 0,7 | 0,0217 (0,0167 a 0,0263) | 0,0164 (0,0104 a 0,0215) | 0,0172 (0,0115 a 0,0220) |
+| 1,0 | 0,0203 (0,0154 a 0,0250) | 0,0150 (0,0097 a 0,0197) | 0,0195 (0,0139 a 0,0244) |
+
+- **Os dados não resolvem dois casos:** no `qwen2.5:7b`, o intervalo inclui 0,01 em 0,3 e em 1,0. A regra decide, e o
+  artigo precisa dizer isso.
+- **A temperatura zero ficou abaixo de 0,01 nos três modelos, mas não é estável:** a resposta mudou em 16 de 300 casos, e
+  a nota em 7. Nos dois `qwen2.5`, o intervalo também inclui 0,01.
+- **Entre coletas também há diferença:** em 4 de 60 casos em temperatura zero, nenhuma resposta coincidiu com as da T06.
+  A causa é indeterminada, porque mudaram o Ollama, a suíte e a sessão. A coleta completa deve usar uma só versão do
+  Ollama, sem atualização no meio.
+- **O tempo foi reestimado** com as velocidades medidas: de 5 a 6,5 dias com 3 repetições e de 8 a 11 com 5. O
+  `low_budget` excluiria de 34 a 41 configurações. São estimativas.
+- **O que as repetições compram:** o erro de crença vindo do erro de um sorteio aparece reduzido a 67% com 3 repetições,
+  75% com 4 e 80% com 5. É uma conta, e não uma medição.
+
 ## Consequências
 
 - **`low_budget`:** deve passar a excluir de 27 a 39 das 432 configurações, conforme as temperaturas. É uma
@@ -118,3 +143,6 @@ sai menor do que é.
 - `docs/evidence/T15b-ensaio.txt`
 - `docs/evidence/T15b-red.txt`
 - `docs/evidence/T15b-mutacoes.txt`
+- `docs/evidence/T15b-ruido-medido.txt`
+- `docs/evidence/T15b-tempo-medido.py`
+- `releases/local-02/attempts.jsonl`

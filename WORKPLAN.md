@@ -72,8 +72,8 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T13 | Experimentos publicados como rodaram, com números refeitos pelo portão | concluída |
 | T14 | Desenho do estudo fixado antes dos dados | concluída; [ADR 0039](docs/adr/0039-desenho-do-estudo.md) |
 | T15a | Custo do modelo local pelo tamanho; versão 0.10.0 | concluída; [ADR 0040](docs/adr/0040-custo-do-modelo-local.md) |
-| T15b | Sementes próprias, catálogo de 432 configurações e teste curto de ruído; versão 0.12.0 | suíte pronta; [ADR 0042](docs/adr/0042-catalogo-e-ruido.md), com a regra escrita antes; teste T07 a rodar |
-| T15c | Coleta completa da primeira tarefa | a fazer; espera o teste de ruído e o número de repetições |
+| T15b | Sementes próprias, catálogo de 432 configurações e teste curto de ruído; versão 0.12.0 | concluída; [ADR 0042](docs/adr/0042-catalogo-e-ruido.md); o T07 aprovou as temperaturas 0,3, 0,7 e 1,0 |
+| T15c | Coleta completa da primeira tarefa | a fazer; espera o número de repetições, decisão do autor |
 | T16 | Análise por tarefa e cenário, com Holm, ponto de referência no release, orçamento até o alvo e erro de crença também sem a instabilidade | concluída; [ADR 0043](docs/adr/0043-analise-por-tarefa-e-cenario.md) |
 | T17a | IM-C-MOEA/D portado e conferido contra o original em MATLAB; versão 0.11.0 | concluída; [ADR 0041](docs/adr/0041-porte-do-im-c-moead.md) |
 | T17c | Método proposto: não gastar orçamento em pontos já medidos, e não depender da unidade dos objetivos | concluída; [ADR 0044](docs/adr/0044-metodo-proposto-orcamento-e-escala.md) |
