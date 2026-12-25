@@ -45,7 +45,8 @@ Todos satisfazem o mesmo protocolo `Algorithm` de `src/mollm_bench/study.py`: re
 que conta, recusa além do orçamento e não dá caminho até a verdade de referência, e devolvem as
 configurações em que acreditam. As de terceiros entram por adaptadores atrás do extra opcional
 `solvers`, para que o pacote continue sem dependência de execução e o portão continue offline. Um
-vetor proposto por um solver contínuo é ancorado no ponto medido mais próximo, e a versão da
+vetor proposto por um solver contínuo é ancorado no ponto medido mais próximo entre os menos lidos, regra
+que vale para todos ([ADR 0045](adr/0045-uma-regra-para-pontos-ja-lidos.md)), e a versão da
 biblioteca vai para o campo `version` de cada execução. Busca aleatória e grade reduzida já estão
 implementadas. O método proposto e a sua ablação estão em `src/mollm_bench/proposed.py`, com as escolhas na
 [ADR 0015](adr/0015-metodo-proposto.md). Ele só relê uma configuração pela regra de reavaliação, e as suas
@@ -141,8 +142,8 @@ o elemento não se justifica, e isso entra no artigo.
   release da suíte e repetir a coleta em uma segunda geração de modelos antes da submissão.
 - **Validade interna:** um solver contínuo compete sobre o conjunto medido, não sobre o espaço
   declarado, porque sua proposta é ancorada no ponto medido mais próximo. A limitação vale para
-  todos os métodos igualmente, e precisa estar no artigo. Ela também faz um método reler pontos sem querer,
-  o que hoje só o proposto evita; a regra comum precisa ser fixada antes da comparação (T17d).
+  todos os métodos igualmente, e precisa estar no artigo. Nenhum método relê um ponto por acidente, e o preço é
+  que a proposta cai mais longe do vetor pedido à medida que a tabela é lida.
 - **Validade de construto:** métricas automáticas de qualidade não são qualidade percebida.
   Mitigação: declarar isso como limitação e não extrapolar para afirmações sobre utilidade final.
 - **Validade de construto:** o custo dos modelos locais é calculado a partir de uma tabela pública, e não pago.

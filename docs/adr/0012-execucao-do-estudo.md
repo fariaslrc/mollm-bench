@@ -2,7 +2,9 @@
 
 - **Data:** 20/12/2026
 - **Status:** aceita para a camada de execução e os baselines sem dependência. Implementada em
-  `src/mollm_bench/study.py`. Os adaptadores de bibliotecas de terceiros ficam para o T06b.
+  `src/mollm_bench/study.py`. Os adaptadores de bibliotecas de terceiros ficam para o T06b. Desde a
+  [ADR 0045](0045-uma-regra-para-pontos-ja-lidos.md), o oráculo também diz quais configurações foram menos
+  lidas, e a busca aleatória sorteia sem reposição.
 
 ## Contexto
 

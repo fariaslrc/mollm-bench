@@ -24,7 +24,9 @@ método proposto. Aqui o cuidado é maior: o autor dos dois métodos é o mesmo.
 4. **População 20 e 2 grupos, fixados antes de qualquer comparação.** Vinte é o número de subproblemas do
    método proposto. Dois grupos mantêm a razão do original, de dez pontos por grupo (100 para 10).
 5. **O método aprende com a configuração medida**, e não com o vetor que propôs. É o que o PlatEMO faz com
-   variáveis discretas e o que o método proposto já fazia.
+   variáveis discretas e o que o método proposto já fazia. Desde a
+   [ADR 0045](0045-uma-regra-para-pontos-ja-lidos.md), a proposta cai entre as configurações menos lidas, como em
+   todos os métodos; o que ele propõe, dadas as mesmas respostas, não mudou.
 
 ## O que foi conferido
 

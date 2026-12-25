@@ -1,7 +1,9 @@
 # ADR 0045: a regra para pontos já lidos é da suíte e vale para todos
 
 - **Data:** 24/12/2026
-- **Status:** proposta, aprovada pelo autor antes de qualquer comparação. A regra abaixo foi escrita antes de medir.
+- **Status:** aceita pelo autor, antes de qualquer comparação. Implementada em `src/mollm_bench/study.py` e
+  `src/mollm_bench/external.py`. A regra abaixo foi gravada antes de medir, no commit `df65995`. NÃO MEDIDO em dados
+  reais.
 
 ## Contexto
 
@@ -37,3 +39,53 @@ suíte, e não da busca.
 
 O efeito sobre o IM-C-MOEA/D e a busca aleatória já era conhecido nas tabelas da T17c quando esta decisão foi tomada.
 Ela diminui a vantagem do método proposto, que é do mesmo autor.
+
+## O que foi medido
+
+Seis tabelas novas, dois limites e cinco sementes, com o código de antes e o de depois
+([evidência](../evidence/T17d-regra-comum.txt)).
+
+| Método | Antes | Depois | Lidas antes | Lidas depois | O proposto entrega mais em |
+| --- | --- | --- | --- | --- | --- |
+| Busca aleatória | 0,940 | 0,962 | 161 | 200 | 48 de 60 (antes, 56) |
+| Grade reduzida | 0,827 | 0,827 | 200 | 200 | 60 de 60 |
+| IM-C-MOEA/D | 0,843 | 0,953 | 76 | 200 | 53 de 60 (antes, 60) |
+| Proposto | 0,989 | 0,989 | 180 | 180 | |
+| Proposto, sem reavaliação | 0,991 | 0,991 | 200 | 200 | |
+
+As três verificações foram cumpridas: 200 leituras distintas, 60 de 60 execuções do proposto idênticas e a conferência
+do porte sem mudança.
+
+## Consequências
+
+- **O que sobra de diferença entre os métodos é da busca.** A maior parte da distância do IM-C-MOEA/D vinha da tabela.
+- **O estudo compara cada método com esta adaptação à tabela**, e o artigo precisa dizer isso. No código publicado do
+  IM-C-MOEA/D, repetir um ponto é possível.
+- Só o método proposto relê pontos, porque só ele tem uma regra para isso. Um método externo que queira reler por causa
+  do ruído precisa de um adaptador próprio.
+- **A proposta passa a cair mais longe do vetor pedido**, e a distância cresce durante a execução: no IM-C-MOEA/D, de
+  0,35 para 0,72 nas últimas 50 propostas. Por isso, um solver externo precisa aprender com a configuração medida, e
+  não com o vetor que pediu. O IM-C-MOEA/D já faz isso. Nas bibliotecas, é exigência da T17b.
+- O exemplo do README mudou de número e passou a usar 1.000 sementes, porque 31 não bastavam naquele mundo.
+
+## Alternativas consideradas
+
+1. **Deixar como estava e declarar a limitação.** Rejeitada: a comparação principal mediria em parte a suíte.
+2. **Dar a regra só ao método proposto**, como característica dele. Rejeitada: a repetição não é escolha dos outros.
+3. **Devolver a leitura anterior sem cobrar orçamento.** Rejeitada: sob ruído, o solver receberia sempre o mesmo
+   sorteio, e um que convergiu repetiria o ponto sem gastar nada, em uma execução que não termina.
+4. **Descartar a proposta repetida e pedir outra.** Rejeitada: um solver que convergiu proporia o mesmo ponto sem fim.
+
+## Sustentado por
+
+- `src/mollm_bench/study.py`
+- `src/mollm_bench/external.py`
+- `src/mollm_bench/imcmoead.py`
+- `src/mollm_bench/proposed.py`
+- `tests/test_study.py`
+- `tests/test_external.py`
+- `tests/test_imcmoead.py`
+- `docs/evidence/T17d-red.txt`
+- `docs/evidence/T17d-regra-comum.py`
+- `docs/evidence/T17d-regra-comum.txt`
+- `docs/evidence/T17d-mutacoes.txt`

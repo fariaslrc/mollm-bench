@@ -85,7 +85,8 @@ são empate, e ele vai para a primeira do catálogo, como a [ADR 0013](0013-adap
 - **O alvo do modelo inverso fica perto do ideal em todos os objetivos**, enquanto o ótimo de Tchebycheff fica longe
   nos que pesam pouco. Um alvo coerente com ele não fez diferença na simulação, e por isso não entrou.
 
-**Em aberto, com o autor, antes da comparação (T17d):** só o método proposto evita pontos já lidos. Parte da vantagem
+**Resolvido na [ADR 0045](0045-uma-regra-para-pontos-ja-lidos.md), com a regra valendo para todos (T17d).** Quando
+esta decisão foi tomada, só o método proposto evitava pontos já lidos. Parte da vantagem
 dele viria da suíte, e não da busca, e um revisor apontaria isso. A repetição nasce de encaixar um vetor contínuo em
 uma tabela, então a recomendação é dar a mesma regra aos métodos que propõem vetores e sortear a busca aleatória sem
 reposição. O IM-C-MOEA/D continuaria propondo os mesmos vetores do original: mudaria só onde eles caem.

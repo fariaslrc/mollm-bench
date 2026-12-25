@@ -77,8 +77,8 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T16 | Análise por tarefa e cenário, com Holm, ponto de referência no release, orçamento até o alvo e erro de crença também sem a instabilidade | concluída; [ADR 0043](docs/adr/0043-analise-por-tarefa-e-cenario.md) |
 | T17a | IM-C-MOEA/D portado e conferido contra o original em MATLAB; versão 0.11.0 | concluída; [ADR 0041](docs/adr/0041-porte-do-im-c-moead.md) |
 | T17c | Método proposto: não gastar orçamento em pontos já medidos, e não depender da unidade dos objetivos | concluída; [ADR 0044](docs/adr/0044-metodo-proposto-orcamento-e-escala.md) |
-| T17d | Regra comum para pontos já lidos: ancoragem dos métodos externos e busca aleatória sem reposição | a decidir com o autor, antes da T17b |
-| T17b | Os outros métodos externos rodando com a biblioteca real | a fazer; exige instalar as bibliotecas |
+| T17d | Regra comum para pontos já lidos: ancoragem dos métodos externos e busca aleatória sem reposição | concluída; [ADR 0045](docs/adr/0045-uma-regra-para-pontos-ja-lidos.md) |
+| T17b | Os outros métodos externos rodando com a biblioteca real | a fazer; exige instalar as bibliotecas e que cada solver aprenda com a configuração medida |
 | T18 | Segunda e terceira tarefas | a fazer; exige escolher e baixar os dados |
 | T12 | Preprint, DOI no Zenodo e submissão | em andamento: briefing, corpus e triagem feitos (100 de 323 incluídos); extração a fazer |
 
