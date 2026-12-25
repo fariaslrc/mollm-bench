@@ -1,7 +1,7 @@
 # ADR 0049: o veredito da reavaliação
 
 - **Data:** 25/12/2026
-- **Status:** proposta, à espera do sim do autor. Implementada em `src/mollm_bench/reevaluation.py` e no relatório.
+- **Status:** aceita pelo autor em 25/12/2026. Implementada em `src/mollm_bench/reevaluation.py` e no relatório.
   Escrita antes de abrir os resultados do T07 e antes de qualquer comparação entre métodos com dados reais. NÃO MEDIDO em
   dados reais.
 
