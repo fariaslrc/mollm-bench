@@ -9,6 +9,7 @@ git, and the dataset, which is not distributed here. Standard library only.
 import argparse
 import hashlib
 import json
+import math
 import re
 import shutil
 import statistics
@@ -390,6 +391,62 @@ def local_collection(root: Path) -> Iterator[tuple[str, bool]]:
     )
 
 
+def noise_test(root: Path) -> Iterator[tuple[str, bool]]:
+    """T07: the noise of each model and temperature, and the rule of ADR 0042, recomputed."""
+    result = read_json(root / "experiments/T07/saida/T07_resultado.json")
+    text = (root / "docs/evidence/T15b-ruido-medido.txt").read_text(encoding="utf-8")
+    rows = read_lines(root / "releases/local-02/attempts.jsonl")
+    draws: dict[tuple, dict[tuple, dict]] = {}
+    for row in rows:
+        config = row["config"]
+        case = config["temperature"], config["model"], config["prompt_variant"], row["item"]
+        draws.setdefault(case, {})[row["repetition"], row["seed"]] = row
+    yield (
+        "T07: 4800 attempts, four draws of each question, 1 failure",
+        len(rows) == 4800
+        and len(draws) == 1200
+        and all(len(drawn) == 4 for drawn in draws.values())
+        and sum(row["failed"] for row in rows) == 1,
+    )
+
+    enough: dict[float, list[bool]] = {}
+    unresolved = 0
+    for line in result["noise"]:
+        spread = [
+            statistics.variance(row["score"] for row in drawn.values())
+            for case, drawn in draws.items()
+            if case[:2] == (line["temperature"], line["model"])
+        ]
+        noise = math.sqrt(statistics.fmean(spread) / 100)
+        low, high = line["interval_95"]
+        unresolved += low <= 0.01 <= high
+        enough.setdefault(line["temperature"], []).append(noise >= 0.01)
+        written = (
+            f"{line['temperature']} {line['model']:12} | {noise:.4f} | {low:.4f} a {high:.4f} |"
+            f" {'sim' if noise >= 0.01 else 'nao'} |\n"
+        )
+        yield f"T07: noise of {line['model']} at {line['temperature']}", written in text
+    yield "T07: intervals that hold 0.01", f"inclui 0,01 em {unresolved} das 12 linhas" in text
+
+    enter = [0]
+    for temperature in (0.3, 0.7, 1.0):
+        right = len(enough[temperature]) == 3 and all(enough[temperature])
+        enter += [temperature] * right
+        verdict = "entra" if right else "fica fora"
+        line = f"ADR 0042, temperatura {temperature}: {verdict}\n"
+        yield f"T07: rule of ADR 0042, {temperature}", line in text
+    chosen = f"{', '.join(map(str, enter[:-1]))} e {enter[-1]}"
+    yield "T07: decision", f"decisao: o catalogo usa {chosen}\n" in text
+
+    cold = [drawn.values() for case, drawn in draws.items() if case[0] == 0]
+    answers = sum(len({row["output"] for row in drawn}) > 1 for drawn in cold)
+    scores = sum(len({row["score"] for row in drawn}) > 1 for drawn in cold)
+    yield (
+        "T07: what temperature zero still changes",
+        f"em {answers} de {len(cold)} casos" in text and f"a nota mudou em {scores}." in text,
+    )
+
+
 def screening(root: Path) -> Iterator[tuple[str, bool]]:
     evidence = root / "docs/evidence"
     first = {
@@ -451,6 +508,7 @@ CHECKS = (
     calibration,
     kept_attempts,
     local_collection,
+    noise_test,
     screening,
 )
 

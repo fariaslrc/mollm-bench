@@ -1,0 +1,82 @@
+T07, 25/12/2026: a temperatura faz o erro variar entre repeticoes, e a partir de qual?
+Suite 0.12.0 (76b8d5c), RTX 2060, Ollama 0.40.26. 4.800 tentativas, das 6h19 as 9h00.
+3 modelos, zero_shot e cot com bm25, 1 amostra, 50 perguntas, 2 sementes, 2 repeticoes.
+A regra da ADR 0042 foi gravada no git antes do inicio.
+
+1. CONFERENCIA, feita por fora do programa do T07 e da suite, a partir das tentativas
+
+4.800 linhas, 4.800 tentativas distintas, 200 em cada uma das 24 configuracoes.
+A nota F1, refeita com outro codigo, e igual nas 4.799 que responderam. Os 12 valores de sigma tambem.
+O sorteio do intervalo, com outra semente, muda os limites em menos de 0,0005.
+Uma falha: llama3.1:8b, cot, 0,3, resposta cortada em 1.024 tokens. Sem ela, nenhum sigma muda na 4a casa.
+
+2. O RUIDO E A REGRA
+
+sigma: desvio esperado do erro entre duas repeticoes de 50 perguntas x 2 sementes. A regra pede 0,01 nos tres modelos.
+
+temperatura e modelo | sigma | intervalo de 95% | 0,01 ou mais |
+0.0 qwen2.5:3b   | 0.0078 | 0.0015 a 0.0119 | nao |
+0.0 qwen2.5:7b   | 0.0066 | 0.0000 a 0.0106 | nao |
+0.0 llama3.1:8b  | 0.0050 | 0.0000 a 0.0087 | nao |
+0.3 qwen2.5:3b   | 0.0177 | 0.0129 a 0.0220 | sim |
+0.3 qwen2.5:7b   | 0.0129 | 0.0080 a 0.0168 | sim |
+0.3 llama3.1:8b  | 0.0156 | 0.0101 a 0.0200 | sim |
+0.7 qwen2.5:3b   | 0.0217 | 0.0167 a 0.0263 | sim |
+0.7 qwen2.5:7b   | 0.0164 | 0.0104 a 0.0215 | sim |
+0.7 llama3.1:8b  | 0.0172 | 0.0115 a 0.0220 | sim |
+1.0 qwen2.5:3b   | 0.0203 | 0.0154 a 0.0250 | sim |
+1.0 qwen2.5:7b   | 0.0150 | 0.0097 a 0.0197 | sim |
+1.0 llama3.1:8b  | 0.0195 | 0.0139 a 0.0244 | sim |
+
+ADR 0042, temperatura 0.3: entra
+ADR 0042, temperatura 0.7: entra
+ADR 0042, temperatura 1.0: entra
+decisao: o catalogo usa 0, 0.3, 0.7 e 1.0
+
+O intervalo inclui 0,01 em 4 das 12 linhas: qwen2.5:3b e qwen2.5:7b na temperatura 0, e qwen2.5:7b em 0.3 e 1.0.
+Nessas, a regra decide, mas os dados nao resolvem a questao.
+
+3. DESCRITO, SEM DECIDIR
+
+Na temperatura zero, houve mais de uma resposta em 16 de 300 casos (pergunta, modelo e prompt), e a nota mudou em 7.
+Os 7 sao do cot. Das 19 leituras diferentes da mais comum, 13 sao da primeira repeticao com a primeira semente.
+SUSPEITO: o estado do modelo logo depois de carregado. Nao foi testado.
+
+Contra a T06, em temperatura zero, com as mesmas perguntas e o mesmo tamanho de prompt: em 4 de 60 casos, nenhuma
+resposta em comum. INDETERMINADO: mudaram o Ollama (0.40.25 para 0.40.26), a versao da suite e a sessao.
+
+4. QUANTO TEMPO LEVA A COLETA COMPLETA (ESTIMATIVA)
+
+$ python docs/evidence/T15b-tempo-medido.py data/raw/hotpot_dev_distractor_v1.json
+
+T07, where it was fitted: qwen2.5:3b   predicted  1114 s, measured  1114 s
+T07, where it was fitted: qwen2.5:7b   predicted  3595 s, measured  3595 s
+T07, where it was fitted: llama3.1:8b  predicted  4799 s, measured  4799 s
+T06, never seen by the fit: qwen2.5:3b   predicted    92 s, measured   100 s
+T06, never seen by the fit: qwen2.5:7b   predicted   316 s, measured   383 s
+T06, never seen by the fit: llama3.1:8b  predicted   442 s, measured   573 s
+
+432 configurations, temperatures 0, 0.3, 0.7 and 1.0
+
+two calls at most: 3.34 s per attempt on average
+  above the USD 1.00 of low_budget: 34
+  2 repetitions: 86400 attempts, 3.3 days
+  3 repetitions: 129600 attempts, 5.0 days
+  4 repetitions: 172800 attempts, 6.7 days
+  5 repetitions: 216000 attempts, 8.3 days
+
+every step may be used: 3.44 s per attempt on average
+  above the USD 1.00 of low_budget: 41
+  2 repetitions: 86400 attempts, 3.4 days
+  3 repetitions: 129600 attempts, 5.2 days
+  4 repetitions: 172800 attempts, 6.9 days
+  5 repetitions: 216000 attempts, 8.6 days
+
+Na T06, o tempo real passou do previsto em 24% no total. Com essa folga, 3 repeticoes levam de 5 a 6,5 dias, e 5
+levam de 8 a 11. O prompt mais longo do catalogo tem o dobro do mais longo do T07: ali a reta e extrapolacao.
+
+5. O QUE CADA REPETICAO COMPRA (CONTA, NAO MEDICAO)
+
+A referencia e a media de R sorteios e inclui o que o metodo viu. Se ele viu um valor a uma distancia d da verdade,
+a referencia fica, em media, a d x (1 - 1/R) desse valor. O erro de crenca que vem do erro de um unico sorteio
+aparece, entao, reduzido a 50% com R = 2, 67% com 3, 75% com 4 e 80% com 5.

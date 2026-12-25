@@ -1,0 +1,83 @@
+{'gpu': 'NVIDIA GeForce RTX 2060, 6144 MiB, 621.47', 'os': 'Windows-11-10.0.26300-SP0', 'python': '3.12.10', 'ollama': 'ollama version is 0.40.26'}
+[{"model": "qwen2.5:3b", "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b", "gpu_share": 1.0, "context_length": 4096}, {"model": "qwen2.5:7b", "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e", "gpu_share": 0.814, "context_length": 4096}, {"model": "llama3.1:8b", "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e", "gpu_share": 0.751, "context_length": 4096}]
+
+== collecting 4800 attempts
+  400 of 4800 attempts
+  900 of 4800 attempts
+  1400 of 4800 attempts
+  1700 of 4800 attempts
+  1800 of 4800 attempts
+  1900 of 4800 attempts
+  2000 of 4800 attempts
+  2200 of 4800 attempts
+  2300 of 4800 attempts
+  2500 of 4800 attempts
+  2600 of 4800 attempts
+  2700 of 4800 attempts
+  2900 of 4800 attempts
+  3000 of 4800 attempts
+  3100 of 4800 attempts
+  3200 of 4800 attempts
+  3400 of 4800 attempts
+  3400 of 4800 attempts
+  3500 of 4800 attempts
+  3600 of 4800 attempts
+  3800 of 4800 attempts
+  3800 of 4800 attempts
+  3900 of 4800 attempts
+  4100 of 4800 attempts
+  4200 of 4800 attempts
+  4300 of 4800 attempts
+  4300 of 4800 attempts
+  4500 of 4800 attempts
+  4600 of 4800 attempts
+  4700 of 4800 attempts
+  4700 of 4800 attempts
+collected in 1 run(s) of the command, this time
+local-02: no problem found by the suite
+
+noise between repetitions of 50 questions x 2 seeds
+  0.0  qwen2.5:3b   0.0078 (0.0015 to 0.0119)  not enough
+  0.0  qwen2.5:7b   0.0066 (0.0000 to 0.0106)  not enough
+  0.0  llama3.1:8b  0.0050 (0.0000 to 0.0087)  not enough
+  0.3  qwen2.5:3b   0.0177 (0.0129 to 0.0220)  enough
+  0.3  qwen2.5:7b   0.0129 (0.0080 to 0.0168)  enough
+  0.3  llama3.1:8b  0.0156 (0.0101 to 0.0200)  enough
+  0.7  qwen2.5:3b   0.0217 (0.0167 to 0.0263)  enough
+  0.7  qwen2.5:7b   0.0164 (0.0104 to 0.0215)  enough
+  0.7  llama3.1:8b  0.0172 (0.0115 to 0.0220)  enough
+  1.0  qwen2.5:3b   0.0203 (0.0154 to 0.0250)  enough
+  1.0  qwen2.5:7b   0.0150 (0.0097 to 0.0197)  enough
+  1.0  llama3.1:8b  0.0195 (0.0139 to 0.0244)  enough
+
+described, not judged
+  {"model": "qwen2.5:3b", "temperature": 0.0, "prompt_variant": "zero_shot", "error_by_repetition": [0.4006, 0.4006], "questions_with_more_than_one_answer": 3, "failures": 0, "calls_per_attempt": 1.795, "output_tokens": 9.0, "seconds_per_attempt": 0.36, "largest_call_tokens": 1065}
+  {"model": "qwen2.5:3b", "temperature": 0.0, "prompt_variant": "cot", "error_by_repetition": [0.3895, 0.3865], "questions_with_more_than_one_answer": 8, "failures": 0, "calls_per_attempt": 1.1, "output_tokens": 92.6, "seconds_per_attempt": 1.029, "largest_call_tokens": 1129}
+  {"model": "qwen2.5:3b", "temperature": 0.3, "prompt_variant": "zero_shot", "error_by_repetition": [0.4235, 0.424], "questions_with_more_than_one_answer": 17, "failures": 0, "calls_per_attempt": 1.785, "output_tokens": 9.1, "seconds_per_attempt": 0.307, "largest_call_tokens": 1205}
+  {"model": "qwen2.5:3b", "temperature": 0.3, "prompt_variant": "cot", "error_by_repetition": [0.3605, 0.3788], "questions_with_more_than_one_answer": 23, "failures": 0, "calls_per_attempt": 1.065, "output_tokens": 91.5, "seconds_per_attempt": 1.007, "largest_call_tokens": 1104}
+  {"model": "qwen2.5:3b", "temperature": 0.7, "prompt_variant": "zero_shot", "error_by_repetition": [0.4396, 0.4205], "questions_with_more_than_one_answer": 24, "failures": 0, "calls_per_attempt": 1.78, "output_tokens": 9.5, "seconds_per_attempt": 0.32, "largest_call_tokens": 1205}
+  {"model": "qwen2.5:3b", "temperature": 0.7, "prompt_variant": "cot", "error_by_repetition": [0.4149, 0.3588], "questions_with_more_than_one_answer": 25, "failures": 0, "calls_per_attempt": 1.115, "output_tokens": 93.3, "seconds_per_attempt": 1.087, "largest_call_tokens": 1091}
+  {"model": "qwen2.5:3b", "temperature": 1.0, "prompt_variant": "zero_shot", "error_by_repetition": [0.4236, 0.42], "questions_with_more_than_one_answer": 23, "failures": 0, "calls_per_attempt": 1.78, "output_tokens": 9.2, "seconds_per_attempt": 0.315, "largest_call_tokens": 1205}
+  {"model": "qwen2.5:3b", "temperature": 1.0, "prompt_variant": "cot", "error_by_repetition": [0.3772, 0.3586], "questions_with_more_than_one_answer": 24, "failures": 0, "calls_per_attempt": 1.14, "output_tokens": 95.2, "seconds_per_attempt": 1.146, "largest_call_tokens": 1097}
+  {"model": "qwen2.5:7b", "temperature": 0.0, "prompt_variant": "zero_shot", "error_by_repetition": [0.2976, 0.2976], "questions_with_more_than_one_answer": 0, "failures": 0, "calls_per_attempt": 1.28, "output_tokens": 6.7, "seconds_per_attempt": 0.636, "largest_call_tokens": 1004}
+  {"model": "qwen2.5:7b", "temperature": 0.0, "prompt_variant": "cot", "error_by_repetition": [0.2656, 0.267], "questions_with_more_than_one_answer": 3, "failures": 0, "calls_per_attempt": 1.22, "output_tokens": 80.2, "seconds_per_attempt": 4.042, "largest_call_tokens": 1069}
+  {"model": "qwen2.5:7b", "temperature": 0.3, "prompt_variant": "zero_shot", "error_by_repetition": [0.2926, 0.2976], "questions_with_more_than_one_answer": 6, "failures": 0, "calls_per_attempt": 1.295, "output_tokens": 6.9, "seconds_per_attempt": 0.51, "largest_call_tokens": 1004}
+  {"model": "qwen2.5:7b", "temperature": 0.3, "prompt_variant": "cot", "error_by_repetition": [0.2955, 0.2812], "questions_with_more_than_one_answer": 15, "failures": 0, "calls_per_attempt": 1.225, "output_tokens": 80.3, "seconds_per_attempt": 3.917, "largest_call_tokens": 1149}
+  {"model": "qwen2.5:7b", "temperature": 0.7, "prompt_variant": "zero_shot", "error_by_repetition": [0.2926, 0.2936], "questions_with_more_than_one_answer": 10, "failures": 0, "calls_per_attempt": 1.315, "output_tokens": 6.9, "seconds_per_attempt": 0.524, "largest_call_tokens": 1002}
+  {"model": "qwen2.5:7b", "temperature": 0.7, "prompt_variant": "cot", "error_by_repetition": [0.2663, 0.2842], "questions_with_more_than_one_answer": 15, "failures": 0, "calls_per_attempt": 1.2, "output_tokens": 81.5, "seconds_per_attempt": 3.885, "largest_call_tokens": 1192}
+  {"model": "qwen2.5:7b", "temperature": 1.0, "prompt_variant": "zero_shot", "error_by_repetition": [0.2926, 0.2863], "questions_with_more_than_one_answer": 11, "failures": 0, "calls_per_attempt": 1.315, "output_tokens": 6.9, "seconds_per_attempt": 0.524, "largest_call_tokens": 1092}
+  {"model": "qwen2.5:7b", "temperature": 1.0, "prompt_variant": "cot", "error_by_repetition": [0.3038, 0.3044], "questions_with_more_than_one_answer": 15, "failures": 0, "calls_per_attempt": 1.22, "output_tokens": 81.2, "seconds_per_attempt": 3.939, "largest_call_tokens": 1162}
+  {"model": "llama3.1:8b", "temperature": 0.0, "prompt_variant": "zero_shot", "error_by_repetition": [0.3794, 0.3794], "questions_with_more_than_one_answer": 0, "failures": 0, "calls_per_attempt": 1.24, "output_tokens": 7.1, "seconds_per_attempt": 0.886, "largest_call_tokens": 936}
+  {"model": "llama3.1:8b", "temperature": 0.0, "prompt_variant": "cot", "error_by_repetition": [0.3965, 0.4065], "questions_with_more_than_one_answer": 2, "failures": 0, "calls_per_attempt": 1.025, "output_tokens": 91.5, "seconds_per_attempt": 5.416, "largest_call_tokens": 1023}
+  {"model": "llama3.1:8b", "temperature": 0.3, "prompt_variant": "zero_shot", "error_by_repetition": [0.3475, 0.372], "questions_with_more_than_one_answer": 13, "failures": 0, "calls_per_attempt": 1.275, "output_tokens": 7.3, "seconds_per_attempt": 0.669, "largest_call_tokens": 936}
+  {"model": "llama3.1:8b", "temperature": 0.3, "prompt_variant": "cot", "error_by_repetition": [0.3333, 0.3355], "questions_with_more_than_one_answer": 23, "failures": 1, "calls_per_attempt": 1.025, "output_tokens": 86.9, "seconds_per_attempt": 5.05, "largest_call_tokens": 1730}
+  {"model": "llama3.1:8b", "temperature": 0.7, "prompt_variant": "zero_shot", "error_by_repetition": [0.3759, 0.3793], "questions_with_more_than_one_answer": 21, "failures": 0, "calls_per_attempt": 1.27, "output_tokens": 8.0, "seconds_per_attempt": 0.72, "largest_call_tokens": 1081}
+  {"model": "llama3.1:8b", "temperature": 0.7, "prompt_variant": "cot", "error_by_repetition": [0.3905, 0.3779], "questions_with_more_than_one_answer": 25, "failures": 0, "calls_per_attempt": 1.03, "output_tokens": 88.5, "seconds_per_attempt": 5.145, "largest_call_tokens": 1039}
+  {"model": "llama3.1:8b", "temperature": 1.0, "prompt_variant": "zero_shot", "error_by_repetition": [0.4079, 0.3732], "questions_with_more_than_one_answer": 25, "failures": 0, "calls_per_attempt": 1.265, "output_tokens": 8.8, "seconds_per_attempt": 0.767, "largest_call_tokens": 1100}
+  {"model": "llama3.1:8b", "temperature": 1.0, "prompt_variant": "cot", "error_by_repetition": [0.3536, 0.3609], "questions_with_more_than_one_answer": 22, "failures": 0, "calls_per_attempt": 1.03, "output_tokens": 91.8, "seconds_per_attempt": 5.343, "largest_call_tokens": 1183}
+yes 4800 attempts, none missing
+yes every draw of a question has a seed of its own
+yes the suite finds its numbers in its attempts
+decision: the catalogue uses temperature 0 and 0.3, 0.7, 1.0
+
+OK: 3 checks, 0 problem(s)

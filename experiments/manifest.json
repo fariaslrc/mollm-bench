@@ -62,7 +62,7 @@
     "T07": {
       "question": "A temperatura faz o erro variar entre repetições, e a partir de qual?",
       "rule": "docs/adr/0042-catalogo-e-ruido.md",
-      "status": "preparado, sem resultado",
+      "status": "concluído em 2026-12-25",
       "suites": {
         "suite-0.12.0.zip": "76b8d5cf0aa129c52b17e476e29e568ec6dcbf4f"
       }
@@ -78,7 +78,7 @@
   },
   "files": {
     "experiments/piloto/piloto_gratis.py": "5015382a6e5542016ce148f40db78bed6ac63a9d5faf25c4e4b9efc4dcee4b26",
-    "experiments/README.md": "edbcd7fdf279629cab532bc6da2484b1776086b29be75fd45185bd2496bf2998",
+    "experiments/README.md": "a246ea32392595af5d75bdd60d857abaf8cc3d7b610c0390a09c9b3520183a7c",
     "experiments/T01/README_START_HERE.md": "27c9443882a1d82e9a9b5ad47a4eeb58c4802ac3f91988f5c7daedaa878dcf88",
     "experiments/T01/saida/FILA_CONCLUIDA.txt": "a2b472dee91c80c1325637d745c7de04196d2e72553b9843aa1efaf643c5d520",
     "experiments/T01/saida/T01_log.txt": "31800cc8fb3f252eb513950b05c051566b6c586da205cdc0169b41167bdad921",
@@ -118,6 +118,8 @@
     "experiments/T07/dimensionar.py": "0205946736832043f4e1d74a5a34ecd45df766674d6846e9d7ec818111f7903f",
     "experiments/T07/medir_ruido.py": "d92f844cf43c0b8ab04b35feed04281b15dc57fd465e8dd64d48742081ebbb65",
     "experiments/T07/otimismo.py": "32d4728ec1eb19377da7866a4b0395bba6bdf8fe7ab6564a31f34402091026a7",
-    "experiments/T07/README_START_HERE.md": "3401ddfc75978f780f82d3c18602b1af3392e76cc66184e90c868669ce137226"
+    "experiments/T07/README_START_HERE.md": "3401ddfc75978f780f82d3c18602b1af3392e76cc66184e90c868669ce137226",
+    "experiments/T07/saida/T07_log.txt": "983771d10d98151b6b1cd798767b8f5786ebf397642c909e5897c9c0a8518f9a",
+    "experiments/T07/saida/T07_resultado.json": "ab1d4ad38610d49fa4e5f6fd526e47d7cf9d7db9c919a6fe0bf13212fb578840"
   }
 }

@@ -11,7 +11,7 @@ brutas, sem edição posterior.
 | [T04](T04) | Por que chamadas do `llama3.1:8b` passaram de 300 s na T03? | [ADR 0032](../docs/adr/0032-limite-de-tokens-por-resposta.md), escrita depois dos dados | concluído em 24/12/2026 |
 | [T05](T05) | A redação do `cot` faz o modelo se repetir sem fim? | [ADR 0033](../docs/adr/0033-cot-e-a-repeticao-sem-fim.md) | concluído em 24/12/2026 |
 | [T06](T06) | A coleta guarda todas as respostas, mesmo interrompida? | [ADR 0036](../docs/adr/0036-cada-tentativa-fica-no-release.md) | concluído em 24/12/2026 |
-| [T07](T07) | A temperatura faz o erro variar entre repetições, e a partir de qual? | [ADR 0042](../docs/adr/0042-catalogo-e-ruido.md) | preparado, **sem resultado** |
+| [T07](T07) | A temperatura faz o erro variar entre repetições, e a partir de qual? | [ADR 0042](../docs/adr/0042-catalogo-e-ruido.md) | concluído em 25/12/2026 |
 | [piloto](piloto) | Recuperação e raciocínio mudam erro, custo e latência em dois modelos? | [Plano do piloto](../docs/piloto.md) | em andamento, **sem resultado** |
 
 O [`manifest.json`](manifest.json) registra o commit exato de cada versão da suíte, o SHA-256 do
@@ -38,6 +38,9 @@ conjunto de dados e o de cada arquivo daqui. Como conferir e repetir está em
 - **T06, onde estão as respostas:** em [`releases/local-01`](../releases/local-01) e
   [`releases/local-01-corte`](../releases/local-01-corte), e não na pasta `saida`. O teste é do processo: 10
   perguntas não servem para comparar modelos.
+- **T07, onde estão as respostas:** em [`releases/local-02`](../releases/local-02). Os valores e as ressalvas estão na
+  [evidência](../docs/evidence/T15b-ruido-medido.txt). O teste mede ruído, e não serve para comparar modelos. Rodou com
+  o Ollama 0.40.26; as anteriores, com o 0.40.25.
 - **Caminhos:** os programas e as instruções citam as pastas dos computadores em que rodaram. Os
   programas aceitam `--results` e `--work`; o do piloto precisa de ajuste no início do arquivo.
 
