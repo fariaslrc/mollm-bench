@@ -47,6 +47,7 @@ from mollm_bench.figures import (
 )
 from mollm_bench.metrics import budget_to_target, igd_plus, igd_plus_under_noise, nondominated
 from mollm_bench.problem import TabularProblem
+from mollm_bench.reevaluation import ABLATION, METHOD, Paired, Verdict, judge
 from mollm_bench.release import IncompatibleRelease, load_release, read_manifest, space_of
 from mollm_bench.scenarios import scenario
 from mollm_bench.study import RunResult, check_run, deliveries, promises, read_results
@@ -62,6 +63,10 @@ PLANNED_TESTS = 9
 
 TARGET = 0.95
 """The share of the true front's hypervolume a run has to deliver to have arrived."""
+
+
+ASIDE = ("belief_error_without_instability", "igd_plus_under_noise")
+"""Reported next to the verdict on the re-evaluation, and never part of it (protocol, section 6)."""
 
 
 @dataclass(frozen=True)
@@ -137,12 +142,17 @@ class Group:
 
 @dataclass(frozen=True)
 class Report:
-    """Everything the paper needs, computed once. ``groups`` is keyed by task and scenario."""
+    """Everything the paper needs, computed once. ``groups`` is keyed by task and scenario.
+
+    ``reevaluation`` is the verdict on the rule of the proposed method, and ``None`` when the
+    method or its ablation did not run.
+    """
 
     algorithms: tuple[str, ...]
     groups: Mapping[tuple[str, str], Group]
     tables: str
     figures: Mapping[str, Figure]
+    reevaluation: Verdict | None
 
 
 #: One value per run of a group, in the order of the runs. ``None`` is a metric that run does not
@@ -291,11 +301,37 @@ def build_report(results: Sequence[RunResult], problems: Iterable[TabularProblem
             arrivals=_arrivals(runs, algorithms, tables[name], ruler),
         )
         figures.update(_figures(groups[name], runs, algorithms, samples))
+    verdict = None
+    if {METHOD, ABLATION} <= set(algorithms):
+        verdict = judge(
+            {name: _paired(runs_of[name], parts[name][1], budgets[0]) for name in names}
+        )
     return Report(
         algorithms=algorithms,
         groups=groups,
-        tables=_tables(algorithms, groups, max(PLANNED_TESTS, len(tested))),
+        tables=_tables(algorithms, groups, max(PLANNED_TESTS, len(tested)), verdict),
         figures=figures,
+        reevaluation=verdict,
+    )
+
+
+def _paired(runs: Sequence[RunResult], values: Values, budget: int) -> Paired:
+    """The proposed method minus its ablation, on each seed of one table."""
+
+    def difference(metric: str) -> tuple[float, ...]:
+        of = {
+            (run.algorithm, run.seed): value
+            for run, value in zip(runs, values[metric], strict=True)
+        }
+        return tuple(of[METHOD, seed] - of[ABLATION, seed] for seed in seeds)
+
+    seeds = tuple(sorted(run.seed for run in runs if run.algorithm == METHOD))
+    return Paired(
+        seeds=seeds,
+        budget=budget,
+        belief=difference("belief_error"),
+        delivered=difference(PRIMARY),
+        aside={name: difference(name) for name in ASIDE},
     )
 
 
@@ -370,7 +406,12 @@ def _equals(value: float) -> str:
     return shown if shown.startswith("<") else f"= {shown}"
 
 
-def _tables(algorithms: Sequence[str], groups: Mapping[tuple[str, str], Group], family: int) -> str:
+def _tables(
+    algorithms: Sequence[str],
+    groups: Mapping[tuple[str, str], Group],
+    family: int,
+    verdict: Verdict | None,
+) -> str:
     lines = [
         "# Resultados",
         "",
@@ -403,9 +444,68 @@ def _tables(algorithms: Sequence[str], groups: Mapping[tuple[str, str], Group], 
                 f"{'rejeita' if group.rejected else 'nao rejeita'} |"
             )
         lines.append("")
+    if verdict is not None:
+        lines += _verdict_table(verdict)
     for group in groups.values():
         lines += _group_tables(algorithms, group)
     return "\n".join(lines) + "\n"
+
+
+STATUS = {
+    "supported": "apoiada",
+    "contradicted": "contrariada",
+    "unresolved": "sem resposta",
+    "outside": "fora do desenho",
+}
+
+
+def _conclusion(verdict: Verdict) -> str:
+    if verdict.outcome == "open":
+        return (
+            f"Em aberto: {verdict.judged} das nove tabelas do desenho foram julgadas, e nenhuma "
+            "contraria a hipotese."
+        )
+    if verdict.outcome == "stands":
+        return (
+            f"A hipotese se sustenta: apoiada em {verdict.supported} de {verdict.judged} tabelas "
+            "e contrariada em nenhuma."
+        )
+    contradicted = verdict.count("contradicted")
+    why = f"contrariada em {contradicted}" if contradicted else "nao foi apoiada em nenhuma tabela"
+    return f"A hipotese cai: {why}. A reavaliacao nao se justifica."
+
+
+def _verdict_table(verdict: Verdict) -> list[str]:
+    lines = [
+        "## Hipotese da reavaliacao",
+        "",
+        "A reavaliacao reduz o erro de crenca e nao aumenta a entrega. Diferencas entre o metodo "
+        "proposto e a versao sem ela, semente a semente: permutacao de sinais, bilateral, e Holm "
+        f"a {ALPHA:.0%} sobre as nove tabelas do desenho. So o erro de crenca decide.",
+        "",
+        _conclusion(verdict),
+        "",
+        "| Tarefa | Cenario | Pares | Erro de crenca | p | p de Holm | Hipotese | "
+        "Entrega (preco) | Intervalo de 95% | "
+        + " | ".join(METRICS[name].label for name in ASIDE)
+        + " |",
+        "| --- |" + " --- |" * (8 + len(ASIDE)),
+    ]
+    for (task, scenario_name), one in verdict.tables.items():
+        adjusted = "-" if one.adjusted_p_value is None else _probability(one.adjusted_p_value)
+        low, high = one.delivered_interval
+        aside = " | ".join(f"{one.aside[name]:+.4f}" for name in ASIDE)
+        lines.append(
+            f"| {task} | {scenario_name} | {one.seeds} | {one.belief:+.4f} | "
+            f"{_probability(one.p_value)} | {adjusted} | {STATUS[one.status]} | "
+            f"{one.delivered:+.4f} | {low:+.4f} a {high:+.4f} | {aside} |"
+        )
+    lines += [
+        "",
+        "Uma diferenca de entrega que nao se distingue de zero nao prova que a entrega e igual.",
+        "",
+    ]
+    return lines
 
 
 def _group_tables(algorithms: Sequence[str], group: Group) -> list[str]:

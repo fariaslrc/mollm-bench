@@ -1,0 +1,39 @@
+T17f: o criterio da reavaliacao calculado pelo relatorio, em 25/12/2026, antes de abrir o T07.
+
+1. Vermelho: os testes com funcoes de mentira (p sempre 1, intervalo sempre zero).
+
+=========================== short test summary info ===========================
+FAILED tests/test_analysis.py::test_flipping_signs_agrees_with_counting_every_flip
+FAILED tests/test_analysis.py::test_the_smallest_tail_can_still_pay_for_nine_tests
+FAILED tests/test_analysis.py::test_the_interval_of_a_mean_holds_it_and_shrinks_to_a_constant
+FAILED tests/test_analysis.py::test_a_paired_comparison_needs_a_pair - Failed...
+
+2. Conferencia contra a T17e (docs/evidence/T17f-conferencia.py): dez tabelas por nivel de ruido, 31 sementes.
+
+latency 6% | mean and p equal to T17e: 10 of 10 | apart: []
+   family of 10 | supported 2 contradicted 0 unresolved 8 | stands
+latency 35% | mean and p equal to T17e: 10 of 10 | apart: []
+   family of 10 | supported 5 contradicted 0 unresolved 5 | stands
+
+3. Mutacoes: cada linha estraga uma regra e roda test_analysis.py e test_reevaluation.py.
+   'intervalo e o do erro de crenca' sobreviveu na primeira rodada, porque o teste usava o mesmo valor nos dois.
+   O teste passou a usar valores diferentes, e a mutacao foi repetida.
+
+reprovada orçamento fora do desenho é julgado
+reprovada sementes a mais são julgadas
+reprovada sinal da hipótese invertido
+reprovada Holm só sobre as tabelas que existem
+reprovada decide pelo p sem correção
+reprovada contradição espera as nove tabelas
+reprovada julga o conjunto antes das nove
+reprovada nove silêncios sustentam
+reprovada fora do desenho conta como julgada
+reprovada intervalo é o do erro de crença (na segunda rodada)
+reprovada entrega vira erro de crença
+reprovada ablação menos método
+reprovada julga pela entrega
+reprovada basta o método ter rodado
+reprovada p unilateral
+reprovada p pode ser zero
+reprovada empate perde para o arredondamento
+reprovada intervalo de 90%
