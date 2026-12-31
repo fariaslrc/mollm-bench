@@ -497,6 +497,37 @@ def screening(root: Path) -> Iterator[tuple[str, bool]]:
         )
 
 
+def second_search(root: Path) -> Iterator[tuple[str, bool]]:
+    rows = read_lines(root / "docs/evidence/T12d-triagem-wos.jsonl")
+    adr = next((root / "docs/adr").glob("0024-*.md")).read_text(encoding="utf-8")
+    pairs = [(row["first"]["decision"], row["second"]["decision"]) for row in rows]
+    works = len(rows)
+    agreed = sum(first == second for first, second in pairs)
+    included = sum(row["decision"] == "incluir" for row in rows)
+
+    yield "second search: no work appears twice", len({row["wos"] for row in rows}) == works
+    yield (
+        "second search: only agreements were approved in batch, and as recommended",
+        all(
+            (row["mode"] == "batch") == (first == second)
+            and (first != second or row["decision"] == first)
+            for row, (first, second) in zip(rows, pairs, strict=True)
+        ),
+    )
+    yield (
+        "second search: included and excluded",
+        f"**{included} incluídos e {works - included} excluídos**" in adr,
+    )
+    rates = [sum(side == "incluir" for side in sides) / works for sides in zip(*pairs, strict=True)]
+    by_chance = rates[0] * rates[1] + (1 - rates[0]) * (1 - rates[1])
+    kappa = (agreed / works - by_chance) / (1 - by_chance)
+    yield (
+        "second search: agreement and kappa",
+        f"| {agreed} de {works} ({agreed / works:.2f}) |".replace("0.", "0,") in adr
+        and f"| Kappa de Cohen, segunda busca | {kappa:.2f} |".replace("0.", "0,") in adr,
+    )
+
+
 CHECKS = (
     files_match,
     machine_test,
@@ -510,6 +541,7 @@ CHECKS = (
     local_collection,
     noise_test,
     screening,
+    second_search,
 )
 
 

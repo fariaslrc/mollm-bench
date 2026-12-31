@@ -10,7 +10,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "experiments.py"
-INPUTS = ("experiments", "docs/evidence", "docs/piloto.md", "paper", "releases")
+SCREENING = "docs/adr/0024-o-artigo-mora-aqui-e-sai-do-papernization.md"
+INPUTS = ("experiments", "docs/evidence", "docs/piloto.md", SCREENING, "paper", "releases")
 
 
 def check(root):
@@ -93,6 +94,15 @@ def test_a_file_the_manifest_does_not_list_is_noticed(copy_of_the_inputs):
         ("docs/evidence/T15b-ruido-medido.txt", "em 16 de 300", "em 15 de 300", "T07"),
         ("docs/piloto.md", "| 0,578 |", "| 0,579 |", "calibration"),
         ("paper/prisma.md", "incluídos: 100", "incluídos: 101", "screening"),
+        (SCREENING, "**289 incluídos", "**290 incluídos", "second search"),
+        (SCREENING, "segunda busca | 0,62", "segunda busca | 0,63", "second search"),
+        (SCREENING, "| Kappa de Cohen | 0,44 |", "| Kappa de Cohen | 0,45 |", "screening"),
+        (
+            "docs/evidence/T12d-triagem-wos.jsonl",
+            '"mode": "individual"',
+            '"mode": "batch"',
+            "second search",
+        ),
     ],
 )
 def test_a_number_that_the_data_does_not_give_is_noticed(
