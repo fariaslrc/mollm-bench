@@ -6,6 +6,8 @@
 
 \textbf{The reference is an estimate.} The reference is the mean of a finite number of repetitions and includes the very draws that the optimizer saw. With few repetitions, the belief error comes out smaller than it would be against the true expectation. A second reading of a configuration also covers a larger part of its own reference, which may account for some of the benefit of re-evaluation. \pending{Quantify this effect once $R$ is fixed.}
 
+\textbf{The same questions.} The search and the reference use the same questions. The belief error therefore covers the noise of the measurement and not the change of questions. The second effect can be large: on a table of retrieval-augmented configurations, no single-objective search method selected better configurations than random search once these were scored on held-out documents \claim{c-0039}\cite{altenbuchner2026resource}. We do not claim that a front delivered here would keep its position on other questions.
+
 \textbf{Imputed cost.} The cost of local models follows a public price table by model size. It is not a bill. The models run quantized, whereas the prices refer to a hosted service.
 
 \textbf{Automatic quality.} Token-level F1 is not perceived quality. A correct answer phrased differently loses points, and our conclusions do not extend to the usefulness of a pipeline for its users. Answers and search requests must also follow a fixed format, which favors models that follow formats well.

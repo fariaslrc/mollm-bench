@@ -35,3 +35,28 @@ lá, o portão do Papernization reprova o artigo, e é essa a intenção.
 | c-0025 | A prática padrão pega as soluções percebidas como não dominadas e aplica as métricas comuns aos valores verdadeiros delas, o que ignora as más escolhas | `branke2025performance` | artigo inteiro, p. 1449 e 1450 |
 | c-0026 | O trabalho adapta R2 e IGD+ e deixa o hipervolume para depois | `branke2025performance` | artigo inteiro, p. 1451 (fórmulas) e 1455 (hipervolume) |
 | c-0027 | Sem ruído a métrica volta a ser o IGD+, e nenhuma promessa vale mais do que a verdade | `branke2025performance` | artigo inteiro, p. 1451, propriedades 2 e 3 |
+| c-0028 | MODAct deriva vinte problemas restritos do projeto de atuadores | `picard2021realistic` | resumo |
+| c-0029 | Faltam problemas inspirados em casos reais, e cenários multiobjetivo e ruidosos, na prática de benchmarking | `kononova2026benchmarking` | resumo |
+| c-0030 | A escolha da configuração é formulada como problema de otimização; numa aplicação de texto para SQL, poucas configurações equilibram bem acurácia e custo | `busany2025optimizing` | resumo |
+| c-0031 | AutoRAG-HP ajusta hiperparâmetros de RAG em linha, com bandits | `fu2024autorag` | resumo |
+| c-0032 | Comparam sete estratégias bayesianas em três conjuntos, entre eles o HotpotQA | `afzal2026beyond` | resumo |
+| c-0033 | A pequena vantagem da busca bayesiana no desenvolvimento não se manteve no teste nem entre execuções repetidas | `jin2026blackbox` | resumo |
+| c-0034 | Cognify divide o orçamento entre mudanças de estrutura, operadores e prompts | `he2025cognify` | resumo |
+| c-0035 | syftr busca fluxos de RAG Pareto-ótimos em acurácia e custo, por otimização bayesiana | `conway2025syftr` | resumo |
+| c-0036 | NSGA-II sobre parâmetros de inferência e estratégias de prompt em geração de código, com acurácia e tokens | `morte2025efficient` | resumo |
+| c-0037 | Mediram as 960 configurações, repetiram buscas na tabela com orçamentos iguais e 50 sementes, e compararam NSGA-II, MO-TPE e busca aleatória em F1 e latência média | `altenbuchner2026resource` | artigo inteiro, seções 3.3 e 3.5 |
+| c-0038 | Cada configuração foi medida com uma semente; 40 foram repetidas com mais duas, e o ruído estimado (0,015 de F1) tem o tamanho dos arrependimentos entre métodos | `altenbuchner2026resource` | artigo inteiro, seções 3.3 e 4.3; a leitura de um valor único e a ausência de restrições foram conferidas no código publicado (`code/ragbench/search.py`) |
+| c-0039 | Em manuais não vistos, nenhum método de um objetivo superou a busca aleatória; para dois objetivos isso não foi testado | `altenbuchner2026resource` | artigo inteiro, seções 4.3 e 5 |
+| c-0041 | Algoritmos favorecem soluções que podem ter sido mal medidas, e o resultado final não é confiável; o método estima cada solução pelos vizinhos | `klikovits2023trust` | resumo |
+| c-0042 | O número de repetições é o nível de fidelidade, elevado por um gatilho de hipervolume, em problemas combinatórios caros e ruidosos | `liu2022surrogate` | resumo |
+| c-0043 | A estrutura do ruído afeta o modelo, a aquisição e o desempenho final | `fernandez2026impact` | resumo |
+| c-0044 | Comparam duas formas de combinar evolução e otimização bayesiana sob a mesma aquisição | `qin2019bayesian` | resumo |
+| c-0045 | O tempo de construir e consultar o substituto deve contar junto com o das avaliações | `rodriguez2024balancing` | resumo |
+| c-0046 | O hipervolume esperado é combinado com a satisfação esperada das restrições | `abdolshah2018expected` | resumo |
+| c-0047 | A busca ignora as restrições na primeira fase e as considera na segunda | `zhang2024twophase` | resumo |
+| c-0048 | Florestas aleatórias aproximam objetivos e restrições em problemas combinatórios | `wang2020random` | resumo |
+| c-0049 | Problemas caros, restritos, multiobjetivo, mistos e hierárquicos | `bussemaker2025system` | resumo |
+| c-0050 | O SSDE usa um mapa auto-organizável como substituto direto, em evolução diferencial | `araujo2024selforganizing` | resumo; é seu, basta a sua palavra |
+| c-0051 | Adapta vetores de referência e agrupamento de variáveis da IM-MOEA a frentes irregulares | `zhang2020enhanced` | resumo |
+| c-0052 | Treina um substituto direto e um inverso com os mesmos dados; o inverso gera candidatos e o direto poupa avaliações | `deng2025evolutionary` | resumo |
+| c-0053 | Em modelos inversos neurais, ajustar melhor não melhorou as soluções | `shu2025numerical` | resumo |
