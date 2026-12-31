@@ -29,6 +29,7 @@ deixar de bater com os dados, o CI reprova.
 | Release da suíte 0.8.0 em diante: todas as médias | `records.jsonl` de cada release | `attempts.jsonl`, ao lado ([ADR 0036](adr/0036-cada-tentativa-fica-no-release.md)) | sim |
 | T06: tentativas guardadas, interrupção, corte e respostas repetidas | [evidência](evidence/T04v-coleta-local.txt), [ADR 0036](adr/0036-cada-tentativa-fica-no-release.md) | [`local-01`](../releases/local-01) e [`local-01-corte`](../releases/local-01-corte) | sim, exceto a nota, que precisa do HotpotQA, e a recusa, que está no registro |
 | Triagem: 100 incluídos em 323, concordância e kappa | [ADR 0024](adr/0024-o-artigo-mora-aqui-e-sai-do-papernization.md), [log](../paper/prisma.md) | `T12-triagem-*.jsonl` em [`docs/evidence/`](evidence) | sim |
+| Segunda busca: 289 incluídos em 1.185, concordância e kappa | [ADR 0024](adr/0024-o-artigo-mora-aqui-e-sai-do-papernization.md), [busca](evidence/T12d-busca-wos.md) | [decisões](evidence/T12d-triagem-wos.jsonl) | sim |
 
 Os intervalos da T02, da T03 e da T05 foram calculados pelo programa do experimento e estão no arquivo de
 resultado. Para refazê-los, repita o experimento.

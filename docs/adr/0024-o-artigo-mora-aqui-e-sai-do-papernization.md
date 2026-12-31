@@ -79,6 +79,41 @@ resultado são **100 incluídos e 223 excluídos**.
 As avaliações, as instruções dadas ao segundo avaliador e cada desempate estão em `docs/evidence/`.
 Mudar uma decisão é editar `paper/triagem.jsonl` e rodar o estágio `triage` de novo.
 
+## A busca complementar na Web of Science
+
+A primeira busca trouxe uma página por consulta. Em 28/12/2026, sete consultas na Web of Science trouxeram
+1.285 registros, dos quais 1.185 eram novos. O processo foi o mesmo: dois modelos recomendaram e o autor
+decidiu. O resultado são **289 incluídos e 896 excluídos**, que se somam aos 100 da primeira triagem.
+
+| Recomendação | Segundo inclui | Segundo exclui |
+|---|---|---|
+| Primeiro inclui | 283 | 16 |
+| Primeiro exclui | 187 | 699 |
+
+| Concordância na Web of Science | Valor |
+|---|---|
+| Observada | 982 de 1185 (0,83) |
+| Kappa de Cohen, segunda busca | 0,62 |
+
+O autor decidiu as 203 divergências uma a uma: incluiu 6 e excluiu 197. Os 982 acordos ele aprovou em
+lote, em 31/12/2026, sem rever um a um.
+
+**O que limita esta segunda triagem:**
+
+- **O segundo avaliador não era de todo cego.** Em 29/12, o mesmo sistema (Codex) comentou 253 dos 1.185
+  trabalhos vendo as recomendações do primeiro. A avaliação usada aqui foi pedida depois, com instrução de
+  não consultar a primeira. Nada impedia o acesso tecnicamente.
+- **O kappa das duas triagens não se compara.** Nesta, as instruções já traziam a regra do autor sobre
+  variantes incrementais, que na primeira só apareceu no desempate.
+- **O desempate voltou a ser restritivo.** Das 16 inclusões recomendadas só pelo primeiro avaliador, o autor
+  não manteve nenhuma; das 187 recomendadas só pelo segundo, manteve 6.
+- **Um dos incluídos é do próprio autor** (10.1016/j.swevo.2024.101703). O primeiro avaliador o tinha
+  excluído como variante incremental, e o segundo o incluiu com dúvida.
+- **A leitura foi de título e resumo.** Incluir aqui quer dizer candidato a citação, não trabalho citado.
+
+As decisões ficam em um arquivo próprio, e não em `paper/triagem.jsonl`, porque o Papernization identifica
+cada trabalho pelo DOI e 140 destes não têm um.
+
 ## Consequências
 
 - O CI deste repositório não compila nem confere o artigo. Conferir exige os dois checkouts lado a
@@ -115,3 +150,5 @@ Mudar uma decisão é editar `paper/triagem.jsonl` e rodar o estágio `triage` d
 - `docs/evidence/T12-triagem-codex.jsonl`
 - `docs/evidence/T12-triagem-divergencias.jsonl`
 - `docs/evidence/T12-triagem-fechada.txt`
+- `docs/evidence/T12d-busca-wos.md`
+- `docs/evidence/T12d-triagem-wos.jsonl`
