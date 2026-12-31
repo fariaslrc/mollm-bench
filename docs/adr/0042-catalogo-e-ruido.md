@@ -101,6 +101,24 @@ As três temperaturas acima de zero cumprem a regra, e o catálogo usa 0, 0,3, 0
 - **O que as repetições compram:** o erro de crença vindo do erro de um sorteio aparece reduzido a 67% com 3 repetições,
   75% com 4 e 80% com 5. É uma conta, e não uma medição.
 
+## O que a coleta completa mediu (31/12/2026)
+
+O T08 mediu as 432 configurações com 5 repetições, no PC_UFPE: 216.000 tentativas, 83 falhas
+([evidência](../evidence/T15c-coleta-completa.txt)).
+
+- **`low_budget`:** excluiu 37 configurações, dentro das 34 a 41 estimadas.
+- **Ruído do erro:** σ ficou entre 0,0096 e 0,0193 acima de zero, e entre 0,0029 e 0,0053 em zero. São valores menores
+  que os do T07 nas 12 combinações, e a causa não foi medida. O `qwen2.5:7b` em 0,3 fica logo abaixo de 0,01. A regra foi
+  aplicada ao T07, antes da coleta, e não se refaz com estes dados; o artigo precisa mostrar os dois números.
+- **`realtime`:** 259 viáveis e 23 limítrofes.
+- **`batch`: decisão em aberto, do autor.** As 432 configurações são viáveis, e nenhum limite excluiu alguém. A
+  [ADR 0011](0011-cenarios-nomeados.md) não aceita um release publicado com cenário degenerado, nem limites tirados dos
+  próprios dados. Há duas saídas:
+  1. **Manter o `batch` e declará-lo sem restrição ativa nesta tarefa** (recomendada). Preserva o contrato fixado antes da
+     coleta, serve de comparação sem restrição e pede uma emenda à ADR 0011.
+  2. **Criar limites novos, em outra versão dos cenários.** Daria um terceiro cenário restrito, mas escolhido depois de
+     ver os dados, o que o artigo teria de dizer.
+
 ## Consequências
 
 - **`low_budget`:** deve passar a excluir de 27 a 39 das 432 configurações, conforme as temperaturas. É uma
@@ -148,5 +166,6 @@ sai menor do que é.
 - `docs/evidence/T15b-red.txt`
 - `docs/evidence/T15b-mutacoes.txt`
 - `docs/evidence/T15b-ruido-medido.txt`
+- `docs/evidence/T15c-coleta-completa.txt`
 - `docs/evidence/T15b-tempo-medido.py`
 - `releases/local-02/attempts.jsonl`
