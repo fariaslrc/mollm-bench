@@ -28,6 +28,7 @@ deixar de bater com os dados, o CI reprova.
 | Calibração: erro, falha, custo e latência | [plano do piloto](piloto.md) | [`calibracao-03`](../releases/calibracao-03) | sim |
 | Release da suíte 0.8.0 em diante: todas as médias | `records.jsonl` de cada release | `attempts.jsonl`, ao lado ([ADR 0036](adr/0036-cada-tentativa-fica-no-release.md)) | sim |
 | T06: tentativas guardadas, interrupção, corte e respostas repetidas | [evidência](evidence/T04v-coleta-local.txt), [ADR 0036](adr/0036-cada-tentativa-fica-no-release.md) | [`local-01`](../releases/local-01) e [`local-01-corte`](../releases/local-01-corte) | sim, exceto a nota, que precisa do HotpotQA, e a recusa, que está no registro |
+| T08: conferência, falhas, faixas, ruído e cenários das 432 configurações | [evidência](evidence/T15c-coleta-completa.txt), [ADR 0042](adr/0042-catalogo-e-ruido.md) | [`hotpotqa-01`](../releases/hotpotqa-01) | sim, exceto a nota, que precisa do HotpotQA ([programa](evidence/T15c-conferencia.py)), e os tempos da seção 6 |
 | Triagem: 100 incluídos em 323, concordância e kappa | [ADR 0024](adr/0024-o-artigo-mora-aqui-e-sai-do-papernization.md), [log](../paper/prisma.md) | `T12-triagem-*.jsonl` em [`docs/evidence/`](evidence) | sim |
 
 Os intervalos da T02, da T03 e da T05 foram calculados pelo programa do experimento e estão no arquivo de
@@ -38,8 +39,9 @@ leia as ressalvas de cada experimento e repita a medição.
 
 ## Repetir um experimento
 
-T01 a T07 rodam em modelos locais, sem custo de API. A máquina original tem uma RTX 2060 de 6 GB,
-32 GB de memória, Windows 11, Python 3.12.10 e Ollama 0.40.25.
+T01 a T08 rodam em modelos locais, sem custo de API. A máquina original da T01 à T07 tem uma RTX 2060 de 6 GB,
+32 GB de memória, Windows 11, Python 3.12.10 e Ollama 0.40.25 (na T07, 0.40.26). A T08 rodou em outra, com uma RTX 3060
+de 12 GB, Windows 11, Python 3.13.17 e Ollama 0.40.26, e levou mais de três dias.
 
 1. Baixe o `hotpot_dev_distractor_v1.json` do [site do HotpotQA](https://hotpotqa.github.io/). São cerca
    de 46 MB, sob CC BY-SA 4.0.
@@ -57,7 +59,7 @@ T01 a T07 rodam em modelos locais, sem custo de API. A máquina original tem uma
    ```
 
    Na T01, o programa se chama `teste_maquina.py`; na T04, `diagnosticar_timeouts.py`; na T05, `medir_cot.py`; na T06,
-   `coletar.py`; na T07, `medir_ruido.py`.
+   `coletar.py`; na T07, `medir_ruido.py`; na T08, `coletar.py`.
 
 **Não espere números idênticos.** OBSERVADO na T01: mesmo em temperatura 0, repetir a pergunta mudou o
 texto da resposta em 18, 9 e 3 de 40 casos, conforme o modelo. Latência e energia dependem da máquina.

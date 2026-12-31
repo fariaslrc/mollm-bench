@@ -9,16 +9,23 @@ git, and the dataset, which is not distributed here. Standard library only.
 import argparse
 import hashlib
 import json
+import lzma
 import math
 import re
 import shutil
 import statistics
 import subprocess
 import sys
+from collections import Counter, defaultdict
 from collections.abc import Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# The full collection is 286 MB of attempts, so the repository keeps them compressed (ADR 0051).
+COLLECTION = "hotpotqa-01"
+PACKED = "attempts.jsonl.xz"
+OBJECTIVES = ("error", "cost_per_1k", "latency_p95", "instability")
 
 
 def digest(path: Path) -> str:
@@ -327,6 +334,10 @@ def kept_attempts(root: Path) -> Iterator[tuple[str, bool]]:
         manifest = read_json(path)
         if manifest["schema_version"] < ATTEMPTS_SINCE or (path.parent / "partial.jsonl").exists():
             continue
+        if path.parent.name == COLLECTION:
+            packed = (path.parent / PACKED).exists()
+            yield f"release {COLLECTION} keeps its attempts, read by full_collection", packed
+            continue
         problems = check_attempts(path.parent, space_of(manifest))
         label = f"release {path.parent.name}: its numbers follow from its attempts"
         yield "; ".join([label, *problems]), not problems
@@ -447,6 +458,113 @@ def noise_test(root: Path) -> Iterator[tuple[str, bool]]:
     )
 
 
+def summary_of(attempts: list[tuple]) -> dict[str, float]:
+    """The five numbers of one repetition, written again from their definitions."""
+    seeds, scores, costs, waits, failed = zip(*attempts, strict=True)
+    by_seed = defaultdict(list)
+    for seed, score in zip(seeds, scores, strict=True):
+        by_seed[seed].append(score)
+    return {
+        "error": 1 - statistics.fmean(scores),
+        "cost_per_1k": 1000 * statistics.fmean(costs),
+        "latency_p95": sorted(waits)[math.ceil(0.95 * len(waits)) - 1],
+        "instability": statistics.pstdev(statistics.fmean(drawn) for drawn in by_seed.values()),
+        "failure_rate": statistics.fmean(failed),
+    }
+
+
+def full_collection(root: Path) -> Iterator[tuple[str, bool]]:
+    """T08: every record from the compressed attempts, and every number of its evidence."""
+    text = (root / "docs/evidence/T15c-coleta-completa.txt").read_text(encoding="utf-8")
+    release = root / "releases" / COLLECTION
+    kept: dict[tuple[str, int], dict[tuple, tuple]] = defaultdict(dict)
+    failures: Counter[str] = Counter()
+    seen, cut, content = 0, 0, hashlib.sha256()
+    with lzma.open(release / PACKED) as lines:
+        for line in lines:
+            content.update(line)
+            row = json.loads(line)
+            seen += 1
+            case = json.dumps(row["config"], sort_keys=True), row["repetition"]
+            kept[case][row["seed"], row["item"]] = (
+                row["seed"],
+                row["score"],
+                row["cost_usd"],
+                row["latency_s"],
+                row["failed"],
+            )
+            failures[row["config"]["model"]] += row["failed"]
+            cut += row["failed"] and row["calls"][-1]["finish_reason"] == "length"
+    yield "T08: the attempts are the ones delivered", content.hexdigest() in text
+    yield (
+        "T08: 216000 attempts, none repeated, 100 in each repetition",
+        seen == 216_000 and len(kept) == 2160 and all(len(drawn) == 100 for drawn in kept.values()),
+    )
+
+    records = read_lines(release / "records.jsonl")
+    differ = 0
+    for record in records:
+        config = json.dumps(record["config"], sort_keys=True)
+        for repetition, recorded in enumerate(record["measurements"], start=1):
+            again = summary_of(list(kept[config, repetition].values()))
+            differ += again.keys() != recorded.keys() or any(
+                not math.isclose(again[name], recorded[name], abs_tol=1e-9) for name in again
+            )
+    yield (
+        "T08: every record follows from its attempts",
+        len(records) == 432 and all(len(r["measurements"]) == 5 for r in records) and not differ,
+    )
+
+    for model in ("qwen2.5:3b", "qwen2.5:7b", "llama3.1:8b"):
+        yield f"T08: failures of {model}", f"\n{model} | {failures[model]} |\n" in text
+    yield "T08: every failure is a cut reply", cut == failures.total()
+    worst = max(sum(m["failure_rate"] for m in r["measurements"]) for r in records) * 100
+    yield "T08: the most failures of one configuration", f"tem {worst:.0f} em 500" in text
+
+    means = [
+        (r["config"], [statistics.fmean(m[name] for m in r["measurements"]) for name in OBJECTIVES])
+        for r in records
+    ]
+    for model in failures:
+        columns = zip(
+            *(values for config, values in means if config["model"] == model), strict=True
+        )
+        cells = " | ".join(f"{min(column):.3f} a {max(column):.3f}" for column in columns)
+        yield f"T08: ranges of {model}", f"\n{model} | {cells} |\n" in text
+    points = [values for _, values in means]
+    front = sum(
+        not any(q != p and all(a <= b for a, b in zip(q, p, strict=True)) for q in points)
+        for p in points
+    )
+    yield "T08: configurations nobody dominates", f"domina {front} das 432," in text
+
+    noise: dict[tuple[float, str], list[float]] = defaultdict(list)
+    for record in records:
+        case = record["config"]["temperature"], record["config"]["model"]
+        noise[case].append(statistics.variance(m["error"] for m in record["measurements"]))
+    for (temperature, model), spread in noise.items():
+        line = (
+            f"\n{temperature} {model} | {len(spread)} | {math.sqrt(statistics.fmean(spread)):.4f} |"
+            f" {sum(value > 0 for value in spread)} |\n"
+        )
+        yield f"T08: noise of {model} at {temperature}", line in text
+    yield from scenarios_of(release, text)
+
+
+def scenarios_of(release: Path, text: str) -> Iterator[tuple[str, bool]]:
+    sys.path.insert(0, str(ROOT / "src"))
+    from mollm_bench.release import load_repetitions, read_manifest, space_of
+    from mollm_bench.scenarios import check_scenarios
+
+    space = space_of(read_manifest(release))
+    for name, found in check_scenarios(load_repetitions(release, space)).items():
+        names = ("latencia", "falha", "custo")
+        active = [label for label, binds in zip(names, found.binding, strict=True) if binds]
+        limits = ", ".join(active) or "nenhum"
+        line = f"\n{name} | {found.feasible} | {found.borderline} | {limits} |\n"
+        yield f"T08: scenario {name}", line in text
+
+
 def screening(root: Path) -> Iterator[tuple[str, bool]]:
     evidence = root / "docs/evidence"
     first = {
@@ -509,12 +627,13 @@ CHECKS = (
     kept_attempts,
     local_collection,
     noise_test,
+    full_collection,
     screening,
 )
 
 
-def check(root: Path) -> int:
-    results = [found for step in CHECKS for found in step(root)]
+def check(root: Path, steps: tuple = CHECKS) -> int:
+    results = [found for step in steps for found in step(root)]
     for name, right in results:
         print("OK" if right else "DIFFERS", name)
     wrong = sum(not right for _, right in results)
@@ -562,13 +681,23 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     checking = commands.add_parser("check", help="compare hashes and recompute published numbers")
     checking.add_argument("--root", type=Path, default=ROOT)
+    names = [step.__name__ for step in CHECKS]
+    subset = checking.add_mutually_exclusive_group()
+    subset.add_argument("--only", choices=names, help="run one step")
+    subset.add_argument("--quick", action="store_true", help="leave the full collection out")
     preparing = commands.add_parser("prepare", help="rebuild the package of one experiment")
     preparing.add_argument("name", choices=packaged())
     preparing.add_argument("--dataset", type=Path, required=True)
     preparing.add_argument("--to", type=Path, required=True)
     arguments = parser.parse_args()
     if arguments.command == "check":
-        return check(arguments.root)
+        left_out = full_collection.__name__ if arguments.quick else None
+        steps = tuple(
+            step
+            for step in CHECKS
+            if step.__name__ != left_out and arguments.only in (None, step.__name__)
+        )
+        return check(arguments.root, steps)
     return prepare(arguments.name, arguments.dataset, arguments.to)
 
 

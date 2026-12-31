@@ -13,9 +13,9 @@ SCRIPT = ROOT / "scripts" / "experiments.py"
 INPUTS = ("experiments", "docs/evidence", "docs/piloto.md", "paper", "releases")
 
 
-def check(root):
+def check(root, *options):
     return subprocess.run(
-        [sys.executable, str(SCRIPT), "check", "--root", str(root)],
+        [sys.executable, str(SCRIPT), "check", "--root", str(root), *options],
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -47,7 +47,7 @@ def test_an_edited_output_is_noticed(copy_of_the_inputs):
     log = copy_of_the_inputs / "experiments/T02/saida/T02_log.txt"
     log.write_bytes(log.read_bytes() + b" ")
 
-    done = check(copy_of_the_inputs)
+    done = check(copy_of_the_inputs, "--quick")
 
     assert done.returncode == 1
     assert "DIFFERS experiments/T02/saida/T02_log.txt" in done.stdout
@@ -56,7 +56,7 @@ def test_an_edited_output_is_noticed(copy_of_the_inputs):
 def test_a_file_the_manifest_does_not_list_is_noticed(copy_of_the_inputs):
     (copy_of_the_inputs / "experiments/T02/extra.json").write_text("{}", encoding="utf-8")
 
-    done = check(copy_of_the_inputs)
+    done = check(copy_of_the_inputs, "--quick")
 
     assert done.returncode == 1
     assert "DIFFERS experiments/T02/extra.json" in done.stdout
@@ -103,7 +103,7 @@ def test_a_number_that_the_data_does_not_give_is_noticed(
     assert old in text
     path.write_text(text.replace(old, new), encoding="utf-8")
 
-    done = check(copy_of_the_inputs)
+    done = check(copy_of_the_inputs, "--quick")
 
     assert done.returncode == 1
     assert [x for x in done.stdout.splitlines() if x.startswith("DIFFERS") and claim in x]
@@ -114,12 +114,48 @@ def test_an_attempt_lost_from_a_published_release_is_noticed(copy_of_the_inputs)
     lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
     path.write_text("".join(lines[:-1]), encoding="utf-8", newline="")
 
-    done = check(copy_of_the_inputs)
+    done = check(copy_of_the_inputs, "--quick")
 
     assert done.returncode == 1
     differs = [line for line in done.stdout.splitlines() if line.startswith("DIFFERS")]
     assert any("local-01 has 480 attempts" in line for line in differs)
     assert any("release local-01: its numbers follow" in line for line in differs)
+
+
+def test_numbers_the_full_collection_does_not_give_are_noticed(copy_of_the_inputs):
+    """One run for all of them, because each run reads 216,000 attempts."""
+    evidence = "docs/evidence/T15c-coleta-completa.txt"
+    records = "releases/hotpotqa-01/records.jsonl"
+    edits = (
+        (evidence, "| 0.0096 |", "| 0.0097 |", "T08: noise of qwen2.5:7b at 0.3"),
+        (evidence, "llama3.1:8b | 80 |", "llama3.1:8b | 81 |", "T08: failures of llama3.1:8b"),
+        (evidence, "batch | 432 |", "batch | 431 |", "T08: scenario batch"),
+        (evidence, "43 das 432", "44 das 432", "T08: configurations nobody dominates"),
+        (evidence, "a97e2e56", "a97e2e57", "T08: the attempts are the ones delivered"),
+        (records, '"failure_rate": 0.01,', '"failure_rate": 0.02,', "T08: every record follows"),
+    )
+    for document, old, new, _ in edits:
+        path = copy_of_the_inputs / document
+        text = path.read_text(encoding="utf-8")
+        assert old in text
+        path.write_text(text.replace(old, new, 1), encoding="utf-8", newline="")
+
+    done = check(copy_of_the_inputs, "--only", "full_collection")
+
+    assert done.returncode == 1
+    differs = [line for line in done.stdout.splitlines() if line.startswith("DIFFERS")]
+    assert len(differs) == len(edits), done.stdout
+    for *_, claim in edits:
+        assert any(claim in line for line in differs), claim
+
+
+def test_a_full_collection_without_its_attempts_is_noticed(copy_of_the_inputs):
+    (copy_of_the_inputs / "releases/hotpotqa-01/attempts.jsonl.xz").unlink()
+
+    done = check(copy_of_the_inputs, "--quick")
+
+    assert done.returncode == 1
+    assert "DIFFERS release hotpotqa-01 keeps its attempts" in done.stdout
 
 
 def test_every_experiment_says_which_code_and_which_rule_it_used():

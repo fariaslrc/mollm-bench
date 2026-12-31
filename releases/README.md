@@ -3,8 +3,8 @@
 Cada pasta é uma coleta feita com modelos reais, com o manifesto e uma linha por configuração. O
 formato está no [guia da coleta](../docs/coleta.md).
 
-**Nada aqui é resultado para comparar modelos.** São coletas pequenas, feitas para achar defeitos e
-estimar custo.
+**Só a `hotpotqa-01` é uma coleta completa.** As outras são pequenas, feitas para achar defeitos, estimar custo e medir
+ruído: não servem para comparar modelos.
 
 | Coleta | Suíte | Métrica | Para que serviu |
 | --- | --- | --- | --- |
@@ -16,11 +16,13 @@ estimar custo.
 | [`local-01`](local-01) | 0.8.0 | F1 | três modelos locais; primeira coleta que guarda todas as respostas, [experimento T06](../experiments/README.md) |
 | [`local-01-corte`](local-01-corte) | 0.8.0 | F1 | 8 tentativas limitadas a 20 tokens, para registrar o corte |
 | [`local-02`](local-02) | 0.12.0 | F1 | 24 configurações em quatro temperaturas, para medir o ruído, [experimento T07](../experiments/README.md) |
+| [`hotpotqa-01`](hotpotqa-01) | 0.13.0 | F1 | as 432 configurações da primeira tarefa, com 5 repetições, [experimento T08](../experiments/README.md) |
 
 As cinco primeiras guardam só as médias. A partir da suíte 0.8.0, cada release traz também todas as respostas,
-em `attempts.jsonl` ([ADR 0036](../docs/adr/0036-cada-tentativa-fica-no-release.md)). As respostas tratam de
+em `attempts.jsonl` ([ADR 0036](../docs/adr/0036-cada-tentativa-fica-no-release.md)); na `hotpotqa-01`, em
+`attempts.jsonl.xz` ([ADR 0051](../docs/adr/0051-a-coleta-completa-fica-comprimida.md)). As respostas tratam de
 perguntas do [HotpotQA](https://hotpotqa.github.io/), sob CC BY-SA 4.0.
 
 Coletas de versões diferentes da suíte não se comparam. O custo é calculado a preço de tabela, porque a
 camada gratuita não cobra. Na `local-01`, o custo é zero, porque não foi medido; na
-`local-02`, é calculado pelo tamanho do modelo ([ADR 0040](../docs/adr/0040-custo-do-modelo-local.md)).
+`local-02` e na `hotpotqa-01`, é calculado pelo tamanho do modelo ([ADR 0040](../docs/adr/0040-custo-do-modelo-local.md)).
