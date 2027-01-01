@@ -28,18 +28,21 @@ from mollm_bench.task import Attempt, ProviderCall
 #: Version 2 added ``price_basis``, because a free tier bills nothing and a price there is a list
 #: price, not an amount charged. Version 3 added ``item_ids`` and ``output_prices_usd``.
 #: Version 4 added ``max_output_tokens``. Version 5 added the attempts file. Version 6 added
-#: ``seed_step``.
-SCHEMA_VERSION = 6
+#: ``seed_step``. Version 7 added ``graded``, ``graded_with`` and ``context_length``.
+SCHEMA_VERSION = 7
 
 #: Older versions are still read: each one only added fields, and their absence is reported on
 #: resume.
-READABLE_SCHEMAS = (2, 3, 4, 5, 6)
+READABLE_SCHEMAS = (2, 3, 4, 5, 6, 7)
 
 #: The first version that keeps the attempts.
 ATTEMPTS_SINCE = 5
 
 #: The first version whose repetitions may have seeds of their own.
 SEED_STEP_SINCE = 6
+
+#: The first version that may hold answers nobody graded yet.
+GRADED_SINCE = 7
 
 #: What decides a measured number. A release is resumed only when all of it matches; the date, the
 #: notes, the budget and the pace may change from one day to the next.
@@ -56,6 +59,8 @@ CONDITIONS = (
     "output_prices_usd",
     "price_basis",
     "max_output_tokens",
+    "context_length",
+    "graded",
 )
 #: Conditions whose order carries no meaning.
 _UNORDERED = ("item_ids", "seeds", "models")
@@ -103,6 +108,13 @@ class Manifest:
     #: Repetition ``r`` asked with ``seeds`` plus ``(r - 1) * seed_step``. Zero when every
     #: repetition asked with the same seeds, as all of them did before schema 6.
     seed_step: int = 0
+    #: Tokens the provider was set to hold, prompt and reply together, as declared by whoever ran
+    #: the collection. ``None`` when nobody declared it.
+    context_length: int | None = None
+    #: ``False`` while the answers wait to be graded elsewhere. Such a release is not a result.
+    graded: bool = True
+    #: Where and how the answers were graded, when that was not during the collection.
+    graded_with: str | None = None
     notes: str = ""
     schema_version: int = field(default=SCHEMA_VERSION)
 
@@ -143,7 +155,17 @@ def read_manifest(path: Path) -> Mapping[str, Any]:
     if stored["schema_version"] < SEED_STEP_SINCE:
         # Known, not guessed: no collection before this schema could do anything else.
         stored["seed_step"] = 0
+    if stored["schema_version"] < GRADED_SINCE:
+        stored["graded"] = True
     return stored
+
+
+def refuse_ungraded(path: Path, manifest: Mapping[str, Any]) -> None:
+    """Stop an analysis from reading answers nobody graded as wrong answers."""
+    if not manifest["graded"]:
+        raise IncompatibleRelease(
+            f"the answers in {path} are not graded yet: run mollm_bench.grading first"
+        )
 
 
 def has_records(path: Path) -> bool:
@@ -163,12 +185,14 @@ def check_resume(path: Path, manifest: Manifest) -> tuple[str, ...]:
         )
     stored = read_manifest(path)
     asked = asdict(manifest)
-    unrecorded = tuple(name for name in CONDITIONS if stored.get(name) is None)
+    unrecorded = tuple(
+        name for name in CONDITIONS if stored.get(name) is None and asked[name] is not None
+    )
     differences = [
         f"{name} was {_brief(stored[name])}, now {_brief(asked[name])}"
         for name in CONDITIONS
         if name not in unrecorded
-        and _comparable(name, stored[name]) != _comparable(name, asked[name])
+        and _comparable(name, stored.get(name)) != _comparable(name, asked[name])
     ]
     if differences:
         raise IncompatibleRelease(
@@ -321,6 +345,13 @@ def check_attempts(path: Path, space: SearchSpace) -> tuple[str, ...]:
     return tuple(problems)
 
 
+def read_configurations_of(
+    path: Path, space: SearchSpace
+) -> tuple[tuple[dict[str, Any], int], ...]:
+    """Each configuration of a release, in the order of its records, and its repetitions."""
+    return tuple((config, len(found)) for config, found in _iter_records(path, space))
+
+
 def discard_partial(path: Path, space: SearchSpace) -> None:
     """Remove the kept repetitions, once every one of them is inside a record."""
     kept = {space.canonical_key(config) for config, _ in _iter_records(path, space, PARTIAL_NAME)}
@@ -351,6 +382,7 @@ def load_release(path: Path, space: SearchSpace, scenario: Scenario) -> TabularP
     """Load a release as a problem, refusing one measured against another search space."""
     path = Path(path)
     manifest = read_manifest(path)
+    refuse_ungraded(path, manifest)
     expected = space.version
     if manifest.get("space_version") != expected:
         raise IncompatibleRelease(
@@ -382,6 +414,7 @@ def load_repetitions(path: Path, space: SearchSpace) -> tuple[tuple[Measurement,
     """
     path = Path(path)
     manifest = read_manifest(path)
+    refuse_ungraded(path, manifest)
     if manifest.get("space_version") != space.version:
         raise IncompatibleRelease(
             f"release was measured against space {manifest.get('space_version')!r}, "

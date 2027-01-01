@@ -222,13 +222,23 @@ def load_mbpp(
                 "query": record["prompt"].strip(),
                 "paragraphs": _pool(record["prompt"], ranking, solved),
             },
-            reference=Reference(
-                tests=tuple(record["test_list"]),
-                imports=tuple(record.get("test_imports") or ()),
-                solution=_lines(record["code"]),
-            ),
+            reference=_reference(record),
         )
         for record in records
+    )
+
+
+def read_references(questions: Path) -> dict[str, Reference]:
+    """What grades each problem of ``sanitized-mbpp.json``, by its number as text."""
+    records = json.loads(Path(questions).read_text(encoding="utf-8"))
+    return {str(record["task_id"]): _reference(record) for record in records}
+
+
+def _reference(record: dict[str, Any]) -> Reference:
+    return Reference(
+        tests=tuple(record["test_list"]),
+        imports=tuple(record.get("test_imports") or ()),
+        solution=_lines(record["code"]),
     )
 
 
@@ -254,6 +264,11 @@ class MBPP:
         self.items = tuple(items)
         self.dialect = dialect
         self._grader = grader
+
+    @property
+    def graded(self) -> bool:
+        """Whether answers are scored as they come, which needs code to run here."""
+        return self._grader is not None
 
     def score(self, item: Item, output: Any) -> float:
         if self._grader is None:

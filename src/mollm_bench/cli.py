@@ -22,8 +22,12 @@ from typing import Any
 from mollm_bench import __version__
 from mollm_bench.catalogue import read_configurations
 from mollm_bench.collect import SEED_STEP, attempt_all, estimate_cost, seeds_of, summarise
+from mollm_bench.finqa import DIALECT as FINQA_DIALECT
+from mollm_bench.finqa import FinQA, load_finqa
 from mollm_bench.hotpotqa import HotpotQA, load_hotpot
-from mollm_bench.pipeline import SAMPLE_SEED_STEP, PipelineRunner
+from mollm_bench.mbpp import MBPP, PARTS, load_mbpp, read_examples
+from mollm_bench.mbpp import dialect as mbpp_dialect
+from mollm_bench.pipeline import QUESTIONS, SAMPLE_SEED_STEP, Dialect, PipelineRunner
 from mollm_bench.providers import (
     DEFAULT_MAX_OUTPUT_TOKENS,
     DEFAULT_TIMEOUT_S,
@@ -52,6 +56,7 @@ from mollm_bench.release import (
 )
 from mollm_bench.scenarios import ScenarioCheck, check_scenarios
 from mollm_bench.space import SearchSpace, search_space
+from mollm_bench.task import Task
 
 #: The pilot grid: four points per model, chosen to cross the retrieval switch and the prompt
 #: variant. Small on purpose, because its job is to measure the real price per call before anybody
@@ -90,6 +95,17 @@ class Plan:
     max_output_tokens: int = DEFAULT_MAX_OUTPUT_TOKENS
     #: What to measure; the pilot grid when nothing is given.
     configurations: Sequence[Mapping[str, Any]] | None = None
+    task: str = "hotpotqa"
+    #: Only for ``mbpp``: the file with the solved examples, the part asked, and what to leave out.
+    examples: Path | None = None
+    part: str = "test"
+    excluded: Sequence[str] = ()
+    #: What the provider was set to hold. Declared, because no reply says it.
+    context_length: int | None = None
+
+
+#: The tasks the command knows.
+TASKS = ("hotpotqa", "finqa", "mbpp")
 
 
 @dataclass(frozen=True)
@@ -156,6 +172,37 @@ def _check_seeds(seeds: Sequence[int]) -> None:
         )
 
 
+def _check_task(plan: Plan) -> None:
+    """Refuse a plan whose task could not be built, before anybody confirms it."""
+    if plan.task not in TASKS:
+        raise ValueError(f"unknown task {plan.task!r}; choose one of {', '.join(TASKS)}")
+    if plan.task == "mbpp" and plan.examples is None:
+        raise ValueError("mbpp needs --examples, the file its solved examples come from")
+    if plan.task != "mbpp" and (plan.examples or plan.excluded):
+        raise ValueError(f"--examples and --exclude belong to mbpp, not to {plan.task}")
+    if plan.context_length is not None and plan.context_length <= plan.max_output_tokens:
+        raise ValueError(
+            f"a context of {plan.context_length} tokens leaves no room for a prompt beside a "
+            f"reply of {plan.max_output_tokens}"
+        )
+
+
+def build_task(plan: Plan) -> tuple[Task, Dialect]:
+    """The task of a plan, and how it is asked."""
+    if plan.task == "finqa":
+        return FinQA(load_finqa(plan.dataset, plan.items, plan.item_seed)), FINQA_DIALECT
+    if plan.task == "mbpp":
+        assert plan.examples is not None  # _check_task
+        examples = read_examples(plan.examples)
+        speech = mbpp_dialect(examples)
+        items = load_mbpp(
+            plan.dataset, examples, plan.part, plan.items, plan.item_seed, plan.excluded
+        )
+        return MBPP(items, speech), speech
+    items = load_hotpot(plan.dataset, limit=plan.items, seed=plan.item_seed)
+    return HotpotQA(items, metric=plan.metric), QUESTIONS
+
+
 def run_collection(
     plan: Plan,
     generator_for: Callable[[str], Any],
@@ -175,6 +222,7 @@ def run_collection(
             )
 
     _check_seeds(plan.seeds)
+    _check_task(plan)
     configurations = tuple(plan.configurations or pilot_configurations(plan.models))
     estimate = estimate_cost(
         configurations=len(configurations),
@@ -206,8 +254,8 @@ def run_collection(
 
     # The space carries the models of this collection, which are the provider's own names.
     space = search_space(plan.models)
-    items = load_hotpot(plan.dataset, limit=plan.items, seed=plan.item_seed)
-    task = HotpotQA(items, metric=plan.metric)
+    task, speech = build_task(plan)
+    graded = getattr(task, "graded", True)
     release = Path(plan.release)
 
     manifest = Manifest(
@@ -220,10 +268,12 @@ def run_collection(
         models=tuple(plan.models),
         prices_usd={model: plan.prices[model][0] for model in plan.models},
         output_prices_usd={model: plan.prices[model][1] for model in plan.models},
-        item_ids=tuple(item.id for item in items),
+        item_ids=tuple(item.id for item in task.items),
         collected_at=_datetime.date.today().isoformat(),
         price_basis=plan.price_basis,
         max_output_tokens=plan.max_output_tokens,
+        context_length=plan.context_length,
+        graded=graded,
         notes=plan.notes,
     )
     if has_records(release):
@@ -244,7 +294,7 @@ def run_collection(
         generator: Any = BudgetCap(generator_for(model), plan.budget_usd, ledger=ledger)
         if plan.per_minute:
             generator = RateLimiter(generator, per_minute=plan.per_minute)
-        return PipelineRunner(Retrying(generator))
+        return PipelineRunner(Retrying(generator), dialect=speech)
 
     runners = {model: wrap(model) for model in plan.models}
 
@@ -295,7 +345,9 @@ def run_collection(
         stopped_by_provider=refused,
     )
     printer(str(summary))
-    if collected:
+    if collected and not graded:
+        printer("these answers are not graded: take the release to mollm_bench.grading")
+    elif collected:
         report_scenarios(release, space, printer)
     return summary
 
@@ -355,7 +407,21 @@ def generator_from(plan: Plan, model: str) -> HTTPGenerator:
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Collect a MOLLM-Bench release.")
-    parser.add_argument("--dataset", required=True, type=Path, help="HotpotQA distractor JSON")
+    parser.add_argument("--dataset", required=True, type=Path, help="file with the questions")
+    parser.add_argument("--task", default="hotpotqa", choices=TASKS)
+    parser.add_argument(
+        "--examples", type=Path, default=None, help="mbpp only: mbpp.jsonl, for solved examples"
+    )
+    parser.add_argument("--part", default="test", choices=sorted(PARTS), help="mbpp only")
+    parser.add_argument(
+        "--exclude", nargs="+", default=(), help="mbpp only: problems whose own solution fails"
+    )
+    parser.add_argument(
+        "--context-length",
+        type=int,
+        default=None,
+        help="tokens the provider was set to hold; recorded, not sent",
+    )
     parser.add_argument("--release", required=True, type=Path, help="output directory")
     parser.add_argument("--models", required=True, nargs="+")
     parser.add_argument(
@@ -452,6 +518,11 @@ def plan_from(arguments: argparse.Namespace) -> Plan:
         max_output_tokens=arguments.max_output_tokens,
         configurations=arguments.configurations
         and read_configurations(arguments.configurations, arguments.models),
+        task=arguments.task,
+        examples=arguments.examples,
+        part=arguments.part,
+        excluded=tuple(arguments.exclude),
+        context_length=arguments.context_length,
     )
 
 

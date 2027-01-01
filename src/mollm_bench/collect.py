@@ -34,11 +34,15 @@ def percentile_nearest_rank(values: Sequence[float], quantile: float) -> float:
 
 @dataclass(frozen=True)
 class ScoredAttempt:
-    """One attempt, with the question and the seed it answered and what it scored."""
+    """One attempt, with the question and the seed it answered and what it scored.
+
+    ``score`` is ``None`` for an answer still to be graded, which happens when grading means
+    running what the model wrote: see ``docs/adr/0054-finqa-e-mbpp.md``.
+    """
 
     seed: int
     item: str
-    score: float
+    score: float | None
     attempt: Attempt
 
 
@@ -62,16 +66,24 @@ def attempt_all(
     runner: Runner,
     seeds: Sequence[int],
 ) -> tuple[ScoredAttempt, ...]:
-    """Run the configuration over every item, under every seed. A failed attempt scores zero."""
+    """Run the configuration over every item, under every seed. A failed attempt scores zero.
+
+    A task that cannot grade here says so with ``graded = False``, and its answers keep no score.
+    """
     if not seeds:
         raise ValueError("a measurement needs at least one seed")
     if not task.items:
         raise ValueError("a measurement needs at least one item")
+    graded = getattr(task, "graded", True)
     done = []
     for seed in seeds:
         for item in task.items:
             attempt = runner.run(config, item, seed)
-            score = 0.0 if attempt.failed else float(task.score(item, attempt.output))
+            score: float | None = None
+            if attempt.failed:
+                score = 0.0
+            elif graded:
+                score = float(task.score(item, attempt.output))
             done.append(ScoredAttempt(seed=seed, item=item.id, score=score, attempt=attempt))
     return tuple(done)
 
@@ -96,10 +108,13 @@ def summarise(attempts: Sequence[ScoredAttempt]) -> Measurement:
     - ``cost_per_1k`` is the mean cost per attempt, scaled to a thousand executions.
     - ``latency_p95`` is the nearest-rank 95th percentile over every attempt.
     - ``failure_rate`` is the fraction of attempts that failed; a failed attempt scores zero.
+
+    An answer not graded yet counts as wrong. Nothing reads that number as a result: the manifest
+    of such a release says it is not graded, and every reader of the analysis refuses it.
     """
     by_seed: dict[int, list[float]] = {}
     for one in attempts:
-        by_seed.setdefault(one.seed, []).append(one.score)
+        by_seed.setdefault(one.seed, []).append(one.score or 0.0)
     per_seed_quality = [sum(scores) / len(scores) for scores in by_seed.values()]
     latencies = [one.attempt.latency_s for one in attempts]
     costs = [one.attempt.cost_usd for one in attempts]

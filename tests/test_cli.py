@@ -845,3 +845,60 @@ def test_samples_at_temperature_zero_are_one_reply_in_the_estimate(tmp_path):
     run_collection(plan, generator_for=None, confirmed=False, printer=said.append)
 
     assert any("at least 8 replies" in line for line in said)
+
+
+@pytest.mark.parametrize(
+    "changes, reason",
+    [
+        ({"task": "other"}, "unknown task"),
+        ({"task": "mbpp"}, "needs --examples"),
+        ({"task": "finqa", "excluded": ("11",)}, "belong to mbpp"),
+        ({"context_length": 1024}, "no room for a prompt"),
+    ],
+)
+def test_a_plan_whose_task_cannot_be_built_is_refused_even_in_a_dry_run(tmp_path, changes, reason):
+    plan = build_plan(tmp_path, **changes)
+
+    with pytest.raises(ValueError, match=reason):
+        run_collection(plan, generator_for=lambda model: AlwaysAnswers(), confirmed=False)
+
+
+def test_finqa_is_collected_with_its_own_wording_and_score(tmp_path):
+    from tests.test_finqa import record
+
+    class Calculates(AlwaysAnswers):
+        def generate(self, prompt, temperature, seed):
+            assert "only one number" in prompt
+            return Attempt(output="Answer: 25.0%", cost_usd=0.001, latency_s=0.1)
+
+    dataset = tmp_path / "dev.json"
+    dataset.write_text(json.dumps([record(n) for n in range(3)]), encoding="utf-8")
+    plan = build_plan(tmp_path, task="finqa", models=("model-a-small",))
+    plan = replace(plan, dataset=dataset)
+
+    run_collection(plan, generator_for=lambda model: Calculates(), confirmed=True)
+
+    found = load_repetitions(plan.release, search_space(plan.models))
+    assert {m.error for repetitions in found for m in repetitions} == {0.0}
+
+
+def test_the_context_is_recorded_and_binds_the_resume(tmp_path):
+    plan = build_plan(tmp_path, models=("model-a-small",), context_length=8192)
+    run_collection(plan, generator_for=lambda model: AlwaysAnswers(), confirmed=True)
+
+    with pytest.raises(IncompatibleRelease, match="context_length was 8192, now 4096"):
+        run_collection(
+            replace(plan, context_length=4096),
+            generator_for=lambda model: AlwaysAnswers(),
+            confirmed=True,
+        )
+
+
+def test_the_command_line_describes_an_mbpp_collection():
+    words = "--dataset q.json --release r --models m --price m=1,1 --budget 0 --task mbpp"
+    words += " --examples e.jsonl --part validation --exclude 511 512 --context-length 8192"
+
+    plan = plan_from(_parser().parse_args(words.split()))
+
+    assert (plan.task, plan.part, plan.excluded) == ("mbpp", "validation", ("511", "512"))
+    assert plan.examples.name == "e.jsonl" and plan.context_length == 8192
