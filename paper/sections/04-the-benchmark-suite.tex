@@ -34,7 +34,7 @@ The first task is HotpotQA in its distractor setting, a question-answering datas
 
 Quality is the token-level F1 score between the answer and the gold answer, computed as in the official evaluator of the dataset. No language model acts as a judge. A judge would add its own variability to $f_1$ and $f_4$, and the study could no longer tell an unstable pipeline from an unstable judge.
 
-For $n$ questions and $k$ seeds, a measurement makes $nk$ attempts. The error is one minus the mean quality; the instability is the population standard deviation of the quality per seed; the latency is the 95th percentile over all attempts. The collection uses $n = 50$ questions and $k = 2$ seeds, hence 100 attempts per measurement. A failed attempt scores zero and still counts toward cost and latency, because it took time and tokens. A refusal by the provider, such as an exhausted quota or a dropped connection, is not a failure of the model: it stops the collection and is not recorded as a result.
+For $n$ questions and $k$ seeds, a measurement makes $nk$ attempts. The error is one minus the mean quality; the instability is the population standard deviation of the quality per seed, which with two seeds is half of their absolute difference; the latency is the 95th percentile over all attempts. The collection uses $n = 50$ questions and $k = 2$ seeds, hence 100 attempts per measurement. A failed attempt scores zero and still counts toward cost and latency, because it took time and tokens. A refusal by the provider, such as an exhausted quota or a dropped connection, is not a failure of the model: it stops the collection and is not recorded as a result.
 
 Retrieval is lexical, with BM25 ranking \cite{robertson2009probabilistic}. \noclaim{} Dense and hybrid retrieval are declared in the space, but they require an embedding model that the suite does not provide yet. They are refused rather than simulated, so the present tables cover the subspace without them.
 
@@ -42,7 +42,7 @@ Retrieval is lexical, with BM25 ranking \cite{robertson2009probabilistic}. \nocl
 
 Each repetition is a complete measurement with seeds of its own. This detail decides whether the benchmark is noisy at all: repetitions that shared their seeds would repeat the same sampled answers, and the only noise left would be that of the machine.
 
-Not every temperature produces noise that matters. The catalog always includes temperature zero, and a higher temperature enters it only if a preliminary experiment, with a rule written beforehand, finds that the standard deviation of the error across repetitions is estimated to be at least 0.01 for \emph{each} model. If none qualifies, the full collection does not take place, because RQ2 would lose its footing in the error objective. \pending{Outcome of this experiment, the temperatures admitted, and the number of repetitions $R$.}
+Not every temperature produces noise that matters. The catalog always includes temperature zero, and a higher temperature enters it only if a preliminary experiment, with a rule written beforehand, finds that the standard deviation of the error across repetitions is estimated to be at least 0.01 for \emph{each} model. If none qualifies, the full collection does not take place, because RQ2 would lose its footing in the error objective. The experiment made 4{,}800 attempts at temperatures 0, 0.3, 0.7, and 1.0, with two prompts and one sample per answer. The three temperatures above zero met the rule, with estimates between 0.013 and 0.022, and the catalog uses all four. The data do not settle every case: for Qwen2.5 7B, the 95\% interval includes 0.01 at temperatures 0.3 and 1.0. Temperature zero stayed below the threshold, between 0.005 and 0.008, but was not free of noise, since the answer changed in 16 of 300 cases. We then fixed $R = 5$ repetitions, before the full collection. \noclaim
 
 \subsection{The catalog}
 
@@ -50,9 +50,34 @@ Measuring the complete space is out of reach, so each table holds a planned samp
 
 A request for a configuration that was not measured is an error, and the suite does not interpolate. A surrogate in its place would confuse the problem with one of the techniques being compared.
 
-\subsection{Cost of local models}
+\subsection{Models and imputed cost}
 
-The study relies on models with openly available weights that run locally, so that others can measure them again. \pending{Confirm the three models of the full collection. The noise experiment uses Qwen2.5 3B, Qwen2.5 7B, and Llama 3.1 8B, quantized.} Nobody bills their tokens, but a cost of zero would erase the second objective and the \texttt{low\_budget} scenario. The suite therefore \emph{imputes} a cost from the number of parameters, using a public price table for open models read on December 24, 2026:\footnote{Fireworks AI, \url{https://docs.fireworks.ai/serverless/pricing}.} US\$\,0.10 per million tokens below 4 billion parameters, US\$\,0.20 from 4 to 16 billion, and US\$\,0.90 above that. The table belongs to the version of the suite. We stress that this cost is calculated and not paid.
+The study relies on models with openly available weights that run locally, so that others can measure them again: Qwen2.5 3B, Qwen2.5 7B, and Llama 3.1 8B, all quantized. Nobody bills their tokens, but a cost of zero would erase the second objective and the \texttt{low\_budget} scenario. The suite therefore \emph{imputes} a cost from the number of parameters, using a public price table for open models read on December 24, 2026:\footnote{Fireworks AI, \url{https://docs.fireworks.ai/serverless/pricing}.} US\$\,0.10 per million tokens below 4 billion parameters, US\$\,0.20 from 4 to 16 billion, and US\$\,0.90 above that. The table belongs to the version of the suite. We stress that this cost is calculated and not paid.
+
+\subsection{The first table}
+\label{sec:table}
+
+The collection of the first task was completed on December 31, 2026. It holds 216{,}000 attempts: 432 configurations, five repetitions, two seeds, and 50 questions. Table~\ref{tab:collected} describes it. All measurements come from one computer, with an NVIDIA RTX 3060 and a single version of the serving software. The 83 failures are all answers cut at the limit of 1{,}024 tokens. Over the means of the repetitions, 43 of the 432 configurations are not dominated by any other.
+
+\begin{table}[t]
+\centering
+\caption{The first table, by model. Ranges are over the 144 configurations of each model and refer to the mean of the five repetitions. Failures are out of 72{,}000 attempts.}
+\label{tab:collected}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & Qwen2.5 3B & Qwen2.5 7B & Llama 3.1 8B \\
+\midrule
+Error & 0.268--0.863 & 0.208--0.758 & 0.293--0.681 \\
+Cost per thousand (US\$) & 0.012--1.406 & 0.024--1.842 & 0.021--1.875 \\
+Latency, p95 (s) & 0.11--7.67 & 0.17--19.06 & 0.18--18.44 \\
+Instability & 0.000--0.038 & 0.000--0.031 & 0.000--0.026 \\
+Failures & 3 & 0 & 80 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The noise is present, but smaller than in the preliminary experiment. Above temperature zero, the standard deviation of the error across repetitions, pooled over the configurations of a model at one temperature, lies between 0.010 and 0.019. It is lower than the earlier estimate in all twelve combinations of model and temperature, and for Qwen2.5 7B at temperature 0.3 it falls just below the threshold, at 0.0096. We did not measure the cause. The preliminary experiment ran on another computer, with an RTX 2060, and covered neither voting nor pipelines without retrieval. The rule had been applied before the collection, and we did not reapply it to these data. \noclaim
 
 \subsection{What the optimizer can see}
 
