@@ -2,8 +2,8 @@
 
 - **Data:** 24/12/2026
 - **Status:** aceita. As sementes e o catálogo estão implementados na suíte 0.12.0. A regra do teste foi
-  escrita antes dos dados. O teste rodou em 25/12/2026 e aprovou as temperaturas 0,3, 0,7 e 1,0. **Falta:** o número de
-  repetições, decisão do autor.
+  escrita antes dos dados. O teste rodou em 25/12/2026 e aprovou as temperaturas 0,3, 0,7 e 1,0. O autor fixou
+  5 repetições no mesmo dia, antes da coleta completa.
 
 ## Contexto
 
@@ -94,8 +94,30 @@ As três temperaturas acima de zero cumprem a regra, e o catálogo usa 0, 0,3, 0
   Ollama, sem atualização no meio.
 - **O tempo foi reestimado** com as velocidades medidas: de 5 a 6,5 dias com 3 repetições e de 8 a 11 com 5. O
   `low_budget` excluiria de 34 a 41 configurações. São estimativas.
+- **A coleta completa mudou de máquina:** em 25/12/2026, antes de começar, o autor a passou para o PC_UFPE. A regra do
+  ruído foi medida na RTX 2060. O sorteio depende do modelo e da temperatura, e os arquivos de modelo são os mesmos, mas a
+  parte do ruído que vem da máquina pode ser outra. As cinco repetições da própria coleta vão mostrar o ruído do erro lá.
+  Os tempos acima valem só para a RTX 2060.
 - **O que as repetições compram:** o erro de crença vindo do erro de um sorteio aparece reduzido a 67% com 3 repetições,
   75% com 4 e 80% com 5. É uma conta, e não uma medição.
+
+## O que a coleta completa mediu (31/12/2026)
+
+O T08 mediu as 432 configurações com 5 repetições, no PC_UFPE: 216.000 tentativas, 83 falhas
+([evidência](../evidence/T15c-coleta-completa.txt)).
+
+- **`low_budget`:** excluiu 37 configurações, dentro das 34 a 41 estimadas.
+- **Ruído do erro:** σ ficou entre 0,0096 e 0,0193 acima de zero, e entre 0,0029 e 0,0053 em zero. São valores menores
+  que os do T07 nas 12 combinações, e a causa não foi medida. O `qwen2.5:7b` em 0,3 fica logo abaixo de 0,01. A regra foi
+  aplicada ao T07, antes da coleta, e não se refaz com estes dados; o artigo precisa mostrar os dois números.
+- **`realtime`:** 259 viáveis e 23 limítrofes.
+- **`batch`: decisão em aberto, do autor.** As 432 configurações são viáveis, e nenhum limite excluiu alguém. A
+  [ADR 0011](0011-cenarios-nomeados.md) não aceita um release publicado com cenário degenerado, nem limites tirados dos
+  próprios dados. Há duas saídas:
+  1. **Manter o `batch` e declará-lo sem restrição ativa nesta tarefa** (recomendada). Preserva o contrato fixado antes da
+     coleta, serve de comparação sem restrição e pede uma emenda à ADR 0011.
+  2. **Criar limites novos, em outra versão dos cenários.** Daria um terceiro cenário restrito, mas escolhido depois de
+     ver os dados, o que o artigo teria de dizer.
 
 ## Consequências
 
@@ -113,8 +135,8 @@ As três temperaturas acima de zero cumprem a regra, e o catálogo usa 0, 0,3, 0
 - A [ADR 0003](0003-amostragem-planejada.md) está implementada com uma mudança: a parte enumerada são os
   pipelines sem recuperação, e não um recorte de temperatura e `top_k`.
 
-**Em aberto, com o autor, depois do teste:** o número de repetições, que troca precisão por dias de máquina. A
-referência é a média das repetições e inclui o sorteio que o método viu: com poucas repetições, o erro de crença
+**O número de repetições é 5**, decidido pelo autor em 25/12/2026, depois do teste e antes da coleta. Ele troca dias de
+máquina por precisão. A referência é a média das repetições e inclui o sorteio que o método viu: com poucas repetições, o erro de crença
 sai menor do que é.
 
 ## Alternativas consideradas
@@ -144,5 +166,6 @@ sai menor do que é.
 - `docs/evidence/T15b-red.txt`
 - `docs/evidence/T15b-mutacoes.txt`
 - `docs/evidence/T15b-ruido-medido.txt`
+- `docs/evidence/T15c-coleta-completa.txt`
 - `docs/evidence/T15b-tempo-medido.py`
 - `releases/local-02/attempts.jsonl`

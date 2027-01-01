@@ -268,7 +268,14 @@ def check_root(tmp_path, plan):
     shutil.copytree(ROOT / "releases", root / "releases", ignore=ignore)
     shutil.copytree(plan.release, root / "releases/novo")
     return subprocess.run(
-        [sys.executable, str(ROOT / "scripts/experiments.py"), "check", "--root", str(root)],
+        [
+            sys.executable,
+            str(ROOT / "scripts/experiments.py"),
+            "check",
+            "--root",
+            str(root),
+            "--quick",
+        ],
         capture_output=True,
         text=True,
         encoding="utf-8",

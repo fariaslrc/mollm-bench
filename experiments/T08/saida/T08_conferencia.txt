@@ -1,0 +1,26 @@
+{
+ "ollama": "0.40.26",
+ "models": {
+  "qwen2.5:3b": {
+   "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+   "gpu_share": 1.0,
+   "context_length": 4096
+  },
+  "qwen2.5:7b": {
+   "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+   "gpu_share": 1.0,
+   "context_length": 4096
+  },
+  "llama3.1:8b": {
+   "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+   "gpu_share": 1.0,
+   "context_length": 4096
+  }
+ },
+ "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.24"
+}
+qwen2.5:3b   0.93 s a call here, 1.07 s on the RTX 2060
+qwen2.5:7b   1.87 s a call here, 4.06 s on the RTX 2060
+llama3.1:8b  1.98 s a call here, 5.78 s on the RTX 2060
+free disk: 718 GB (it needs 2)
+READY: the whole collection should take about 3.6 to 4.7 days here

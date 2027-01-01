@@ -1,0 +1,51 @@
+{
+ "task": "T08",
+ "suite": "cf57a7c35cb6b481a41207bb6b25adaf7a03f521",
+ "started": "2026-12-27T21:01:29",
+ "attempts": {
+  "qwen2.5:3b": {
+   "attempts": 72000,
+   "failures": 3
+  },
+  "qwen2.5:7b": {
+   "attempts": 72000,
+   "failures": 0
+  },
+  "llama3.1:8b": {
+   "attempts": 72000,
+   "failures": 80
+  }
+ },
+ "machine": {
+  "since": "2026-12-26T23:14:41",
+  "ollama": "0.40.26",
+  "models": {
+   "qwen2.5:3b": {
+    "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+    "gpu_share": 1.0,
+    "context_length": 4096
+   },
+   "qwen2.5:7b": {
+    "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+    "gpu_share": 1.0,
+    "context_length": 4096
+   },
+   "llama3.1:8b": {
+    "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+    "gpu_share": 1.0,
+    "context_length": 4096
+   }
+  },
+  "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 617.24",
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.17"
+ },
+ "set_aside": 0,
+ "rehearsal": false,
+ "checks": {
+  "216000 attempts, none missing": true,
+  "the suite finds its numbers in its attempts": true
+ },
+ "problems": [],
+ "finished": "2026-12-31T05:32:51"
+}

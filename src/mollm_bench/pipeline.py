@@ -111,9 +111,8 @@ def build_prompt(
     aggregation over samples, not the wording. Keeping them identical is what lets the study
     attribute any difference between the two to voting alone.
 
-    ``can_search`` says whether a ``SEARCH:`` request could still be served: the retriever is on
-    and a step is left to use what it finds. It does not follow the passages, because a search
-    that found nothing may still find something with another query.
+    ``can_search`` says whether a ``SEARCH:`` request would still be served: the retriever is on,
+    a step is left to use what it finds, and the last search brought something new.
     """
     if variant not in PROMPT_VARIANTS:
         raise ValueError(
@@ -168,6 +167,16 @@ def search_request(text: str) -> str | None:
     return match.group(1).strip() if match else None
 
 
+def sample_seed(seed: int, samples: int, sample: int) -> int:
+    """The seed of one sample, counted from 0, of an attempt that takes ``samples`` of them.
+
+    Rows of the table that differ only in how many samples they take must not share draws, or
+    their noise would move together. Each count gets a stretch of its own: one sample asks with
+    the seed itself, three with steps 3 to 5, five with steps 10 to 14.
+    """
+    return seed + (samples * (samples - 1) // 2 + sample) * SAMPLE_SEED_STEP
+
+
 def majority_vote(answers: Sequence[str]) -> str:
     """The most frequent answer, compared after normalization, ties going to the first seen.
 
@@ -200,7 +209,7 @@ class PipelineRunner:
         cost = 0.0
         latency = 0.0
         for sample in range(samples):
-            outcome = self._one_pass(config, item, seed=seed + sample * SAMPLE_SEED_STEP)
+            outcome = self._one_pass(config, item, seed=sample_seed(seed, samples, sample))
             cost += outcome.cost_usd
             latency += outcome.latency_s
             calls.extend(outcome.calls)
@@ -217,7 +226,11 @@ class PipelineRunner:
         )
 
     def _one_pass(self, config: Mapping[str, Any], item: Item, seed: int) -> Attempt:
-        """One agent loop: retrieve, generate, follow a search request, up to ``max_steps``."""
+        """One agent loop: retrieve, generate, follow a search request, up to ``max_steps``.
+
+        A search that brings nothing new makes the next step the last one. The prompt would be the
+        same, with the same seed, and would ask for the same search until the steps ran out.
+        """
         question = item.payload["question"]
         paragraphs = item.payload["paragraphs"]
         query = question
@@ -246,15 +259,17 @@ class PipelineRunner:
                 reranker=bool(config["reranker"]) if config["retriever"] != "none" else False,
                 embedder=self._embedder,
             )
-            for chunk in found:
-                if chunk not in passages:
-                    passages.append(chunk)
+            new = [chunk for chunk in found if chunk not in passages]
+            passages.extend(dict.fromkeys(new))
+            offered = (
+                config["retriever"] != "none" and step < steps - 1 and (step == 0 or bool(new))
+            )
 
             prompt = build_prompt(
                 question,
                 tuple(passages),
                 variant=config["prompt_variant"],
-                can_search=config["retriever"] != "none" and step < steps - 1,
+                can_search=offered,
             )
             try:
                 reply = self._generator.generate(
@@ -281,6 +296,8 @@ class PipelineRunner:
             follow_up = search_request(reply.output)
             if follow_up is None:
                 return ended(extract_answer(reply.output))
+            if not offered:
+                return ended(None)
             query = follow_up
 
         return ended(None)

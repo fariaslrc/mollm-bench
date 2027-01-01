@@ -1,0 +1,68 @@
+T08, 27 a 31/12/2026: quanto custam, erram e demoram as 432 configuracoes da primeira tarefa?
+Suite 0.13.0 (cf57a7c), PC_UFPE, RTX 3060 de 12 GB, Ollama 0.40.26. 216.000 tentativas.
+432 configuracoes, 5 repeticoes, 2 sementes, 50 perguntas.
+
+1. CONFERENCIA
+
+O portao refaz, sem usar a suite, os cinco numeros de cada repeticao a partir das tentativas: todos iguais.
+A nota F1 e o custo foram refeitos com outro codigo e o HotpotQA (T15c-conferencia.py):
+216.000 tentativas, 0 notas diferentes, 0 custos diferentes. Isso o portao nao repete, porque o HotpotQA nao esta aqui.
+sha256 de attempts.jsonl, sem compressao: a97e2e56432af32eb826197df135820639c27d3770d1781d6852534426052182
+
+2. FALHAS
+
+Toda falha e uma resposta cortada em 1.024 tokens. A configuracao com mais falhas tem 20 em 500.
+
+modelo | falhas em 72.000 |
+qwen2.5:3b | 3 |
+qwen2.5:7b | 0 |
+llama3.1:8b | 80 |
+
+3. FAIXA DE CADA MODELO, na media das 5 repeticoes
+
+modelo | erro | custo por mil (US$) | p95 (s) | instabilidade |
+qwen2.5:3b | 0.268 a 0.863 | 0.012 a 1.406 | 0.109 a 7.669 | 0.000 a 0.038 |
+qwen2.5:7b | 0.208 a 0.758 | 0.024 a 1.842 | 0.167 a 19.058 | 0.000 a 0.031 |
+llama3.1:8b | 0.293 a 0.681 | 0.021 a 1.875 | 0.182 a 18.436 | 0.000 a 0.026 |
+
+Nenhuma outra configuracao domina 43 das 432, nas medias dos quatro objetivos.
+O ruido pode por ou tirar configuracoes dessa lista: ela descreve a tabela, e nao prova que uma supera a outra.
+
+4. RUIDO DO ERRO ENTRE AS REPETICOES
+
+sigma: raiz da variancia do erro entre as 5 repeticoes, em media sobre as configuracoes.
+
+temperatura e modelo | configuracoes | sigma | o erro variou em |
+0.0 qwen2.5:3b | 32 | 0.0053 | 23 |
+0.0 qwen2.5:7b | 32 | 0.0035 | 14 |
+0.0 llama3.1:8b | 32 | 0.0029 | 11 |
+0.3 qwen2.5:3b | 38 | 0.0121 | 37 |
+0.3 qwen2.5:7b | 38 | 0.0096 | 37 |
+0.3 llama3.1:8b | 38 | 0.0128 | 38 |
+0.7 qwen2.5:3b | 37 | 0.0173 | 37 |
+0.7 qwen2.5:7b | 37 | 0.0142 | 37 |
+0.7 llama3.1:8b | 37 | 0.0167 | 37 |
+1.0 qwen2.5:3b | 37 | 0.0193 | 37 |
+1.0 qwen2.5:7b | 37 | 0.0141 | 37 |
+1.0 llama3.1:8b | 37 | 0.0184 | 37 |
+
+Os valores ficam abaixo dos do T07 em todas as 12 linhas. A causa nao foi medida: mudaram a maquina e as configuracoes,
+que agora incluem voto entre 3 e 5 amostras e o caso sem recuperacao.
+
+5. CENARIOS DA ADR 0011
+
+cenario | viaveis em 432 | limitrofes | limite que excluiu alguem |
+realtime | 259 | 23 | latencia, falha |
+batch | 432 | 0 | nenhum |
+low_budget | 395 | 0 | custo |
+
+O batch nao restringe nada nesta tarefa. A ADR 0042 estimava que o low_budget excluiria de 34 a 41: excluiu 37.
+
+6. O QUE O REGISTRO NAO MOSTRA
+
+- O registro comeca em 27/12, 21h01, e termina em 31/12, 5h32. As tentativas somam 80,6 horas de espera.
+- Quinze minutos depois do inicio ja havia 8.300 tentativas, que somam 28,6 minutos. Uma parte, portanto, foi coletada
+  antes, em uma execucao que este registro nao cobre. A conferencia da maquina e de 26/12, 23h14, e o manifesto tambem
+  traz 26/12. A causa da parada nao esta registrada.
+- A pasta entregue trazia ainda um partial.jsonl, copia de 30/12: as suas 1.942 repeticoes estao todas em records.jsonl,
+  com os mesmos numeros. Ele nao foi guardado aqui.
