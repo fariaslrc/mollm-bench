@@ -51,6 +51,8 @@ offline. Trazer `pymoo` ou `botorch` para dentro do pacote quebraria as duas coi
    ordem das suas avaliações e não de quem perguntou: dois métodos na mesma semente encontram o
    mesmo ruído. São números aleatórios comuns, que é o que torna legítima a comparação pareada
    entre eles. Sem isso, metade da diferença entre dois métodos numa semente seria sorte.
+   *(Corrigida pela [ADR 0052](0052-todos-partem-do-mesmo-lugar.md): dois métodos não leem na mesma ordem. O sorteio
+   passa a depender da semente, da configuração e do número da leitura.)*
 
 8. **O resultado é um registro, não um objeto vivo.** `RunResult` carrega algoritmo, versão,
    cenário, semente, orçamento, as duas frentes e o histórico completo, e vai para JSON Lines. O

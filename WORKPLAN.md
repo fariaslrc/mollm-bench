@@ -74,7 +74,7 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T15a | Custo do modelo local pelo tamanho; versão 0.10.0 | concluída; [ADR 0040](docs/adr/0040-custo-do-modelo-local.md) |
 | T15b | Sementes próprias, catálogo de 432 configurações e teste curto de ruído; versão 0.12.0 | concluída; [ADR 0042](docs/adr/0042-catalogo-e-ruido.md); o T07 aprovou as temperaturas 0,3, 0,7 e 1,0 |
 | T15d | Busca sem novidade encerra o laço; sorteios próprios para cada número de amostras; versão 0.13.0 | concluída; [ADR 0050](docs/adr/0050-busca-sem-novidade-e-sorteios-proprios.md) |
-| T15c | Coleta completa da primeira tarefa | coletada em 31/12/2026: 216.000 tentativas em [`hotpotqa-01`](releases/hotpotqa-01), [ADR 0051](docs/adr/0051-a-coleta-completa-fica-comprimida.md); **em aberto:** o `batch` não restringe nada, [ADR 0042](docs/adr/0042-catalogo-e-ruido.md) |
+| T15c | Coleta completa da primeira tarefa | coletada em 31/12/2026: 216.000 tentativas em [`hotpotqa-01`](releases/hotpotqa-01), [ADR 0051](docs/adr/0051-a-coleta-completa-fica-comprimida.md); o `batch` não restringe nada, e fica declarado, [ADR 0052](docs/adr/0052-todos-partem-do-mesmo-lugar.md) |
 | T16 | Análise por tarefa e cenário, com Holm, ponto de referência no release, orçamento até o alvo e erro de crença também sem a instabilidade | concluída; [ADR 0043](docs/adr/0043-analise-por-tarefa-e-cenario.md) |
 | T17a | IM-C-MOEA/D portado e conferido contra o original em MATLAB; versão 0.11.0 | concluída; [ADR 0041](docs/adr/0041-porte-do-im-c-moead.md) |
 | T17c | Método proposto: não gastar orçamento em pontos já medidos, e não depender da unidade dos objetivos | concluída; [ADR 0044](docs/adr/0044-metodo-proposto-orcamento-e-escala.md) |
@@ -83,6 +83,7 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T17e | O que a reavaliação custa e rende, com ruído também na latência | concluída em tabelas inventadas; a regra fica, com hipótese e critério no protocolo; [ADR 0047](docs/adr/0047-o-que-a-reavaliacao-custa-e-rende.md) |
 | T17f | O critério da reavaliação calculado pelo relatório | concluída ([ADR 0049](docs/adr/0049-o-veredito-da-reavaliacao.md)) |
 | T17g | Métrica de quem escolhe pelo anúncio (IGD+ sob ruído, de Branke) | concluída, com a fórmula conferida na versão da revista; [ADR 0048](docs/adr/0048-metrica-de-quem-escolhe-pelo-anuncio.md) |
+| T17h | Os dez métodos na primeira tarefa | em andamento: começo comum, ruído por leitura, grade em passos e relatório mais estrito, decididos antes de abrir qualquer resultado; [ADR 0052](docs/adr/0052-todos-partem-do-mesmo-lugar.md) |
 | T18 | Segunda e terceira tarefas | a fazer; exige escolher e baixar os dados |
 | T12c | Rascunho do manuscrito em inglês, sem as seções de resultado | escrito em `paper/sections/`; 52 alegações confirmadas pelo autor e registradas em `paper/evidence.jsonl` ([como foi feito](docs/evidence/T12c-alegacoes.md)); falta o que só os dados dirão |
 | T12 | Preprint, DOI no Zenodo e submissão | em andamento: briefing, corpus e triagem feitos (100 de 323 incluídos, mais 289 de 1.185 na Web of Science); escolha do que citar e extração a fazer |

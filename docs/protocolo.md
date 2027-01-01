@@ -64,8 +64,10 @@ As convenções estão nas ADRs
 - **Orçamento:** 200 avaliações por execução, mais um regime curto de 50 para a análise de
   convergência inicial.
 - **Execuções independentes:** 31 por par algoritmo e cenário, com sementes 1 a 31 fixadas. Numa
-  semente, todos os métodos encontram o mesmo ruído, o que torna legítima a comparação pareada
-  entre eles.
+  semente, a mesma leitura da mesma configuração dá a mesma resposta a qualquer método, o que torna legítima a
+  comparação pareada entre eles ([ADR 0052](adr/0052-todos-partem-do-mesmo-lugar.md)).
+- **Começo:** os oito métodos que aprendem leem primeiro as mesmas 20 configurações, sorteadas da tabela pela semente. A
+  grade percorre o catálogo em passos regulares, do tamanho que o orçamento pede.
 - **Catálogo:** 144 pipelines, iguais para os três modelos, em um total de 432 configurações. É mais do que o
   dobro do orçamento, para que nenhum método leia mais da metade da tabela.
 - **Ruído:** cada repetição usa sementes próprias. O catálogo usa as temperaturas 0, 0,3, 0,7 e 1,0.
@@ -81,7 +83,9 @@ As convenções estão nas ADRs
 - **Cenários:** `realtime`, `batch` e `low_budget`, com os limiares e a justificativa em
   [`problema.md`](problema.md) e na [ADR 0011](adr/0011-cenarios-nomeados.md). Um cenário que
   não exclui ninguém, ou exclui todo mundo, invalida qualquer conclusão sobre restrições, e a
-  suíte avisa ao fim da coleta quando isso acontece.
+  suíte avisa ao fim da coleta quando isso acontece. Aconteceu com o `batch` na primeira tarefa: ele fica, com os
+  limites publicados antes da coleta, e o artigo o declara sem restrição ativa. Os cenários de uma tarefa se sobrepõem
+  e não contam como confirmações independentes.
 - **Tarefas:** no mínimo três, de famílias distintas (raciocínio, recuperação e geração de código),
   para que a conclusão não dependa de um domínio só.
 
@@ -120,10 +124,12 @@ que viu.
 - Friedman em cada tarefa e em cada cenário, com as 31 sementes como blocos. Os nove testes principais são
   corrigidos por Holm, com α = 0,05. Enquanto faltarem tarefas, os testes que ainda não existem contam como se nada
   dissessem: o que for rejeitado agora continua rejeitado no fim.
-- Pós-teste de Nemenyi, com diagrama de diferença crítica, só onde o teste corrigido rejeita.
+- Pós-teste de Nemenyi, com diagrama de diferença crítica, só onde o teste corrigido rejeita. A rejeição diz que algum
+  método difere de outro; quais, só os pares dizem.
 - O erro de crença é descrito com a sua dispersão, sem ranking.
 - Cada conclusão vale para a tabela medida. Entre tarefas, o artigo descreve se o resultado se repete.
-- Tamanho de efeito Â12 de Vargha-Delaney para todo par destacado no texto.
+- Tamanho de efeito Â12 de Vargha-Delaney para todo par destacado no texto, e só onde a métrica existe em todas as
+  execuções do par.
 - Nenhuma conclusão apoiada apenas em média; a dispersão entre as 31 execuções entra em toda tabela.
 
 O cálculo está em `src/mollm_bench/analysis.py`, só com a biblioteca padrão, com as convenções das ADRs

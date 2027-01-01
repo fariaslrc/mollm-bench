@@ -111,9 +111,9 @@ O T08 mediu as 432 configurações com 5 repetições, no PC_UFPE: 216.000 tenta
   que os do T07 nas 12 combinações, e a causa não foi medida. O `qwen2.5:7b` em 0,3 fica logo abaixo de 0,01. A regra foi
   aplicada ao T07, antes da coleta, e não se refaz com estes dados; o artigo precisa mostrar os dois números.
 - **`realtime`:** 259 viáveis e 23 limítrofes.
-- **`batch`: decisão em aberto, do autor.** As 432 configurações são viáveis, e nenhum limite excluiu alguém. A
+- **`batch`: o autor escolheu a saída 1 em 31/12/2026** ([ADR 0052](0052-todos-partem-do-mesmo-lugar.md)). As 432 configurações são viáveis, e nenhum limite excluiu alguém. A
   [ADR 0011](0011-cenarios-nomeados.md) não aceita um release publicado com cenário degenerado, nem limites tirados dos
-  próprios dados. Há duas saídas:
+  próprios dados. Havia duas saídas:
   1. **Manter o `batch` e declará-lo sem restrição ativa nesta tarefa** (recomendada). Preserva o contrato fixado antes da
      coleta, serve de comparação sem restrição e pede uma emenda à ADR 0011.
   2. **Criar limites novos, em outra versão dos cenários.** Daria um terceiro cenário restrito, mas escolhido depois de

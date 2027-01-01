@@ -29,6 +29,9 @@ suíte, e não da busca.
 5. **A busca aleatória e o IM-C-MOEA/D passam a se identificar como versão 2**, para que execuções antigas não se
    misturem com as novas.
 
+*(A [ADR 0052](0052-todos-partem-do-mesmo-lugar.md) acrescenta um começo comum a todos os métodos que aprendem e troca
+as versões.)*
+
 ## A regra, escrita antes de medir
 
 - **Estrutura.** Com 200 avaliações e 432 configurações, todo método sem regra própria de releitura lê 200 distintas.

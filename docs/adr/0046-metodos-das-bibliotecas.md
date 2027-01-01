@@ -20,12 +20,13 @@ Os valores padrão também não servem a 200 avaliações. Com população 100, 
    fica no valor padrão da biblioteca.
 2. **Todos começam com 20 pontos**, o número de subproblemas do método proposto e a população do IM-C-MOEA/D
    ([ADR 0041](0041-porte-do-im-c-moead.md)). Nos do BoTorch, são os 20 primeiros pontos de uma sequência de Sobol.
+   *(Trocado pela [ADR 0052](0052-todos-partem-do-mesmo-lugar.md): todos começam pelas mesmas 20 configurações.)*
 3. **Todos aprendem com a configuração medida**, e não com o vetor pedido. Deixa de ser opção do adaptador.
 4. **A regra dos pontos já lidos é a da [ADR 0045](0045-uma-regra-para-pontos-ja-lidos.md).** Os métodos do pymoo
    propõem um vetor, que cai na configuração menos lida mais próxima. Os do BoTorch avaliam a função de aquisição em
    todas as menos lidas e escolhem uma: não há vetor a ancorar.
 5. **Cada execução cria um solver novo**, com a semente tirada do sorteio do algoritmo. A mesma semente repete a
-   execução na mesma máquina. Entre máquinas, os métodos do BoTorch podem divergir no arredondamento.
+   execução na mesma máquina, o que só passou a valer para o NSGA-III com a [ADR 0052](0052-todos-partem-do-mesmo-lugar.md). Entre máquinas, os métodos do BoTorch podem divergir no arredondamento.
 6. **Um segundo comando testa os métodos com as bibliotecas de verdade.** O portão continua sem instalar nada. O módulo
    que fala com as bibliotecas cumpre o mesmo piso de cobertura, medido nesse comando.
 

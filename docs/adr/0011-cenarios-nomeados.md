@@ -66,6 +66,12 @@ tabela de hipervolumes, e os dois invalidam a RQ que fala de restrições.
 - A contagem de limítrofes é um resultado próprio: ela mede quanto da fronteira de viabilidade é
   decidida pelo ruído, e não tem equivalente numa avaliação ao vivo.
 
+## Emenda de 31/12/2026: o `batch` na primeira tarefa
+
+Na coleta completa, as 432 configurações cumprem os limites do `batch`, que não exclui ninguém. O autor decidiu mantê-lo,
+com os mesmos limites, e declarar a comparação sem restrição ativa nesta tarefa ([ADR 0052](0052-todos-partem-do-mesmo-lugar.md)). Os outros dois
+excluem parte do catálogo: sobram 259 configurações no `realtime` e 395 no `low_budget`.
+
 ## Alternativas consideradas
 
 1. **Limiares derivados dos quantis da coleta** (por exemplo, o percentil 25 da latência medida).
