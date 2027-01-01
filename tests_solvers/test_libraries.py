@@ -21,7 +21,7 @@ from mollm_bench.external import encode
 from mollm_bench.problem import Measurement, Scenario, TabularProblem, excesses
 from mollm_bench.solvers import NSGA2, NSGA3, QNEHVI, SMSEMOA, Adviser, ParEGO, PymooSolver
 from mollm_bench.space import SEARCH_SPACE_V1
-from mollm_bench.study import run
+from mollm_bench.study import Oracle, run
 
 EVOLUTIONARY = (NSGA2, NSGA3, SMSEMOA)
 BAYESIAN = (ParEGO, QNEHVI)
@@ -46,6 +46,16 @@ def test_a_method_spends_its_budget_on_distinct_configurations(method):
 
 
 @EVERY
+def test_every_method_starts_from_the_twenty_the_seed_drew(method):
+    for seed in (1, 2):
+        drawn = Oracle(wide_world(), budget=BUDGET, rng=random.Random(seed)).start(START)
+
+        history = keys(run(method(), wide_world(), budget=BUDGET, seed=seed))
+
+        assert history[:START] == [SEARCH_SPACE_V1.canonical_key(one) for one in drawn]
+
+
+@EVERY
 def test_the_same_seed_gives_the_same_run_even_from_the_same_object(method):
     """A solver keeps what it learned. One left over from the last run would start ahead."""
     same = method()
@@ -56,6 +66,21 @@ def test_the_same_seed_gives_the_same_run_even_from_the_same_object(method):
 
     assert path(first) == path(again)
     assert set(keys(first)[:START]) != set(keys(other)[:START])
+
+
+@EVERY
+def test_no_method_draws_from_a_generator_without_a_seed(method, monkeypatch):
+    """One unseeded draw in a rare tie is enough for a seed to stop naming one run."""
+    real = numpy.random.default_rng
+
+    def seeded(seed=None):
+        assert seed is not None, "a generator nobody seeded"
+        return real(seed)
+
+    monkeypatch.setattr(numpy.random, "default_rng", seeded)
+    budgets = {1: 60, 2: 60, 3: 60} if method in EVOLUTIONARY else {3: BUDGET}
+    for seed, budget in budgets.items():
+        run(method(), wide_world(), budget=budget, seed=seed)
 
 
 def mirrored(problem):
@@ -104,7 +129,7 @@ def test_a_table_smaller_than_the_budget_is_read_evenly(method):
 def test_the_version_names_the_library_that_made_the_run(method):
     library = "pymoo" if method in EVOLUTIONARY else "botorch"
 
-    assert f"{library} {metadata.version(library)}" in method().version
+    assert method().version.startswith(f"2, {library} {metadata.version(library)}")
     assert run(method(), wide_world(), budget=1, seed=1).version == method().version
 
 

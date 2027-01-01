@@ -21,7 +21,7 @@ from mollm_bench.external import (
 from mollm_bench.imcmoead import IMCMOEAD
 from mollm_bench.proposed import ProposedMethod
 from mollm_bench.space import SEARCH_SPACE_V1, InactiveValue
-from mollm_bench.study import RandomSearch, ReducedGrid, run
+from mollm_bench.study import Oracle, RandomSearch, ReducedGrid, run
 from tests.test_proposed import wide_world
 from tests.test_space import base_config
 from tests.test_study import build_problem, measurement
@@ -254,6 +254,23 @@ def test_a_point_already_read_sends_the_proposal_to_the_next_nearest():
     keys = [SEARCH_SPACE_V1.canonical_key(config) for config in expected]
     assert [observed.key for observed in result.history] == keys
     assert [told[0][0] for told in solver.told] == [encode(c, SEARCH_SPACE_V1) for c in expected]
+
+
+def test_a_shared_start_takes_the_place_of_the_first_proposals_and_is_told_as_itself():
+    """The solver asked for other points. It has to learn from the ones that were read."""
+    problem = wide_world()
+    elsewhere = encode(problem.catalogue()[0], SEARCH_SPACE_V1)
+    solver = Scripted([elsewhere] * 7)
+    drawn = Oracle(problem, budget=7, rng=random.Random(3)).start(5)
+
+    result = run(AskTellAdapter(solver, "scripted", "test", start=5), problem, budget=7, seed=3)
+
+    assert [one.key for one in result.history[:5]] == [
+        SEARCH_SPACE_V1.canonical_key(one) for one in drawn
+    ]
+    told = [vector for vectors, _, _ in solver.told for vector in vectors]
+    assert told[:5] == [encode(one, SEARCH_SPACE_V1) for one in drawn]
+    assert result.evaluations == 7
 
 
 class Wandering:

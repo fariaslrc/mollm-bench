@@ -496,7 +496,7 @@ def test_the_scale_follows_what_the_run_learns():
     oracle = Oracle(problem, budget=30, rng=random.Random(1))
     memory = _Memory(oracle)
 
-    for key in memory.keys[:30]:
+    for key in map(problem.space.canonical_key, oracle.candidates[:30]):
         memory.read(key)
         legal = [known for known, one in memory.beliefs.items() if not any(one.excesses)]
         places = [memory.place(known) for known in legal]
@@ -504,9 +504,9 @@ def test_the_scale_follows_what_the_run_learns():
 
 
 def test_a_second_reading_is_averaged_with_the_first():
-    oracle = Oracle(wide_world(), budget=2, rng=random.Random(1))
+    oracle = Oracle(wide_world(), budget=2, rng=random.Random(2))
     memory = _Memory(oracle)
-    key = memory.keys[0]
+    key = oracle.space.canonical_key(oracle.candidates[0])
 
     memory.read(key)
     memory.read(key)
@@ -542,8 +542,9 @@ def test_only_a_leader_is_offered_a_second_reading(monkeypatch):
 
 def test_a_leader_is_the_best_of_its_neighbourhood_for_its_own_weight():
     """By hand: cheap and wrong leads where cost weighs, and dear and right where error does."""
-    memory = _Memory(Oracle(spread_world(), budget=2, rng=random.Random(1)))
-    cheap, right = memory.keys[:2]
+    oracle = Oracle(spread_world(), budget=2, rng=random.Random(1))
+    memory = _Memory(oracle)
+    cheap, right = map(oracle.space.canonical_key, oracle.candidates[:2])
     memory.beliefs = {cheap: belief(0.75, 1.0, 1.0, 0.0), right: belief(0.25, 3.0, 1.0, 0.0)}
     memory._scale = _Scale.of(memory.beliefs.values())
 
@@ -594,8 +595,8 @@ def test_the_inverse_model_learns_each_neighbour_once_and_aims_within_the_step(m
 
 
 def test_a_run_says_which_version_of_the_method_made_it():
-    """Runs of version 1 read points twice by accident, and must never pass for these."""
-    assert run(ProposedMethod(), spread_world(), budget=8, seed=1).version == "2"
+    """Runs of the versions before met other noise, and must never pass for these."""
+    assert run(ProposedMethod(), spread_world(), budget=8, seed=1).version == "3"
 
 
 SAME_SEED_ELSEWHERE = """

@@ -6,7 +6,9 @@ from the draws it saw; the runner re-evaluates exactly those configurations agai
 truth. The difference between the two is the whole point of the suite.
 """
 
+import itertools
 import json
+import math
 import random
 from collections import Counter
 from dataclasses import replace
@@ -16,8 +18,10 @@ import pytest
 from mollm_bench.imcmoead import IMCMOEAD
 from mollm_bench.metrics import hypervolume
 from mollm_bench.problem import Measurement, Scenario, TabularProblem, UnknownConfiguration
+from mollm_bench.proposed import ProposedMethod
 from mollm_bench.space import SEARCH_SPACE_V1
 from mollm_bench.study import (
+    START,
     BudgetSpent,
     Oracle,
     RandomSearch,
@@ -30,6 +34,7 @@ from mollm_bench.study import (
     run_study,
     write_results,
 )
+from tests.test_proposed import wide_world
 from tests.test_space import base_config
 
 
@@ -291,12 +296,13 @@ def test_a_refused_reading_does_not_count_as_one():
     assert oracle.least_read() == oracle.candidates
 
 
-@pytest.mark.parametrize("name", ["random_search", "im_c_moead"])
-def test_a_run_made_under_the_common_rule_says_so(name):
-    """Runs from before it read points twice by accident, and must never pass for these."""
-    algorithm = {"random_search": RandomSearch, "im_c_moead": IMCMOEAD}[name]()
-
-    assert (algorithm.name, algorithm.version[0]) == (name, "2")
+@pytest.mark.parametrize(
+    ("method", "version"),
+    [(RandomSearch, "3"), (ReducedGrid, "2"), (IMCMOEAD, "3"), (ProposedMethod, "3")],
+)
+def test_a_run_made_under_the_common_rules_says_so(method, version):
+    """Runs from before them met other noise and other starts, and must never pass for these."""
+    assert method().version.split(",")[0] == version
 
 
 def test_the_reduced_grid_visits_the_same_points_whatever_the_seed():
@@ -318,6 +324,22 @@ def test_the_reduced_grid_never_repeats_a_configuration():
     result = run(ReducedGrid(), build_problem(), budget=4, seed=1)
 
     assert len({observed.key for observed in result.history}) == 4
+
+
+@pytest.mark.parametrize("budget", [5, 12, 24])
+def test_the_reduced_grid_reaches_the_whole_table_whatever_the_budget(budget):
+    """Read from the top, a budget smaller than the table would never meet its last models.
+
+    By hand, on 60 rows: the steps are all ``72 // budget`` or one more, and start at the first.
+    """
+    problem = wide_world()
+    place = {problem.space.canonical_key(one): i for i, one in enumerate(problem.catalogue())}
+
+    visited = [place[one.key] for one in run(ReducedGrid(), problem, budget, seed=1).history]
+
+    steps = {after - before for before, after in itertools.pairwise([*visited, len(place)])}
+    assert visited[0] == 0
+    assert steps <= {len(place) // budget, len(place) // budget + 1}
 
 
 def test_an_algorithm_that_stops_early_keeps_the_budget_it_did_not_spend():
@@ -376,7 +398,7 @@ def test_a_written_result_is_plain_json_a_reviewer_can_read(tmp_path):
 
 
 def test_two_algorithms_on_the_same_seed_meet_the_same_noise():
-    """Common random numbers: the draw depends on the order of the evaluations, not on who asked.
+    """Common random numbers: what a configuration answers does not depend on who asked.
 
     Without this, half the difference between two methods on one seed would be the luck of the
     draw, and a paired comparison between them would not be legitimate.
@@ -389,6 +411,104 @@ def test_two_algorithms_on_the_same_seed_meet_the_same_noise():
     assert [observed.objectives for observed in one.history] == [
         observed.objectives for observed in other.history
     ]
+
+
+class InOrder:
+    """Reads the rows it is told, in the order it is told."""
+
+    name, version = "in_order", "1"
+
+    def __init__(self, *rows):
+        self.rows = rows
+
+    def search(self, oracle):
+        for row in self.rows:
+            oracle.evaluate(oracle.candidates[row])
+        return [oracle.candidates[self.rows[0]]]
+
+
+def answers(rows, seed):
+    """What each row said, reading by reading."""
+    said = {}
+    for one in run(InOrder(*rows), noisy_world(), budget=len(rows), seed=seed).history:
+        said.setdefault(one.key, []).append(one.objectives)
+    return said
+
+
+def noisy_world():
+    """Two repetitions in every row, so that a draw always has something to decide."""
+    return build_problem(
+        {
+            name: (measurement(0.1 + row / 10), measurement(0.15 + row / 10))
+            for row, name in enumerate(("cot", "zero_shot", "few_shot_3", "cot_self_consistency"))
+        }
+    )
+
+
+def test_a_reading_says_the_same_in_whatever_order_the_run_got_there():
+    """Two methods never walk the same path. The third place of a path is not a configuration."""
+    for seed in range(1, 21):
+        assert answers((0, 1, 2, 3, 0, 0), seed) == answers((3, 0, 0, 2, 0, 1), seed)
+
+
+def test_each_reading_of_a_configuration_is_a_draw_of_its_own():
+    """Three things decide a draw. Were one of them left out, its column would be constant."""
+    drawn = [answers((0, 1, 2, 3, 0, 0, 0), seed) for seed in range(1, 41)]
+
+    first, *others = drawn[0]
+    readings = [[said[first][number] for said in drawn] for number in range(4)]
+    assert all(len(set(column)) == 2 for column in readings), "the seed decides"
+    assert any(len(set(said[first])) == 2 for said in drawn), "the number of the reading decides"
+    low = {key: min(one for said in drawn for one in said[key]) for key in drawn[0]}
+    lucky = [[said[key][0] == low[key] for said in drawn] for key in (first, *others)]
+    assert len({tuple(column) for column in lucky}) == 4, "the configuration decides"
+
+
+def test_the_repetitions_are_drawn_evenly():
+    """Twenty and four hundred readings: a fair coin stays within four standard deviations."""
+    drawn = [answers((0,) * 20, seed) for seed in range(1, 21)]
+    low = min(one for said in drawn for column in said.values() for one in column)
+    lucky = sum(one == low for said in drawn for column in said.values() for one in column)
+
+    assert abs(lucky - 200) <= 40
+
+
+def test_the_start_is_a_draw_without_repetition_that_only_the_seed_decides():
+    def start(seed, size=20):
+        return Oracle(wide_world(), budget=50, rng=random.Random(seed)).start(size)
+
+    keys = [SEARCH_SPACE_V1.canonical_key(one) for one in start(1)]
+    assert len(set(keys)) == 20
+    assert start(1) == start(1) != start(2)
+    assert start(1, size=5) == start(1)[:5]
+    assert len(start(1, size=500)) == len(wide_world().catalogue())
+
+
+def test_the_start_reaches_the_whole_table():
+    """Uniform: over many seeds no row is left out, and none is a favourite."""
+    counted = Counter(
+        SEARCH_SPACE_V1.canonical_key(one)
+        for seed in range(1, 401)
+        for one in Oracle(wide_world(), budget=20, rng=random.Random(seed)).start(20)
+    )
+    share = 400 * 20 / len(wide_world().catalogue())
+
+    assert len(counted) == len(wide_world().catalogue())
+    assert all(abs(count - share) < 5 * math.sqrt(share) for count in counted.values())
+
+
+@pytest.mark.parametrize(
+    "method", [IMCMOEAD, ProposedMethod, lambda: ProposedMethod(reevaluate=False)]
+)
+def test_every_method_that_learns_starts_from_the_same_twenty(method):
+    """A better start is not a better search. This one spreads over the table, and is shared."""
+    for seed in (1, 2, 3):
+        oracle = Oracle(wide_world(), budget=40, rng=random.Random(seed))
+        expected = [SEARCH_SPACE_V1.canonical_key(one) for one in oracle.start(START)]
+
+        history = run(method(), wide_world(), budget=40, seed=seed).history
+
+        assert [one.key for one in history[:START]] == expected
 
 
 def test_the_algorithm_stream_is_not_the_noise_stream():

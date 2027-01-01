@@ -255,11 +255,6 @@ class _Memory:
         self._scale = _Scale((), (), ())
         self.beliefs: dict[tuple[Any, ...], _Belief] = {}
 
-    @property
-    def keys(self) -> tuple[tuple[Any, ...], ...]:
-        """The measured set, in the order of the catalogue."""
-        return tuple(self._configs)
-
     def read(self, key: tuple[Any, ...]) -> None:
         """Spend one evaluation. What it says may move the front, and the scale with it."""
         evaluation = self._oracle.evaluate(self._configs[key])
@@ -308,15 +303,14 @@ class ProposedMethod:
         self.max_draws = max_draws
         self.step = step
         self.name = "im_c_moead_mixed" if reevaluate else "im_c_moead_mixed_no_reeval"
-        self.version = "2"
+        self.version = "3"
 
     def search(self, oracle: Oracle) -> Sequence[Mapping[str, Any]]:
         memory = _Memory(oracle)
         weights = simplex_lattice(objectives=4, divisions=self.divisions)
         neighbours = _neighbourhoods(weights, self.neighbourhood)
 
-        order = list(memory.keys)
-        oracle.rng.shuffle(order)
+        order = [oracle.space.canonical_key(one) for one in oracle.start(len(weights))]
         population: list[tuple[Any, ...]] = []
         for index in range(len(weights)):
             key = order[index % len(order)]

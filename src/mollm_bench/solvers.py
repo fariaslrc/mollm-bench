@@ -20,12 +20,9 @@ from dataclasses import dataclass
 from importlib import metadata
 from typing import Any
 
-from mollm_bench.external import AskTellAdapter, encode, nearest, require
+from mollm_bench.external import AskTellAdapter, encode, require
 from mollm_bench.metrics import nondominated
-from mollm_bench.study import Oracle
-
-START = 20
-"""Points before a method learns anything, and the population of the evolutionary ones."""
+from mollm_bench.study import START, Oracle
 
 FIT_STEPS = 50
 """Ceiling on the iterations of one fit. The next one, an evaluation later, goes on from there."""
@@ -40,7 +37,7 @@ ROWS_AT_ONCE = 64
 def _version(*libraries: str) -> str:
     for library in libraries:
         require(library)
-    return ", ".join(["1", *(f"{library} {metadata.version(library)}" for library in libraries)])
+    return ", ".join(["2", *(f"{library} {metadata.version(library)}" for library in libraries)])
 
 
 class _Evolutionary:
@@ -60,7 +57,7 @@ class _Evolutionary:
         solver = PymooSolver(
             self.algorithm(), len(oracle.space.parameters), seed=oracle.rng.getrandbits(32)
         )
-        return AskTellAdapter(solver, self.name, self.version).search(oracle)
+        return AskTellAdapter(solver, self.name, self.version, start=START).search(oracle)
 
 
 class NSGA2(_Evolutionary):
@@ -79,7 +76,24 @@ class NSGA3(_Evolutionary):
         directions = require("pymoo.util.ref_dirs").get_reference_directions(
             "das-dennis", 4, n_partitions=3
         )
-        return require("pymoo.algorithms.moo.nsga3").NSGA3(directions, pop_size=START)
+        tournament = require("pymoo.operators.selection.tournament").TournamentSelection
+        return require("pymoo.algorithms.moo.nsga3").NSGA3(
+            directions, pop_size=START, selection=tournament(func_comp=_less_violation)
+        )
+
+
+def _less_violation(pop: Any, pairs: Any, random_state: Any = None, **_: Any) -> Any:
+    """The tournament of NSGA-III: who violates less, and a tie is drawn.
+
+    The rule is the one of pymoo 0.6.2. Its own version forgets to pass the generator when two
+    infeasible members tie, and draws from one without a seed: the same seed gave other runs.
+    """
+    compare = require("pymoo.operators.selection.tournament").compare
+    winners = [
+        compare(a, pop[a].CV, b, pop[b].CV, "smaller_is_better", True, random_state=random_state)
+        for a, b in pairs
+    ]
+    return require("numpy").array(winners, dtype=int)[:, None]
 
 
 class SMSEMOA(_Evolutionary):
@@ -172,7 +186,7 @@ def best_of(values: Sequence[float], rng: random.Random) -> int:
 class _Bayesian:
     """A BoTorch acquisition function over a model of everything read so far, new for every run.
 
-    The measured set is finite, so there is nothing to snap after the start: the function is
+    The measured set is finite, so there is never anything to snap: the function is
     evaluated on every configuration that may be read, and the best one is read.
     """
 
@@ -189,9 +203,7 @@ class _Bayesian:
     def search(self, oracle: Oracle) -> Sequence[Mapping[str, Any]]:
         torch, space = require("torch"), oracle.space
         require("botorch")
-        start = torch.quasirandom.SobolEngine(
-            len(space.parameters), scramble=True, seed=oracle.rng.getrandbits(32)
-        ).draw(START, dtype=torch.double)
+        start = oracle.start()
         adviser = Adviser(
             self.acquisitions,
             [i for i, one in enumerate(space.parameters) if one.kind == "categorical"],
@@ -200,10 +212,10 @@ class _Bayesian:
         rows, objectives, margins = [], [], []
         with _one_thread(torch):
             while oracle.remaining > 0:
-                choices = oracle.least_read()
-                if len(chosen) < START:
-                    config = nearest(start[len(chosen)].tolist(), choices, space)
+                if len(chosen) < len(start):
+                    config = start[len(chosen)]
                 else:
+                    choices = oracle.least_read()
                     encoded = [encode(one, space) for one in choices]
                     config = choices[adviser.choose(rows, objectives, margins, encoded, oracle.rng)]
                 answer = oracle.evaluate(config)

@@ -1,0 +1,71 @@
+T17h: os testes novos contra o codigo anterior, antes da correcao.
+START e Oracle.start existiam so de nome (devolvia as primeiras linhas da tabela), para que cada
+falha fosse de comportamento e nao de import. Comando:
+python -m pytest tests/test_study.py tests/test_external.py tests/test_proposed.py --tb=line
+
+E   AssertionError: assert '2' == '3'
+tests\test_study.py:305: AssertionError: assert '2' == '3'
+E   AssertionError: assert '1' == '2'
+tests\test_study.py:305: AssertionError: assert '1' == '2'
+E   AssertionError: assert '2' == '3'
+tests\test_study.py:305: AssertionError: assert '2' == '3'
+E   AssertionError: assert '2' == '3'
+tests\test_study.py:305: AssertionError: assert '2' == '3'
+E   assert {1, 56} <= {12, 13}
+tests\test_study.py:342: assert {1, 56} <= {12, 13}
+E   assert {1, 49} <= {5, 6}
+tests\test_study.py:342: assert {1, 49} <= {5, 6}
+E   assert {1, 37} <= {2, 3}
+tests\test_study.py:342: assert {1, 37} <= {2, 3}
+E   AssertionError: assert {('model-a-sm..., 1.0, 0.02)]} == {('model-a-sm..., 1.0, 0.02)]}
+tests\test_study.py:451: AssertionError: assert {('model-a-sm..., 1.0, 0.02)]} == {('model-a-sm..., 1.0, 0.02)]}
+E   AssertionError: assert ({'model': 'model-a-small', 'prompt_variant': 'zero_shot', 'temperature': 0.3, 'samples': 3, ...}, {'model': 'model-a-...mples': 3, ...}, {'mod
+tests\test_study.py:482: AssertionError: assert ({'model': 'model-a-small', 'prompt_variant': 'zero_shot', 'temperature': 0.3, 'samples': 3, ...}, {'model': 'model-a-...m
+E   AssertionError: assert 20 == 60
+tests\test_study.py:496: AssertionError: assert 20 == 60
+E   AssertionError: assert [('model-a-sm...20, ...), ...] == [('model-a-sm... 5, ...), ...]
+tests\test_study.py:511: AssertionError: assert [('model-a-sm...20, ...), ...] == [('model-a-sm... 5, ...), ...]
+E   AssertionError: assert [('model-a-sm...10, ...), ...] == [('model-a-sm... 5, ...), ...]
+tests\test_study.py:511: AssertionError: assert [('model-a-sm...10, ...), ...] == [('model-a-sm... 5, ...), ...]
+E   AssertionError: assert [('model-a-sm...10, ...), ...] == [('model-a-sm... 5, ...), ...]
+tests\test_study.py:511: AssertionError: assert [('model-a-sm...10, ...), ...] == [('model-a-sm... 5, ...), ...]
+E   TypeError: AskTellAdapter.__init__() got an unexpected keyword argument 'start'
+tests\test_external.py:266: TypeError: AskTellAdapter.__init__() got an unexpected keyword argument 'start'
+E   AssertionError: assert '2' == '3'
+tests\test_proposed.py:598: AssertionError: assert '2' == '3'
+=========================== short test summary info ===========================
+FAILED tests/test_study.py::test_a_run_made_under_the_common_rules_says_so[RandomSearch-3]
+FAILED tests/test_study.py::test_a_run_made_under_the_common_rules_says_so[ReducedGrid-2]
+FAILED tests/test_study.py::test_a_run_made_under_the_common_rules_says_so[IMCMOEAD-3]
+FAILED tests/test_study.py::test_a_run_made_under_the_common_rules_says_so[ProposedMethod-3]
+FAILED tests/test_study.py::test_the_reduced_grid_reaches_the_whole_table_whatever_the_budget[5]
+FAILED tests/test_study.py::test_the_reduced_grid_reaches_the_whole_table_whatever_the_budget[12]
+FAILED tests/test_study.py::test_the_reduced_grid_reaches_the_whole_table_whatever_the_budget[24]
+FAILED tests/test_study.py::test_a_reading_says_the_same_in_whatever_order_the_run_got_there
+FAILED tests/test_study.py::test_the_start_is_a_draw_without_repetition_that_only_the_seed_decides
+FAILED tests/test_study.py::test_the_start_reaches_the_whole_table - Assertio...
+FAILED tests/test_study.py::test_every_method_that_learns_starts_from_the_same_twenty[IMCMOEAD]
+FAILED tests/test_study.py::test_every_method_that_learns_starts_from_the_same_twenty[ProposedMethod]
+FAILED tests/test_study.py::test_every_method_that_learns_starts_from_the_same_twenty[<lambda>]
+FAILED tests/test_external.py::test_a_shared_start_takes_the_place_of_the_first_proposals_and_is_told_as_itself
+FAILED tests/test_proposed.py::test_a_run_says_which_version_of_the_method_made_it
+
+O relatorio, tambem contra o codigo anterior:
+E   AssertionError: {'budget': 50}
+tests\test_report.py:496: AssertionError: {'budget': 50}
+E   AssertionError: assert '## Teste principal' not in '# Resultado...0.5000 |\n\n'
+tests\test_report.py:505: AssertionError: assert '## Teste principal' not in '# Resultado...0.5000 |\n\n'
+E   AssertionError: assert 'igd_plus' not in {'hypervolume': 0.75, 'igd_plus': 0.5, 'igd_plus_under_noise': 0.75, 'feasibility': 0.75}
+tests\test_report.py:524: AssertionError: assert 'igd_plus' not in {'hypervolume': 0.75, 'igd_plus': 0.5, 'igd_plus_under_noise': 0
+E   AssertionError: assert 'So a diferenca critica diz quais' in '# Resultados\n\nGerado por `python -m mollm_bench.report`. Nenhum numero deste arquivo foi digitado a\nm
+tests\test_report.py:542: AssertionError: assert 'So a diferenca critica diz quais' in '# Resultados\n\nGerado por `python -m mollm
+FAILED tests/test_report.py::test_only_the_design_of_the_protocol_is_called_the_main_test
+FAILED tests/test_report.py::test_a_run_that_stopped_early_is_named_and_takes_the_report_out_of_the_design
+FAILED tests/test_report.py::test_an_effect_size_is_not_taken_over_the_runs_that_survived
+FAILED tests/test_report.py::test_the_tables_say_that_rejecting_names_no_pair
+
+NSGA-III do pymoo 0.6.2, mesma semente duas vezes (tests_solvers):
+E   AssertionError: assert [(('model-a-s...257483)), ...] == [(('model-a-s...257483)), ...]
+E     At index 20 diff: (('model-a-small', 'zero_shot', 0.3, 3, 'dense', 10, 512, 0, 4), (0.5789852316608972, 3.5, 1.7592375600608061, 0.0033455754878244756)) != (('model
+FAILED tests_solvers/test_libraries.py::test_the_same_seed_gives_the_same_run_even_from_the_same_object[nsga3]
+Sorteios sem semente em seis execucoes de 60 avaliacoes: nsga2 0, nsga3 74, sms_emoa 0.

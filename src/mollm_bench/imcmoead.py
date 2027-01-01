@@ -361,7 +361,7 @@ class IMCMOEAD:
     """
 
     name = "im_c_moead"
-    version = "2, port of PlatEMO d0427d9"
+    version = "3, port of PlatEMO d0427d9"
 
     def __init__(self, population: int = 20, clusters: int = 2) -> None:
         self.population = population
@@ -375,4 +375,5 @@ class IMCMOEAD:
             population=self.population,
             clusters=self.clusters,
         )
-        return AskTellAdapter(solver, self.name, self.version).search(oracle)
+        adapter = AskTellAdapter(solver, self.name, self.version, start=len(solver.weights))
+        return adapter.search(oracle)

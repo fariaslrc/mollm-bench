@@ -134,17 +134,22 @@ class AskTellAdapter:
     The solver is told the encoding of the configuration that answered, not the vector it proposed.
     It would otherwise learn a value in the wrong place, and the more so as the run goes on: with
     the nearest points already read, a proposal lands farther.
+
+    The first ``start`` proposals give their place to the configurations every method begins with
+    (ADR 0052). The solver is told those as it is told any other.
     """
 
-    def __init__(self, solver: AskTell, name: str, version: str) -> None:
+    def __init__(self, solver: AskTell, name: str, version: str, start: int = 0) -> None:
         self.solver = solver
         self.name = name
         self.version = version
+        self.start = start
 
     def search(self, oracle: Oracle) -> Sequence[Mapping[str, Any]]:
         believed: list[Mapping[str, Any]] = []
         seen: set[tuple[Any, ...]] = set()
         space = _space_of(oracle)
+        start = iter(oracle.start(self.start))
         while oracle.remaining > 0:
             proposals = list(self.solver.ask() or [])
             if not proposals:
@@ -153,7 +158,7 @@ class AskTellAdapter:
             for proposal in proposals:
                 if oracle.remaining <= 0:
                     break
-                config = nearest(proposal, oracle.least_read(), space)
+                config = next(start, None) or nearest(proposal, oracle.least_read(), space)
                 evaluation = oracle.evaluate(config)
                 vectors.append(encode(config, space))
                 objectives.append(evaluation.objectives)

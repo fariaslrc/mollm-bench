@@ -35,9 +35,14 @@ from mollm_bench.release import decode_value, encode_value
 ALGORITHM_STREAM_OFFSET = 10_000_019
 """Distance between the seed of the noise and the seed an algorithm samples from.
 
-Two streams, one seed. The draws an algorithm receives depend only on the order of its
-evaluations, so two algorithms on the same seed meet the same noise: common random numbers, which
-is what makes a paired comparison between them legitimate.
+Two streams, one seed. What an algorithm samples never moves the noise it is served.
+"""
+
+START = 20
+"""How many configurations a method reads before it learns anything.
+
+It is the population of the evolutionary methods and the number of subproblems of the proposed
+one. They all begin with the same ones, which :meth:`Oracle.start` draws (ADR 0052).
 """
 
 
@@ -95,7 +100,7 @@ class Oracle:
             raise ValueError(f"a run needs at least one evaluation, got {budget!r}")
         self._problem = problem
         self._budget = int(budget)
-        self._rng = rng
+        self._noise = rng.getrandbits(64)
         self._history: list[Observation] = []
         self._candidates = problem.catalogue()
         self._readings = {problem.space.canonical_key(one): 0 for one in self._candidates}
@@ -119,6 +124,18 @@ class Oracle:
             for one, count in zip(self._candidates, self._readings.values(), strict=True)
             if count == fewest
         )
+
+    def start(self, size: int = START) -> tuple[dict[str, Any], ...]:
+        """The first configurations of every method that learns: a draw without repetition.
+
+        Each library would spread its own start over the cube, and the nearest measured point to a
+        uniform vector is not a uniform measured point. The seed alone decides this draw, so that
+        what one method gains over another comes from what it does next (ADR 0052). It costs
+        nothing to ask, and each reading is paid for as any other.
+        """
+        order = list(self._candidates)
+        random.Random(f"{self._noise}|start").shuffle(order)
+        return tuple(order[:size])
 
     @property
     def space(self):
@@ -145,11 +162,20 @@ class Oracle:
         return tuple(self._history)
 
     def evaluate(self, config: Mapping[str, Any]) -> Evaluation:
-        """One noisy draw of one measured configuration, charged to the budget."""
+        """One noisy draw of one measured configuration, charged to the budget.
+
+        The seed, the configuration and how many times it was read before decide the draw, and the
+        rest of the run does not. Two methods that read the same configuration on the same seed
+        are told the same, whatever each of them read on the way (ADR 0052).
+        """
         if self.remaining <= 0:
             raise BudgetSpent(f"the budget of {self._budget} evaluations is spent")
-        evaluation = self._problem.evaluate(config, self._rng)
         key = self._problem.space.canonical_key(config)
+        spelled = json.dumps([encode_value(value) for value in key])
+        # Seeded by a text, which Python digests the same way in every process and system. A
+        # configuration that was never measured is refused below, before it counts for anything.
+        draw = random.Random(f"{self._noise}|{self._readings.get(key, 0)}|{spelled}")
+        evaluation = self._problem.evaluate(config, draw)
         self._readings[key] += 1
         self._history.append(
             Observation(
@@ -362,7 +388,7 @@ class RandomSearch:
     """
 
     name = "random_search"
-    version = "2"
+    version = "3"
 
     def search(self, oracle: Oracle) -> Sequence[Mapping[str, Any]]:
         chosen: list[Mapping[str, Any]] = []
@@ -374,19 +400,22 @@ class RandomSearch:
 
 
 class ReducedGrid:
-    """A deterministic sweep of the measured set, in collection order, with no repetition.
+    """A deterministic sweep of the measured set, in even steps, with no repetition.
 
-    It answers a question random search cannot: how much of the result is the budget alone.
+    It answers a question random search cannot: how much of the result is the budget alone. The
+    steps take the whole table whatever the budget. From the top down, as version 1 went, a budget
+    smaller than the table would never meet the models that were collected last.
     """
 
     name = "reduced_grid"
-    version = "1"
+    version = "2"
 
     def search(self, oracle: Oracle) -> Sequence[Mapping[str, Any]]:
         chosen: list[Mapping[str, Any]] = []
-        for config in oracle.candidates:
-            if oracle.remaining <= 0:
-                break
+        rows = len(oracle.candidates)
+        steps = min(oracle.budget, rows)
+        for step in range(steps):
+            config = oracle.candidates[step * rows // steps]
             oracle.evaluate(config)
             chosen.append(config)
         return chosen
