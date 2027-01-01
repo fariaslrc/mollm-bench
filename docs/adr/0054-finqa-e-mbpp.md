@@ -2,7 +2,9 @@
 
 - **Data:** 01/01/2027
 - **Status:** aceita pelo autor em 01/01/2027, com as tarefas, a regra da nota, o isolamento e o critério do piloto, antes
-  de baixar qualquer dado e de qualquer modelo responder a estas tarefas. Substitui a parte da [ADR 0005](0005-primeira-tarefa-e-recuperacao-lexica.md) que previa o
+  de baixar qualquer dado e de qualquer modelo responder a estas tarefas. Os carregadores, as notas e a execução dos
+  testes estão implementados e testados só com exemplos inventados. Faltam o contêiner no GitHub Actions, a coleta em dois
+  tempos e as opções do comando; sem eles, o piloto não roda. Substitui a parte da [ADR 0005](0005-primeira-tarefa-e-recuperacao-lexica.md) que previa o
   GSM8K como segunda tarefa.
 
 ## Contexto
@@ -156,5 +158,13 @@ sementes, 2 repetições e até 50 perguntas de validação: no máximo 6.000 te
 - `docs/tarefas-candidatas.md`
 - `docs/evidence/T18-tempo-por-resposta.py`
 - `docs/evidence/T18-tempo-por-resposta.txt`
+- `docs/evidence/T18-mutacoes.txt`
 - `src/mollm_bench/retrieval.py`
 - `src/mollm_bench/pipeline.py`
+- `src/mollm_bench/finqa.py`
+- `src/mollm_bench/mbpp.py`
+- `src/mollm_bench/grading.py`
+- `tests/test_pipeline.py`
+- `tests/test_finqa.py`
+- `tests/test_mbpp.py`
+- `tests/test_grading.py`
