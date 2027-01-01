@@ -58,7 +58,7 @@ The study relies on models with openly available weights that run locally, so th
 
 An optimizer interacts with an \emph{oracle}. It exposes the list of measured configurations, answers an evaluation with one draw as in Eq.~\eqref{eq:draw}, counts the evaluations, and refuses any request beyond the budget. It offers no access to the reference. The separation is a matter of design rather than of discipline: a method that could read the mean would answer RQ2 by assuming its conclusion.
 
-Two random streams derive from the seed of a run, one for the noise and one for the optimizer. In a given seed, the $t$-th evaluation of every method therefore uses the same random number to select a repetition. These common random numbers make paired comparisons between methods legitimate.
+Two random streams derive from the seed of a run, one for the noise and one for the optimizer. The repetition that answers an evaluation is selected by the seed, the configuration, and the number of times that the run has already read it. In a given seed, two methods that read the same configuration therefore receive the same answer, whatever each of them read before. These common random numbers make paired comparisons between methods legitimate.
 
 \subsection{Openness}
 
