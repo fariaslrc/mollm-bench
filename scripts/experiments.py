@@ -683,12 +683,15 @@ def packaged() -> list[str]:
     ]
 
 
-def prepare(name: str, dataset: Path, target: Path) -> int:
+def prepare(name: str, datasets: list[Path], target: Path) -> int:
     manifest = read_json(ROOT / "experiments/manifest.json")
-    expected = manifest["dataset"]["sha256"]
-    if digest(dataset) != expected:
-        print(f"{dataset} is not the file that was measured: its sha256 should be {expected}")
-        return 1
+    first = {manifest["dataset"]["file"]: manifest["dataset"]["sha256"]}
+    expected = manifest["experiments"][name].get("datasets", first)
+    given = {digest(path): path for path in datasets}
+    for file, sha256 in expected.items():
+        if sha256 not in given:
+            print(f"{file} is missing or is not the file that was measured: sha256 {sha256}")
+            return 1
     if target.exists():
         print(f"{target} already exists")
         return 1
@@ -701,7 +704,8 @@ def prepare(name: str, dataset: Path, target: Path) -> int:
             cwd=ROOT,
             check=True,
         )
-    shutil.copy(dataset, target / manifest["dataset"]["file"])
+    for file, sha256 in expected.items():
+        shutil.copy(given[sha256], target / file)
     print(f"ready: {target}. Follow its README_START_HERE.md; use --results to say where to write.")
     return 0
 
@@ -719,7 +723,7 @@ def main() -> int:
     subset.add_argument("--quick", action="store_true", help="leave the full collection out")
     preparing = commands.add_parser("prepare", help="rebuild the package of one experiment")
     preparing.add_argument("name", choices=packaged())
-    preparing.add_argument("--dataset", type=Path, required=True)
+    preparing.add_argument("--dataset", type=Path, nargs="+", required=True)
     preparing.add_argument("--to", type=Path, required=True)
     arguments = parser.parse_args()
     if arguments.command == "check":

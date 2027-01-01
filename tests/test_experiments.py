@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from scripts import experiments
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "experiments.py"
@@ -197,3 +198,50 @@ def test_every_packaged_experiment_can_be_prepared_again():
 
     assert "T07" in packaged and "piloto" not in packaged
     assert "{" + ",".join(packaged) + "}" in done.stdout
+
+
+@pytest.fixture
+def two_datasets(tmp_path, monkeypatch):
+    """A root with one experiment that needs two files of its own."""
+    files = [tmp_path / "first.json", tmp_path / "second.json"]
+    for path in files:
+        path.write_text(path.name, encoding="utf-8")
+    folder = tmp_path / "root/experiments/T99"
+    folder.mkdir(parents=True)
+    (folder / "README_START_HERE.md").write_text("start", encoding="utf-8")
+    manifest = {
+        "dataset": {"file": "hotpot.json", "sha256": "0" * 64},
+        "experiments": {
+            "T99": {"suites": {}, "datasets": {p.name: experiments.digest(p) for p in files}}
+        },
+    }
+    (folder.parent / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    monkeypatch.setattr(experiments, "ROOT", tmp_path / "root")
+    return files
+
+
+def test_an_experiment_gets_every_dataset_it_declares(two_datasets, tmp_path):
+    target = tmp_path / "package"
+
+    assert experiments.prepare("T99", two_datasets[::-1], target) == 0
+
+    assert {p.name for p in target.iterdir()} == {
+        "README_START_HERE.md",
+        "first.json",
+        "second.json",
+    }
+    assert (target / "first.json").read_text(encoding="utf-8") == "first.json"
+
+
+@pytest.mark.parametrize("problem", ["missing", "changed"])
+def test_a_package_without_the_measured_datasets_is_not_built(
+    two_datasets, tmp_path, capsys, problem
+):
+    if problem == "changed":
+        two_datasets[1].write_text("edited", encoding="utf-8")
+    given = two_datasets[:1] if problem == "missing" else two_datasets
+
+    assert experiments.prepare("T99", given, tmp_path / "package") == 1
+
+    assert "second.json is missing or is not the file" in capsys.readouterr().out
+    assert not (tmp_path / "package").exists()
