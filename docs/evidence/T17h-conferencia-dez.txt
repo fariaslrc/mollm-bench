@@ -1,0 +1,45 @@
+T17h: as 1.860 execucoes dos dez metodos, conferidas antes de abrir qualquer resultado.
+Oito metodos no notebook (Windows) e dois no GitHub (Linux), run 53068308984, commit 639547b. Suite 0.14.0.
+
+1860 execucoes
+  im_c_moead, 50 avaliacoes: 93
+  im_c_moead, 200 avaliacoes: 93
+  im_c_moead_mixed, 50 avaliacoes: 93
+  im_c_moead_mixed, 200 avaliacoes: 93
+  im_c_moead_mixed_no_reeval, 50 avaliacoes: 93
+  im_c_moead_mixed_no_reeval, 200 avaliacoes: 93
+  nsga2, 50 avaliacoes: 93
+  nsga2, 200 avaliacoes: 93
+  nsga3, 50 avaliacoes: 93
+  nsga3, 200 avaliacoes: 93
+  parego, 50 avaliacoes: 93
+  parego, 200 avaliacoes: 93
+  qnehvi, 50 avaliacoes: 93
+  qnehvi, 200 avaliacoes: 93
+  random_search, 50 avaliacoes: 93
+  random_search, 200 avaliacoes: 93
+  reduced_grid, 50 avaliacoes: 93
+  reduced_grid, 200 avaliacoes: 93
+  sms_emoa, 50 avaliacoes: 93
+  sms_emoa, 200 avaliacoes: 93
+pararam antes do orcamento: 0
+comecos por semente, entre os que aprendem: [1]
+sementes com comeco proprio: 31
+leituras repetidas entre execucoes: 192074, com outra resposta: 0
+grade com 50: {'llama3.1:8b': 16, 'qwen2.5:3b': 17, 'qwen2.5:7b': 17}
+grade com 200: {'llama3.1:8b': 66, 'qwen2.5:3b': 67, 'qwen2.5:7b': 67}
+maior numero de releituras em uma execucao:
+  im_c_moead: 0
+  im_c_moead_mixed: 29
+  im_c_moead_mixed_no_reeval: 0
+  nsga2: 0
+  nsga3: 0
+  parego: 0
+  qnehvi: 0
+  random_search: 0
+  reduced_grid: 0
+  sms_emoa: 0
+
+sha256 dos arquivos reunidos por scripts/comparison.py collect:
+c8c08efce9049ded5b27278591096842623c121e5c91ff93ed309616d2e5d433 *runs-200.jsonl
+1317f0f6410363e8602bb43605502f2793ab74833c11d63324c09815b66e5166 *runs-50.jsonl
