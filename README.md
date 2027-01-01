@@ -14,8 +14,8 @@ uma custa dinheiro. O MOLLM-Bench trata essa escolha como otimização multiobje
 ruidosa: mede uma vez contra um provedor real, guarda cada repetição e deixa qualquer algoritmo de
 busca ser avaliado depois, sem gastar com API.
 
-> **Estado:** a suíte funciona de ponta a ponta. A primeira coleta com dados reais está em andamento,
-> e **ainda não há resultado para citar**. Veja [o que já foi medido](#o-que-já-foi-medido).
+> **Estado:** a suíte funciona de ponta a ponta e a primeira das três tarefas está medida. Há
+> [resultados dessa tarefa](docs/resultados/README.md), e **as conclusões do estudo esperam as outras duas**. Veja [o que já foi medido](#o-que-já-foi-medido).
 
 ## Início rápido
 
@@ -164,7 +164,7 @@ que propõem vetores: são as configurações que a execução leu menos vezes.
 | Espaço de busca, problema tabular e cenários | pronto |
 | Coleta retomável, com teto de gasto | pronta e usada contra um provedor real |
 | Métricas, testes estatísticos, tabelas e figuras | prontos, conferidos contra valores conhecidos |
-| Método proposto e a sua ablação | implementados, **sem resultado medido** |
+| Método proposto e as suas ablações | medidos na primeira tarefa: supera a busca aleatória e a grade nos três cenários, e **não se distingue** de ParEGO, qNEHVI, NSGA-II, NSGA-III e SMS-EMOA com 200 avaliações ([resultados](docs/resultados/README.md)) |
 | IM-C-MOEA/D, o método de origem | portado do MATLAB e conferido: propõe os mesmos pontos do código publicado ([ADR 0041](docs/adr/0041-porte-do-im-c-moead.md)) |
 | NSGA-II, NSGA-III, SMS-EMOA, ParEGO e qNEHVI | rodam pelas bibliotecas publicadas, pymoo e BoTorch, e completam o orçamento do estudo ([ADR 0046](docs/adr/0046-metodos-das-bibliotecas.md)) |
 | Calibração com o HotpotQA | feita em 23/12/2026: 8 configurações, 5 perguntas cada |

@@ -14,8 +14,8 @@ each one costs money. MOLLM-Bench treats that choice as an expensive, constraine
 multi-objective optimization problem: it measures once against a real provider, keeps every
 repetition, and lets any search algorithm be evaluated afterwards at no API cost.
 
-> **Status:** the suite works end to end. The first collection with real data is under way, and
-> **there is no result to cite yet**. See [what has been measured](#what-has-been-measured).
+> **Status:** the suite works end to end and the first of the three tasks is measured. There are
+> [results for that task](docs/resultados/README.md), in Portuguese, and **the conclusions of the study wait for the other two**. See [what has been measured](#what-has-been-measured).
 
 ## Quick start
 
@@ -167,7 +167,7 @@ that propose vectors do: those are the configurations the run has read the fewes
 | Search space, tabular problem and scenarios | done |
 | Resumable collection with a spending cap | done, and used against a real provider |
 | Metrics, statistical tests, tables and figures | done, checked against known values |
-| Proposed method and its ablation | implemented, **no measured result yet** |
+| Proposed method and its ablations | measured on the first task: ahead of random search and the grid in all three scenarios, and **not distinguishable** from ParEGO, qNEHVI, NSGA-II, NSGA-III and SMS-EMOA at 200 evaluations ([results](docs/resultados/README.md)) |
 | IM-C-MOEA/D, the method it starts from | ported from MATLAB and checked: it proposes the same points as the published code ([ADR 0041](docs/adr/0041-porte-do-im-c-moead.md)) |
 | NSGA-II, NSGA-III, SMS-EMOA, ParEGO and qNEHVI | run from the published libraries, pymoo and BoTorch, and complete the budget of the study ([ADR 0046](docs/adr/0046-metodos-das-bibliotecas.md)) |
 | Calibration on HotpotQA | done on 2026-12-23: 8 configurations, 5 questions each |
