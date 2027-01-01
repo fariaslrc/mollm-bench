@@ -35,7 +35,7 @@ Every method learns from the configuration that was measured, and not from the v
 
 \subsection{Budget, runs, and tables}
 
-A run has 200 evaluations; runs of 50 are also reported, to describe the early phase. Each method runs 31 times on each table, with seeds 1 to 31. A \emph{table} is a task read under the limits of one scenario. The design has three tasks and three scenarios, hence nine tables. On the first task, \texttt{batch} excludes no configuration, \texttt{low\_budget} excludes 37 of 432, and \texttt{realtime} excludes 173. The limits were published before the data were collected, and we keep them: on that task, \texttt{batch} is a comparison without an active constraint. \pending{The second and third tasks have not been chosen. The protocol asks for distinct families.} Measurements of a commercial model serve as an external check and are never mixed with those of the local models.
+A run has 200 evaluations; runs of 50 are also reported, to describe the early phase. Each method runs 31 times on each table, with seeds 1 to 31. A \emph{table} is a task read under the limits of one scenario. The design has three tasks and three scenarios, hence nine tables. On the first task, \texttt{batch} excludes no configuration, \texttt{low\_budget} excludes 37 of 432, and \texttt{realtime} excludes 173. The limits were published before the data were collected, and we keep them: on that task, \texttt{batch} is a comparison without an active constraint. \pending{The second and third tasks are FinQA and MBPP, subject to a pilot that may reject them.} Measurements of a commercial model serve as an external check and are never mixed with those of the local models.
 
 \subsection{Metrics}
 \label{sec:metrics}

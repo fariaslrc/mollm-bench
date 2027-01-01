@@ -2,6 +2,7 @@
 
 - **Data:** 20/12/2026
 - **Status:** aceita. Implementada em `src/mollm_bench/hotpotqa.py` e `src/mollm_bench/retrieval.py`; nenhuma coleta executada.
+  A previsão do GSM8K como tarefa 2 foi substituída pela [ADR 0054](0054-finqa-e-mbpp.md).
 
 ## Contexto
 

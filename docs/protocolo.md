@@ -87,7 +87,8 @@ As convenções estão nas ADRs
   limites publicados antes da coleta, e o artigo o declara sem restrição ativa. Os cenários de uma tarefa se sobrepõem
   e não contam como confirmações independentes.
 - **Tarefas:** no mínimo três, de famílias distintas (raciocínio, recuperação e geração de código),
-  para que a conclusão não dependa de um domínio só.
+  para que a conclusão não dependa de um domínio só. A primeira é o HotpotQA. O autor escolheu o FinQA e o MBPP para as
+  outras duas, e um piloto com critério escrito antes pode reprová-las ([ADR 0054](adr/0054-finqa-e-mbpp.md)).
 
 ## 4. Métricas
 

@@ -1,6 +1,8 @@
 # Segunda e terceira tarefas: candidatas
 
-**Estado: proposta, à espera da decisão do autor.** Levantamento de 01/01/2027, feito só em páginas de
+**Estado: decidido.** Em 01/01/2027 o autor escolheu o **FinQA** e o **MBPP**. A regra da nota e o critério do piloto estão
+na [ADR 0054](adr/0054-finqa-e-mbpp.md), à espera da aprovação dele. O texto abaixo é a comparação que ele recebeu, com uma
+correção marcada. Levantamento de 01/01/2027, feito só em páginas de
 documentação e artigos. Nenhum conjunto de dados foi baixado.
 
 ## O que a tarefa precisa ter
@@ -38,8 +40,8 @@ pedem dois passos ou mais.
 - **A nota precisa de regra nossa.** A avaliação oficial compara o resultado de um programa por igualdade, com
   arredondamento na quinta casa. Os nossos modelos respondem com um número. É preciso fixar, antes de coletar, a
   tolerância e o tratamento de porcentagem, e declarar que não é a métrica oficial.
-- **O contexto é curto:** 688 tokens em média. Cada frase e cada linha da tabela teria de ser um trecho, e então
-  `chunk_size` quase não age. Com `top_k` 20, boa parte da página entra.
+- **O contexto é curto:** 688 tokens em média. Com `top_k` 20, boa parte da página entra. *Correção de 01/01/2027: esta
+  página dizia que `chunk_size` quase não agiria. Ele conta caracteres e junta frases vizinhas, então age também aqui.*
 - **A nota vale 0 ou 1**, e não uma fração como o F1. O ruído precisa ser medido de novo.
 - **A licença da origem tem uma incoerência:** o artigo chama a licença do FinTabNet de *permissive*, e o
   endereço citado é o da versão *sharing*. Convém esclarecer antes de publicar trechos. As respostas dos modelos
@@ -80,13 +82,13 @@ A primeira tarefa somou **80,6 horas** de espera em 216 mil tentativas, 1,34 seg
 `cot` levaram 57,7 dessas horas. Com o mesmo catálogo, repetições e perguntas, espero a mesma ordem de grandeza:
 **de três a quatro dias por tarefa**, no PC_UFPE. É extrapolação. Só um piloto em cada tarefa dá o número.
 
-## Recomendação
+## Recomendação feita antes da escolha
 
 **FinQA e RepoBench**, com o mesmo catálogo de 432 configurações e os limites de cenário já publicados. Nesta
 ordem, cada passo com a sua autorização:
 
 1. aceitar as duas tarefas em uma ADR, com a regra da nota escrita antes de qualquer medição;
-2. baixar os dados, depois de conferir o tamanho do FinQA, que as páginas não informam;
+2. baixar os dados (do FinQA bastam validação e teste, 25,3 MB);
 3. escrever os dois carregadores e as notas, com testes;
 4. rodar um piloto curto de cada uma no PC_UFPE, para medir tempo, falhas, ruído e folga de desempenho;
 5. só então fixar e fazer a coleta completa.

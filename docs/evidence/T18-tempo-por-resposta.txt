@@ -1,0 +1,28 @@
+qwen2.5:3b: 283249 calls; 136 output tokens/s; fixed 0.031 s
+  error of the fit: median 0.014 s, 95% below 0.047 s
+  longest output seen: 1024 tokens
+  2 s with a prompt of 200: up to 267 output tokens
+  2 s with a prompt of 500: up to 266 output tokens
+  2 s with a prompt of 1000: up to 264 output tokens
+  2 s with a prompt of 2000: up to 261 output tokens
+qwen2.5:7b: 228830 calls; 65 output tokens/s; fixed 0.028 s
+  error of the fit: median 0.019 s, 95% below 0.082 s
+  longest output seen: 1024 tokens
+  2 s with a prompt of 200: up to 129 output tokens
+  2 s with a prompt of 500: up to 128 output tokens
+  2 s with a prompt of 1000: up to 127 output tokens
+  2 s with a prompt of 2000: up to 125 output tokens
+llama3.1:8b: 219646 calls; 63 output tokens/s; fixed -0.014 s
+  error of the fit: median 0.032 s, 95% below 0.256 s
+  longest output seen: 1024 tokens
+  2 s with a prompt of 200: up to 124 output tokens
+  2 s with a prompt of 500: up to 122 output tokens
+  2 s with a prompt of 1000: up to 117 output tokens
+  2 s with a prompt of 2000: up to 108 output tokens
+first task, rows with mean p95 within 2 s:
+  cot, samples 1: 34 of 81
+  cot, samples 3: 0 of 30
+  cot, samples 5: 0 of 33
+  direct, samples 1: 123 of 123
+  direct, samples 3: 68 of 81
+  direct, samples 5: 34 of 84
