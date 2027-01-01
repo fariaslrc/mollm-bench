@@ -1,0 +1,55 @@
+largest distance between a stored truth and the release: 4.44e-16
+
+batch: 432 feasible, true front 0.911387 in the unit box
+  Friedman 156.4071, p 4.14e-29, critical difference 2.4329
+  parego                       mean 0.9974 rank 2.71 against proposed: -
+  nsga3                        mean 0.9941 rank 3.35 against proposed: -
+  sms_emoa                     mean 0.9922 rank 3.89 against proposed: -
+  im_c_moead_mixed_no_reeval   mean 0.9927 rank 4.24 against proposed: -
+  im_c_moead_mixed             mean 0.9906 rank 4.74 against proposed: -
+  qnehvi                       mean 0.9880 rank 5.10 against proposed: -
+  nsga2                        mean 0.9868 rank 5.45 against proposed: -
+  im_c_moead                   mean 0.9775 rank 7.61 against proposed: differs
+  random_search                mean 0.9718 rank 8.39 against proposed: differs
+  reduced_grid                 mean 0.9670 rank 9.52 against proposed: differs
+
+low_budget: 395 feasible, true front 0.848629 in the unit box
+  Friedman 174.6880, p 6.50e-33, critical difference 2.4329
+  sms_emoa                     mean 0.9974 rank 2.55 against proposed: -
+  im_c_moead_mixed_no_reeval   mean 0.9966 rank 3.35 against proposed: -
+  qnehvi                       mean 0.9955 rank 4.23 against proposed: -
+  nsga3                        mean 0.9949 rank 4.35 against proposed: -
+  parego                       mean 0.9945 rank 4.45 against proposed: -
+  im_c_moead_mixed             mean 0.9945 rank 4.87 against proposed: -
+  nsga2                        mean 0.9921 rank 5.26 against proposed: -
+  im_c_moead                   mean 0.9840 rank 7.00 against proposed: -
+  random_search                mean 0.9602 rank 9.23 against proposed: differs
+  reduced_grid                 mean 0.9527 rank 9.71 against proposed: differs
+
+realtime: 259 feasible, true front 0.844234 in the unit box
+  Friedman 183.1585, p 1.11e-34, critical difference 2.4329
+  qnehvi                       mean 0.9990 rank 2.65 against proposed: -
+  im_c_moead_mixed_no_reeval   mean 0.9974 rank 3.34 against proposed: -
+  sms_emoa                     mean 0.9963 rank 3.44 against proposed: -
+  nsga3                        mean 0.9955 rank 4.24 against proposed: -
+  im_c_moead_mixed             mean 0.9950 rank 4.61 against proposed: -
+  parego                       mean 0.9944 rank 4.77 against proposed: -
+  nsga2                        mean 0.9913 rank 5.79 against proposed: -
+  im_c_moead                   mean 0.9791 rank 7.42 against proposed: differs
+  random_search                mean 0.9513 rank 8.94 against proposed: differs
+  reduced_grid                 mean 0.9373 rank 9.81 against proposed: differs
+
+reevaluation: belief error, p, Holm, price in delivery
+  batch       -0.0000 0.9864 1.0000 -0.0021
+  low_budget  -0.0009 0.0076 0.0688 -0.0020
+  realtime    -0.0006 0.3026 1.0000 -0.0024
+
+proposed minus im_c_moead_mixed_no_instability: delivery, p, Holm
+  batch       +0.0030 0.0576 0.4608
+  low_budget  +0.0040 0.0144 0.1297
+  realtime    +0.0037 0.0870 0.6090
+
+proposed minus im_c_moead_mixed_no_inverse: delivery, p, Holm
+  batch       +0.0104 0.0001 0.0010
+  low_budget  +0.0085 0.0000 0.0001
+  realtime    +0.0108 0.0000 0.0000
