@@ -67,5 +67,6 @@ zero em `low_budget` e em `realtime`. Até aqui ela custa e ainda não mostrou o
 | Conferência que não usa a suíte (pymoo e scipy), 200 avaliações | [programa](../evidence/T17h-resultados.py), [saída](../evidence/T17h-resultados-conferencia.txt) |
 
 A conferência refez médias, postos, Friedman, reavaliação e ablações, e concorda com os relatórios. Os
-valores de p por permutação variam na terceira casa, porque o sorteio é outro. Os números do regime de 50
-avaliações não passaram por ela. Os arquivos das execuções, com 70 MB, ainda não estão no repositório.
+valores de p por permutação variam na terceira casa, porque o sorteio é outro. Uma segunda
+conferência cobre a entrega, os postos e o erro de crença dos dez métodos nos dois orçamentos
+([programa](../evidence/T12e-conferencia.py), [saída](../evidence/T12e-conferencia.txt)). Os arquivos das execuções, com 70 MB, ainda não estão no repositório.

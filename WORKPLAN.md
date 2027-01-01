@@ -87,6 +87,7 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T17i | Ablações sem o modelo inverso e sem a instabilidade | executadas, com o critério escrito antes: o modelo inverso é apoiado nas três tabelas, a instabilidade segue sem resposta ([resultados](docs/resultados/README.md)); [ADR 0053](docs/adr/0053-as-ablacoes-que-faltavam.md) |
 | T18 | Segunda e terceira tarefas | a fazer; exige escolher e baixar os dados |
 | T12c | Rascunho do manuscrito em inglês, sem as seções de resultado | escrito em `paper/sections/`; 52 alegações confirmadas pelo autor e registradas em `paper/evidence.jsonl` ([como foi feito](docs/evidence/T12c-alegacoes.md)); falta o que só os dados dirão |
+| T12e | Seção de resultados da primeira tarefa | escrita em `paper/sections/07-results.tex`; tabelas e figura geradas por `scripts/paper_results.py`, com teste, e [conferidas sem a suíte](docs/evidence/T12e-conferencia.txt); faltam os achados no resumo e na introdução, a discussão e a conclusão |
 | T12 | Preprint, DOI no Zenodo e submissão | em andamento: briefing, corpus e triagem feitos (100 de 323 incluídos, mais 289 de 1.185 na Web of Science); escolha do que citar e extração a fazer |
 
 ## Caminho de seis meses
