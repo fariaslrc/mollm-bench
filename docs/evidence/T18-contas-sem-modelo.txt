@@ -1,0 +1,19 @@
+== sizes
+FinQA dev: 883 {'in': 739, 'the written answer and the executed one disagree': 144}
+FinQA test: 1147 {'in': 954, 'the written answer and the executed one disagree': 193}
+MBPP validation: 43; tests per problem {3: 43}
+MBPP test: 257; tests per problem {3: 253, 4: 3, 5: 1}
+== the token rule against the provider, first task
+qwen2.5:3b: estimate over real, smallest 0.96, median 1.23, in 7200 prompts
+qwen2.5:7b: estimate over real, smallest 0.96, median 1.23, in 7200 prompts
+llama3.1:8b: estimate over real, smallest 1.18, median 1.33, in 7200 prompts
+== longest possible prompt
+HotpotQA, as collected: at most 3306 tokens (5ae6c2285542995703ce8b9a); 4 of 50 items could pass 4096 with the answer
+FinQA validation: at most 4077 tokens (GS/2017/page_143.pdf-2); 16 of 739 items could pass 4096 with the answer
+FinQA test: at most 3696 tokens (JPM/2018/page_90.pdf-3); 16 of 954 items could pass 4096 with the answer
+MBPP validation: at most 5710 tokens (569); 43 of 43 items could pass 4096 with the answer
+MBPP test: at most 6592 tokens (462); 257 of 257 items could pass 4096 with the answer
+== distinct rows of 432, over samples of 50 questions
+HotpotQA, as collected: from 420 to 420 in 20 samples
+FinQA test: from 420 to 420 in 20 samples
+MBPP test: from 420 to 420 in 20 samples

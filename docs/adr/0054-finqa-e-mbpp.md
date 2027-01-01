@@ -3,7 +3,7 @@
 - **Data:** 01/01/2027
 - **Status:** aceita pelo autor em 01/01/2027, com as tarefas, a regra da nota, o isolamento e o critério do piloto, antes
   de baixar qualquer dado e de qualquer modelo responder a estas tarefas. Os carregadores, as notas e a execução dos
-  testes estão implementados e testados só com exemplos inventados. Faltam o contêiner no GitHub Actions, a coleta em dois
+  testes estão implementados e testados com exemplos inventados, e leem os arquivos reais. Faltam o contêiner no GitHub Actions, a coleta em dois
   tempos e as opções do comando; sem eles, o piloto não roda. Substitui a parte da [ADR 0005](0005-primeira-tarefa-e-recuperacao-lexica.md) que previa o
   GSM8K como segunda tarefa.
 
@@ -63,10 +63,10 @@ não pode comparar os números com os publicados.
   parecidos, até 20 exemplos e 8.000 caracteres no total. Cada exemplo tem três unidades indivisíveis: descrição, código
   e testes. Com `chunk_size` pequeno, elas podem se separar.
 - **Exemplos fixos do `few_shot_3`:** as tarefas 2, 3 e 4, como no artigo do MBPP.
-- **Resposta pedida:** um bloco de código, sem explicação em volta. A pergunta mostra os três testes, também como no
+- **Resposta pedida:** um bloco de código, sem explicação em volta. A pergunta mostra todos os testes, também como no
   artigo. Vale o último bloco; sem bloco, vale o texto inteiro.
 
-**A nota vale 1 se o programa passa nos três testes em até 10 segundos, e 0 nos outros casos.** Erro de sintaxe é
+**A nota vale 1 se o programa passa em todos os testes em até 10 segundos, e 0 nos outros casos.** Erro de sintaxe é
 resposta errada, e não falha do provedor.
 
 **O voto entre amostras** compara os programas pela árvore sintática, sem comentários nem formatação. No FinQA, ele
@@ -118,6 +118,34 @@ sementes, 2 repetições e até 50 perguntas de validação: no máximo 6.000 te
   Os limites dos cenários não mudam para salvar uma tarefa.
 - **Nenhum método de busca roda no piloto.** O efeito da recuperação e o tempo são relatados e não decidem.
 
+## O que os dados mostraram, antes de qualquer modelo (01/01/2027)
+
+Os quatro arquivos foram baixados com a autorização do autor, dos commits `0f16e28` (FinQA) e `f46ca83` (MBPP), e ficam
+fora do repositório. Os SHA-256 estão na [evidência](../evidence/T18-arquivos.txt), e as contas, em
+[linhas e contexto](../evidence/T18-contas-sem-modelo.txt) e [limite dos exemplos](../evidence/T18-limite-dos-exemplos.txt).
+
+| | Validação | Teste |
+| --- | --- | --- |
+| FinQA: perguntas aceitas | 739 de 883 | 954 de 1.147 |
+| MBPP revisado: problemas | 43 | 257 |
+
+- **Linhas distintas: passa.** São 420 das 432 nas duas tarefas, o mesmo que no HotpotQA. O mínimo era 400.
+- **Contexto de 4.096: não passa.** Por uma estimativa que tende a exagerar, o maior prompt do MBPP, com a resposta, chega
+  a 7.656 tokens, e todos os 300 problemas poderiam passar do limite. No FinQA, o maior chega a 5.141, e 16 perguntas de
+  cada parte poderiam passar.
+- **A regra do FinQA tira 16% das perguntas** em cada parte. Lendo 90 delas, há gabaritos errados, mas também respostas
+  humanas só arredondadas, como `14%` para 0,14464, e quedas escritas sem sinal. A regra fica como foi aprovada. O artigo
+  informa quantas saíram e que a seleção favorece perguntas em que as duas respostas coincidem de perto.
+- **O piloto do MBPP terá 43 problemas**, todos os que existem na validação revisada.
+- **Correção:** esta ADR falava em três testes. Quatro problemas de teste têm quatro ou cinco, e valem todos.
+
+**Decisão em aberto, do autor: o contexto.**
+
+1. **Rodar as duas tarefas com 8.192 tokens** (recomendada). Nenhum prompt possível passa disso, e nada mais muda. Resta
+   conferir no PC_UFPE, que tem 12 GB de vídeo, se os três modelos continuam inteiros na placa.
+2. **Ficar em 4.096** e reduzir os exemplos do MBPP de 8.000 para 3.000 caracteres, cerca de 7 por pergunta, tirando
+   também 16 perguntas de cada parte do FinQA e um problema do MBPP. Com 7 exemplos, `top_k` 10 e 20 quase se confundem.
+
 ## Consequências
 
 - **O voto perde força no código.** Programas corretos podem ser escritos de muitos jeitos e não se somam. `samples` tende
@@ -126,7 +154,7 @@ sementes, 2 repetições e até 50 perguntas de validação: no máximo 6.000 te
 - **Nota 0 ou 1 tem mais ruído por pergunta** que o F1. O piloto mede.
 - **Os modelos podem ter visto o MBPP no treino.** Ele é público desde 2021. A comparação entre configurações continua
   válida; o nível de acerto não deve ser lido como capacidade.
-- **Mostrar os testes que dão a nota** permite, em tese, uma resposta que só decora as três saídas. É o formato do artigo
+- **Mostrar os testes que dão a nota** permite, em tese, uma resposta que só decora as saídas. É o formato do artigo
   original, e fica declarado.
 - `pipeline.py` deixa de conhecer perguntas do HotpotQA: instrução, exemplos, leitura da resposta e voto passam a ser da
   tarefa.
@@ -134,10 +162,9 @@ sementes, 2 repetições e até 50 perguntas de validação: no máximo 6.000 te
 
 ## Pendências
 
-- **Dados:** do FinQA bastam `dev.json` e `test.json`, 25,3 MB. Do MBPP, `mbpp.jsonl` e `sanitized-mbpp.json`, 0,8 MB. O
-  download espera autorização.
 - **Licença:** as páginas não esclarecem a origem das tabelas do FinQA. O repositório publica respostas de modelos e
   identificadores, e não as páginas.
+- **Soluções de referência do MBPP:** ainda não foram executadas. A exclusão das que falham depende do contêiner.
 - **Contexto no PC_UFPE:** o valor usado na primeira coleta precisa ser conferido lá. O maior prompt dela teve 2.380
   tokens, dentro de 4.096 com a resposta.
 
@@ -159,6 +186,11 @@ sementes, 2 repetições e até 50 perguntas de validação: no máximo 6.000 te
 - `docs/evidence/T18-tempo-por-resposta.py`
 - `docs/evidence/T18-tempo-por-resposta.txt`
 - `docs/evidence/T18-mutacoes.txt`
+- `docs/evidence/T18-arquivos.txt`
+- `docs/evidence/T18-contas-sem-modelo.py`
+- `docs/evidence/T18-contas-sem-modelo.txt`
+- `docs/evidence/T18-limite-dos-exemplos.py`
+- `docs/evidence/T18-limite-dos-exemplos.txt`
 - `src/mollm_bench/retrieval.py`
 - `src/mollm_bench/pipeline.py`
 - `src/mollm_bench/finqa.py`

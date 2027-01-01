@@ -2,7 +2,8 @@
 
 Questions come from the version of the dataset verified by hand, and carry solved examples of the
 training part to retrieve from. What one question may bring into the prompt is bounded, because a
-prompt longer than the context of the model would be cut in silence.
+prompt longer than the context of the model would be cut in silence. The bound assumes a context of
+8,192 tokens: in 4,096 it does not fit.
 
 Scoring needs the program to run, which never happens where the answers are collected: the task
 takes a grader, and refuses to score without one. See ``docs/adr/0054-finqa-e-mbpp.md``.

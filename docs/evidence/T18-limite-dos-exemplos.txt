@@ -1,0 +1,9 @@
+few_shot_3 alone: 818 tokens
+8000 characters: examples 13 to 20, median 17; longest with the answer 7656; over 4096: 300, over 8192: 0, of 300
+5000 characters: examples 8 to 14, median 11; longest with the answer 5997; over 4096: 296, over 8192: 0, of 300
+4000 characters: examples 6 to 12, median 9; longest with the answer 5544; over 4096: 78, over 8192: 0, of 300
+3000 characters: examples 4 to 9, median 7; longest with the answer 5040; over 4096: 1, over 8192: 0, of 300
+2500 characters: examples 3 to 8, median 6; longest with the answer 4685; over 4096: 1, over 8192: 0, of 300
+2000 characters: examples 2 to 7, median 4; longest with the answer 4432; over 4096: 1, over 8192: 0, of 300
+FinQA dev: longest 5141; over 4096: 16, over 8192: 0, of 739
+FinQA test: longest 4760; over 4096: 16, over 8192: 0, of 954

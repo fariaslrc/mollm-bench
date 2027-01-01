@@ -1,0 +1,8 @@
+Baixados em 01/01/2027, com autorizacao do autor, para data/raw (fora do git).
+FinQA: czyssrs/FinQA@0f16e2867befa6840783e58be38c9efb9229d742
+MBPP: google-research/google-research@f46ca8374b4cddef97ca4208ad986049d74d296a
+
+a847fb7e0d61a3125a1e2909852df6b89f1ee64d2c5ff1bf689e332214deee51 finqa/dev.json
+831dbfb2e785dbc227f895ce3f24046433467aec67b09db2bd6ac7692a8a30dc finqa/test.json
+ccf64ceae9c5403bf50a044cb6d505bfd2a2963ee58338ba268fd65beab92a9f mbpp/mbpp.jsonl
+ca95deaa9a01ef0a6f439f88bcf0dd3db3563d22f22aad6cae04ebb9a8d8c8e9 mbpp/sanitized-mbpp.json
