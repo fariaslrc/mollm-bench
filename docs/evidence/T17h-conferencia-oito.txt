@@ -1,0 +1,32 @@
+1488 execucoes
+  im_c_moead, 50 avaliacoes: 93
+  im_c_moead, 200 avaliacoes: 93
+  im_c_moead_mixed, 50 avaliacoes: 93
+  im_c_moead_mixed, 200 avaliacoes: 93
+  im_c_moead_mixed_no_reeval, 50 avaliacoes: 93
+  im_c_moead_mixed_no_reeval, 200 avaliacoes: 93
+  nsga2, 50 avaliacoes: 93
+  nsga2, 200 avaliacoes: 93
+  nsga3, 50 avaliacoes: 93
+  nsga3, 200 avaliacoes: 93
+  random_search, 50 avaliacoes: 93
+  random_search, 200 avaliacoes: 93
+  reduced_grid, 50 avaliacoes: 93
+  reduced_grid, 200 avaliacoes: 93
+  sms_emoa, 50 avaliacoes: 93
+  sms_emoa, 200 avaliacoes: 93
+pararam antes do orcamento: 0
+comecos por semente, entre os que aprendem: [1]
+sementes com comeco proprio: 31
+leituras repetidas entre execucoes: 146393, com outra resposta: 0
+grade com 50: {'llama3.1:8b': 16, 'qwen2.5:3b': 17, 'qwen2.5:7b': 17}
+grade com 200: {'llama3.1:8b': 66, 'qwen2.5:3b': 67, 'qwen2.5:7b': 67}
+maior numero de releituras em uma execucao:
+  im_c_moead: 0
+  im_c_moead_mixed: 29
+  im_c_moead_mixed_no_reeval: 0
+  nsga2: 0
+  nsga3: 0
+  random_search: 0
+  reduced_grid: 0
+  sms_emoa: 0
