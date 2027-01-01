@@ -147,6 +147,10 @@ def collect(out: Path, wanted: Sequence[Job]) -> list[Any]:
         found = Job(result.algorithm, result.scenario, result.budget, result.seed)
         if found != job:
             raise SystemExit(f"refused: {job.file(out)} holds {tuple(found)}")
+        conditions = job.file(out).with_suffix(".json")
+        suite = json.loads(conditions.read_text(encoding="utf-8"))["suite"]
+        if suite != __version__:
+            raise SystemExit(f"refused: {conditions} was made by suite {suite}")
         results.append(result)
     return results
 

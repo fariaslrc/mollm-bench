@@ -1,0 +1,66 @@
+# The two Bayesian methods of the study, started by hand. Everything else runs in a few minutes on
+# a laptop; these take about two hundred hours of one core.
+#
+# Nothing here reads how a method did. Each job stores its runs as an artifact, and
+# `scripts/comparison.py collect` joins them only when none is missing.
+name: comparison
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Folder of the release to search
+        default: releases/hotpotqa-01
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  runs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        method: [parego, qnehvi]
+        scenario: [realtime, batch, low_budget]
+        seeds:
+          - "1 2 3 4"
+          - "5 6 7 8"
+          - "9 10 11 12"
+          - "13 14 15 16"
+          - "17 18 19 20"
+          - "21 22 23 24"
+          - "25 26 27 28"
+          - "29 30 31"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38 # v5.4.0
+        with:
+          python-version: "3.12"
+      - run: >-
+          python -m pip install --upgrade pip && pip install -e ".[solvers]"
+          -c scripts/solvers-versions.txt
+          --extra-index-url https://download.pytorch.org/whl/cpu
+      - name: Run
+        env:
+          RELEASE: ${{ inputs.release }}
+          METHOD: ${{ matrix.method }}
+          SCENARIO: ${{ matrix.scenario }}
+          SEEDS: ${{ matrix.seeds }}
+        run: >-
+          python scripts/comparison.py run "$RELEASE" --out runs --workers 4
+          --methods "$METHOD" --scenarios "$SCENARIO" --seeds $SEEDS
+      - name: Name of the artifact
+        if: always()
+        env:
+          SEEDS: ${{ matrix.seeds }}
+        run: echo "FIRST=${SEEDS%% *}" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: ${{ matrix.method }}-${{ matrix.scenario }}-${{ env.FIRST }}
+          path: runs
+          if-no-files-found: error
+          retention-days: 90

@@ -82,3 +82,13 @@ def test_a_run_that_breaks_is_named_and_the_command_fails(tmp_path, capsys):
 
     assert status == 1
     assert "FAILED ('random_search', 'batch', 5, 1)" in capsys.readouterr().out
+
+
+def test_runs_of_another_version_of_the_suite_are_never_joined(tmp_path):
+    """A folder that is resumed after the rules changed would mix two studies in one table."""
+    assert call(tmp_path) == 0
+    (old,) = tmp_path.rglob("random_search-01.json")
+    old.write_text(old.read_text(encoding="utf-8").replace(comparison.__version__, "0.13.0"))
+
+    with pytest.raises(SystemExit, match="random_search-01.json.*0.13.0"):
+        call(tmp_path, "collect")
