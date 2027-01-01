@@ -30,7 +30,7 @@ from typing import Any
 from mollm_bench.external import encode, nearest
 from mollm_bench.metrics import nondominated
 from mollm_bench.problem import excesses, mean_margins
-from mollm_bench.study import Oracle
+from mollm_bench.study import START, Oracle
 
 WEIGHT_FLOOR = 1e-6
 """No objective is ever free.
@@ -249,8 +249,9 @@ def _ranges(points: Sequence[Sequence[float]]) -> tuple[float, ...]:
 class _Memory:
     """Everything a run has paid for, and the scale it reads it on."""
 
-    def __init__(self, oracle: Oracle) -> None:
+    def __init__(self, oracle: Oracle, objectives: int = 4) -> None:
         self._oracle = oracle
+        self._objectives = objectives
         self._configs = {oracle.space.canonical_key(one): one for one in oracle.candidates}
         self._scale = _Scale((), (), ())
         self.beliefs: dict[tuple[Any, ...], _Belief] = {}
@@ -258,11 +259,12 @@ class _Memory:
     def read(self, key: tuple[Any, ...]) -> None:
         """Spend one evaluation. What it says may move the front, and the scale with it."""
         evaluation = self._oracle.evaluate(self._configs[key])
+        heard = tuple(evaluation.objectives[: self._objectives])
         known = self.beliefs.get(key)
         self.beliefs[key] = (
-            _Belief(self._configs[key], tuple(evaluation.objectives), (evaluation.margins,))
+            _Belief(self._configs[key], heard, (evaluation.margins,))
             if known is None
-            else known.updated(evaluation.objectives, evaluation.margins)
+            else known.updated(heard, evaluation.margins)
         )
         self._scale = _Scale.of(self.beliefs.values())
 
@@ -285,6 +287,11 @@ class ProposedMethod:
     ``reevaluate`` switches off the one rule that distinguishes this method from a constrained
     decomposition method, which is the ablation the protocol asks for. With it off, nothing is
     read twice while something is unread.
+
+    ``inverse`` and ``instability`` switch off the other two components the protocol judges, one
+    at a time (ADR 0053). Without the inverse model, a proposal is the incumbent, perturbed. Without
+    the instability, the search decides on error, cost and latency, over the lattice of three
+    objectives closest in size, and is still measured on all four.
     """
 
     def __init__(
@@ -293,24 +300,44 @@ class ProposedMethod:
         neighbourhood: int = 4,
         ridge: float = 1e-6,
         reevaluate: bool = True,
+        inverse: bool = True,
+        instability: bool = True,
         max_draws: int = 2,
         step: float = 0.15,
     ) -> None:
+        if [reevaluate, inverse, instability].count(False) > 1:
+            raise ValueError("an ablation removes one component, or its effect belongs to none")
         self.divisions = divisions
         self.neighbourhood = neighbourhood
         self.ridge = ridge
         self.reevaluate = reevaluate
+        self.inverse = inverse
+        self.instability = instability
         self.max_draws = max_draws
         self.step = step
-        self.name = "im_c_moead_mixed" if reevaluate else "im_c_moead_mixed_no_reeval"
+        removed = [
+            name
+            for name, kept in (
+                ("no_reeval", reevaluate),
+                ("no_inverse", inverse),
+                ("no_instability", instability),
+            )
+            if not kept
+        ]
+        self.name = "_".join(["im_c_moead_mixed", *removed])
         self.version = "3"
 
     def search(self, oracle: Oracle) -> Sequence[Mapping[str, Any]]:
-        memory = _Memory(oracle)
-        weights = simplex_lattice(objectives=4, divisions=self.divisions)
+        objectives = 4 if self.instability else 3
+        memory = _Memory(oracle, objectives)
+        # Three divisions of four objectives are 20 subproblems, and five of three are 21.
+        divisions = self.divisions if self.instability else self.divisions + 2
+        weights = simplex_lattice(objectives, divisions)
         neighbours = _neighbourhoods(weights, self.neighbourhood)
 
-        order = [oracle.space.canonical_key(one) for one in oracle.start(len(weights))]
+        # Every method reads the same start. A subproblem more than it has cycles, as below.
+        seeds = len(weights) if self.instability else START
+        order = [oracle.space.canonical_key(one) for one in oracle.start(seeds)]
         population: list[tuple[Any, ...]] = []
         for index in range(len(weights)):
             key = order[index % len(order)]
@@ -366,7 +393,7 @@ class ProposedMethod:
         # Each neighbour once, in a fixed order: that of a set changes from process to process.
         sample = list(dict.fromkeys(held))
 
-        if len(sample) >= 3:
+        if self.inverse and len(sample) >= 3:
             model = InverseModel.fit(
                 [memory.place(key) for key in sample],
                 [encode(memory.beliefs[key].config, space) for key in sample],

@@ -54,6 +54,14 @@ METHODS: dict[str, Callable[[], Algorithm]] = {
 }
 """The ten methods of ADR 0039, by the name each one signs its runs with."""
 
+ABLATIONS: dict[str, Callable[[], Algorithm]] = {
+    "im_c_moead_mixed_no_inverse": lambda: ProposedMethod(inverse=False),
+    "im_c_moead_mixed_no_instability": lambda: ProposedMethod(instability=False),
+}
+"""Outside the ten, and only run when asked for by name (ADR 0053)."""
+
+EVERY = METHODS | ABLATIONS
+
 SCENARIOS = ("realtime", "batch", "low_budget")
 BUDGETS = (200, 50)
 SEEDS = tuple(range(1, 32))
@@ -90,7 +98,7 @@ def execute(release: Path, out: Path, job: Job) -> float:
     space = space_of(read_manifest(release))
     problem = load_release(release, space, scenario(job.scenario))
     began = time.perf_counter()
-    result = run(METHODS[job.method](), problem, budget=job.budget, seed=job.seed)
+    result = run(EVERY[job.method](), problem, budget=job.budget, seed=job.seed)
     seconds = time.perf_counter() - began
     if result.algorithm != job.method:
         raise ValueError(f"{job.method} signed its run as {result.algorithm}")
@@ -160,7 +168,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("action", choices=("run", "collect"))
     parser.add_argument("release", type=Path)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--methods", nargs="+", choices=tuple(METHODS), default=tuple(METHODS))
+    parser.add_argument("--methods", nargs="+", choices=tuple(EVERY), default=tuple(METHODS))
     parser.add_argument("--scenarios", nargs="+", choices=SCENARIOS, default=SCENARIOS)
     parser.add_argument("--budgets", nargs="+", type=int, default=BUDGETS)
     parser.add_argument("--seeds", nargs="+", type=int, default=SEEDS)

@@ -83,7 +83,8 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T17e | O que a reavaliação custa e rende, com ruído também na latência | concluída em tabelas inventadas; a regra fica, com hipótese e critério no protocolo; [ADR 0047](docs/adr/0047-o-que-a-reavaliacao-custa-e-rende.md) |
 | T17f | O critério da reavaliação calculado pelo relatório | concluída ([ADR 0049](docs/adr/0049-o-veredito-da-reavaliacao.md)) |
 | T17g | Métrica de quem escolhe pelo anúncio (IGD+ sob ruído, de Branke) | concluída, com a fórmula conferida na versão da revista; [ADR 0048](docs/adr/0048-metrica-de-quem-escolhe-pelo-anuncio.md) |
-| T17h | Os dez métodos na primeira tarefa | em andamento: começo comum, ruído por leitura, grade em passos e relatório mais estrito, decididos antes de abrir qualquer resultado; [ADR 0052](docs/adr/0052-todos-partem-do-mesmo-lugar.md) |
+| T17h | Os dez métodos na primeira tarefa | 1.860 execuções completas e seladas ([evidência](docs/evidence/T17h-conferencia-dez.txt)); resultados ainda não abertos; [ADR 0052](docs/adr/0052-todos-partem-do-mesmo-lugar.md) |
+| T17i | Ablações sem o modelo inverso e sem a instabilidade | implementadas, com o critério escrito antes das execuções; [ADR 0053](docs/adr/0053-as-ablacoes-que-faltavam.md) |
 | T18 | Segunda e terceira tarefas | a fazer; exige escolher e baixar os dados |
 | T12c | Rascunho do manuscrito em inglês, sem as seções de resultado | escrito em `paper/sections/`; 52 alegações confirmadas pelo autor e registradas em `paper/evidence.jsonl` ([como foi feito](docs/evidence/T12c-alegacoes.md)); falta o que só os dados dirão |
 | T12 | Preprint, DOI no Zenodo e submissão | em andamento: briefing, corpus e triagem feitos (100 de 323 incluídos, mais 289 de 1.185 na Web of Science); escolha do que citar e extração a fazer |

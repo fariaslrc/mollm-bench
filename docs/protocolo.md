@@ -142,13 +142,18 @@ desbalanceado é recusado em vez de remendado por média.
 
 ## 6. Ablações
 
-1. Sem o modelo substituto, mantendo o restante.
-2. Sem a modelagem inversa, mantendo o substituto.
-3. Com reavaliação desligada, para isolar o ganho do tratamento de ruído.
-4. Com `f4` removido dos objetivos, para medir o que a instabilidade como objetivo acrescenta.
+1. Sem o modelo inverso, o único modelo do método: a proposta é a configuração atual, perturbada.
+2. Com reavaliação desligada, para isolar o ganho do tratamento de ruído.
+3. Com `f4` removido dos objetivos da busca, para medir o que a instabilidade como objetivo acrescenta.
 
 Toda ablação remove exatamente um elemento. Evidência diferencial: se a versão sem o elemento vence,
 o elemento não se justifica, e isso entra no artigo.
+
+**O modelo inverso e a instabilidade são julgados pela entrega**, com o critério escrito em 31/12/2026, antes de abrir
+qualquer resultado ([ADR 0053](adr/0053-as-ablacoes-que-faltavam.md)). Em cada tabela do desenho, compara-se o hipervolume
+entregue com e sem o componente, com o mesmo teste e a mesma correção descritos abaixo, em uma família de nove para cada um.
+Um componente não se justifica se for contrariado em alguma tabela ou se não for apoiado em nenhuma. Rodam fora dos dez
+métodos, com `python -m mollm_bench.ablations`.
 
 **A reavaliação é julgada pelo erro de crença, e não pela entrega.** É a única exceção à frase acima, decidida em
 25/12/2026, antes dos dados. Se a versão sem ela entregar mais, o artigo relata essa diferença como o preço da regra.

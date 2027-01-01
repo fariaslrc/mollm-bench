@@ -697,7 +697,7 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _load(releases: Sequence[Path], results: Sequence[RunResult]) -> list[TabularProblem]:
+def load_tables(releases: Sequence[Path], results: Sequence[RunResult]) -> list[TabularProblem]:
     """The tables the runs need, out of releases whose reference follows from their records."""
     problems = []
     for release in releases:
@@ -716,7 +716,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     arguments = _parser().parse_args(argv)
     results = read_results(arguments.results)
     try:
-        report = build_report(results, _load(arguments.release, results))
+        report = build_report(results, load_tables(arguments.release, results))
     except IncompatibleRelease as error:
         print(f"refused: {error}", file=sys.stderr)
         return 2

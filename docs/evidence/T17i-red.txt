@@ -1,0 +1,11 @@
+T17i: os testes das ablacoes contra um esboco que so mudava o nome da execucao.
+python -m pytest tests/test_ablations.py --tb=line
+
+E   Failed: DID NOT RAISE ValueError
+tests\test_ablations.py:56: Failed: DID NOT RAISE ValueError
+E   Failed: a model was fitted
+E   AssertionError: assert [('model-a-sm... 1, ...), ...] == [('model-a-sm... 1, ...), ...]
+tests\test_ablations.py:88: AssertionError: assert [('model-a-sm... 1, ...), ...] == [('model-a-sm... 1, ...), ...]
+FAILED tests/test_ablations.py::test_two_components_are_never_removed_at_once
+FAILED tests/test_ablations.py::test_without_the_inverse_model_a_proposal_is_the_incumbent_moved
+FAILED tests/test_ablations.py::test_without_the_instability_the_search_never_hears_of_it
