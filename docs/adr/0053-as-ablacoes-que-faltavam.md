@@ -1,8 +1,7 @@
 # ADR 0053: as duas ablações que faltavam, antes de abrir os resultados
 
 - **Data:** 31/12/2026
-- **Status:** o autor pediu a implementação antes de abrir os resultados; o desenho abaixo é proposta e espera a sua
-  confirmação. Implementada em `src/mollm_bench/proposed.py` e `src/mollm_bench/ablations.py`. O critério foi gravado
+- **Status:** aceita pelo autor, com as execuções prontas e seladas e antes de abrir qualquer resultado. Implementada em `src/mollm_bench/proposed.py` e `src/mollm_bench/ablations.py`. O critério foi gravado
   no git antes de qualquer execução das ablações. Detalha a seção 6 do [protocolo](../protocolo.md).
 
 ## Contexto
