@@ -1,7 +1,7 @@
 # Outline
 
 <!-- One "##" per section, in the order of the article. The format belongs to Papernization.
-     Claims about other works wait for the author in claims-to-confirm.md. Results, Discussion and
+     Claims about other works were confirmed by the author; their records are in evidence.jsonl. Results, Discussion and
      Conclusion have no file yet, on purpose: there is no result to write about. -->
 
 ## Introduction

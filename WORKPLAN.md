@@ -83,7 +83,7 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T17f | O critério da reavaliação calculado pelo relatório | concluída ([ADR 0049](docs/adr/0049-o-veredito-da-reavaliacao.md)) |
 | T17g | Métrica de quem escolhe pelo anúncio (IGD+ sob ruído, de Branke) | concluída, com a fórmula conferida na versão da revista; [ADR 0048](docs/adr/0048-metrica-de-quem-escolhe-pelo-anuncio.md) |
 | T18 | Segunda e terceira tarefas | a fazer; exige escolher e baixar os dados |
-| T12c | Rascunho do manuscrito em inglês, sem as seções de resultado | escrito em `paper/sections/`; faltam a confirmação das alegações (`paper/claims-to-confirm.md`) e o que só os dados dirão |
+| T12c | Rascunho do manuscrito em inglês, sem as seções de resultado | escrito em `paper/sections/`; 52 alegações confirmadas pelo autor e registradas em `paper/evidence.jsonl` ([como foi feito](docs/evidence/T12c-alegacoes.md)); falta o que só os dados dirão |
 | T12 | Preprint, DOI no Zenodo e submissão | em andamento: briefing, corpus e triagem feitos (100 de 323 incluídos); extração a fazer |
 
 ## Caminho de seis meses
