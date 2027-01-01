@@ -1,0 +1,14 @@
+T17i: as 186 execucoes das duas ablacoes, conferidas antes de abrir qualquer resultado.
+Notebook (Windows), suite 0.14.0. Criterio e codigo gravados antes, no commit 9aa6104.
+
+sem o modelo inverso: 93 execucoes de 200 avaliacoes, no maximo 39 releituras em uma
+sem a instabilidade: 93 execucoes de 200 avaliacoes, no maximo 32 releituras em uma
+pararam antes do orcamento: 0
+comeco diferente do metodo proposto, na mesma semente: 0
+leituras em comum com os dez metodos: 33516, com outra resposta: 0
+
+O metodo dos dez nao mudou: as 372 execucoes do proposto e da versao sem reavaliacao, refeitas com o
+codigo das ablacoes, sao identicas byte a byte as seladas em T17h-conferencia-dez.txt.
+
+sha256 do arquivo reunido por scripts/comparison.py collect:
+645ce00370a56b401dec191b1b572e9af1ac669a24b1938f4cee12f170b612fb *runs-200.jsonl
