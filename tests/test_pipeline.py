@@ -3,11 +3,14 @@
 Everything here runs against a scripted generator: no provider, no key, no cost.
 """
 
+import hashlib
+
 import pytest
 
 from mollm_bench.collect import SEED_STEP
 from mollm_bench.pipeline import (
     PROMPT_VARIANTS,
+    Dialect,
     PipelineRunner,
     ScriptedGenerator,
     build_prompt,
@@ -405,3 +408,50 @@ def test_a_provider_that_refuses_to_serve_travels_up_untouched():
 
     with pytest.raises(ProviderUnavailable):
         PipelineRunner(generator).run(config(), ITEM, seed=1)
+
+
+#: Of the prompts the first task was collected with, taken before the wording moved to the task.
+COLLECTED_PROMPTS = "76ef94af71bd2fa773c11c2aeaf2d6fe0bb9da5f83d1caa03caec1b58f0b3d28"
+
+
+def test_the_prompts_of_the_first_collection_have_not_changed():
+    """A release only compares with itself: another wording would be another measurement."""
+    prompts = [
+        build_prompt(QUESTION, passages, variant, can_search)
+        for variant in PROMPT_VARIANTS
+        for passages in ((), PASSAGES, PASSAGES * 2)
+        for can_search in (True, False)
+    ]
+    digest = hashlib.sha256("\0".join(prompts).encode("utf-8")).hexdigest()
+
+    assert digest == COLLECTED_PROMPTS
+
+
+def test_a_task_decides_how_it_is_asked_read_and_voted():
+    shouting = Dialect(
+        examples=(("one?", "ONE"),),
+        reply_format="Shout.",
+        read_answer=str.upper,
+        read_search=lambda text: None,
+        vote_key=len,
+    )
+    generator = ScriptedGenerator(["search: me", "ab", "cd"])
+
+    attempt = PipelineRunner(generator, dialect=shouting).run(
+        config(prompt_variant="few_shot_3", samples=3), ITEM, seed=1
+    )
+
+    assert attempt.output == "AB", "two answers of one length outvote the longer one"
+    assert "Shout." in generator.calls[0].prompt
+    assert "Question: one?\nAnswer: ONE" in generator.calls[0].prompt
+
+
+def test_an_item_may_say_what_to_look_for_first():
+    """The tests of a programming problem belong to the question, and not to the search."""
+    item = Item(id="q", payload={**ITEM.payload, "query": "arthur 1844"})
+    generator = ScriptedGenerator(["Answer: x"])
+
+    PipelineRunner(generator).run(config(top_k=1), item, seed=1)
+
+    assert "Arthur's Magazine began" in generator.calls[0].prompt
+    assert "First for Women" not in generator.calls[0].prompt

@@ -8,6 +8,10 @@ pipeline testable offline through :class:`ScriptedGenerator`.
 Cost and latency accumulate across every generation of one attempt, including the ones that led
 nowhere. An attempt that ran out of steps still spent money and still took time.
 
+What is asked for, how a reply is read and when two answers are the same belong to the task, in a
+:class:`Dialect`. The one here, :data:`QUESTIONS`, is the one of the first task, and its wording is
+part of what that release measured.
+
 A generator that *raises* is different from one that *reports* a failure. A reply that came back
 marked as failed carries the usage the provider charged, and that cost is kept. An exception
 carries no usage at all, so nothing is attributed to it: inventing a number there would put a
@@ -18,7 +22,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Hashable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -102,46 +106,6 @@ class ScriptedGenerator:
         return Attempt(output=reply, cost_usd=self._cost, latency_s=self._latency)
 
 
-def build_prompt(
-    question: str, passages: Sequence[Chunk], variant: str, can_search: bool = True
-) -> str:
-    """Assemble the prompt for one variant.
-
-    ``cot`` and ``cot_self_consistency`` share the prompt on purpose: what separates them is the
-    aggregation over samples, not the wording. Keeping them identical is what lets the study
-    attribute any difference between the two to voting alone.
-
-    ``can_search`` says whether a ``SEARCH:`` request would still be served: the retriever is on,
-    a step is left to use what it finds, and the last search brought something new.
-    """
-    if variant not in PROMPT_VARIANTS:
-        raise ValueError(
-            f"unknown prompt variant {variant!r}; choose one of {list(PROMPT_VARIANTS)}"
-        )
-
-    blocks: list[str] = []
-    if variant == "few_shot_3":
-        for example_question, example_answer in FEW_SHOT_EXAMPLES:
-            blocks.append(f"Question: {example_question}\nAnswer: {example_answer}")
-
-    if passages:
-        rendered = "\n".join(f"[{chunk.title}] {chunk.text}" for chunk in passages)
-        blocks.append(f"Passages:\n{rendered}")
-    else:
-        blocks.append("Passages: no passages were retrieved for this question.")
-
-    reasons = variant in ("cot", "cot_self_consistency")
-    instruction = [
-        _FROM_PASSAGES if passages or can_search else _FROM_MEMORY,
-        _REASONED_FORMAT if reasons else _FORMAT,
-    ]
-    if can_search:
-        instruction.append(_OFFER_SEARCH)
-    blocks.append(" ".join(instruction))
-    blocks.append(f"Question: {question}")
-    return "\n\n".join(blocks)
-
-
 def extract_answer(text: str) -> str | None:
     """The text after the last ``Answer:`` marker, or the last non-empty line as a fallback."""
     if not text or not text.strip():
@@ -167,6 +131,74 @@ def search_request(text: str) -> str | None:
     return match.group(1).strip() if match else None
 
 
+@dataclass(frozen=True)
+class Dialect:
+    """How one task is asked, how a reply to it is read, and when two answers are the same."""
+
+    #: The instruction with something retrieved, or still to be retrieved, and without.
+    from_passages: str = _FROM_PASSAGES
+    from_memory: str = _FROM_MEMORY
+    #: What a reply must look like, without and with reasoning before it.
+    reply_format: str = _FORMAT
+    reasoned_format: str = _REASONED_FORMAT
+    offer_search: str = _OFFER_SEARCH
+    passages_label: str = "Passages:"
+    no_passages: str = "Passages: no passages were retrieved for this question."
+    examples: tuple[tuple[str, str], ...] = FEW_SHOT_EXAMPLES
+    read_answer: Callable[[str], str | None] = extract_answer
+    read_search: Callable[[str], str | None] = search_request
+    #: Two samples vote together when this gives the same value for both.
+    vote_key: Callable[[str], Hashable] = normalize_answer
+
+
+#: The dialect of the first task.
+QUESTIONS = Dialect()
+
+
+def build_prompt(
+    question: str,
+    passages: Sequence[Chunk],
+    variant: str,
+    can_search: bool = True,
+    dialect: Dialect = QUESTIONS,
+) -> str:
+    """Assemble the prompt for one variant.
+
+    ``cot`` and ``cot_self_consistency`` share the prompt on purpose: what separates them is the
+    aggregation over samples, not the wording. Keeping them identical is what lets the study
+    attribute any difference between the two to voting alone.
+
+    ``can_search`` says whether a ``SEARCH:`` request would still be served: the retriever is on,
+    a step is left to use what it finds, and the last search brought something new.
+    """
+    if variant not in PROMPT_VARIANTS:
+        raise ValueError(
+            f"unknown prompt variant {variant!r}; choose one of {list(PROMPT_VARIANTS)}"
+        )
+
+    blocks: list[str] = []
+    if variant == "few_shot_3":
+        for example_question, example_answer in dialect.examples:
+            blocks.append(f"Question: {example_question}\nAnswer: {example_answer}")
+
+    if passages:
+        rendered = "\n".join(f"[{chunk.title}] {chunk.text}" for chunk in passages)
+        blocks.append(f"{dialect.passages_label}\n{rendered}")
+    else:
+        blocks.append(dialect.no_passages)
+
+    reasons = variant in ("cot", "cot_self_consistency")
+    instruction = [
+        dialect.from_passages if passages or can_search else dialect.from_memory,
+        dialect.reasoned_format if reasons else dialect.reply_format,
+    ]
+    if can_search:
+        instruction.append(dialect.offer_search)
+    blocks.append(" ".join(instruction))
+    blocks.append(f"Question: {question}")
+    return "\n\n".join(blocks)
+
+
 def sample_seed(seed: int, samples: int, sample: int) -> int:
     """The seed of one sample, counted from 0, of an attempt that takes ``samples`` of them.
 
@@ -177,18 +209,18 @@ def sample_seed(seed: int, samples: int, sample: int) -> int:
     return seed + (samples * (samples - 1) // 2 + sample) * SAMPLE_SEED_STEP
 
 
-def majority_vote(answers: Sequence[str]) -> str:
-    """The most frequent answer, compared after normalization, ties going to the first seen.
+def majority_vote(answers: Sequence[str], key: Callable[[str], Hashable] = normalize_answer) -> str:
+    """The most frequent answer, compared by ``key``, ties going to the first seen.
 
     Voting on raw strings would split ``The Arthur's Magazine`` from ``arthur's magazine`` and
     hand the election to a minority.
     """
     if not answers:
         raise ValueError("a vote needs at least one answer")
-    counts = Counter(normalize_answer(answer) for answer in answers)
+    counts = Counter(key(answer) for answer in answers)
     best = max(counts.values())
     for answer in answers:
-        if counts[normalize_answer(answer)] == best:
+        if counts[key(answer)] == best:
             return answer
     raise AssertionError("unreachable")
 
@@ -196,9 +228,12 @@ def majority_vote(answers: Sequence[str]) -> str:
 class PipelineRunner:
     """Runs one configuration on one item, from retrieval to a single answer."""
 
-    def __init__(self, generator: Generator, embedder: Any = None) -> None:
+    def __init__(
+        self, generator: Generator, embedder: Any = None, dialect: Dialect = QUESTIONS
+    ) -> None:
         self._generator = generator
         self._embedder = embedder
+        self._dialect = dialect
 
     def run(self, config: Mapping[str, Any], item: Item, seed: int) -> Attempt:
         temperature = float(config["temperature"])
@@ -216,7 +251,7 @@ class PipelineRunner:
             if outcome.output is not None:
                 answers.append(outcome.output)
 
-        answer = majority_vote(answers) if answers else None
+        answer = majority_vote(answers, self._dialect.vote_key) if answers else None
         return Attempt(
             output=answer,
             cost_usd=cost,
@@ -233,7 +268,8 @@ class PipelineRunner:
         """
         question = item.payload["question"]
         paragraphs = item.payload["paragraphs"]
-        query = question
+        # What to look for first, when the question carries more than that.
+        query = item.payload.get("query", question)
         passages: list[Chunk] = []
         calls: list[ProviderCall] = []
         cost = 0.0
@@ -270,6 +306,7 @@ class PipelineRunner:
                 tuple(passages),
                 variant=config["prompt_variant"],
                 can_search=offered,
+                dialect=self._dialect,
             )
             try:
                 reply = self._generator.generate(
@@ -293,9 +330,9 @@ class PipelineRunner:
             if reply.failed or reply.output is None:
                 return ended(None)
 
-            follow_up = search_request(reply.output)
+            follow_up = self._dialect.read_search(reply.output)
             if follow_up is None:
-                return ended(extract_answer(reply.output))
+                return ended(self._dialect.read_answer(reply.output))
             if not offered:
                 return ended(None)
             query = follow_up
