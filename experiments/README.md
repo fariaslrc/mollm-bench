@@ -13,6 +13,7 @@ brutas, sem edição posterior.
 | [T06](T06) | A coleta guarda todas as respostas, mesmo interrompida? | [ADR 0036](../docs/adr/0036-cada-tentativa-fica-no-release.md) | concluído em 24/12/2026 |
 | [T07](T07) | A temperatura faz o erro variar entre repetições, e a partir de qual? | [ADR 0042](../docs/adr/0042-catalogo-e-ruido.md) | concluído em 25/12/2026 |
 | [T08](T08) | Quanto custam, erram e demoram as 432 configurações da primeira tarefa? | [ADR 0042](../docs/adr/0042-catalogo-e-ruido.md) | concluído em 31/12/2026 |
+| [T09](T09) | O FinQA e o MBPP servem para a coleta completa? | [ADR 0054](../docs/adr/0054-finqa-e-mbpp.md) | preparado, **não rodou** |
 | [piloto](piloto) | Recuperação e raciocínio mudam erro, custo e latência em dois modelos? | [Plano do piloto](../docs/piloto.md) | em andamento, **sem resultado** |
 
 O [`manifest.json`](manifest.json) registra o commit exato de cada versão da suíte, o SHA-256 do
@@ -46,6 +47,8 @@ conjunto de dados e o de cada arquivo daqui. Como conferir e repetir está em
   ([ADR 0051](../docs/adr/0051-a-coleta-completa-fica-comprimida.md)). Os valores estão na
   [evidência](../docs/evidence/T15c-coleta-completa.txt). Rodou em outra máquina, com uma RTX 3060: os tempos não se
   comparam com os da T01 à T07. O registro começa depois das primeiras tentativas, porque a coleta foi retomada.
+- **T09, dois tempos:** as respostas do MBPP saem sem nota, e só a recebem no contêiner do GitHub Actions. Quem decide é
+  [`scripts/pilot.py`](../scripts/pilot.py), escrito antes dos dados.
 - **Caminhos:** os programas e as instruções citam as pastas dos computadores em que rodaram. Os
   programas aceitam `--results` e `--work`; o do piloto precisa de ajuste no início do arquivo.
 

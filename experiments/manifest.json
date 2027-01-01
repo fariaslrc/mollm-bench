@@ -75,6 +75,19 @@
         "suite-0.13.0.zip": "cf57a7c35cb6b481a41207bb6b25adaf7a03f521"
       }
     },
+    "T09": {
+      "question": "O FinQA e o MBPP servem para a coleta completa?",
+      "rule": "docs/adr/0054-finqa-e-mbpp.md",
+      "status": "preparado, não rodou",
+      "suites": {
+        "suite-0.15.0.zip": "7afd6d05eb90a1278a6d069160e1a6ffc4a569fe"
+      },
+      "datasets": {
+        "dev.json": "a847fb7e0d61a3125a1e2909852df6b89f1ee64d2c5ff1bf689e332214deee51",
+        "mbpp.jsonl": "ccf64ceae9c5403bf50a044cb6d505bfd2a2963ee58338ba268fd65beab92a9f",
+        "sanitized-mbpp.json": "ca95deaa9a01ef0a6f439f88bcf0dd3db3563d22f22aad6cae04ebb9a8d8c8e9"
+      }
+    },
     "piloto": {
       "question": "Recuperação e raciocínio mudam erro, custo e latência em dois modelos?",
       "rule": "docs/piloto.md",
@@ -85,48 +98,47 @@
     }
   },
   "files": {
-    "experiments/piloto/piloto_gratis.py": "5015382a6e5542016ce148f40db78bed6ac63a9d5faf25c4e4b9efc4dcee4b26",
-    "experiments/README.md": "18bd536de24ae6b241f51a6288de4fdc235cffff9ebfde8acf62e2d96ae9f79a",
+    "experiments/README.md": "ab9498804fba39e6f80f255d6f6a9912f6d00c10c4ad135cd1fb6c68a1c281e8",
     "experiments/T01/README_START_HERE.md": "27c9443882a1d82e9a9b5ad47a4eeb58c4802ac3f91988f5c7daedaa878dcf88",
     "experiments/T01/saida/FILA_CONCLUIDA.txt": "a2b472dee91c80c1325637d745c7de04196d2e72553b9843aa1efaf643c5d520",
     "experiments/T01/saida/T01_log.txt": "31800cc8fb3f252eb513950b05c051566b6c586da205cdc0169b41167bdad921",
     "experiments/T01/saida/T01_resultado.json": "8cbf53ef17c64f2fe245caeae32a3109e7e4d5ba71ddbbef328f0cfd66f1a85e",
     "experiments/T01/teste_maquina.py": "a11bc6d9598883f294079a21690f4199d475454454be17cbd811c3480e2db15e",
+    "experiments/T02/README_START_HERE.md": "e5f3b0c47be0d6fc769f7fd95906a4c096f796eb114d49cb44a989e0b42f6f2a",
     "experiments/T02/comparar_prompts.py": "eadb77e3563de17f962fcfc32fa867f84b4b3d8ad630cb941bd381c71e76f356",
     "experiments/T02/perguntas_ja_usadas.json": "eaf4f0e82080bd7793d68feb66abf04315f8fe8cd96215722b8127c4389dc86f",
-    "experiments/T02/README_START_HERE.md": "e5f3b0c47be0d6fc769f7fd95906a4c096f796eb114d49cb44a989e0b42f6f2a",
     "experiments/T02/saida/FILA_CONCLUIDA.txt": "ccf1fe12fd0b53d6866aa1fb1af3b97c95753b94fc5690f9bef3e249fbf14df3",
-    "experiments/T02/saida/T02_log.txt": "12c0f1e601d0e472e6716395e4b8af32a056c5c9b18e28d243784b7ebbd2c099",
     "experiments/T02/saida/T02_PARCIAL.json": "773c5c9215ab7e2105b5574db84443b1b29f8f01eda4ac7771ab5c136039502d",
+    "experiments/T02/saida/T02_log.txt": "12c0f1e601d0e472e6716395e4b8af32a056c5c9b18e28d243784b7ebbd2c099",
     "experiments/T02/saida/T02_resultado.json": "566edcd66edc1aa4222759dd666cb299ec98da925fe5931c04ed2ca86613649f",
+    "experiments/T03/README_START_HERE.md": "d6b7dec5dd001a15d055bb9b04d7d320438b97295144a2bb039326886c674a72",
     "experiments/T03/comparar_prompts.py": "4c6194c80c4373b54729f4a58bd538e3be00a58afe6c23e9e43e0cb810d44b82",
     "experiments/T03/perguntas_ja_usadas.json": "9cb90100d01f4f9129fa988dfccc2c59256f5c542178658b5e328a65e054f010",
-    "experiments/T03/README_START_HERE.md": "d6b7dec5dd001a15d055bb9b04d7d320438b97295144a2bb039326886c674a72",
     "experiments/T03/saida/FILA_CONCLUIDA.txt": "500d3bacab95bedaeb752bf585316fb881fd0d0cdc250c4e80cb399c5064bdef",
     "experiments/T03/saida/T03_log.txt": "414200bf537bdd8b3300734bd919a3c6beb9854301be048215c098738901147d",
     "experiments/T03/saida/T03_resultado.json": "ae162744523a497434060958ecf46b65b6c5d1c9b2829233e690697a6fcd7b65",
+    "experiments/T04/README_START_HERE.md": "38c09dd075e9c39fcfde589e10b10a58a12c62e064a57c29f4a516a53ec9561d",
     "experiments/T04/comparar_prompts.py": "4c6194c80c4373b54729f4a58bd538e3be00a58afe6c23e9e43e0cb810d44b82",
     "experiments/T04/diagnosticar_timeouts.py": "2b3c077bf43d7f21516c0cd796617626046eecb7d924b2818d3aa0dd3b4975bd",
     "experiments/T04/perguntas_ja_usadas.json": "9cb90100d01f4f9129fa988dfccc2c59256f5c542178658b5e328a65e054f010",
-    "experiments/T04/README_START_HERE.md": "38c09dd075e9c39fcfde589e10b10a58a12c62e064a57c29f4a516a53ec9561d",
     "experiments/T04/saida/FILA_CONCLUIDA.txt": "25f23817cf9f300c5df92b1f00567ab4379a1d7bb779198831c0e78e500cebaa",
     "experiments/T04/saida/T04_log.txt": "19f18b91009731833c4c6b53275466e30db0faba0eb5f23085dda180a266f8c5",
     "experiments/T04/saida/T04_resultado.json": "7ced1c766d54c86d7a51f6f4ea08f56f134593c692ab310c8f8a056e47d870dc",
+    "experiments/T05/README_START_HERE.md": "fdd08258103e23894b18c49d229b6918a37f0d9d1d04f98901f7950cafded72e",
     "experiments/T05/comparar_prompts.py": "4c6194c80c4373b54729f4a58bd538e3be00a58afe6c23e9e43e0cb810d44b82",
     "experiments/T05/medir_cot.py": "6360cb5fcbd0ebe8181a6772e0a9b62a577ab14c88855958818e8c82620060aa",
     "experiments/T05/perguntas_ja_usadas.json": "5aef2c983ac1417e32605df153d89c35c65a388a75823e2e33eb26dd82209bb7",
-    "experiments/T05/README_START_HERE.md": "fdd08258103e23894b18c49d229b6918a37f0d9d1d04f98901f7950cafded72e",
     "experiments/T05/saida/FILA_CONCLUIDA.txt": "063d1457c7777eb0fbd7a688351e70fd4643200c4109e9afc87ba7850d9af00b",
     "experiments/T05/saida/T05_log.txt": "cd303a95d8cee69f4c960c35e408e7e9aaf1b83683925344d094338434374eec",
     "experiments/T05/saida/T05_resultado.json": "5690ce38976de8412f708a321294f5585a5bc1d2de6265e64cf37dca4389021e",
-    "experiments/T06/coletar.py": "2b253d94baebc41c5b9f13847fd4b6b620669a7b3578fef5347c58705e057fc7",
     "experiments/T06/README_START_HERE.md": "f520fb4a93d858f1bfaad54ee8ca7464c4840caebe0f520681ec6af20fdf9cf3",
+    "experiments/T06/coletar.py": "2b253d94baebc41c5b9f13847fd4b6b620669a7b3578fef5347c58705e057fc7",
     "experiments/T06/saida/T06_log.txt": "a0f51a41fe54f192020917f0f8ce42a62bed34281fa9f41835926aa636c20c9a",
     "experiments/T06/saida/T06_resultado.json": "4ef0c6c84da80dc64459bc04d7a7d13f4bd182fa6b41ef1c1d77ebe5b9ea6c12",
+    "experiments/T07/README_START_HERE.md": "3401ddfc75978f780f82d3c18602b1af3392e76cc66184e90c868669ce137226",
     "experiments/T07/dimensionar.py": "0205946736832043f4e1d74a5a34ecd45df766674d6846e9d7ec818111f7903f",
     "experiments/T07/medir_ruido.py": "d92f844cf43c0b8ab04b35feed04281b15dc57fd465e8dd64d48742081ebbb65",
     "experiments/T07/otimismo.py": "32d4728ec1eb19377da7866a4b0395bba6bdf8fe7ab6564a31f34402091026a7",
-    "experiments/T07/README_START_HERE.md": "3401ddfc75978f780f82d3c18602b1af3392e76cc66184e90c868669ce137226",
     "experiments/T07/saida/T07_log.txt": "983771d10d98151b6b1cd798767b8f5786ebf397642c909e5897c9c0a8518f9a",
     "experiments/T07/saida/T07_resultado.json": "ab1d4ad38610d49fa4e5f6fd526e47d7cf9d7db9c919a6fe0bf13212fb578840",
     "experiments/T08/README_START_HERE.md": "0e1db27a4ab175d425d598df746084db3e020f97c94f5468999fad8496db0788",
@@ -134,6 +146,9 @@
     "experiments/T08/saida/T08_conferencia.txt": "f33ff351eaaa611faac7655554b07b091a2123dd2c6f93e4192c2031b6d7b968",
     "experiments/T08/saida/T08_configuracoes.json": "10560c6ca58392ee6a93c85103d0abca990908efe8b5f71818e55d49325f7af1",
     "experiments/T08/saida/T08_log.txt": "ae6e871f50e04c90bdd94ac3eed5b371c9e41d8748718ce35b7cdbf0625c1a57",
-    "experiments/T08/saida/T08_resultado.json": "47a2f0414bd07691a030cb1c3107cc93b84fdf5e58e46ae0d4fd31410bc9b0fd"
+    "experiments/T08/saida/T08_resultado.json": "47a2f0414bd07691a030cb1c3107cc93b84fdf5e58e46ae0d4fd31410bc9b0fd",
+    "experiments/T09/README_START_HERE.md": "ade4d277035336981e43538d532d68eb212b94e2f9545295723674551ee7d5e6",
+    "experiments/T09/pilotar.py": "fe62d88fda0450ef46894880c1875e584fd22f496ccb5fef37abcb4cc80b7a61",
+    "experiments/piloto/piloto_gratis.py": "5015382a6e5542016ce148f40db78bed6ac63a9d5faf25c4e4b9efc4dcee4b26"
   }
 }
