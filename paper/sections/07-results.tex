@@ -1,0 +1,254 @@
+This section reports the first of the three tasks, read under its three scenarios. The scenarios share the same measurements, so a result that appears in all three has been observed on one task and not confirmed three times. The design plans nine tables, and the corrections below already count the six that are missing, as if they showed nothing. The results were opened on January 1, 2027, after the runs had been checked and sealed and all criteria accepted, and no method was changed because of them. \pending{Second and third tasks.} \noclaim
+
+Every method delivered at least one feasible configuration in every run. All hypervolumes are fractions of the hypervolume of the true front of the table, so 1 is the most that any method could deliver. \noclaim
+
+\subsection{RQ1: what the methods deliver}
+
+Table~\ref{tab:delivered} gives the delivered hypervolume after 200 evaluations. The Friedman test rejects the equality of the ten methods in the three scenarios, with statistics of 156.4 in \texttt{batch}, 174.7 in \texttt{low\_budget}, and 183.2 in \texttt{realtime}, nine degrees of freedom, and corrected $p$-values below 0.0001. The critical difference of the Nemenyi test is 2.43 ranks, and Figure~\ref{fig:ranks} shows which pairs it separates. \noclaim
+
+\begin{table}[t]
+\centering
+\caption{Delivered hypervolume after 200 evaluations: mean over 31 runs, standard deviation in parentheses, and mean rank (1 is best).}
+\label{tab:delivered}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{\texttt{batch}} & \multicolumn{2}{c}{\texttt{low\_budget}} & \multicolumn{2}{c}{\texttt{realtime}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Method & Hypervolume & Rank & Hypervolume & Rank & Hypervolume & Rank \\
+\midrule
+% generated:begin delivered
+Random search & 0.9718 (0.0114) & 8.39 & 0.9602 (0.0137) & 9.23 & 0.9513 (0.0202) & 8.94 \\
+Reduced grid & 0.9670 (0.0007) & 9.52 & 0.9527 (0.0010) & 9.71 & 0.9373 (0.0007) & 9.81 \\
+NSGA-II & 0.9868 (0.0112) & 5.45 & 0.9921 (0.0075) & 5.26 & 0.9913 (0.0075) & 5.79 \\
+NSGA-III & 0.9941 (0.0060) & 3.35 & 0.9949 (0.0047) & 4.35 & 0.9955 (0.0057) & 4.24 \\
+SMS-EMOA & 0.9922 (0.0061) & 3.89 & 0.9974 (0.0025) & 2.55 & 0.9963 (0.0091) & 3.44 \\
+ParEGO & 0.9974 (0.0020) & 2.71 & 0.9945 (0.0043) & 4.45 & 0.9944 (0.0046) & 4.77 \\
+qNEHVI & 0.9880 (0.0085) & 5.10 & 0.9955 (0.0035) & 4.23 & 0.9990 (0.0009) & 2.65 \\
+IM-C-MOEA/D & 0.9775 (0.0111) & 7.61 & 0.9840 (0.0112) & 7.00 & 0.9791 (0.0163) & 7.42 \\
+Proposed & 0.9906 (0.0069) & 4.74 & 0.9945 (0.0035) & 4.87 & 0.9950 (0.0051) & 4.61 \\
+Proposed, no re-eval. & 0.9927 (0.0049) & 4.24 & 0.9966 (0.0031) & 3.35 & 0.9974 (0.0037) & 3.34 \\
+% generated:end
+\bottomrule
+\end{tabular} \noclaim
+\end{table}
+
+\begin{figure}[t]
+\centering
+% generated:begin ranks
+\begin{tikzpicture}[x=0.265cm, y=0.46cm, font=\footnotesize]
+\node[left, text height=1.5ex, text depth=0.3ex] at (-0.3,0) {Random search};
+\node[left, text height=1.5ex, text depth=0.3ex] at (-0.3,-1) {Reduced grid};
+\node[left, text height=1.5ex, text depth=0.3ex] at (-0.3,-2) {NSGA-II};
+\node[left, text height=1.5ex, text depth=0.3ex] at (-0.3,-3) {NSGA-III};
+\node[left, text height=1.5ex, text depth=0.3ex] at (-0.3,-4) {SMS-EMOA};
+\node[left, text height=1.5ex, text depth=0.3ex] at (-0.3,-5) {ParEGO};
+\node[left, text height=1.5ex, text depth=0.3ex] at (-0.3,-6) {qNEHVI};
+\node[left, text height=1.5ex, text depth=0.3ex] at (-0.3,-7) {IM-C-MOEA/D};
+\node[left, text height=1.5ex, text depth=0.3ex] at (-0.3,-8) {Proposed};
+\node[left, text height=1.5ex, text depth=0.3ex] at (-0.3,-9) {Proposed, no re-eval.};
+\node at (5.5,1.3) {\texttt{batch}};
+\draw (0,-9.7) -- (11,-9.7);
+\draw (1,-9.7) -- +(0,-0.2) node[below] {1};
+\draw (4,-9.7) -- +(0,-0.2) node[below] {4};
+\draw (7,-9.7) -- +(0,-0.2) node[below] {7};
+\draw (10,-9.7) -- +(0,-0.2) node[below] {10};
+\draw[densely dotted, gray] (3.523,0.5) -- +(0,-10.2);
+\draw[densely dotted, gray] (5.957,0.5) -- +(0,-10.2);
+\draw[thin] (7.173,0) -- (9.607,0);
+\fill (8.390,0) circle (1.6pt);
+\draw[thin] (8.303,-1) -- (10.737,-1);
+\fill (9.520,-1) circle (1.6pt);
+\draw[thin] (4.233,-2) -- (6.667,-2);
+\fill (5.450,-2) circle (1.6pt);
+\draw[thin] (2.133,-3) -- (4.567,-3);
+\fill (3.350,-3) circle (1.6pt);
+\draw[thin] (2.673,-4) -- (5.107,-4);
+\fill (3.890,-4) circle (1.6pt);
+\draw[thin] (1.493,-5) -- (3.927,-5);
+\fill (2.710,-5) circle (1.6pt);
+\draw[thin] (3.883,-6) -- (6.317,-6);
+\fill (5.100,-6) circle (1.6pt);
+\draw[thin] (6.393,-7) -- (8.827,-7);
+\fill (7.610,-7) circle (1.6pt);
+\draw[very thick] (3.523,-8) -- (5.957,-8);
+\fill (4.740,-8) circle (1.6pt);
+\draw[thin] (3.023,-9) -- (5.457,-9);
+\fill (4.240,-9) circle (1.6pt);
+\node at (17.5,1.3) {\texttt{low\_budget}};
+\draw (12,-9.7) -- (23,-9.7);
+\draw (13,-9.7) -- +(0,-0.2) node[below] {1};
+\draw (16,-9.7) -- +(0,-0.2) node[below] {4};
+\draw (19,-9.7) -- +(0,-0.2) node[below] {7};
+\draw (22,-9.7) -- +(0,-0.2) node[below] {10};
+\draw[densely dotted, gray] (15.653,0.5) -- +(0,-10.2);
+\draw[densely dotted, gray] (18.087,0.5) -- +(0,-10.2);
+\draw[thin] (20.013,0) -- (22.447,0);
+\fill (21.230,0) circle (1.6pt);
+\draw[thin] (20.493,-1) -- (22.927,-1);
+\fill (21.710,-1) circle (1.6pt);
+\draw[thin] (16.043,-2) -- (18.477,-2);
+\fill (17.260,-2) circle (1.6pt);
+\draw[thin] (15.133,-3) -- (17.567,-3);
+\fill (16.350,-3) circle (1.6pt);
+\draw[thin] (13.333,-4) -- (15.767,-4);
+\fill (14.550,-4) circle (1.6pt);
+\draw[thin] (15.233,-5) -- (17.667,-5);
+\fill (16.450,-5) circle (1.6pt);
+\draw[thin] (15.013,-6) -- (17.447,-6);
+\fill (16.230,-6) circle (1.6pt);
+\draw[thin] (17.783,-7) -- (20.217,-7);
+\fill (19.000,-7) circle (1.6pt);
+\draw[very thick] (15.653,-8) -- (18.087,-8);
+\fill (16.870,-8) circle (1.6pt);
+\draw[thin] (14.133,-9) -- (16.567,-9);
+\fill (15.350,-9) circle (1.6pt);
+\node at (29.5,1.3) {\texttt{realtime}};
+\draw (24,-9.7) -- (35,-9.7);
+\draw (25,-9.7) -- +(0,-0.2) node[below] {1};
+\draw (28,-9.7) -- +(0,-0.2) node[below] {4};
+\draw (31,-9.7) -- +(0,-0.2) node[below] {7};
+\draw (34,-9.7) -- +(0,-0.2) node[below] {10};
+\draw[densely dotted, gray] (27.393,0.5) -- +(0,-10.2);
+\draw[densely dotted, gray] (29.827,0.5) -- +(0,-10.2);
+\draw[thin] (31.723,0) -- (34.157,0);
+\fill (32.940,0) circle (1.6pt);
+\draw[thin] (32.593,-1) -- (35.027,-1);
+\fill (33.810,-1) circle (1.6pt);
+\draw[thin] (28.573,-2) -- (31.007,-2);
+\fill (29.790,-2) circle (1.6pt);
+\draw[thin] (27.023,-3) -- (29.457,-3);
+\fill (28.240,-3) circle (1.6pt);
+\draw[thin] (26.223,-4) -- (28.657,-4);
+\fill (27.440,-4) circle (1.6pt);
+\draw[thin] (27.553,-5) -- (29.987,-5);
+\fill (28.770,-5) circle (1.6pt);
+\draw[thin] (25.433,-6) -- (27.867,-6);
+\fill (26.650,-6) circle (1.6pt);
+\draw[thin] (30.203,-7) -- (32.637,-7);
+\fill (31.420,-7) circle (1.6pt);
+\draw[very thick] (27.393,-8) -- (29.827,-8);
+\fill (28.610,-8) circle (1.6pt);
+\draw[thin] (26.123,-9) -- (28.557,-9);
+\fill (27.340,-9) circle (1.6pt);
+\end{tikzpicture}
+% generated:end
+\caption{Mean ranks of the delivered hypervolume after 200 evaluations. Each bar is one critical difference wide and centered on the mean rank; the Nemenyi test separates two methods when their bars do not overlap. Dotted lines extend the bar of the proposed method.}
+\label{fig:ranks}
+\end{figure}
+
+On this task, the answer to RQ1 is yes for all but one of the methods that learn. NSGA-II, NSGA-III, SMS-EMOA, ParEGO, qNEHVI, and the proposed method, with and without re-evaluation, are separated from random search in every scenario. IM-C-MOEA/D has a better mean rank than random search in the three scenarios, but the test separates them in none. The reduced grid has the worst mean rank throughout. \noclaim
+
+\textbf{The proposed method does not lead.} By mean rank it places fifth in \texttt{batch} and \texttt{realtime} and sixth in \texttt{low\_budget}. It is separated from random search and from the reduced grid in the three scenarios, and from IM-C-MOEA/D, the method it derives from, in \texttt{batch} and \texttt{realtime}; in \texttt{low\_budget} the difference of 2.13 ranks is not enough. No test separates it from NSGA-II, NSGA-III, SMS-EMOA, ParEGO, or qNEHVI, in either direction, which is not evidence that they are equal. The method with the best mean rank changes with the scenario: ParEGO in \texttt{batch}, SMS-EMOA in \texttt{low\_budget}, and qNEHVI in \texttt{realtime}. None of them is separated from all the others. \noclaim
+
+These differences are small. A run reads 200 of 432 configurations, almost half of the table, and the seven methods that are separated from random search deliver on average between 98.7\% and 99.9\% of the attainable hypervolume. At this budget the table leaves little room between good methods. \noclaim
+
+\subsection{The early phase}
+
+The runs of 50 evaluations describe what happens when an evaluation is scarce, and the protocol draws no conclusion from them. Table~\ref{tab:early} shows a wider spread. qNEHVI delivers between 96.2\% and 97.2\% of the attainable hypervolume, ParEGO between 93.9\% and 96.5\%, and the proposed method between 88.0\% and 91.2\%. The distance in mean rank between qNEHVI and the proposed method exceeds the critical difference in the three scenarios, and the distance between ParEGO and the proposed method exceeds it in \texttt{batch}. Only these two Bayesian methods are that far ahead of random search in every scenario. NSGA-II and NSGA-III are ahead of it in none: with 20 configurations in the shared start, they have 30 evaluations left to learn from. \noclaim
+
+The runs of 200 evaluations agree. The median run of qNEHVI would have delivered 95\% of the attainable hypervolume after 34 to 41 evaluations, that of ParEGO after 37 to 56, and that of the proposed method after 60 to 70. \noclaim
+
+\begin{table}[t]
+\centering
+\caption{The early phase. Mean delivered hypervolume (HV) and mean rank after 50 evaluations, and, from the runs of 200, the median number of evaluations until a method would deliver 95\% of the true hypervolume ($E_{95}$).}
+\label{tab:early}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{\texttt{batch}} & \multicolumn{3}{c}{\texttt{low\_budget}} & \multicolumn{3}{c}{\texttt{realtime}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+Method & HV & Rank & $E_{95}$ & HV & Rank & $E_{95}$ & HV & Rank & $E_{95}$ \\
+\midrule
+% generated:begin early
+Random search & 0.9000 & 5.65 & 116 & 0.8598 & 6.55 & 159 & 0.8276 & 6.77 & 184 \\
+Reduced grid & 0.8344 & 9.42 & 134 & 0.8008 & 8.71 & 191 & 0.7682 & 8.81 & $>$200 \\
+NSGA-II & 0.8915 & 6.58 & 78 & 0.8223 & 7.06 & 102 & 0.8122 & 7.10 & 108 \\
+NSGA-III & 0.8852 & 7.06 & 85 & 0.8288 & 7.10 & 97 & 0.8301 & 6.39 & 85 \\
+SMS-EMOA & 0.9088 & 5.61 & 67 & 0.8691 & 5.90 & 83 & 0.8621 & 5.32 & 77 \\
+ParEGO & 0.9645 & 1.97 & 37 & 0.9469 & 2.45 & 49 & 0.9389 & 2.65 & 56 \\
+qNEHVI & 0.9655 & 1.84 & 34 & 0.9618 & 1.71 & 41 & 0.9724 & 1.35 & 39 \\
+IM-C-MOEA/D & 0.8773 & 7.71 & 118 & 0.8363 & 7.42 & 121 & 0.7815 & 8.13 & 119 \\
+Proposed & 0.9121 & 4.90 & 67 & 0.8951 & 4.35 & 60 & 0.8801 & 4.90 & 70 \\
+Proposed, no re-eval. & 0.9289 & 4.26 & 64 & 0.9157 & 3.74 & 62 & 0.9124 & 3.58 & 57 \\
+% generated:end
+\bottomrule
+\end{tabular} \noclaim
+\end{table}
+
+\subsection{RQ2: what the methods promise beyond that}
+
+On average, every method promises more than it delivers, in every scenario and at both budgets (Table~\ref{tab:belief}). After 200 evaluations, the mean belief error lies between 0.35 and 0.95 percentage points of the true hypervolume. This is small in absolute terms, but so are the differences in mean delivery between the seven methods separated from random search, which reach 1.1 points at most. The error also varies between runs by about as much as its mean, and some runs promise less than they deliver. \noclaim
+
+\begin{table}[t]
+\centering
+\caption{Belief error, in percentage points of the true hypervolume: mean over 31 runs, with the standard deviation in parentheses. Positive values mean that a method promised more than it delivered.}
+\label{tab:belief}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{200 evaluations} & \multicolumn{3}{c}{50 evaluations} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Method & \texttt{batch} & \texttt{low\_budget} & \texttt{realtime} & \texttt{batch} & \texttt{low\_budget} & \texttt{realtime} \\
+\midrule
+% generated:begin belief
+Random search & 0.46 (0.43) & 0.74 (0.63) & 0.90 (0.65) & 1.41 (3.50) & 1.69 (2.80) & 1.49 (2.79) \\
+Reduced grid & 0.56 (0.69) & 0.71 (0.62) & 0.95 (0.63) & 1.84 (1.89) & 2.85 (3.13) & 3.05 (4.89) \\
+NSGA-II & 0.52 (0.51) & 0.51 (0.43) & 0.63 (0.41) & 2.12 (2.05) & 3.91 (4.08) & 4.77 (5.82) \\
+NSGA-III & 0.50 (0.42) & 0.45 (0.43) & 0.63 (0.35) & 2.02 (3.64) & 3.57 (4.91) & 2.84 (3.67) \\
+SMS-EMOA & 0.54 (0.48) & 0.43 (0.42) & 0.65 (0.46) & 1.72 (1.54) & 2.85 (3.50) & 1.67 (2.91) \\
+ParEGO & 0.48 (0.28) & 0.47 (0.44) & 0.61 (0.41) & 0.63 (0.92) & 0.87 (1.32) & 0.96 (1.25) \\
+qNEHVI & 0.58 (0.65) & 0.43 (0.48) & 0.62 (0.30) & 0.59 (0.82) & 0.43 (0.62) & 0.63 (0.51) \\
+IM-C-MOEA/D & 0.58 (0.68) & 0.61 (0.54) & 0.75 (0.61) & 1.72 (2.24) & 2.63 (3.32) & 3.74 (4.97) \\
+Proposed & 0.40 (0.48) & 0.35 (0.45) & 0.45 (0.33) & 1.31 (2.13) & 1.82 (3.65) & 1.07 (1.98) \\
+Proposed, no re-eval. & 0.40 (0.46) & 0.43 (0.43) & 0.51 (0.35) & 1.10 (1.47) & 1.05 (1.51) & 0.75 (2.38) \\
+% generated:end
+\bottomrule
+\end{tabular} \noclaim
+\end{table}
+
+With 50 evaluations the mean error lies between 0.43 and 4.77 points, and the methods differ more. It hardly changes for qNEHVI, where it stays between 0.43 and 0.63, and reaches 4.77 for NSGA-II in \texttt{realtime}. For most methods, the instability objective accounts for much of this optimism. When the hypervolume is computed over the other three objectives, no mean error exceeds 0.60 points at 50 evaluations. Instability is estimated in each repetition from two seeds only, and a lucky reading of it can be enough to place a configuration on the announced front. \noclaim
+
+Promises about the limits were mostly kept. Only \texttt{realtime} produced announced configurations that break a limit under the reference. After 200 evaluations, their mean share was 1.0\% for random search and below 0.4\% for every other method. \noclaim
+
+For the user who picks one configuration by its announced values, a secondary metric that supports no conclusion by itself, ParEGO has the best mean rank in the three scenarios and the proposed method the second best. \noclaim
+
+\subsection{What each component contributes}
+
+Table~\ref{tab:components} compares the proposed method with the version that lacks each component, under the criteria of Sections~\ref{sec:hypothesis} and~\ref{sec:ablations}. \noclaim
+
+\begin{table}[t]
+\centering
+\caption{The proposed method minus the version without each component, as mean paired differences over 31 seeds after 200 evaluations. Positive differences in delivery favor the component; negative differences in belief error favor it. The corrected $p$ refers to the quantity that decides: delivery for the first two components and belief error for the re-evaluation.}
+\label{tab:components}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Component & Scenario & Delivery & 95\% interval & Belief error & Holm $p$ \\
+\midrule
+% generated:begin components
+Inverse model & \texttt{batch} & $+0.0104$ & $[+0.0055, +0.0158]$ & $-0.0016$ & 0.0016 \\
+ & \texttt{low\_budget} & $+0.0085$ & $[+0.0050, +0.0123]$ & $-0.0000$ & 0.0016 \\
+ & \texttt{realtime} & $+0.0108$ & $[+0.0070, +0.0149]$ & $+0.0006$ & 0.0009 \\
+Instability & \texttt{batch} & $+0.0030$ & $[+0.0001, +0.0060]$ & $-0.0010$ & 0.4816 \\
+ & \texttt{low\_budget} & $+0.0040$ & $[+0.0011, +0.0072]$ & $-0.0010$ & 0.1287 \\
+ & \texttt{realtime} & $+0.0037$ & $[-0.0000, +0.0081]$ & $-0.0004$ & 0.5858 \\
+Re-evaluation & \texttt{batch} & $-0.0021$ & $[-0.0045, +0.0002]$ & $-0.0000$ & 1.0000 \\
+ & \texttt{low\_budget} & $-0.0020$ & $[-0.0037, -0.0004]$ & $-0.0009$ & 0.0693 \\
+ & \texttt{realtime} & $-0.0024$ & $[-0.0048, -0.0000]$ & $-0.0006$ & 1.0000 \\
+% generated:end
+\bottomrule
+\end{tabular} \noclaim
+\end{table}
+
+\textbf{The inverse model is supported in the three scenarios.} It adds about one percentage point of delivered hypervolume, with corrected $p$-values of at most 0.0016. \noclaim
+
+\textbf{The instability objective is unresolved.} The method delivers 0.3 to 0.4 points more with it than without it, but no corrected $p$-value is below 0.12. \noclaim
+
+\textbf{The re-evaluation is unresolved, and so far it has a cost without a demonstrated benefit.} The belief error decreases by less than 0.1 point, and the smallest corrected $p$-value, in \texttt{low\_budget}, is 0.0693. The method delivers about 0.2 points less with the rule than without it, and the 95\% interval of that difference lies below zero in \texttt{low\_budget} and, barely, in \texttt{realtime}. The version without re-evaluation also has the better mean rank in the three scenarios, although the Nemenyi test does not separate the two. The runs of 50 evaluations, which decide nothing, point the same way: with the rule, the belief error is 0.2 to 0.8 points higher on average and the delivery 1.7 to 3.2 points lower. \noclaim
+
+No table contradicts any component, and with three of nine tables the criteria settle none of the three questions. Our hypothesis about the re-evaluation would fail if the remaining six tables did not support it either. \noclaim
