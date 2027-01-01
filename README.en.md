@@ -149,13 +149,13 @@ for algorithm in (RandomSearch(), LookTwice()):
 
 ```text
 random_search 0.49
-look_twice 0.13
+look_twice 0.15
 ```
 
 The number is the mean absolute **belief error**: the gap between the front a method believes it
 found and what that front is really worth, as a share of the most the table allows. In this made-up
 world, where a single configuration is the best at everything, measuring twice cuts it from 49% to
-13%. Whether that holds on real data is one of the questions the study asks.
+15%. Whether that holds on real data is one of the questions the study asks.
 
 If your algorithm proposes vectors, snap them to `oracle.least_read()`, as the methods of the study
 that propose vectors do: those are the configurations the run has read the fewest times.

@@ -146,13 +146,13 @@ for algorithm in (RandomSearch(), LookTwice()):
 
 ```text
 random_search 0.49
-look_twice 0.13
+look_twice 0.15
 ```
 
 O número é o **erro de crença** médio, em módulo: a distância entre a frente que o método acredita
 ter encontrado e o que ela vale de verdade, como parte do máximo que a tabela permite. Neste mundo
 fictício, em que uma única configuração é a melhor em tudo, repetir a medição reduz o engano de 49%
-para 13%. Se isso vale com dados reais é uma das perguntas do estudo.
+para 15%. Se isso vale com dados reais é uma das perguntas do estudo.
 
 Se o seu algoritmo propõe vetores, encaixe-os em `oracle.least_read()`, como fazem os métodos do estudo
 que propõem vetores: são as configurações que a execução leu menos vezes.
