@@ -1,9 +1,8 @@
 # ADR 0054: FinQA e MBPP como segunda e terceira tarefas
 
 - **Data:** 01/01/2027
-- **Status:** as duas tarefas foram escolhidas pelo autor em 01/01/2027. A regra da nota, o isolamento e o critério do
-  piloto são **proposta, à espera da aprovação dele**. Nada está implementado, nenhum dado foi baixado e nenhum modelo
-  respondeu a estas tarefas. Substitui a parte da [ADR 0005](0005-primeira-tarefa-e-recuperacao-lexica.md) que previa o
+- **Status:** aceita pelo autor em 01/01/2027, com as tarefas, a regra da nota, o isolamento e o critério do piloto, antes
+  de baixar qualquer dado e de qualquer modelo responder a estas tarefas. Substitui a parte da [ADR 0005](0005-primeira-tarefa-e-recuperacao-lexica.md) que previa o
   GSM8K como segunda tarefa.
 
 ## Contexto

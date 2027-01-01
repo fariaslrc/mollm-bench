@@ -1,7 +1,7 @@
 # Segunda e terceira tarefas: candidatas
 
 **Estado: decidido.** Em 01/01/2027 o autor escolheu o **FinQA** e o **MBPP**. A regra da nota e o critério do piloto estão
-na [ADR 0054](adr/0054-finqa-e-mbpp.md), à espera da aprovação dele. O texto abaixo é a comparação que ele recebeu, com uma
+na [ADR 0054](adr/0054-finqa-e-mbpp.md), aprovada por ele no mesmo dia. O texto abaixo é a comparação que ele recebeu, com uma
 correção marcada. Levantamento de 01/01/2027, feito só em páginas de
 documentação e artigos. Nenhum conjunto de dados foi baixado.
 
