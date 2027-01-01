@@ -3,9 +3,9 @@
 - **Data:** 01/01/2027
 - **Status:** aceita pelo autor em 01/01/2027, com as tarefas, a regra da nota, o isolamento e o critério do piloto, antes
   de baixar qualquer dado e de qualquer modelo responder a estas tarefas. Implementada na suíte 0.15.0,
-  com exemplos inventados e os arquivos reais. O contêiner ainda não rodou: ele só existe depois que o código estiver no
-  GitHub. O piloto não começou. Substitui a parte da [ADR 0005](0005-primeira-tarefa-e-recuperacao-lexica.md) que previa o
-  GSM8K como segunda tarefa.
+  com exemplos inventados e os arquivos reais. O contêiner rodou com as soluções de referência, e nenhuma
+  falhou. O piloto está preparado e não começou. Substitui a parte da
+  [ADR 0005](0005-primeira-tarefa-e-recuperacao-lexica.md) que previa o GSM8K como segunda tarefa.
 
 ## Contexto
 
@@ -163,9 +163,17 @@ por pergunta. Foi rejeitada: `top_k` 10 e 20 quase se confundiriam, e sairiam 16
 
 - **Licença:** as páginas não esclarecem a origem das tabelas do FinQA. O repositório publica respostas de modelos e
   identificadores, e não as páginas.
-- **Soluções de referência do MBPP:** ainda não foram executadas. A exclusão das que falham depende do contêiner.
-- **Contexto no PC_UFPE:** o valor usado na primeira coleta precisa ser conferido lá. O maior prompt dela teve 2.380
-  tokens, dentro de 4.096 com a resposta.
+- **Placa do PC_UFPE com 8.192 tokens:** o programa do piloto confere se os três modelos cabem inteiros e para se algum não
+  couber.
+- **Rede do contêiner:** o bloqueio vem das opções do Docker. Nenhum teste separado tentou sair dele.
+
+Resolvidas em 01/01/2027:
+
+- **Soluções de referência do MBPP:** as 427 da versão revisada passaram nos próprios testes, nas duas execuções dentro do
+  contêiner ([vereditos](../evidence/T18-referencias-mbpp.jsonl)). Nenhum problema sai: ficam 257 na coleta e 43 no piloto.
+- **Contexto da primeira coleta:** foram 4.096 tokens nos três modelos, conferidos no PC_UFPE antes da coleta
+  ([conferência](../../experiments/T08/saida/T08_conferencia.txt)). O maior prompt dela teve 2.380 tokens e cabia com a
+  resposta.
 
 ## Alternativas consideradas
 
@@ -186,6 +194,7 @@ por pergunta. Foi rejeitada: `top_k` 10 e 20 quase se confundiriam, e sairiam 16
 - `docs/evidence/T18-tempo-por-resposta.txt`
 - `docs/evidence/T18-mutacoes.txt`
 - `docs/evidence/T18-arquivos.txt`
+- `docs/evidence/T18-referencias-mbpp.jsonl`
 - `docs/evidence/T18-contas-sem-modelo.py`
 - `docs/evidence/T18-contas-sem-modelo.txt`
 - `docs/evidence/T18-limite-dos-exemplos.py`
@@ -203,3 +212,6 @@ por pergunta. Foi rejeitada: `top_k` 10 e 20 quase se confundiriam, e sairiam 16
 - `src/mollm_bench/cli.py`
 - `src/mollm_bench/release.py`
 - `.github/workflows/grading.yml`
+- `scripts/pilot.py`
+- `tests/test_pilot.py`
+- `experiments/T09/pilotar.py`
