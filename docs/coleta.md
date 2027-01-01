@@ -302,3 +302,23 @@ release e o carrega de volta como problema. Roda em menos de um segundo e não c
 ```
 python examples/offline_collection.py
 ```
+
+## FinQA e MBPP
+
+As regras estão na [ADR 0054](adr/0054-finqa-e-mbpp.md). Os arquivos vêm dos repositórios oficiais, e os SHA-256 esperados
+estão na [evidência](evidence/T18-arquivos.txt). Antes de coletar, o servidor precisa estar com 8.192 tokens de contexto:
+`--context-length` só registra o valor, não o configura.
+
+```
+python -m mollm_bench.cli --task finqa --dataset data/raw/finqa/test.json --context-length 8192 ...
+python -m mollm_bench.cli --task mbpp --dataset data/raw/mbpp/sanitized-mbpp.json \
+  --examples data/raw/mbpp/mbpp.jsonl --context-length 8192 ...
+```
+
+O MBPP sai da coleta **sem nota**, porque a nota exige executar o que o modelo escreveu. Isso só acontece no fluxo
+`grading` do GitHub Actions, iniciado à mão, com a pasta do release. Sem pasta, ele confere as soluções do próprio conjunto.
+Depois, com os oito arquivos de vereditos baixados, a nota é aplicada em qualquer computador, sem executar programa:
+
+```
+python -m mollm_bench.grading apply releases/mbpp-sem-nota verdicts-*.jsonl --out releases/mbpp-01
+```

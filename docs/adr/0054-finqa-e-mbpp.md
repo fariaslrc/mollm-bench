@@ -2,9 +2,9 @@
 
 - **Data:** 01/01/2027
 - **Status:** aceita pelo autor em 01/01/2027, com as tarefas, a regra da nota, o isolamento e o critério do piloto, antes
-  de baixar qualquer dado e de qualquer modelo responder a estas tarefas. Os carregadores, as notas e a execução dos
-  testes estão implementados e testados com exemplos inventados, e leem os arquivos reais. Faltam o contêiner no GitHub Actions, a coleta em dois
-  tempos e as opções do comando; sem eles, o piloto não roda. Substitui a parte da [ADR 0005](0005-primeira-tarefa-e-recuperacao-lexica.md) que previa o
+  de baixar qualquer dado e de qualquer modelo responder a estas tarefas. Implementada na suíte 0.15.0,
+  com exemplos inventados e os arquivos reais. O contêiner ainda não rodou: ele só existe depois que o código estiver no
+  GitHub. O piloto não começou. Substitui a parte da [ADR 0005](0005-primeira-tarefa-e-recuperacao-lexica.md) que previa o
   GSM8K como segunda tarefa.
 
 ## Contexto
@@ -85,7 +85,8 @@ máquina descartável e sem credencial:
 - versão do Python e imagem fixas, registradas no release.
 
 Assim, a execução dos testes não entra na latência. A coleta passa a ter dois tempos, gerar e dar nota, e um release sem
-nota não pode ser usado no estudo.
+nota não pode ser usado no estudo: o manifesto traz `graded: false`, e a análise o recusa. A nota gera outro release e deixa
+o original como estava. Se duas execuções do mesmo programa discordam, nada é gravado.
 
 ## O piloto e o seu critério, escritos antes dos dados
 
@@ -139,12 +140,10 @@ fora do repositório. Os SHA-256 estão na [evidência](../evidence/T18-arquivos
 - **O piloto do MBPP terá 43 problemas**, todos os que existem na validação revisada.
 - **Correção:** esta ADR falava em três testes. Quatro problemas de teste têm quatro ou cinco, e valem todos.
 
-**Decisão em aberto, do autor: o contexto.**
-
-1. **Rodar as duas tarefas com 8.192 tokens** (recomendada). Nenhum prompt possível passa disso, e nada mais muda. Resta
-   conferir no PC_UFPE, que tem 12 GB de vídeo, se os três modelos continuam inteiros na placa.
-2. **Ficar em 4.096** e reduzir os exemplos do MBPP de 8.000 para 3.000 caracteres, cerca de 7 por pergunta, tirando
-   também 16 perguntas de cada parte do FinQA e um problema do MBPP. Com 7 exemplos, `top_k` 10 e 20 quase se confundem.
+**O contexto é de 8.192 tokens nas duas tarefas**, decidido pelo autor em 01/01/2027. Nenhum prompt possível passa disso, e
+nada mais muda. Antes do piloto, é preciso conferir no PC_UFPE, que tem 12 GB de vídeo, se os três modelos continuam
+inteiros na placa. A alternativa era ficar em 4.096 e reduzir os exemplos do MBPP de 8.000 para 3.000 caracteres, cerca de 7
+por pergunta. Foi rejeitada: `top_k` 10 e 20 quase se confundiriam, e sairiam 16 perguntas de cada parte do FinQA.
 
 ## Consequências
 
@@ -200,3 +199,7 @@ fora do repositório. Os SHA-256 estão na [evidência](../evidence/T18-arquivos
 - `tests/test_finqa.py`
 - `tests/test_mbpp.py`
 - `tests/test_grading.py`
+- `tests/test_cli.py`
+- `src/mollm_bench/cli.py`
+- `src/mollm_bench/release.py`
+- `.github/workflows/grading.yml`
