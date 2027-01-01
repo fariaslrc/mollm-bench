@@ -1,0 +1,81 @@
+# Runs programs written by a model, or the solutions of MBPP, and keeps only the verdicts. Started
+# by hand. This is the one place where generated code runs: see docs/adr/0054-finqa-e-mbpp.md.
+#
+# The machine is thrown away at the end, and the programs run inside a container that has no
+# network, no credential, no privilege and a disk it cannot write to, outside a small /tmp.
+name: grading
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Folder of the release to grade; empty to check the solutions of the dataset
+        default: ""
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+  QUESTIONS: https://raw.githubusercontent.com/google-research/google-research/f46ca8374b4cddef97ca4208ad986049d74d296a/mbpp/sanitized-mbpp.json
+  QUESTIONS_SHA256: ca95deaa9a01ef0a6f439f88bcf0dd3db3563d22f22aad6cae04ebb9a8d8c8e9
+
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Questions
+        run: |
+          mkdir questions verdicts
+          curl -fsSL -o questions/sanitized-mbpp.json "$QUESTIONS"
+          echo "$QUESTIONS_SHA256  questions/sanitized-mbpp.json" | sha256sum -c
+      - name: Grade
+        env:
+          RELEASE: ${{ inputs.release }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          if [ -n "$RELEASE" ]; then
+            test -f "$RELEASE/manifest.json"
+            what=(run /release)
+            mount=(-v "$(realpath "$RELEASE"):/release:ro")
+          else
+            what=(references)
+            mount=()
+          fi
+          docker run --rm --init \
+            --network none \
+            --read-only \
+            --tmpfs /tmp:rw,nosuid,nodev,size=512m \
+            --cap-drop ALL \
+            --security-opt no-new-privileges \
+            --user 65534:65534 \
+            --pids-limit 256 \
+            --memory 4g --memory-swap 4g \
+            --workdir /tmp \
+            -e MOLLM_BENCH_ISOLATED=1 \
+            -e PYTHONPATH=/src \
+            -e PYTHONDONTWRITEBYTECODE=1 \
+            -v "$PWD/src:/src:ro" \
+            -v "$PWD/questions:/questions:ro" \
+            "${mount[@]}" \
+            "$IMAGE" \
+            python -m mollm_bench.grading "${what[@]}" \
+              --questions /questions/sanitized-mbpp.json \
+              --image "$IMAGE" \
+              --shard "$SHARD/8" \
+            > "verdicts/verdicts-$SHARD.jsonl"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: verdicts-${{ matrix.shard }}
+          path: verdicts
+          if-no-files-found: error
+          retention-days: 90
