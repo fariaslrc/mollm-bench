@@ -11,7 +11,11 @@ every such group is corrected together with the others, and counts the ones stil
 Two refusals are deliberate. The yardstick comes from the release and never from the fronts being
 measured, so runs that were not made on the table given are refused. And a metric that is
 undefined for some run is reported with its spread but never ranked, because a Friedman test over
-a design with a hole compares algorithms on different blocks.
+a design with a hole compares algorithms on different blocks. For the same reason no effect size
+is taken over the runs that survived.
+
+Only the design of the protocol is called the main test. Any other budget, set of seeds or set of
+methods gets the same numbers under a title that says it is outside (ADR 0052).
 
 The reasoning is in ``docs/adr/0021-figuras-em-svg-escritas-aqui.md`` and
 ``docs/adr/0043-analise-por-tarefa-e-cenario.md``.
@@ -24,6 +28,7 @@ import math
 import re
 import statistics
 import sys
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -47,7 +52,15 @@ from mollm_bench.figures import (
 )
 from mollm_bench.metrics import budget_to_target, igd_plus, igd_plus_under_noise, nondominated
 from mollm_bench.problem import TabularProblem
-from mollm_bench.reevaluation import ABLATION, METHOD, Paired, Verdict, judge
+from mollm_bench.reevaluation import (
+    ABLATION,
+    METHOD,
+    PLANNED_BUDGET,
+    PLANNED_SEEDS,
+    Paired,
+    Verdict,
+    judge,
+)
 from mollm_bench.release import IncompatibleRelease, load_release, read_manifest, space_of
 from mollm_bench.scenarios import scenario
 from mollm_bench.study import RunResult, check_run, deliveries, promises, read_results
@@ -60,6 +73,20 @@ ALPHA = 0.05
 
 PLANNED_TESTS = 9
 """Three tasks times three scenarios, fixed in ADR 0039 before any comparison."""
+
+PLANNED_METHODS = (
+    "im_c_moead",
+    METHOD,
+    ABLATION,
+    "nsga2",
+    "nsga3",
+    "parego",
+    "qnehvi",
+    "random_search",
+    "reduced_grid",
+    "sms_emoa",
+)
+"""The ten of the protocol (section 3), fixed before any of them searched a real table."""
 
 TARGET = 0.95
 """The share of the true front's hypervolume a run has to deliver to have arrived."""
@@ -104,7 +131,9 @@ class Group:
 
     ``adjusted_p_value`` is that of the main test, after Holm. ``critical_difference`` exists only
     where that test rejects. ``arrivals`` holds, per algorithm and in seed order, the evaluation
-    where each run reached the target, or ``None``.
+    where each run reached the target, or ``None``. ``stopped`` counts the runs of each algorithm
+    that ended with budget to spend, and holds only those that have any. ``planned`` says whether
+    this is the design of the protocol: the ten methods, its seeds and its budget, all spent.
     """
 
     task: str
@@ -116,6 +145,8 @@ class Group:
     adjusted_p_value: float | None
     effect_sizes: Mapping[tuple[str, str], Mapping[str, float]]
     arrivals: Mapping[str, tuple[int | None, ...]]
+    stopped: Mapping[str, int]
+    planned: bool
 
     @property
     def rejected(self) -> bool:
@@ -225,6 +256,13 @@ def _tests(
     return tests
 
 
+def _is_planned(runs: Sequence[RunResult]) -> bool:
+    """Whether these are the runs the protocol fixed: none missing, none extra, none cut short."""
+    return sorted((run.algorithm, run.seed) for run in runs) == [
+        (name, seed) for name in PLANNED_METHODS for seed in PLANNED_SEEDS
+    ] and all(run.evaluations == run.budget == PLANNED_BUDGET for run in runs)
+
+
 def _effect_sizes(
     algorithms: Sequence[str], samples: Mapping[str, Mapping[str, Sequence[float]]]
 ) -> dict[tuple[str, str], dict[str, float]]:
@@ -234,7 +272,9 @@ def _effect_sizes(
             pair: dict[str, float] = {}
             for name, metric in METRICS.items():
                 left, right = samples[name].get(first), samples[name].get(second)
-                if metric.ranked and left and right:
+                # Whoever has no value there failed there. Leaving it out would reward it.
+                whole = [len(samples[PRIMARY][who]) for who in (first, second)]
+                if metric.ranked and [len(left or ()), len(right or ())] == whole:
                     pair[name] = a12(right, left) if metric.lower_is_better else a12(left, right)
             sizes[(first, second)] = pair
     return sizes
@@ -299,6 +339,8 @@ def build_report(results: Sequence[RunResult], problems: Iterable[TabularProblem
             adjusted_p_value=adjusted.get(name),
             effect_sizes=_effect_sizes(algorithms, samples),
             arrivals=_arrivals(runs, algorithms, tables[name], ruler),
+            stopped=Counter(run.algorithm for run in runs if run.evaluations != run.budget),
+            planned=_is_planned(runs),
         )
         figures.update(_figures(groups[name], runs, algorithms, samples))
     verdict = None
@@ -424,11 +466,21 @@ def _tables(
     ]
     if any(group.adjusted_p_value is not None for group in groups.values()):
         planned = "nove" if family == PLANNED_TESTS else str(family)
+        if all(group.planned for group in groups.values()):
+            lines += ["## Teste principal: hipervolume entregue", ""]
+        else:
+            lines += [
+                "## Hipervolume entregue, fora do desenho",
+                "",
+                f"Nao e o teste principal do estudo, que pede os dez metodos, as sementes "
+                f"{PLANNED_SEEDS[0]} a {PLANNED_SEEDS[-1]} e {PLANNED_BUDGET} avaliacoes gastas "
+                "por inteiro. Os numeros abaixo descrevem, e nao sustentam conclusao.",
+                "",
+            ]
         lines += [
-            "## Teste principal: hipervolume entregue",
-            "",
             f"Friedman em cada tarefa e cenario, com as sementes como blocos. Holm a {ALPHA:.0%} "
-            f"sobre os {planned} testes planejados, e os que faltam contam como se nada dissessem.",
+            f"sobre os {planned} testes planejados, e os que faltam contam como se nada dissessem. "
+            "Rejeitar diz que algum metodo difere de outro. So a diferenca critica diz quais.",
             "",
             "| Tarefa | Cenario | Blocos | Empatados | Estatistica | p | p de Holm | Decisao |",
             "| --- | --- | --- | --- | --- | --- | --- | --- |",
@@ -518,6 +570,12 @@ def _group_tables(algorithms: Sequence[str], group: Group) -> list[str]:
         f"Orcamento: {group.budget} avaliacoes.",
         "",
     ]
+    if group.stopped:
+        early = ", ".join(
+            f"{who} ({count} de {group.spreads[PRIMARY][who].count})"
+            for who, count in sorted(group.stopped.items())
+        )
+        lines += [f"Pararam antes de gastar o orcamento: {early}.", ""]
     for name, metric in METRICS.items():
         if group.spreads[name]:
             lines += _metric_table(algorithms, group, name, metric)

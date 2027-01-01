@@ -10,10 +10,18 @@ import xml.etree.ElementTree as ElementTree
 from dataclasses import replace
 
 import pytest
+from scripts.comparison import METHODS
 
 from mollm_bench.problem import Measurement, TabularProblem
 from mollm_bench.release import append_record, space_of, write_manifest
-from mollm_bench.report import METRICS, Report, build_report, main, write_report
+from mollm_bench.report import (
+    METRICS,
+    PLANNED_METHODS,
+    Report,
+    build_report,
+    main,
+    write_report,
+)
 from mollm_bench.scenarios import scenario as published
 from mollm_bench.space import SEARCH_SPACE_V1
 from mollm_bench.study import run, write_results
@@ -457,3 +465,78 @@ def test_the_command_refuses_a_release_that_never_declared_its_reference(tmp_pat
 
     assert REFERENCE_NAME in capsys.readouterr().err
     assert not (tmp_path / "out").exists()
+
+
+def planned_study(**changes):
+    """The ten methods on the thirty-one seeds, in a world where ``Spends`` always uses up 200."""
+    design = {"algorithms": [Spends(name) for name in PLANNED_METHODS], "seeds": 31, "budget": 200}
+    return report_on(**{**design, **changes})
+
+
+class Spends:
+    """Reads the first row until the budget is gone, and announces it."""
+
+    version = "1"
+
+    def __init__(self, name, left=0):
+        self.name, self.left = name, left
+
+    def search(self, oracle):
+        while oracle.remaining > self.left:
+            oracle.evaluate(oracle.candidates[0])
+        return [oracle.candidates[0]]
+
+
+def test_only_the_design_of_the_protocol_is_called_the_main_test():
+    assert "## Teste principal" in planned_study().tables
+
+    nine = [Spends(name) for name in PLANNED_METHODS[1:]]
+    for changes in ({"budget": 50}, {"seeds": 30}, {"algorithms": nine}):
+        tables = planned_study(**changes).tables
+        assert "## Teste principal" not in tables, changes
+        assert "fora do desenho" in tables, changes
+
+
+def test_a_run_that_stopped_early_is_named_and_takes_the_report_out_of_the_design():
+    """Two hundred evaluations against one hundred and ninety-nine is another comparison."""
+    first, *rest = PLANNED_METHODS
+    report = planned_study(algorithms=[Spends(first, left=1), *map(Spends, rest)])
+
+    assert "## Teste principal" not in report.tables
+    assert f"Pararam antes de gastar o orcamento: {first} (31 de 31)." in report.tables
+    assert "Pararam antes" not in planned_study().tables
+
+
+def test_the_methods_of_the_design_are_the_ones_the_comparison_runs():
+    assert set(PLANNED_METHODS) == set(METHODS)
+    assert list(PLANNED_METHODS) == sorted(PLANNED_METHODS)
+
+
+def test_an_effect_size_is_not_taken_over_the_runs_that_survived():
+    """One method delivers in half of its runs. Judged on those alone, its failures are free."""
+    slow = Measurement(0.1, 0.1, 3.0, 0.1, 0.0)
+    problem = world(([slow], [level(0.4)], [level(0.5)]), scenario="realtime")
+    sometimes = Sometimes("sometimes")
+
+    (group,) = report_on(problem, algorithms=(sometimes, LOSER)).groups.values()
+
+    assert 0 < group.spreads["igd_plus"]["sometimes"].count < 4
+    assert "igd_plus" not in group.effect_sizes["loser", "sometimes"]
+    assert "hypervolume" in group.effect_sizes["loser", "sometimes"]
+
+
+class Sometimes(Picks):
+    """Picks the row that is never delivered on one seed, and a good one on the next."""
+
+    def __init__(self, name):
+        super().__init__(name)
+        self.turn = 0
+
+    def search(self, oracle):
+        self.turn += 1
+        self.rows = (self.turn % 2,)
+        return super().search(oracle)
+
+
+def test_the_tables_say_that_rejecting_names_no_pair():
+    assert "So a diferenca critica diz quais" in report_on(seeds=31).tables
