@@ -78,7 +78,7 @@
     "T09": {
       "question": "O FinQA e o MBPP servem para a coleta completa?",
       "rule": "docs/adr/0054-finqa-e-mbpp.md",
-      "status": "coletado em 02/01/2027; FinQA aceito, MBPP sem nota",
+      "status": "concluído em 02/01/2027; as duas tarefas aceitas",
       "suites": {
         "suite-0.15.0.zip": "7afd6d05eb90a1278a6d069160e1a6ffc4a569fe"
       },
@@ -98,7 +98,7 @@
     }
   },
   "files": {
-    "experiments/README.md": "5fb929ebb1f963f932e8fa2e2e869d23583cfdc2ab20e5156bbf055e4aaaa5d8",
+    "experiments/README.md": "7a8484cf6cdd8ffecdeee5bcdac4de845fa3a71a73b4e4ea10de26884ec933e1",
     "experiments/T01/README_START_HERE.md": "27c9443882a1d82e9a9b5ad47a4eeb58c4802ac3f91988f5c7daedaa878dcf88",
     "experiments/T01/saida/FILA_CONCLUIDA.txt": "a2b472dee91c80c1325637d745c7de04196d2e72553b9843aa1efaf643c5d520",
     "experiments/T01/saida/T01_log.txt": "31800cc8fb3f252eb513950b05c051566b6c586da205cdc0169b41167bdad921",

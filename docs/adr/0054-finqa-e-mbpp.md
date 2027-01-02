@@ -4,7 +4,7 @@
 - **Status:** aceita pelo autor em 01/01/2027, com as tarefas, a regra da nota, o isolamento e o critério do piloto, antes
   de baixar qualquer dado e de qualquer modelo responder a estas tarefas. Implementada na suíte 0.15.0,
   com exemplos inventados e os arquivos reais. O contêiner rodou com as soluções de referência, e nenhuma
-  falhou. O piloto foi coletado em 02/01/2027: o FinQA foi aceito, e o MBPP espera a nota. Substitui a parte da
+  falhou. O piloto foi coletado em 02/01/2027: o FinQA e o MBPP foram aceitos. Substitui a parte da
   [ADR 0005](0005-primeira-tarefa-e-recuperacao-lexica.md) que previa o GSM8K como segunda tarefa.
 
 ## Contexto
@@ -163,7 +163,24 @@ Coletado no PC_UFPE em 02/01/2027, em 3 horas, com os três modelos inteiros na 
 - **A pior configuração é sem recuperação**, como se esperava: a resposta está na página. Só entre as que recuperam, os
   acertos vão de 24% a 56,5%, e a regra dos 10 pontos também valeria.
 - **O `cot` do `qwen2.5:7b`, o melhor em acerto, não cabe no `realtime`.** O p95 dele vai de 2,5 a 3,4 segundos.
-- **O MBPP ainda não tem nota.** As 5.160 respostas estão no release `mbpp-piloto-sem-nota`.
+
+**O MBPP também foi aceito**, em todas as regras ([saída do programa](../evidence/T19-mbpp-criterio.txt)). A nota saiu do
+contêiner, na execução [53314776211](https://github.com/fariaslrc/mollm-bench/actions/runs/53314776211):
+
+| Conferência | Medido |
+| --- | --- |
+| Folga | a melhor configuração acerta 86,0%, e a pior, 44,8% |
+| Ruído | o maior σ de cada modelo fica entre 0,021 e 0,038 |
+| `realtime` | os três modelos têm configurações com p95 abaixo de 2 segundos |
+| Falhas do `zero_shot` | até 0,3% |
+| Formato ilegível | de 0,1% a 0,5%, conforme o modelo |
+| Nota repetível | 2.061 programas distintos rodaram duas vezes, e nenhum veredito mudou |
+
+- **A recuperação não mostrou ganho claro no MBPP.** No `qwen2.5:3b` com `cot`, ela coincidiu com menos acertos: de 44,8% a
+  58,1%, contra 78,5% sem exemplos. São 43 problemas, e isso não decide nada. A coleta completa dirá.
+- **No `realtime`, o `cot` dos dois modelos maiores não coube em nenhum caso do MBPP.** Os p95 vão de 2,9 a 3,5 segundos.
+- **Duração das coletas completas:** pelos tempos por tentativa do piloto, contra os da primeira coleta, a estimativa é de 4
+  dias para o FinQA e 7 para o MBPP. Ela supõe que as outras configurações cresçam na mesma proporção.
 
 ## Consequências
 
@@ -213,6 +230,7 @@ Resolvidas em 01/01/2027:
 - `docs/evidence/T18-mutacoes.txt`
 - `docs/evidence/T18-arquivos.txt`
 - `docs/evidence/T19-finqa-criterio.txt`
+- `docs/evidence/T19-mbpp-criterio.txt`
 - `docs/evidence/T18-referencias-mbpp.jsonl`
 - `docs/evidence/T18-contas-sem-modelo.py`
 - `docs/evidence/T18-contas-sem-modelo.txt`
