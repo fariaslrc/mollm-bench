@@ -12,9 +12,9 @@ import pytest
 from mollm_bench.space import search_space
 
 ROOT = Path(__file__).resolve().parents[1]
-READMES = ("README.md", "README.en.md")
+READMES = ("README.pt-BR.md", "README.md")
 #: The language switch and the banner are the only targets that differ on purpose.
-PER_LANGUAGE = {"README.md", "README.en.md", "docs/img/banner.svg", "docs/img/banner.en.svg"}
+PER_LANGUAGE = {"README.md", "README.pt-BR.md", "docs/img/banner.svg", "docs/img/banner.en.svg"}
 
 
 def text_of(name):
@@ -31,6 +31,10 @@ def example_and_output(name):
     """The Python block and the block right after it, which shows what it prints."""
     pattern = r"^```python\n(.*?)^```\n+```\w*\n(.*?)^```"
     return re.search(pattern, text_of(name), re.S | re.M).groups()
+
+
+def test_the_page_github_shows_first_is_in_english():
+    assert "\n**English** | [Português](README.pt-BR.md)\n" in text_of("README.md")
 
 
 @pytest.mark.parametrize("name", READMES)

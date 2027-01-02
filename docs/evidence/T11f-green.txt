@@ -1,0 +1,3 @@
+$ python -m pytest tests/test_readme.py   (README.md em inglês, README.pt-BR.md em português)
+...........                                                              [100%]
+11 passed in 3.95s

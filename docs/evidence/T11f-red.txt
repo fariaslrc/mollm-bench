@@ -1,0 +1,9 @@
+$ python -m pytest tests/test_readme.py   (README.md ainda em português)
+F..........                                                              [100%]
+================================== FAILURES ===================================
+E   assert '\n**English** | [Português](README.pt-BR.md)\n' in '<div align="center">\n<img src="docs/img/banner.svg" width="100%" alt="MOLLM-Bench. Qual configuração de um pipeline ...a [licença MIT](LICENSE). O HotpotQA, usado na coleta, tem licença própria\n(CC BY-SA 4.0) e não é distribuído aqui.\n'
+     +  where '<div align="center">\n<img src="docs/img/banner.svg" width="100%" alt="MOLLM-Bench. Qual configuração de um pipeline ...a [licença MIT](LICENSE). O HotpotQA, usado na coleta, tem licença própria\n(CC BY-SA 4.0) e não é distribuído aqui.\n' = text_of('README.md')
+tests\test_readme.py:37: assert '\n**English** | [Português](README.pt-BR.md)\n' in '<div align="center">\n<img src="docs/img/banner.svg" width="100%" alt="MOLLM-Bench. Qual configuração de um pipeline ...a [licença MIT](LICENSE). O HotpotQA, usado na coleta, tem licença própria\n(CC BY-SA 4.0) e não é distribuído aqui.\n'
+=========================== short test summary info ===========================
+FAILED tests/test_readme.py::test_the_page_github_shows_first_is_in_english
+1 failed, 10 passed in 4.82s
