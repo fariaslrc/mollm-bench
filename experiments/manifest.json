@@ -88,6 +88,19 @@
         "sanitized-mbpp.json": "ca95deaa9a01ef0a6f439f88bcf0dd3db3563d22f22aad6cae04ebb9a8d8c8e9"
       }
     },
+    "T10": {
+      "question": "Quanto custam, erram e demoram as 432 configurações do FinQA e do MBPP?",
+      "rule": "docs/adr/0054-finqa-e-mbpp.md",
+      "status": "preparado, não rodou",
+      "suites": {
+        "suite-0.15.0.zip": "7afd6d05eb90a1278a6d069160e1a6ffc4a569fe"
+      },
+      "datasets": {
+        "test.json": "831dbfb2e785dbc227f895ce3f24046433467aec67b09db2bd6ac7692a8a30dc",
+        "mbpp.jsonl": "ccf64ceae9c5403bf50a044cb6d505bfd2a2963ee58338ba268fd65beab92a9f",
+        "sanitized-mbpp.json": "ca95deaa9a01ef0a6f439f88bcf0dd3db3563d22f22aad6cae04ebb9a8d8c8e9"
+      }
+    },
     "piloto": {
       "question": "Recuperação e raciocínio mudam erro, custo e latência em dois modelos?",
       "rule": "docs/piloto.md",
@@ -98,7 +111,7 @@
     }
   },
   "files": {
-    "experiments/README.md": "7a8484cf6cdd8ffecdeee5bcdac4de845fa3a71a73b4e4ea10de26884ec933e1",
+    "experiments/README.md": "c965ad80905e44a29ade1b450d09b01311e92cdbe4fafbce82ce4c08d39508e7",
     "experiments/T01/README_START_HERE.md": "27c9443882a1d82e9a9b5ad47a4eeb58c4802ac3f91988f5c7daedaa878dcf88",
     "experiments/T01/saida/FILA_CONCLUIDA.txt": "a2b472dee91c80c1325637d745c7de04196d2e72553b9843aa1efaf643c5d520",
     "experiments/T01/saida/T01_log.txt": "31800cc8fb3f252eb513950b05c051566b6c586da205cdc0169b41167bdad921",
@@ -152,6 +165,8 @@
     "experiments/T09/saida/T09_conferencia.txt": "c4d88702680d2897453aefa8df505f9f20c95263edb0ad029267cd1143714a93",
     "experiments/T09/saida/T09_log.txt": "fe4c8a3b245aeeacb13239d29744147b22cfec0fcb0694ad66d3607f511b8764",
     "experiments/T09/saida/T09_resultado.json": "97b92b8b73181b9c9c5b4115668a1d64ebb86d3b5172c22941eb391ba182f677",
+    "experiments/T10/README_START_HERE.md": "e5824fa6bf124d25725897166bd67bd31c3aba0d94228fa1a1d1c9a90006e04a",
+    "experiments/T10/coletar.py": "d7bcf40dd091507c11e746d6abd509012bf327cefc86a4592e13fa540382fa7d",
     "experiments/piloto/piloto_gratis.py": "5015382a6e5542016ce148f40db78bed6ac63a9d5faf25c4e4b9efc4dcee4b26"
   }
 }

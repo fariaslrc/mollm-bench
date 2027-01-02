@@ -14,6 +14,7 @@ brutas, sem edição posterior.
 | [T07](T07) | A temperatura faz o erro variar entre repetições, e a partir de qual? | [ADR 0042](../docs/adr/0042-catalogo-e-ruido.md) | concluído em 25/12/2026 |
 | [T08](T08) | Quanto custam, erram e demoram as 432 configurações da primeira tarefa? | [ADR 0042](../docs/adr/0042-catalogo-e-ruido.md) | concluído em 31/12/2026 |
 | [T09](T09) | O FinQA e o MBPP servem para a coleta completa? | [ADR 0054](../docs/adr/0054-finqa-e-mbpp.md) | concluído em 02/01/2027; as duas aceitas |
+| [T10](T10) | Quanto custam, erram e demoram as 432 configurações do FinQA e do MBPP? | [ADR 0054](../docs/adr/0054-finqa-e-mbpp.md) | preparado, **não rodou** |
 | [piloto](piloto) | Recuperação e raciocínio mudam erro, custo e latência em dois modelos? | [Plano do piloto](../docs/piloto.md) | concluído em 02/01/2027 |
 
 O [`manifest.json`](manifest.json) registra o commit exato de cada versão da suíte, o SHA-256 do
