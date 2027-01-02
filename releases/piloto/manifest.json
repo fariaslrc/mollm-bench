@@ -1,0 +1,59 @@
+{
+  "collected_at": "2026-12-23",
+  "item_ids": [
+    "5abe953b5542993f32c2a170",
+    "5ab69f9a554299710c8d1ef8",
+    "5abc030e554299642a094bdc",
+    "5ae6c2285542995703ce8b9a",
+    "5ab57fc4554299488d4d99c0",
+    "5ade9c9c5542997c77adee8c",
+    "5a749af055429979e28829b7",
+    "5ae1389655429901ffe4ae05",
+    "5adcd4325542994d58a2f6ed",
+    "5a85c3225542992a431d1b95",
+    "5ab94bc2554299743d22eacf",
+    "5ae1f17e554299234fd04349",
+    "5ab3cecd5542992ade7c6eae",
+    "5a8835dc5542994846c1ce2b",
+    "5a714dea5542994082a3e7a9",
+    "5a8481945542997175ce1ed3",
+    "5a84574455429933447460e6",
+    "5a72b2dc5542992359bc3173",
+    "5a7a3a945542996a35c17147",
+    "5ade86b255429939a52fe8e0",
+    "5a8f5b6f554299458435d5e7",
+    "5ae40d405542996836b02c28",
+    "5a72334755429971e9dc934c",
+    "5ab8829d55429934fafe6e08",
+    "5a7b1c0a55429931da12c9c9",
+    "5ae40b2b55429970de88d8b3",
+    "5ab29c24554299449642c932",
+    "5ae26fad554299495565da6f",
+    "5a7542425542996c70cfaecc",
+    "5adecc7755429975fa854f9d"
+  ],
+  "models": [
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash-lite"
+  ],
+  "notes": "piloto, suite 0.3.0, commit f8f77c6",
+  "output_prices_usd": {
+    "gemini-3.1-flash-lite": 0.0015,
+    "gemini-3.5-flash-lite": 0.0025
+  },
+  "price_basis": "list",
+  "prices_usd": {
+    "gemini-3.1-flash-lite": 0.00025,
+    "gemini-3.5-flash-lite": 0.0003
+  },
+  "repetitions": 3,
+  "schema_version": 3,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "space_version": "v1",
+  "suite_version": "0.3.0",
+  "task": "hotpotqa-distractor-f1"
+}

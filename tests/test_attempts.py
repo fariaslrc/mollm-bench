@@ -264,8 +264,7 @@ def check_root(tmp_path, plan):
         source, target = ROOT / name, root / name
         target.parent.mkdir(parents=True, exist_ok=True)
         (shutil.copytree if source.is_dir() else shutil.copy)(source, target)
-    ignore = shutil.ignore_patterns("piloto")
-    shutil.copytree(ROOT / "releases", root / "releases", ignore=ignore)
+    shutil.copytree(ROOT / "releases", root / "releases")
     shutil.copytree(plan.release, root / "releases/novo")
     return subprocess.run(
         [

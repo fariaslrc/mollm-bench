@@ -13,12 +13,13 @@ ruído: não servem para comparar modelos.
 | [`calibracao`](calibracao) | 0.1.0 | acerto exato | primeira estimativa de custo |
 | [`calibracao-02`](calibracao-02) | 0.3.0 | F1 | estimativa refeita com os prompts corrigidos |
 | [`calibracao-03`](calibracao-03) | 0.3.0 | F1 | dois modelos econômicos, base do [plano do piloto](../docs/piloto.md) |
+| [`piloto`](piloto) | 0.3.0 | F1 antigo | 8 configurações e 30 perguntas, na camada gratuita, [o que mostrou](../docs/piloto.md#o-que-o-piloto-mostrou) |
 | [`local-01`](local-01) | 0.8.0 | F1 | três modelos locais; primeira coleta que guarda todas as respostas, [experimento T06](../experiments/README.md) |
 | [`local-01-corte`](local-01-corte) | 0.8.0 | F1 | 8 tentativas limitadas a 20 tokens, para registrar o corte |
 | [`local-02`](local-02) | 0.12.0 | F1 | 24 configurações em quatro temperaturas, para medir o ruído, [experimento T07](../experiments/README.md) |
 | [`hotpotqa-01`](hotpotqa-01) | 0.13.0 | F1 | as 432 configurações da primeira tarefa, com 5 repetições, [experimento T08](../experiments/README.md) |
 
-As cinco primeiras guardam só as médias. A partir da suíte 0.8.0, cada release traz também todas as respostas,
+As seis primeiras guardam só as médias. A partir da suíte 0.8.0, cada release traz também todas as respostas,
 em `attempts.jsonl` ([ADR 0036](../docs/adr/0036-cada-tentativa-fica-no-release.md)); na `hotpotqa-01`, em
 `attempts.jsonl.xz` ([ADR 0051](../docs/adr/0051-a-coleta-completa-fica-comprimida.md)). As respostas tratam de
 perguntas do [HotpotQA](https://hotpotqa.github.io/), sob CC BY-SA 4.0.

@@ -91,14 +91,14 @@
     "piloto": {
       "question": "Recuperação e raciocínio mudam erro, custo e latência em dois modelos?",
       "rule": "docs/piloto.md",
-      "status": "em andamento, sem resultado",
+      "status": "concluído em 02/01/2027",
       "suites": {
         "0.3.0": "f8f77c6cf01eb8aa14b1821ed5a9192d1e8ce07e"
       }
     }
   },
   "files": {
-    "experiments/README.md": "ab9498804fba39e6f80f255d6f6a9912f6d00c10c4ad135cd1fb6c68a1c281e8",
+    "experiments/README.md": "163e5cf782a78935cad48f9f983f8e068d24a9f38b82aa27cc231264158d804a",
     "experiments/T01/README_START_HERE.md": "27c9443882a1d82e9a9b5ad47a4eeb58c4802ac3f91988f5c7daedaa878dcf88",
     "experiments/T01/saida/FILA_CONCLUIDA.txt": "a2b472dee91c80c1325637d745c7de04196d2e72553b9843aa1efaf643c5d520",
     "experiments/T01/saida/T01_log.txt": "31800cc8fb3f252eb513950b05c051566b6c586da205cdc0169b41167bdad921",

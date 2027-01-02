@@ -2,7 +2,8 @@
 
 O plano da primeira coleta com dados de verdade, em duas etapas: calibrar por centavos, depois
 decidir o piloto com custo medido. A calibração terminou em 23/12/2026 e projeta **USD 0,96** para o
-piloto, a preço de tabela. O piloto começou no mesmo dia e está em andamento.
+piloto, a preço de tabela. O piloto começou no mesmo dia e terminou em 02/01/2027:
+os números estão em [O que o piloto mostrou](#o-que-o-piloto-mostrou).
 
 ## O que o piloto responde
 
@@ -123,6 +124,34 @@ próprias e `--budget` 25% acima do projetado.
   estava em andamento é perdida.
 - **Tempo:** as chamadas são uma por vez. A calibração levou 15 minutos para 40 tentativas; nesse
   ritmo, o piloto levaria perto de 13 horas. O computador precisa ficar acordado.
+
+## O que o piloto mostrou
+
+Terminou em 02/01/2027, com as 2.160 tentativas, no [release `piloto`](../releases/piloto). Cada linha traz a média das 3
+repetições; entre parênteses, a menor e a maior. A latência é a faixa dos três p95.
+
+| Modelo | Configuração | Erro | Falha | USD por mil | Latência p95 |
+| --- | --- | --- | --- | --- | --- |
+| `3.1-flash-lite` | `zero_shot`, sem recuperação | 0,643 (0,640 a 0,649) | 0% | 0,042 | 5,8 a 23,4 s |
+| `3.5-flash-lite` | `zero_shot`, sem recuperação | 0,431 (0,415 a 0,448) | 0% | 0,412 | 8,6 a 12,8 s |
+| `3.1-flash-lite` | `zero_shot`, `bm25` | 0,489 (0,489 a 0,489) | 0% | 0,194 | 14,9 a 24,5 s |
+| `3.5-flash-lite` | `zero_shot`, `bm25` | 0,333 (0,330 a 0,337) | 0% | 0,378 | 4,4 a 10,1 s |
+| `3.1-flash-lite` | `cot`, sem recuperação | 0,562 (0,556 a 0,571) | 0% | 0,214 | 22,6 a 29,0 s |
+| `3.5-flash-lite` | `cot`, sem recuperação | 0,394 (0,390 a 0,397) | 0% | 0,597 | 4,6 a 5,9 s |
+| `3.1-flash-lite` | `cot`, `bm25` | 0,316 (0,303 a 0,335) | 0% | 0,431 | 3,3 a 13,5 s |
+| `3.5-flash-lite` | `cot`, `bm25` | 0,277 (0,268 a 0,285) | 0% | 0,701 | 5,4 a 13,3 s |
+
+1. **Nas 30 perguntas, a recuperação e o raciocínio reduziram o erro** nos dois modelos, e juntos deram o menor erro de
+   cada um. É uma descrição destas perguntas, sem teste estatístico.
+2. **As duas escolhas têm preço.** O `cot` custou mais em todos os pares. O `bm25` também, menos no `3.5-flash-lite` com
+   `zero_shot`, em que saiu um pouco mais barato.
+3. **Nenhuma tentativa falhou.** O total foi de USD 0,80 a preço de tabela, contra 0,96 projetados. Nada foi cobrado.
+4. **A latência não serve para conclusões.** O p95 da mesma configuração chegou a variar quatro vezes entre repetições, na
+   camada gratuita. Nenhuma configuração coube nos 2 segundos do `realtime`.
+
+**Estes números são da fase inicial e não entram no artigo.** Usam a suíte 0.3.0, com o prompt e o F1 antigos; o release não
+guarda as respostas, então a nota não pode ser refeita; e as repetições vêm de dias diferentes, de 23/12/2026 a
+02/01/2027. Não se comparam com os modelos locais, nem são a verificação externa prevista no protocolo.
 
 ## Limites conhecidos
 

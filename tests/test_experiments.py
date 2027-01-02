@@ -29,10 +29,8 @@ def copy_of_the_inputs(tmp_path):
     for name in INPUTS:
         source, target = ROOT / name, tmp_path / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        # The pilot is written while it runs and is not published yet.
-        ignore = shutil.ignore_patterns("piloto") if name == "releases" else None
         if source.is_dir():
-            shutil.copytree(source, target, ignore=ignore)
+            shutil.copytree(source, target)
         else:
             shutil.copy(source, target)
     return tmp_path
@@ -94,6 +92,8 @@ def test_a_file_the_manifest_does_not_list_is_noticed(copy_of_the_inputs):
         ("docs/evidence/T15b-ruido-medido.txt", "em 4 das 12", "em 3 das 12", "T07"),
         ("docs/evidence/T15b-ruido-medido.txt", "em 16 de 300", "em 15 de 300", "T07"),
         ("docs/piloto.md", "| 0,578 |", "| 0,579 |", "calibration"),
+        ("docs/piloto.md", "0,303 a 0,335", "0,303 a 0,336", "pilot"),
+        ("docs/piloto.md", "USD 0,80", "USD 0,81", "pilot: total cost"),
         ("paper/prisma.md", "incluídos: 100", "incluídos: 101", "screening"),
         (SCREENING, "**289 incluídos", "**290 incluídos", "second search"),
         (SCREENING, "segunda busca | 0,62", "segunda busca | 0,63", "second search"),

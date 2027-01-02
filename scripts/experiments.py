@@ -322,6 +322,37 @@ def calibration(root: Path) -> Iterator[tuple[str, bool]]:
         yield f"calibration: {label}", f"| {' | '.join(cells)} |" in text
 
 
+def pilot_collection(root: Path) -> Iterator[tuple[str, bool]]:
+    """The results table of the pilot, against the release it came from."""
+    text = (root / "docs/piloto.md").read_text(encoding="utf-8")
+    records = read_lines(root / "releases/piloto/records.jsonl")
+    repetitions = [len(record["measurements"]) for record in records]
+    yield "pilot: 8 configurations, 3 repetitions each", repetitions == [3] * 8
+    total = 0.0
+    for record in records:
+        config, measured = record["config"], record["measurements"]
+        error, failed, cost, latency = (
+            [one[name] for one in measured]
+            for name in ("error", "failure_rate", "cost_per_1k", "latency_p95")
+        )
+        total += sum(cost) * 90 / 1000
+        retrieval = "sem recuperação" if config["retriever"] == "none" else "`bm25`"
+        numbers = (
+            f"{statistics.fmean(error):.3f} ({min(error):.3f} a {max(error):.3f})",
+            f"{statistics.fmean(failed):.0%}",
+            f"{statistics.fmean(cost):.3f}",
+            f"{min(latency):.1f} a {max(latency):.1f} s",
+        )
+        row = (
+            f"| `{config['model'].removeprefix('gemini-')}`"
+            f" | `{config['prompt_variant']}`, {retrieval}"
+            f" | {' | '.join(numbers).replace('.', ',')} |"
+        )
+        label = f"{config['model']} {config['prompt_variant']} {config['retriever']}"
+        yield f"pilot: {label}", row in text
+    yield "pilot: total cost", f"USD {total:.2f}".replace(".", ",") in text
+
+
 def kept_attempts(root: Path) -> Iterator[tuple[str, bool]]:
     """Every release that keeps its attempts: its numbers have to follow from them.
 
@@ -655,6 +686,7 @@ CHECKS = (
     firm_wording,
     official_score,
     calibration,
+    pilot_collection,
     kept_attempts,
     local_collection,
     noise_test,
