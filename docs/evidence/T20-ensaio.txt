@@ -1,0 +1,16 @@
+Ensaio do pacote T10 em 02/01/2027, no notebook, com um servidor de mentira no lugar do Ollama.
+Uma pergunta por configuracao: 432 x 1 x 2 sementes x 5 repeticoes = 4.320 tentativas por coleta.
+Nao mede nada dos modelos: serve para achar defeitos do programa.
+
+conferencia com tudo certo                         -> READY
+modelo com 80% na placa                            -> NOT READY, "does not fit"
+MATLAB aberto (aberto de verdade, por outra tarefa)-> NOT READY, e a coleta tambem nao comeca
+MATLAB aberto depois do comeco                     -> anotado no registro a cada linha de andamento
+FinQA, com o servidor derrubado no meio            -> 2 execucoes do comando, 4.320 de 4.320, OK
+MBPP, com o programa inteiro derrubado no meio
+  e meia linha no fim de attempts.jsonl            -> 1 linha separada, 4.320 de 4.320, OK, graded: false
+retomada com outra versao do Ollama                -> FAILED, "changed since the collection began"
+portas do servidor proprio, no fim                 -> fechadas
+
+A retomada do MBPP rodou em uma copia que ignorava so a checagem do MATLAB, porque ele continuava aberto.
+Nao ensaiado: uma coleta com 50 perguntas, a copia diaria e a troca de versao durante a coleta.

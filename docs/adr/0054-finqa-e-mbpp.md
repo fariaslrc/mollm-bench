@@ -230,6 +230,8 @@ Resolvidas em 01/01/2027:
 - `docs/evidence/T18-mutacoes.txt`
 - `docs/evidence/T18-arquivos.txt`
 - `docs/evidence/T19-finqa-criterio.txt`
+- `docs/evidence/T20-ensaio.txt`
+- `experiments/T10/coletar.py`
 - `docs/evidence/T19-mbpp-criterio.txt`
 - `docs/evidence/T18-referencias-mbpp.jsonl`
 - `docs/evidence/T18-contas-sem-modelo.py`
