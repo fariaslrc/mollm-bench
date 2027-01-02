@@ -165,38 +165,45 @@ that propose vectors do: those are the configurations the run has read the fewes
 | Part | Status |
 | --- | --- |
 | Search space, tabular problem and scenarios | done |
+| First task, HotpotQA | measured in full, finished on 2026-12-31: 432 configurations of three local models, 50 questions, 2 seeds and 5 repetitions, in 216,000 attempts with every reply kept ([`hotpotqa-01`](releases/README.md)) |
+| Comparison of the ten methods | done on the first task: 1,860 runs, with 31 seeds. The top-ranked method changes with the scenario ([results](docs/resultados/README.md)) |
 | Resumable collection with a spending cap | done, and used against a real provider |
 | Metrics, statistical tests, tables and figures | done, checked against known values |
-| Proposed method and its ablations | measured on the first task: ahead of random search and the grid in all three scenarios, and **not distinguishable** from ParEGO, qNEHVI, NSGA-II, NSGA-III and SMS-EMOA at 200 evaluations ([results](docs/resultados/README.md)) |
+| Proposed method | ahead of random search and the grid in all three scenarios, and **not distinguishable** from ParEGO, qNEHVI, NSGA-II, NSGA-III and SMS-EMOA at 200 evaluations. At 50, a regime that only describes, ParEGO and qNEHVI are ahead ([results](docs/resultados/README.md)) |
+| Ablations of the proposed method | measured on the first task: the inverse model helps in all three scenarios; instability as an objective and re-evaluation are still unanswered. By the rule of the study, all three stay open until the other tasks are measured ([ablations](docs/resultados/hotpotqa-01-ablacoes.md)) |
 | IM-C-MOEA/D, the method it starts from | ported from MATLAB and checked: it proposes the same points as the published code ([ADR 0041](docs/adr/0041-porte-do-im-c-moead.md)) |
 | NSGA-II, NSGA-III, SMS-EMOA, ParEGO and qNEHVI | run from the published libraries, pymoo and BoTorch, and complete the budget of the study ([ADR 0046](docs/adr/0046-metodos-das-bibliotecas.md)) |
-| Calibration on HotpotQA | done on 2026-12-23: 8 configurations, 5 questions each |
 | Effect of asking for a short answer | measured on three local models: F1 from 0.274 to 0.459 over 60 questions ([experiment T02](experiments/README.md)) |
 | Reasoning written before the answer (`cot`) | measured on three local models: present in 99% to 100% of attempts, against 0% to 11% in the previous version ([experiment T03](experiments/README.md)) |
 | Replies that never end | observed on one local model: 25 of 665 calls repeated themselves without end; the suite now limits the reply and counts a cut as a failure ([experiment T04](experiments/README.md)) |
 | `cot` wording in the face of that repetition | kept: on the model that repeated itself, 4 failures in 600 attempts, against 1 in 600 for `zero_shot` ([experiment T05](experiments/README.md)) |
 | Collection that keeps every reply | checked on three local models: 480 attempts, with one deliberate interruption, and none lost ([experiment T06](experiments/README.md)) |
-| Pilot collection on HotpotQA | under way: 8 configurations, 30 questions, 3 seeds, 3 repetitions |
-| Comparative study and paper | to do |
+| Pilot with two hosted models | under way, no result yet ([pilot plan](docs/piloto.md)) |
+| Second and third tasks, FinQA and MBPP | data checked and pilot prepared, not run yet ([ADR 0054](docs/adr/0054-finqa-e-mbpp.md)) |
+| Paper | being written: the results section for the first task is drafted; the discussion and the conclusion are missing ([draft](paper)) |
 
-The calibration is there to find defects and estimate cost, not to compare models. Even so, it already
-showed why the suite keeps repetitions: on the same 5 questions, at temperature 0, one configuration
-had an error of 0.65 in the evening and 0.47 the next morning.
+The suite keeps every repetition because the same configuration does not always have the same error. In the
+full collection, at temperature 0, the error changed across the 5 repetitions in 48 of 96 configurations
+([evidence](docs/evidence/T15c-coleta-completa.txt)).
 
 <details>
 <summary>Limits of what is being measured</summary>
 
-- **Latency:** the pilot uses the provider's free tier, which distorts it. The values will carry that
-  caveat.
-- **Cost:** it is computed at list price, because the free tier charges nothing.
-- **`realtime` scenario:** none of the 8 calibration configurations fit within 2 s. The limit does not
-  move after seeing the data.
-- **Sample:** with 30 questions, small differences in error are not conclusive.
-- **Models:** both belong to the same low-cost line. The full study needs a stronger one.
+- **One task of three:** the three scenarios use the same table of measurements and are not independent
+  confirmations of each other.
+- **Models:** `qwen2.5:3b`, `qwen2.5:7b` and `llama3.1:8b`, open and run locally. No larger or commercial
+  model took part in the comparison.
+- **Cost:** it is computed from the size of the model, not paid
+  ([ADR 0040](docs/adr/0040-custo-do-modelo-local.md)).
+- **Latency:** it was measured on a single machine, with an RTX 3060, and does not represent that of a
+  hosted service.
+- **Scenarios:** of the 432 configurations, 432 fit the limits of `batch`, 395 those of `low_budget` and
+  259 those of `realtime`. So `batch` constrains nothing on this task, and the limits do not move after
+  seeing the data ([ADR 0052](docs/adr/0052-todos-partem-do-mesmo-lugar.md)).
+- **Budget:** 200 evaluations are almost half of the table, which leaves little room to separate the
+  methods.
 
 </details>
-
-Numbers, costs and the decision rule are in the [pilot plan](docs/piloto.md) (in Portuguese).
 
 ## Repository
 
@@ -206,7 +213,7 @@ Numbers, costs and the decision rule are in the [pilot plan](docs/piloto.md) (in
 | [`examples/`](examples) | Offline demonstrations with made-up data |
 | [`tests/`](tests) | One test file per module, plus the tests of the structure and of this README |
 | [`tests_solvers/`](tests_solvers) | The library methods against the real libraries, in a [command of their own](CONTRIBUTING.md) |
-| [`releases/`](releases) | Measurements recorded against a provider. Today, only trials and calibrations |
+| [`releases/`](releases) | Measurements recorded with real models. `hotpotqa-01` is the complete collection; the others are trials, calibrations and checks |
 | [`experiments/`](experiments/README.md) | Experiments as they ran, with script, instructions and raw outputs |
 | [`docs/adr/`](docs/adr) | Every decision, with the alternatives rejected and why |
 | [`docs/evidence/`](docs/evidence) | Saved outputs that back the claims |

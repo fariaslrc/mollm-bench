@@ -70,6 +70,7 @@ IEEE SMC. A versão de periódico precisa acrescentar o estudo completo e as abl
 | T11d | README em inglês | concluída |
 | T11e | READMEs com arquitetura, garantias ligadas ao código e testes próprios | concluída |
 | T11f | Inglês como idioma da página de entrada; português em `README.pt-BR.md` | concluída |
+| T11g | Quadro do que já foi medido, nos dois READMEs, com a primeira tarefa completa | concluída |
 | T13 | Experimentos publicados como rodaram, com números refeitos pelo portão | concluída |
 | T14 | Desenho do estudo fixado antes dos dados | concluída; [ADR 0039](docs/adr/0039-desenho-do-estudo.md) |
 | T15a | Custo do modelo local pelo tamanho; versão 0.10.0 | concluída; [ADR 0040](docs/adr/0040-custo-do-modelo-local.md) |

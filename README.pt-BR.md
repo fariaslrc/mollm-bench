@@ -162,38 +162,45 @@ que propõem vetores: são as configurações que a execução leu menos vezes.
 | Parte | Estado |
 | --- | --- |
 | Espaço de busca, problema tabular e cenários | pronto |
+| Primeira tarefa, HotpotQA | medida por inteiro, com fim em 31/12/2026: 432 configurações de três modelos locais, 50 perguntas, 2 sementes e 5 repetições, em 216.000 tentativas com todas as respostas guardadas ([`hotpotqa-01`](releases/README.md)) |
+| Comparação dos dez métodos | feita na primeira tarefa: 1.860 execuções, com 31 sementes. O primeiro colocado muda a cada cenário ([resultados](docs/resultados/README.md)) |
 | Coleta retomável, com teto de gasto | pronta e usada contra um provedor real |
 | Métricas, testes estatísticos, tabelas e figuras | prontos, conferidos contra valores conhecidos |
-| Método proposto e as suas ablações | medidos na primeira tarefa: supera a busca aleatória e a grade nos três cenários, e **não se distingue** de ParEGO, qNEHVI, NSGA-II, NSGA-III e SMS-EMOA com 200 avaliações ([resultados](docs/resultados/README.md)) |
+| Método proposto | supera a busca aleatória e a grade nos três cenários, e **não se distingue** de ParEGO, qNEHVI, NSGA-II, NSGA-III e SMS-EMOA com 200 avaliações. Com 50, regime que só descreve, ParEGO e qNEHVI ficam à frente ([resultados](docs/resultados/README.md)) |
+| Ablações do método proposto | medidas na primeira tarefa: o modelo inverso ajuda nos três cenários; a instabilidade como objetivo e a reavaliação seguem sem resposta. Pela regra do estudo, as três questões ficam em aberto até a medição das outras tarefas ([ablações](docs/resultados/hotpotqa-01-ablacoes.md)) |
 | IM-C-MOEA/D, o método de origem | portado do MATLAB e conferido: propõe os mesmos pontos do código publicado ([ADR 0041](docs/adr/0041-porte-do-im-c-moead.md)) |
 | NSGA-II, NSGA-III, SMS-EMOA, ParEGO e qNEHVI | rodam pelas bibliotecas publicadas, pymoo e BoTorch, e completam o orçamento do estudo ([ADR 0046](docs/adr/0046-metodos-das-bibliotecas.md)) |
-| Calibração com o HotpotQA | feita em 23/12/2026: 8 configurações, 5 perguntas cada |
 | Efeito do prompt de resposta curta | medido em três modelos locais: F1 de 0,274 para 0,459 em 60 perguntas ([experimento T02](experiments/README.md)) |
 | Raciocínio escrito antes da resposta (`cot`) | medido em três modelos locais: presente em 99% a 100% das tentativas, contra 0% a 11% na versão anterior ([experimento T03](experiments/README.md)) |
 | Respostas que não terminam | observadas em um modelo local: 25 de 665 chamadas repetiam trechos sem fim; a suíte agora limita a resposta e conta o corte como falha ([experimento T04](experiments/README.md)) |
 | Redação do `cot` diante dessa repetição | mantida: no modelo que se repetia, 4 falhas em 600 tentativas, contra 1 em 600 do `zero_shot` ([experimento T05](experiments/README.md)) |
 | Coleta que guarda todas as respostas | conferida em três modelos locais: 480 tentativas, com uma interrupção proposital, e nenhuma perdida ([experimento T06](experiments/README.md)) |
-| Coleta piloto com o HotpotQA | em andamento: 8 configurações, 30 perguntas, 3 sementes, 3 repetições |
-| Estudo comparativo e artigo | a fazer |
+| Piloto com dois modelos hospedados | em andamento, sem resultado ([plano do piloto](docs/piloto.md)) |
+| Segunda e terceira tarefas, FinQA e MBPP | dados conferidos e piloto preparado, que ainda não rodou ([ADR 0054](docs/adr/0054-finqa-e-mbpp.md)) |
+| Artigo | em redação: a seção de resultados da primeira tarefa está escrita; faltam a discussão e a conclusão ([rascunho](paper)) |
 
-A calibração serve para achar defeitos e estimar custo, não para comparar modelos. Mesmo assim, ela
-já mostrou por que a suíte guarda repetições: nas mesmas 5 perguntas, em temperatura 0, uma
-configuração errou 0,65 à noite e 0,47 na manhã seguinte.
+A suíte guarda cada repetição porque a mesma configuração não erra sempre o mesmo. Na coleta completa, em
+temperatura 0, o erro mudou entre as 5 repetições em 48 de 96 configurações
+([evidência](docs/evidence/T15c-coleta-completa.txt)).
 
 <details>
 <summary>Limites do que está sendo medido</summary>
 
-- **Latência:** o piloto usa a camada gratuita do provedor, que a distorce. Os valores servirão com
-  ressalva.
-- **Custo:** é calculado a preço de tabela, porque a camada gratuita não cobra.
-- **Cenário `realtime`:** nenhuma das 8 configurações da calibração coube em 2 s. O limite não muda
-  depois de ver os dados.
-- **Amostra:** com 30 perguntas, diferenças pequenas de erro não são conclusivas.
-- **Modelos:** os dois são da mesma linha econômica. O estudo completo precisa de um mais forte.
+- **Uma tarefa de três:** os três cenários usam a mesma tabela de medições e não são confirmações
+  independentes uns dos outros.
+- **Modelos:** `qwen2.5:3b`, `qwen2.5:7b` e `llama3.1:8b`, abertos e executados localmente. Nenhum
+  modelo maior ou comercial entrou na comparação.
+- **Custo:** é calculado pelo tamanho do modelo, e não pago
+  ([ADR 0040](docs/adr/0040-custo-do-modelo-local.md)).
+- **Latência:** foi medida em uma única máquina, com uma RTX 3060, e não representa a de um serviço
+  hospedado.
+- **Cenários:** das 432 configurações, cabem nos limites 432 no `batch`, 395 no `low_budget` e 259 no
+  `realtime`. O `batch`, portanto, não restringe nada nesta tarefa, e os limites não mudam depois de ver
+  os dados ([ADR 0052](docs/adr/0052-todos-partem-do-mesmo-lugar.md)).
+- **Orçamento:** 200 avaliações são quase metade da tabela, o que deixa pouco espaço para separar os
+  métodos.
 
 </details>
-
-Números, custos e regra de decisão estão no [plano do piloto](docs/piloto.md).
 
 ## Repositório
 
@@ -203,7 +210,7 @@ Números, custos e regra de decisão estão no [plano do piloto](docs/piloto.md)
 | [`examples/`](examples) | Demonstrações sem rede, com dados fictícios |
 | [`tests/`](tests) | Um arquivo de teste por módulo, mais os testes da estrutura e deste README |
 | [`tests_solvers/`](tests_solvers) | Os métodos das bibliotecas contra as bibliotecas de verdade, em um [comando à parte](CONTRIBUTING.md) |
-| [`releases/`](releases) | Medições gravadas em um provedor. Hoje, só ensaios e calibrações |
+| [`releases/`](releases) | Medições gravadas com modelos reais. A `hotpotqa-01` é a coleta completa; as outras são ensaios, calibrações e conferências |
 | [`experiments/`](experiments/README.md) | Experimentos como rodaram, com programa, instruções e saídas brutas |
 | [`docs/adr/`](docs/adr) | Cada decisão, com as alternativas rejeitadas e o motivo |
 | [`docs/evidence/`](docs/evidence) | Saídas guardadas que sustentam as alegações |
