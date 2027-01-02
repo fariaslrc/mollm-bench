@@ -72,5 +72,5 @@ arquivo de saída correspondente em `docs/evidence/` ou `results/`.
 
 ## Idiomas
 
-Documentos em português. A exceção é o `README.en.md`, a versão em inglês da página de entrada: quem
-muda um dos dois READMEs atualiza o outro no mesmo commit. Commits, código, nomes de arquivo e mensagens de ferramenta em inglês.
+Documentos em português. A exceção é o `README.md`, a página de entrada, em inglês. A versão em
+português é o `README.pt-BR.md`: quem muda um dos dois READMEs atualiza o outro no mesmo commit. Commits, código, nomes de arquivo e mensagens de ferramenta em inglês.
