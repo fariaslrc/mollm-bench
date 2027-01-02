@@ -1,0 +1,40 @@
+yes best score: 0.565
+yes best minus worst: 0.565
+yes noise: llama3.1:8b 0.0274, qwen2.5:3b 0.0265, qwen2.5:7b 0.0235
+yes realtime: llama3.1:8b 0.17, qwen2.5:3b 0.12, qwen2.5:7b 0.21 s
+yes failures of zero_shot: llama3.1:8b 0.0%, qwen2.5:3b 0.0%, qwen2.5:7b 0.0%
+yes form: llama3.1:8b 2.0%, qwen2.5:3b 2.9%, qwen2.5:7b 4.1%
+ACCEPTED: the task goes on to the full collection
+
+reported, and no part of the decision:
+qwen2.5:3b   zero_shot bm25 t=0.0  score 0.255  p95   0.20 s  failures 0.0%  longest call 991 tokens
+qwen2.5:3b   zero_shot bm25 t=0.3  score 0.270  p95   0.13 s  failures 0.0%  longest call 992 tokens
+qwen2.5:3b   zero_shot bm25 t=0.7  score 0.250  p95   0.12 s  failures 0.0%  longest call 992 tokens
+qwen2.5:3b   zero_shot bm25 t=1.0  score 0.240  p95   0.12 s  failures 0.0%  longest call 993 tokens
+qwen2.5:3b   zero_shot none t=0.0  score 0.020  p95   0.13 s  failures 0.0%  longest call 184 tokens
+qwen2.5:3b   cot       bm25 t=0.0  score 0.380  p95   1.27 s  failures 0.0%  longest call 1113 tokens
+qwen2.5:3b   cot       bm25 t=0.3  score 0.320  p95   1.21 s  failures 0.0%  longest call 1116 tokens
+qwen2.5:3b   cot       bm25 t=0.7  score 0.340  p95   1.28 s  failures 0.0%  longest call 1155 tokens
+qwen2.5:3b   cot       bm25 t=1.0  score 0.290  p95   1.36 s  failures 0.0%  longest call 1122 tokens
+qwen2.5:3b   cot       none t=0.0  score 0.020  p95   0.94 s  failures 0.0%  longest call 326 tokens
+qwen2.5:7b   zero_shot bm25 t=0.0  score 0.360  p95   0.35 s  failures 0.0%  longest call 992 tokens
+qwen2.5:7b   zero_shot bm25 t=0.3  score 0.360  p95   0.21 s  failures 0.0%  longest call 992 tokens
+qwen2.5:7b   zero_shot bm25 t=0.7  score 0.355  p95   0.21 s  failures 0.0%  longest call 992 tokens
+qwen2.5:7b   zero_shot bm25 t=1.0  score 0.345  p95   0.21 s  failures 0.0%  longest call 992 tokens
+qwen2.5:7b   zero_shot none t=0.0  score 0.000  p95   0.32 s  failures 0.0%  longest call 184 tokens
+qwen2.5:7b   cot       bm25 t=0.0  score 0.565  p95   3.40 s  failures 0.0%  longest call 1128 tokens
+qwen2.5:7b   cot       bm25 t=0.3  score 0.550  p95   2.54 s  failures 0.0%  longest call 1132 tokens
+qwen2.5:7b   cot       bm25 t=0.7  score 0.525  p95   2.62 s  failures 0.0%  longest call 1137 tokens
+qwen2.5:7b   cot       bm25 t=1.0  score 0.535  p95   2.69 s  failures 0.0%  longest call 1131 tokens
+qwen2.5:7b   cot       none t=0.0  score 0.020  p95   2.44 s  failures 0.0%  longest call 398 tokens
+llama3.1:8b  zero_shot bm25 t=0.0  score 0.380  p95   0.34 s  failures 0.0%  longest call 751 tokens
+llama3.1:8b  zero_shot bm25 t=0.3  score 0.385  p95   0.23 s  failures 0.0%  longest call 753 tokens
+llama3.1:8b  zero_shot bm25 t=0.7  score 0.370  p95   0.24 s  failures 0.0%  longest call 754 tokens
+llama3.1:8b  zero_shot bm25 t=1.0  score 0.380  p95   0.26 s  failures 0.0%  longest call 752 tokens
+llama3.1:8b  zero_shot none t=0.0  score 0.000  p95   0.17 s  failures 0.0%  longest call 157 tokens
+llama3.1:8b  cot       bm25 t=0.0  score 0.445  p95   2.11 s  failures 1.5%  longest call 1613 tokens
+llama3.1:8b  cot       bm25 t=0.3  score 0.460  p95   1.94 s  failures 0.0%  longest call 890 tokens
+llama3.1:8b  cot       bm25 t=0.7  score 0.435  p95   2.15 s  failures 0.0%  longest call 1287 tokens
+llama3.1:8b  cot       bm25 t=1.0  score 0.420  p95   2.41 s  failures 0.0%  longest call 1472 tokens
+llama3.1:8b  cot       none t=0.0  score 0.020  p95   1.50 s  failures 0.0%  longest call 286 tokens
+waiting for the models: 1.3 h

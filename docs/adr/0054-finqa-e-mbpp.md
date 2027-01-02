@@ -4,7 +4,7 @@
 - **Status:** aceita pelo autor em 01/01/2027, com as tarefas, a regra da nota, o isolamento e o critério do piloto, antes
   de baixar qualquer dado e de qualquer modelo responder a estas tarefas. Implementada na suíte 0.15.0,
   com exemplos inventados e os arquivos reais. O contêiner rodou com as soluções de referência, e nenhuma
-  falhou. O piloto está preparado e não começou. Substitui a parte da
+  falhou. O piloto foi coletado em 02/01/2027: o FinQA foi aceito, e o MBPP espera a nota. Substitui a parte da
   [ADR 0005](0005-primeira-tarefa-e-recuperacao-lexica.md) que previa o GSM8K como segunda tarefa.
 
 ## Contexto
@@ -145,6 +145,26 @@ nada mais muda. Antes do piloto, é preciso conferir no PC_UFPE, que tem 12 GB d
 inteiros na placa. A alternativa era ficar em 4.096 e reduzir os exemplos do MBPP de 8.000 para 3.000 caracteres, cerca de 7
 por pergunta. Foi rejeitada: `top_k` 10 e 20 quase se confundiriam, e sairiam 16 perguntas de cada parte do FinQA.
 
+## O que o piloto mostrou
+
+Coletado no PC_UFPE em 02/01/2027, em 3 horas, com os três modelos inteiros na placa e 8.192 tokens de contexto.
+
+**O FinQA foi aceito**, em todas as regras ([saída do programa](../evidence/T19-finqa-criterio.txt)):
+
+| Conferência | Medido |
+| --- | --- |
+| Folga | a melhor configuração acerta 56,5%, e a pior, 0% |
+| Ruído | o maior σ de cada modelo fica entre 0,024 e 0,027 |
+| `realtime` | os três modelos têm configurações com p95 abaixo de 2 segundos |
+| Falhas do `zero_shot` | nenhuma |
+| Formato ilegível | de 2,0% a 4,1%, conforme o modelo |
+| Nota repetível | refeitas duas vezes as 5.997 notas das tentativas sem falha, nenhuma mudou |
+
+- **A pior configuração é sem recuperação**, como se esperava: a resposta está na página. Só entre as que recuperam, os
+  acertos vão de 24% a 56,5%, e a regra dos 10 pontos também valeria.
+- **O `cot` do `qwen2.5:7b`, o melhor em acerto, não cabe no `realtime`.** O p95 dele vai de 2,5 a 3,4 segundos.
+- **O MBPP ainda não tem nota.** As 5.160 respostas estão no release `mbpp-piloto-sem-nota`.
+
 ## Consequências
 
 - **O voto perde força no código.** Programas corretos podem ser escritos de muitos jeitos e não se somam. `samples` tende
@@ -163,8 +183,6 @@ por pergunta. Foi rejeitada: `top_k` 10 e 20 quase se confundiriam, e sairiam 16
 
 - **Licença:** as páginas não esclarecem a origem das tabelas do FinQA. O repositório publica respostas de modelos e
   identificadores, e não as páginas.
-- **Placa do PC_UFPE com 8.192 tokens:** o programa do piloto confere se os três modelos cabem inteiros e para se algum não
-  couber.
 - **Rede do contêiner:** o bloqueio vem das opções do Docker. Nenhum teste separado tentou sair dele.
 
 Resolvidas em 01/01/2027:
@@ -194,6 +212,7 @@ Resolvidas em 01/01/2027:
 - `docs/evidence/T18-tempo-por-resposta.txt`
 - `docs/evidence/T18-mutacoes.txt`
 - `docs/evidence/T18-arquivos.txt`
+- `docs/evidence/T19-finqa-criterio.txt`
 - `docs/evidence/T18-referencias-mbpp.jsonl`
 - `docs/evidence/T18-contas-sem-modelo.py`
 - `docs/evidence/T18-contas-sem-modelo.txt`

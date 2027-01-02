@@ -78,7 +78,7 @@
     "T09": {
       "question": "O FinQA e o MBPP servem para a coleta completa?",
       "rule": "docs/adr/0054-finqa-e-mbpp.md",
-      "status": "preparado, não rodou",
+      "status": "coletado em 02/01/2027; FinQA aceito, MBPP sem nota",
       "suites": {
         "suite-0.15.0.zip": "7afd6d05eb90a1278a6d069160e1a6ffc4a569fe"
       },
@@ -98,7 +98,7 @@
     }
   },
   "files": {
-    "experiments/README.md": "163e5cf782a78935cad48f9f983f8e068d24a9f38b82aa27cc231264158d804a",
+    "experiments/README.md": "5fb929ebb1f963f932e8fa2e2e869d23583cfdc2ab20e5156bbf055e4aaaa5d8",
     "experiments/T01/README_START_HERE.md": "27c9443882a1d82e9a9b5ad47a4eeb58c4802ac3f91988f5c7daedaa878dcf88",
     "experiments/T01/saida/FILA_CONCLUIDA.txt": "a2b472dee91c80c1325637d745c7de04196d2e72553b9843aa1efaf643c5d520",
     "experiments/T01/saida/T01_log.txt": "31800cc8fb3f252eb513950b05c051566b6c586da205cdc0169b41167bdad921",
@@ -149,6 +149,9 @@
     "experiments/T08/saida/T08_resultado.json": "47a2f0414bd07691a030cb1c3107cc93b84fdf5e58e46ae0d4fd31410bc9b0fd",
     "experiments/T09/README_START_HERE.md": "ade4d277035336981e43538d532d68eb212b94e2f9545295723674551ee7d5e6",
     "experiments/T09/pilotar.py": "fe62d88fda0450ef46894880c1875e584fd22f496ccb5fef37abcb4cc80b7a61",
+    "experiments/T09/saida/T09_conferencia.txt": "c4d88702680d2897453aefa8df505f9f20c95263edb0ad029267cd1143714a93",
+    "experiments/T09/saida/T09_log.txt": "fe4c8a3b245aeeacb13239d29744147b22cfec0fcb0694ad66d3607f511b8764",
+    "experiments/T09/saida/T09_resultado.json": "97b92b8b73181b9c9c5b4115668a1d64ebb86d3b5172c22941eb391ba182f677",
     "experiments/piloto/piloto_gratis.py": "5015382a6e5542016ce148f40db78bed6ac63a9d5faf25c4e4b9efc4dcee4b26"
   }
 }

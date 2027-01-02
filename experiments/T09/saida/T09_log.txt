@@ -1,0 +1,70 @@
+{
+ "ollama": "0.40.26",
+ "models": {
+  "qwen2.5:3b": {
+   "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+   "gpu_share": 1.0,
+   "context_length": 8192,
+   "gigabytes": 2.4
+  },
+  "qwen2.5:7b": {
+   "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+   "gpu_share": 1.0,
+   "context_length": 8192,
+   "gigabytes": 5.13
+  },
+  "llama3.1:8b": {
+   "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+   "gpu_share": 1.0,
+   "context_length": 8192,
+   "gigabytes": 5.81
+  }
+ },
+ "gpu": "NVIDIA GeForce RTX 3060, 12288 MiB, 6151 MiB, 617.24",
+ "os": "Windows-11-10.0.26300-SP0",
+ "python": "3.13.17"
+}
+  2027-01-02T08:49:02  finqa-piloto: 1200 of 6000 attempts
+  2027-01-02T08:54:03  finqa-piloto: 1500 of 6000 attempts
+  2027-01-02T08:59:03  finqa-piloto: 1800 of 6000 attempts
+  2027-01-02T09:04:03  finqa-piloto: 3000 of 6000 attempts
+  2027-01-02T09:09:03  finqa-piloto: 3100 of 6000 attempts
+  2027-01-02T09:14:04  finqa-piloto: 3300 of 6000 attempts
+  2027-01-02T09:19:04  finqa-piloto: 3400 of 6000 attempts
+  2027-01-02T09:24:04  finqa-piloto: 3600 of 6000 attempts
+  2027-01-02T09:29:04  finqa-piloto: 3800 of 6000 attempts
+  2027-01-02T09:34:05  finqa-piloto: 4000 of 6000 attempts
+  2027-01-02T09:39:05  finqa-piloto: 5000 of 6000 attempts
+  2027-01-02T09:44:05  finqa-piloto: 5200 of 6000 attempts
+  2027-01-02T09:49:05  finqa-piloto: 5400 of 6000 attempts
+  2027-01-02T09:54:06  finqa-piloto: 5600 of 6000 attempts
+  2027-01-02T09:59:06  finqa-piloto: 5800 of 6000 attempts
+  2027-01-02T10:01:10  finqa-piloto: 6000 of 6000 attempts
+  2027-01-02T10:06:10  mbpp-piloto-sem-nota: 430 of 5160 attempts
+  2027-01-02T10:11:10  mbpp-piloto-sem-nota: 946 of 5160 attempts
+  2027-01-02T10:16:10  mbpp-piloto-sem-nota: 1204 of 5160 attempts
+  2027-01-02T10:21:11  mbpp-piloto-sem-nota: 1376 of 5160 attempts
+  2027-01-02T10:26:11  mbpp-piloto-sem-nota: 1634 of 5160 attempts
+  2027-01-02T10:31:11  mbpp-piloto-sem-nota: 1978 of 5160 attempts
+  2027-01-02T10:36:11  mbpp-piloto-sem-nota: 2322 of 5160 attempts
+  2027-01-02T10:41:12  mbpp-piloto-sem-nota: 2580 of 5160 attempts
+  2027-01-02T10:46:12  mbpp-piloto-sem-nota: 2752 of 5160 attempts
+  2027-01-02T10:51:12  mbpp-piloto-sem-nota: 2924 of 5160 attempts
+  2027-01-02T10:56:12  mbpp-piloto-sem-nota: 3096 of 5160 attempts
+  2027-01-02T11:01:13  mbpp-piloto-sem-nota: 3268 of 5160 attempts
+  2027-01-02T11:06:13  mbpp-piloto-sem-nota: 3440 of 5160 attempts
+  2027-01-02T11:11:13  mbpp-piloto-sem-nota: 3784 of 5160 attempts
+  2027-01-02T11:16:13  mbpp-piloto-sem-nota: 4042 of 5160 attempts
+  2027-01-02T11:21:13  mbpp-piloto-sem-nota: 4300 of 5160 attempts
+  2027-01-02T11:26:14  mbpp-piloto-sem-nota: 4472 of 5160 attempts
+  2027-01-02T11:31:14  mbpp-piloto-sem-nota: 4558 of 5160 attempts
+  2027-01-02T11:36:14  mbpp-piloto-sem-nota: 4730 of 5160 attempts
+  2027-01-02T11:41:14  mbpp-piloto-sem-nota: 4902 of 5160 attempts
+  2027-01-02T11:46:15  mbpp-piloto-sem-nota: 4988 of 5160 attempts
+  2027-01-02T11:49:22  mbpp-piloto-sem-nota: 5160 of 5160 attempts
+finqa-piloto: {"qwen2.5:3b": {"attempts": 2000, "failures": 0, "server errors": 0, "longest call": 1155}, "qwen2.5:7b": {"attempts": 2000, "failures": 0, "server errors": 0, "longest call": 1137}, "llama3.1:8b": {"attempts": 2000, "failures": 3, "server errors": 0, "longest call": 1613}}
+mbpp-piloto-sem-nota: {"qwen2.5:3b": {"attempts": 1720, "failures": 3, "server errors": 0, "longest call": 1885}, "qwen2.5:7b": {"attempts": 1720, "failures": 0, "server errors": 0, "longest call": 1295}, "llama3.1:8b": {"attempts": 1720, "failures": 0, "server errors": 0, "longest call": 1389}}
+yes finqa-piloto: the suite finds its numbers in its attempts
+yes mbpp-piloto-sem-nota: the suite finds its numbers in its attempts
+
+OK: 2 checks, 0 problem(s)
