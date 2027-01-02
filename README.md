@@ -178,8 +178,8 @@ that propose vectors do: those are the configurations the run has read the fewes
 | Replies that never end | observed on one local model: 25 of 665 calls repeated themselves without end; the suite now limits the reply and counts a cut as a failure ([experiment T04](experiments/README.md)) |
 | `cot` wording in the face of that repetition | kept: on the model that repeated itself, 4 failures in 600 attempts, against 1 in 600 for `zero_shot` ([experiment T05](experiments/README.md)) |
 | Collection that keeps every reply | checked on three local models: 480 attempts, with one deliberate interruption, and none lost ([experiment T06](experiments/README.md)) |
-| Pilot with two hosted models | under way, no result yet ([pilot plan](docs/piloto.md)) |
-| Second and third tasks, FinQA and MBPP | data checked and pilot prepared, not run yet ([ADR 0054](docs/adr/0054-finqa-e-mbpp.md)) |
+| Pilot with two hosted models | finished on 2 January 2027, with 2,160 attempts; it belongs to the early phase and stays out of the paper ([numbers, in Portuguese](docs/piloto.md#o-que-o-piloto-mostrou)) |
+| Second and third tasks, FinQA and MBPP | pilot collected on 2 January 2027; FinQA met the acceptance rule, and the MBPP answers still wait for their grade ([ADR 0054](docs/adr/0054-finqa-e-mbpp.md)) |
 | Paper | being written: the results section for the first task is drafted; the discussion and the conclusion are missing ([draft](paper)) |
 
 The suite keeps every repetition because the same configuration does not always have the same error. In the
