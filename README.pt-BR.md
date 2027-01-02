@@ -11,7 +11,7 @@
 Escolher modelo, prompt, recuperação, temperatura e número de passos é decidir entre qualidade,
 custo, latência e estabilidade. Com cinco modelos são 225.680 configurações distintas, e medir cada
 uma custa dinheiro. O MOLLM-Bench trata essa escolha como otimização multiobjetivo cara, restrita e
-ruidosa: mede uma vez contra um provedor real, guarda cada repetição e deixa qualquer algoritmo de
+ruidosa: mede uma vez com modelos reais, guarda cada repetição e deixa qualquer algoritmo de
 busca ser avaliado depois, sem gastar com API.
 
 > **Estado:** a suíte funciona de ponta a ponta e a primeira das três tarefas está medida. Há
@@ -52,7 +52,7 @@ provedor de verdade, siga o [guia da coleta](docs/coleta.md).
 
 ```mermaid
 flowchart LR
-    A["Configuração<br/>modelo, prompt, busca"] --> B["① Coleta<br/>provedor real, uma vez"]
+    A["Configuração<br/>modelo, prompt, busca"] --> B["① Coleta<br/>modelos reais, uma vez"]
     B --> C[("② Release<br/>todas as repetições")]
     C --> D["③ Oráculo<br/>sorteia uma repetição"]
     D <--> E["④ Algoritmo<br/>com orçamento fixo"]

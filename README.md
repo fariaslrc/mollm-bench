@@ -11,7 +11,7 @@
 Choosing a model, a prompt, retrieval, a temperature and a number of steps means trading off quality,
 cost, latency and stability. With five models there are 225,680 distinct configurations, and measuring
 each one costs money. MOLLM-Bench treats that choice as an expensive, constrained and noisy
-multi-objective optimization problem: it measures once against a real provider, keeps every
+multi-objective optimization problem: it measures once with real models, keeps every
 repetition, and lets any search algorithm be evaluated afterwards at no API cost.
 
 > **Status:** the suite works end to end and the first of the three tasks is measured. There are
@@ -52,7 +52,7 @@ real provider, follow the [collection guide](docs/coleta.md) (in Portuguese).
 
 ```mermaid
 flowchart LR
-    A["Configuration<br/>model, prompt, retrieval"] --> B["① Collection<br/>real provider, once"]
+    A["Configuration<br/>model, prompt, retrieval"] --> B["① Collection<br/>real models, once"]
     B --> C[("② Release<br/>every repetition")]
     C --> D["③ Oracle<br/>draws one repetition"]
     D <--> E["④ Algorithm<br/>with a fixed budget"]
