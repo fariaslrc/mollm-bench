@@ -176,7 +176,7 @@ que propõem vetores: são as configurações que a execução leu menos vezes.
 | Redação do `cot` diante dessa repetição | mantida: no modelo que se repetia, 4 falhas em 600 tentativas, contra 1 em 600 do `zero_shot` ([experimento T05](experiments/README.md)) |
 | Coleta que guarda todas as respostas | conferida em três modelos locais: 480 tentativas, com uma interrupção proposital, e nenhuma perdida ([experimento T06](experiments/README.md)) |
 | Piloto com dois modelos hospedados | terminado em 02/01/2027, com 2.160 tentativas; é da fase inicial e não entra no artigo ([números](docs/piloto.md#o-que-o-piloto-mostrou)) |
-| Segunda e terceira tarefas, FinQA e MBPP | piloto coletado em 02/01/2027; o FinQA passou no critério, e as respostas do MBPP ainda esperam a nota ([ADR 0054](docs/adr/0054-finqa-e-mbpp.md)) |
+| Segunda e terceira tarefas, FinQA e MBPP | piloto coletado em 02/01/2027; as duas passaram no critério escrito antes dos dados; faltam as coletas completas ([ADR 0054](docs/adr/0054-finqa-e-mbpp.md)) |
 | Artigo | em redação: a seção de resultados da primeira tarefa está escrita; faltam a discussão e a conclusão ([rascunho](paper)) |
 
 A suíte guarda cada repetição porque a mesma configuração não erra sempre o mesmo. Na coleta completa, em
